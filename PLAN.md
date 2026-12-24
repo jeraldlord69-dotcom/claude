@@ -78,5 +78,5 @@ Reduce flashing (on by default for the strongest effects), screen effect strengt
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance
 
-Each stage is built, checked, saved here with its own tag, and tested in game before the next one starts.
+Each stage is built, checked, saved here (code and finished jar), and tested in game before the next one starts.
 Numbers here are starting points and will change after play testing.
