@@ -3,7 +3,7 @@
 Minecraft Java 26.4.1, Forge 68.0.2, Java 25. Mod id `chromeneon`.
 All art, models, sounds and names of gangs and characters are original. Nothing is copied from the show or the games.
 
-**Animation:** GeckoLib had no Forge build for 26.4.1 when this was written (newest found: 26.3). The mod uses Minecraft's own keyframe animation system, so there is nothing extra to install.
+**Animation:** GeckoLib 5.6 for Forge 26.4.1. It must be installed next to this mod.
 
 ## How you progress
 
@@ -27,10 +27,12 @@ Implants are fitted and removed at the Ripperdoc Chair. Humanity runs from 100 t
 | Implant | Effect | Limits | Humanity cost |
 |---|---|---|---|
 | Reinforced Tendons | Double jump | Uses extra hunger, does not cancel fall damage | 10 |
-| Kiroshi Optics | Night vision, outlines enemies in view | 24 blocks, switch on and off | 10 |
+| Kiroshi Optics | Eye implant. Night vision, plus the scan wave, radar and lock-on reticles from the Datashard, used with a key and no item in hand | Scan 12 blocks, 4 s cooldown; night vision switches on and off | 10 |
 | Gorilla Arms | 7 damage punches, strong knockback | Slow swings, empty hand only | 20 |
 | Mantis Blades | 8 damage retractable blades, short lunge | Lunge has a 6 s cooldown | 25 |
 | Sandevistan | Mobs and projectiles within 16 blocks run at about 25% speed for 6 s, coloured afterimages | 45 s cooldown, costs 8 Humanity per use | 35 |
+
+**The scanner becomes an eye implant.** The handheld Datashard is the test version of the scan. When the Ripperdoc Chair can fit implants (stage 3), the scan moves into the Kiroshi Optics and the Datashard becomes a part used to craft them.
 
 All five cost 100, so a full set leaves you at zero. You choose a build rather than taking everything.
 
@@ -65,13 +67,14 @@ Small natural structures: noodle stand, back-alley clinic, drone relay, gang hid
 
 ## Settings
 
-Reduce flashing (on by default for the strongest effects), screen effect strength, particle amount, afterimages, HUD position and size.
+Already in, in `config/chromeneon-client.toml`: effect detail (full, reduced, minimal), reduce flashing, and screen readout on or off.
+Still to come: afterimages, HUD position and size, and a settings screen in the game.
 
 ## Stages
 
-- [x] 1. Setup and one test item: **Datashard**
+- [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, radar, reticles, settings)
 - [ ] 2. Materials, ores, Tech Bench, Ripperdoc Chair
-- [ ] 3. Sandevistan, Humanity, medicine, first HUD
+- [ ] 3. Implant system, Sandevistan, Kiroshi Optics (takes over the scan), Humanity, medicine, first HUD
 - [ ] 4. Other cyberware
 - [ ] 5. Weapons
 - [ ] 6. Mobs, boss, fixer

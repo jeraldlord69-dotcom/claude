@@ -1,0 +1,23 @@
+package com.chromeneon.registry;
+
+import com.chromeneon.ChromeNeon;
+import com.chromeneon.entity.ScanPulse;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+/** Every entity in the mod. Effects that live in the world are entities too, so nearby players see them. */
+public final class ModEntities {
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ChromeNeon.MOD_ID);
+
+    public static final RegistryObject<EntityType<ScanPulse>> SCAN_PULSE = ENTITIES.register("scan_pulse",
+            () -> EntityType.Builder.<ScanPulse>of(ScanPulse::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(4).updateInterval(20)
+                    .build(ENTITIES.key("scan_pulse")));
+
+    private ModEntities() {}
+}

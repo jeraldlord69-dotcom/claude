@@ -1,1 +1,1 @@
-{"model": {"type": "minecraft:model", "model": "chromeneon:item/datashard"}}
+{"model": {"type": "minecraft:special", "base": "chromeneon:item/datashard", "model": {"type": "geckolib:geckolib"}}}

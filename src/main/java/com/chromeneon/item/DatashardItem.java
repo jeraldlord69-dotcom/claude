@@ -1,17 +1,22 @@
 package com.chromeneon.item;
 
+import com.chromeneon.client.DatashardRenderer;
+import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.registry.ModSounds;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,60 +24,53 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-/** Right click: a neon pulse that reports how many hostile mobs are close by. */
-public class DatashardItem extends Item {
-    public static final int RANGE = 12;
+/** Right click: the device unfolds and sends out a scan wave that marks hostile mobs nearby. */
+public class DatashardItem extends Item implements GeoItem {
     public static final int COOLDOWN_TICKS = 80; // 20 ticks = 1 second
 
-    private static final int CYAN = 0x18F0E0;
-    private static final int MAGENTA = 0xFF2E88;
-    private static final int YELLOW = 0xF8EE2A;
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation SCAN = RawAnimation.begin().thenPlay("scan");
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public DatashardItem(Properties properties) {
         super(properties);
+        GeoItem.registerSyncedAnimatable(this);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        // The server decides what happens, then tells every nearby player's game to show it.
+        // The server starts the scan, then every nearby player's game draws it.
         if (level instanceof ServerLevel server) {
-            int hostiles = countHostiles(server, player);
-            Component message = hostiles == 0
-                    ? Component.translatable("item.chromeneon.datashard.clear").withStyle(ChatFormatting.AQUA)
-                    : Component.translatable("item.chromeneon.datashard.hostiles", hostiles)
-                            .withStyle(ChatFormatting.LIGHT_PURPLE);
-            player.sendOverlayMessage(message);
-
-            ring(server, player, 1.0, 14, CYAN);
-            ring(server, player, 1.8, 22, MAGENTA);
-            ring(server, player, 2.6, 30, YELLOW);
-            server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
+            ItemStack stack = player.getItemInHand(hand);
+            triggerAnim(player, GeoItem.getOrAssignId(stack, server), "main", "scan");
+            ScanPulse.spawn(server, player);
             server.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    ModSounds.DATASHARD_PING.get(), SoundSource.PLAYERS, 0.7F, 1.0F);
-            player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN_TICKS);
+                    ModSounds.DATASHARD_SCAN.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+            player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
         }
-        return InteractionResult.SUCCESS;
-    }
-
-    public static int countHostiles(ServerLevel level, Player player) {
-        return level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
-                entity -> entity instanceof Enemy && entity.isAlive()).size();
-    }
-
-    private static void ring(ServerLevel level, Player player, double radius, int points, int colour) {
-        var dust = new DustParticleOptions(colour, 1.1F);
-        for (int i = 0; i < points; i++) {
-            double angle = Math.PI * 2 * i / points;
-            level.sendParticles(dust, player.getX() + Math.cos(angle) * radius, player.getY() + 0.15,
-                    player.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
-        }
+        return InteractionResult.CONSUME;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.translatable("item.chromeneon.datashard.tooltip", RANGE)
+        lines.accept(Component.translatable("item.chromeneon.datashard.tooltip", ScanPulse.RANGE)
                 .withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<DatashardItem>("main", 3, state -> state.setAndContinue(IDLE))
+                .triggerableAnim("scan", SCAN));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new DatashardRenderer.Provider());
     }
 }

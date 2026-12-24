@@ -4,5 +4,12 @@
   "item.chromeneon.datashard.tooltip": "Right click to scan %s blocks for hostiles",
   "item.chromeneon.datashard.clear": "SCAN CLEAR // no hostiles in range",
   "item.chromeneon.datashard.hostiles": "WARNING // hostiles in range: %s",
-  "subtitles.chromeneon.datashard.ping": "Datashard pings"
+  "hud.chromeneon.scan.running": "SCANNING...",
+  "hud.chromeneon.scan.clear": "AREA CLEAR",
+  "hud.chromeneon.scan.hostiles": "HOSTILES: %s",
+  "hud.chromeneon.scan.more": "+%s more",
+  "entity.chromeneon.scan_pulse": "Scan Pulse",
+  "subtitles.chromeneon.datashard.scan": "Datashard scans",
+  "subtitles.chromeneon.datashard.lock": "Target marked",
+  "subtitles.chromeneon.datashard.clear": "Scan finds nothing"
 }

@@ -1,5 +1,7 @@
 package com.chromeneon;
 
+import com.chromeneon.client.ClientSetup;
+import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModItems;
 import com.chromeneon.registry.ModSounds;
 import com.chromeneon.registry.ModTabs;
@@ -7,6 +9,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
 /** Starting point of the mod. Forge creates this class once when the game loads. */
@@ -18,8 +21,10 @@ public final class ChromeNeon {
     public ChromeNeon(FMLJavaModLoadingContext context) {
         var modBus = context.getModBusGroup();
         ModSounds.SOUNDS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
+        if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");
     }
 

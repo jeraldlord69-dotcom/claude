@@ -1,5 +1,6 @@
 package cntest;
 
+import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.item.DatashardItem;
 import com.chromeneon.registry.*;
 import com.mojang.authlib.GameProfile;
@@ -14,7 +15,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.*;
-import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -28,13 +28,25 @@ public class CnTest {
     static void check(String what, boolean ok) { if (!ok) fails++; System.out.println("[CNTEST] " + (ok ? "PASS " : "FAIL ") + what); }
 
     public CnTest() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) { CnClient.init(); return; }
         ServerStartedEvent.BUS.addListener((ServerStartedEvent e) -> { try { run(e.getServer()); ticks = 0; } catch (Throwable t) { t.printStackTrace(); check("no crash: " + t, false); end(e.getServer()); } });
         TickEvent.ServerTickEvent.Post.BUS.addListener((TickEvent.ServerTickEvent.Post e) -> { if (ticks < 0) return;
             player.getCooldowns().tick();
-            if (ticks == 20) { int n = DatashardItem.countHostiles((ServerLevel) player.level(), player); check("counts 3 nearby zombies, not the far one or the cow (got " + n + ")", n == 3); }
-            if (++ticks == DatashardItem.COOLDOWN_TICKS - 5) check("still cooling down just before 4 s", player.getCooldowns().isOnCooldown(shard));
-            if (ticks == DatashardItem.COOLDOWN_TICKS + 5) { check("ready again after 4 s", !player.getCooldowns().isOnCooldown(shard)); end(e.server()); } });
+            int t = ++ticks - 80; // give the world time to load first
+            if (t == 0) useIt((ServerLevel) player.level());
+            if (t == 20) check("one scan wave exists for others to see", pulses(player) == 1);
+            if (t == ScanPulse.LIFE + 5) check("the wave removes itself", pulses(player) == 0);
+            if (t == DatashardItem.COOLDOWN_TICKS - 5) check("still cooling down just before 4 s", player.getCooldowns().isOnCooldown(shard));
+            if (t == DatashardItem.COOLDOWN_TICKS + 5) { check("ready again after 4 s", !player.getCooldowns().isOnCooldown(shard)); end(e.server()); } });
     }
+    static void useIt(ServerLevel level) {
+        InteractionResult first = player.gameMode.useItem(player, level, shard, InteractionHand.MAIN_HAND);
+        check("right click works", first.consumesAction());
+        check("cooldown starts", player.getCooldowns().isOnCooldown(shard));
+        check("second click blocked by cooldown", !player.gameMode.useItem(player, level, shard, InteractionHand.MAIN_HAND).consumesAction());
+        check("item is not used up", shard.getCount() == 1);
+    }
+    static int pulses(ServerPlayer p) { return ((ServerLevel) p.level()).getEntitiesOfClass(ScanPulse.class, p.getBoundingBox().inflate(4)).size(); }
     static void end(MinecraftServer s) { ticks = -1; System.out.println("[CNTEST] DONE fails=" + fails); s.halt(false); }
 
     static void run(MinecraftServer server) {
@@ -42,7 +54,7 @@ public class CnTest {
         Item item = ModItems.DATASHARD.get();
         shard = new ItemStack(item);
         check("item id", BuiltInRegistries.ITEM.getKey(item).toString().equals("chromeneon:datashard"));
-        check("sound registered", BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.parse("chromeneon:item.datashard.ping")));
+        check("sound registered", BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.parse("chromeneon:item.datashard.scan")));
         check("creative tab registered", ModTabs.MAIN.get() != null);
 
         Item[] g = {Items.GLASS_PANE, Items.REDSTONE, Items.LAPIS_LAZULI, Items.GOLD_NUGGET};
@@ -60,19 +72,8 @@ public class CnTest {
         new EmbeddedChannel(connection);
         server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
         player.setItemInHand(InteractionHand.MAIN_HAND, shard);
-        check("no hostiles at first", DatashardItem.countHostiles(level, player) == 0);
-        var zombieType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("minecraft:zombie"));
-        var cowType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("minecraft:cow"));
-        for (int i = 0; i < 3; i++) { Entity e = zombieType.create(level, EntitySpawnReason.COMMAND); ((Mob) e).setNoAi(true); e.setPos(player.getX() + 3 + i, player.getY(), player.getZ()); level.addFreshEntity(e); }
-        Entity far = zombieType.create(level, EntitySpawnReason.COMMAND); far.setPos(player.getX() + 20, player.getY(), player.getZ()); level.addFreshEntity(far);
-        Entity cow = cowType.create(level, EntitySpawnReason.COMMAND); cow.setPos(player.getX() - 2, player.getY(), player.getZ()); level.addFreshEntity(cow);
-        System.out.println("[CNTEST] INFO same tick as joining: counted " + DatashardItem.countHostiles(level, player));
-        for (Entity m : List.of(far, cow)) ((Mob) m).setNoAi(true);
+        float[] at = {0, 1, 3.5F, 8, 11.9F, 12};
+        for (float d : at) check("wave reaches " + d + " blocks on time", Math.abs(ScanPulse.radius(ScanPulse.arrival(d)) - d) < 0.05F);
 
-        InteractionResult first = player.gameMode.useItem(player, level, shard, InteractionHand.MAIN_HAND);
-        check("right click works", first.consumesAction());
-        check("cooldown starts", player.getCooldowns().isOnCooldown(shard));
-        check("second click blocked by cooldown", !player.gameMode.useItem(player, level, shard, InteractionHand.MAIN_HAND).consumesAction());
-        check("item is not used up", shard.getCount() == 1);
     }
 }

@@ -11,7 +11,9 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ChromeNeon.MOD_ID);
 
-    public static final RegistryObject<SoundEvent> DATASHARD_PING = sound("item.datashard.ping");
+    public static final RegistryObject<SoundEvent> DATASHARD_SCAN = sound("item.datashard.scan");
+    public static final RegistryObject<SoundEvent> DATASHARD_LOCK = sound("item.datashard.lock");
+    public static final RegistryObject<SoundEvent> DATASHARD_CLEAR = sound("item.datashard.clear");
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
