@@ -1,0 +1,16 @@
+# Chrome & Neon
+
+A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, cyberware, and the price of too much chrome.
+
+![Datashard](docs/datashard.png)
+
+The full design is in [PLAN.md](PLAN.md). Finished versions are in [releases](releases).
+
+## Install
+Put the newest `chromeneon-x.y.z.jar` in the `mods` folder of your profile. Keep only one version there at a time.
+
+## For developers
+- `tools/make_assets.py` makes the models, textures and sounds
+- `tools/preview.py` draws a model without opening the game
+- `build.sh` builds the jar. Set `CP` to the Minecraft and Forge library jars from your own install; they are not included here
+- `src/test` is a test-only mod that checks each stage on a real Forge server

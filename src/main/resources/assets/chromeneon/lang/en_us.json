@@ -1,0 +1,8 @@
+{
+  "itemGroup.chromeneon.main": "Chrome & Neon",
+  "item.chromeneon.datashard": "Datashard",
+  "item.chromeneon.datashard.tooltip": "Right click to scan %s blocks for hostiles",
+  "item.chromeneon.datashard.clear": "SCAN CLEAR // no hostiles in range",
+  "item.chromeneon.datashard.hostiles": "WARNING // hostiles in range: %s",
+  "subtitles.chromeneon.datashard.ping": "Datashard pings"
+}

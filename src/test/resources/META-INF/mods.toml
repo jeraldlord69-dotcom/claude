@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[68,)"
+license="All Rights Reserved"
+[[mods]]
+modId="cntest"
+version="1"
+displayName="Chrome & Neon tests"
+description="Test only"

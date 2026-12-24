@@ -1,0 +1,82 @@
+# Chrome & Neon: the plan
+
+Minecraft Java 26.4.1, Forge 68.0.2, Java 25. Mod id `chromeneon`.
+All art, models, sounds and names of gangs and characters are original. Nothing is copied from the show or the games.
+
+**Animation:** GeckoLib had no Forge build for 26.4.1 when this was written (newest found: 26.3). The mod uses Minecraft's own keyframe animation system, so there is nothing extra to install.
+
+## How you progress
+
+1. **Early (stone and iron):** find scrap, make circuits, build the Tech Bench. First gun and Reinforced Tendons.
+2. **Middle (diamond):** build the Ripperdoc Chair. Kiroshi Optics, Gorilla Arms, Mantis Blades, shotgun, katana.
+3. **Late (Nether and after):** chrome alloy for the Sandevistan and smart rifle. Hunt the cyberpsycho boss.
+
+## Materials
+
+| Material | Where it comes from |
+|---|---|
+| Scrap | Scrap ore (common, y 0 to 64), gang drops, structure chests |
+| Circuit | Crafted from scrap, copper, redstone and gold; drones sometimes drop one |
+| Raw chrome | Chrome ore, deep and rarer than diamond, needs a diamond pickaxe |
+| Chrome alloy | Smelted raw chrome + netherite scrap + circuit; the boss drops 2 to 3 |
+
+## Cyberware
+
+Implants are fitted and removed at the Ripperdoc Chair. Humanity runs from 100 to 0, and each implant lowers your maximum.
+
+| Implant | Effect | Limits | Humanity cost |
+|---|---|---|---|
+| Reinforced Tendons | Double jump | Uses extra hunger, does not cancel fall damage | 10 |
+| Kiroshi Optics | Night vision, outlines enemies in view | 24 blocks, switch on and off | 10 |
+| Gorilla Arms | 7 damage punches, strong knockback | Slow swings, empty hand only | 20 |
+| Mantis Blades | 8 damage retractable blades, short lunge | Lunge has a 6 s cooldown | 25 |
+| Sandevistan | Mobs and projectiles within 16 blocks run at about 25% speed for 6 s, coloured afterimages | 45 s cooldown, costs 8 Humanity per use | 35 |
+
+All five cost 100, so a full set leaves you at zero. You choose a build rather than taking everything.
+
+- **Below 40:** light screen glitches and whispers.
+- **Below 20:** stronger glitches, short slowness.
+- **At 0:** cyberpsychosis. Damage over time and heavy glitches until treated.
+- **Neuroblocker (medicine):** crafted from a golden carrot, glowstone, a circuit and a bottle. Restores 30 temporarily. Sleeping restores a little.
+
+In multiplayer, the Sandevistan slows mobs and projectiles, not other players.
+
+## Weapons
+
+| Weapon | Damage | Magazine | Notes |
+|---|---|---|---|
+| Pistol | 5 | 12 | Reliable, small recoil |
+| Shotgun | 7 pellets of 2.5 | 5 | Falls off quickly past 8 blocks |
+| Smart rifle | 4 per round | 24 | Rounds curve to a target within a 20 degree cone |
+| Katana | 8, fast | none | Blocks some projectiles; between diamond and netherite |
+
+Ammunition is crafted from scrap, gunpowder and copper. Reload with a key. For comparison, a full bow shot does 6 to 10.
+
+## Mobs
+
+- **Gangers** (melee and gunner): night spawns and structures. 24 health.
+- **Security drone:** flies and guards structures. 16 health, weak to melee.
+- **Cyberpsycho (boss):** 220 health, three phases, uses a Sandevistan dash. Rare, in one structure type only.
+- **Fixer:** trades emeralds and scrap for circuits, ammunition and jobs.
+
+## World
+
+Small natural structures: noodle stand, back-alley clinic, drone relay, gang hideout. Building blocks: wet asphalt, concrete panels, vents, pipes, grates, glowing neon tubes and signs in six colours. Everything is craftable.
+
+## Settings
+
+Reduce flashing (on by default for the strongest effects), screen effect strength, particle amount, afterimages, HUD position and size.
+
+## Stages
+
+- [x] 1. Setup and one test item: **Datashard**
+- [ ] 2. Materials, ores, Tech Bench, Ripperdoc Chair
+- [ ] 3. Sandevistan, Humanity, medicine, first HUD
+- [ ] 4. Other cyberware
+- [ ] 5. Weapons
+- [ ] 6. Mobs, boss, fixer
+- [ ] 7. World generation, neon signs, city blocks
+- [ ] 8. Polish: settings, performance, balance
+
+Each stage is built, checked, saved here with its own tag, and tested in game before the next one starts.
+Numbers here are starting points and will change after play testing.

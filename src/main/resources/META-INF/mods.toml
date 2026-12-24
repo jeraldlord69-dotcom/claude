@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[68,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="chromeneon"
+logoFile="logo.png"
+version="0.1.0"
+displayName="Chrome & Neon"
+description='''Neon streets, cyberware and the price of too much chrome. An original survival mod in a gritty cyberpunk style.'''
+
+[[dependencies.chromeneon]]
+modId="forge"
+mandatory=true
+versionRange="[68,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.chromeneon]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.4.1,26.5)"
+ordering="NONE"
+side="BOTH"

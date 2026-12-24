@@ -1,0 +1,30 @@
+package com.chromeneon;
+
+import com.chromeneon.registry.ModItems;
+import com.chromeneon.registry.ModSounds;
+import com.chromeneon.registry.ModTabs;
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.Identifier;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+
+/** Starting point of the mod. Forge creates this class once when the game loads. */
+@Mod(ChromeNeon.MOD_ID)
+public final class ChromeNeon {
+    public static final String MOD_ID = "chromeneon";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public ChromeNeon(FMLJavaModLoadingContext context) {
+        var modBus = context.getModBusGroup();
+        ModSounds.SOUNDS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModTabs.TABS.register(modBus);
+        LOGGER.info("Chrome & Neon loaded");
+    }
+
+    /** Builds an id such as "chromeneon:datashard". */
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+}
