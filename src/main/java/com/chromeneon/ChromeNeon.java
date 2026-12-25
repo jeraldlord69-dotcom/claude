@@ -6,6 +6,7 @@ import com.chromeneon.cyberware.Combat;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModBlocks;
+import com.chromeneon.registry.ModData;
 import com.chromeneon.registry.ModEffects;
 import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModItems;
@@ -14,6 +15,7 @@ import com.chromeneon.registry.ModMenus;
 import com.chromeneon.registry.ModRecipes;
 import com.chromeneon.registry.ModSounds;
 import com.chromeneon.registry.ModTabs;
+import com.chromeneon.weapon.Gunner;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.fml.common.Mod;
@@ -30,6 +32,7 @@ public final class ChromeNeon {
     public ChromeNeon(FMLJavaModLoadingContext context) {
         var modBus = context.getModBusGroup();
         ModSounds.SOUNDS.register(modBus);
+        ModData.TYPES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -43,6 +46,7 @@ public final class ChromeNeon {
         Network.init();
         Cyberware.listen();
         Combat.listen();
+        Gunner.listen();
         CyberCommand.listen();
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");

@@ -7,6 +7,9 @@ import com.chromeneon.item.DatashardItem;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.item.MachineItem;
 import com.chromeneon.item.NeuroblockerItem;
+import com.chromeneon.weapon.Gun;
+import com.chromeneon.weapon.GunItem;
+import com.chromeneon.weapon.KatanaItem;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -14,6 +17,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -51,6 +55,12 @@ public final class ModItems {
     public static final RegistryObject<Item> NEUROBLOCKER = ITEMS.register("neuroblocker",
             () -> new NeuroblockerItem(properties("neuroblocker").stacksTo(16)));
 
+    public static final RegistryObject<Item> PISTOL = gun(Gun.PISTOL), SHOTGUN = gun(Gun.SHOTGUN), SMART_RIFLE = gun(Gun.SMART_RIFLE);
+    public static final RegistryObject<Item> KATANA = ITEMS.register("katana", () -> new KatanaItem(properties("katana").rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> PISTOL_ROUNDS = item("pistol_rounds", new Item.Properties());
+    public static final RegistryObject<Item> SHOTGUN_SHELLS = item("shotgun_shells", new Item.Properties());
+    public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());
+
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
 
@@ -71,6 +81,11 @@ public final class ModItems {
     /** The start of every item: its name, and the mod's own box behind its description. */
     private static Item.Properties properties(String name) {
         return new Item.Properties().setId(ITEMS.key(name)).component(DataComponents.TOOLTIP_STYLE, STYLE);
+    }
+
+    private static RegistryObject<Item> gun(Gun gun) {
+        return ITEMS.register(gun.id(), () -> new GunItem(gun, properties(gun.id()).rarity(gun == Gun.SMART_RIFLE ? Rarity.RARE : Rarity.UNCOMMON)
+                .durability(gun.durability).enchantable(10).repairable(ItemTags.IRON_TOOL_MATERIALS)));
     }
 
     private static RegistryObject<Item> item(String name, Item.Properties properties) {

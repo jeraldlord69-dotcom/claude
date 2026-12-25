@@ -1,0 +1,40 @@
+{
+  "type": "chromeneon:add_item",
+  "conditions": [
+    {
+      "type": "minecraft:any_of",
+      "terms": [
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/simple_dungeon"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/abandoned_mineshaft"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/pillager_outpost"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/stronghold_corridor"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/woodland_mansion"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_weaponsmith"
+        }
+      ]
+    }
+  ],
+  "item": {
+    "id": "chromeneon:pistol_rounds"
+  },
+  "min": 6,
+  "max": 16,
+  "chance": 0.25
+}

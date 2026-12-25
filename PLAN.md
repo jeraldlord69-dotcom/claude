@@ -113,19 +113,24 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, N is night vision, Z is the Sandevistan, B the Mantis Blades, K opens the effect settings. All can be changed under Controls.
+V scans, N is night vision, Z is the Sandevistan, B the Mantis Blades, R reloads a gun, K opens the effect settings. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
 
-| Weapon | Damage | Magazine | Notes |
-|---|---|---|---|
-| Pistol | 5 | 12 | Reliable, small recoil |
-| Shotgun | 7 pellets of 2.5 | 5 | Falls off quickly past 8 blocks |
-| Smart rifle | 4 per round | 24 | Rounds curve to a target within a 20 degree cone |
-| Katana | 8, fast | none | Blocks some projectiles; between diamond and netherite |
+Made on the Weapons page of the Tech Bench. For comparison, a full bow shot does 6 to 10 damage about once a second, and a diamond sword does 7 damage 1.6 times a second.
 
-Weapons and ammunition are made from vanilla materials (gunpowder, copper, iron). Reload with a key. For comparison, a full bow shot does 6 to 10.
+| Weapon | Price | Damage | Magazine | Notes |
+|---|---|---|---|---|
+| Pistol | 10 iron, 6 copper, 4 redstone, 2 flint | 5, headshots 7.5 | 12, reload 1.5 s | 3.3 shots a second. Rounds skip off walls once at flat angles |
+| Shotgun | 16 iron, 6 gold, 2 pistons, 8 redstone | 7 pellets of 2.5 | 5, one shell at a time | Falls off past 8 blocks, pushes back up close |
+| Smart rifle | 12 iron, 8 gold, 4 diamonds, 8 quartz, 2 eyes of ender, 1 spyglass | 3 per round | 24, reload 2.3 s | 5 shots a second. Rounds steer to the enemy in the brackets, up to 40 blocks away. Animals, villagers and players are only chosen when you point right at them, your own pets never |
+| Katana | 5 diamonds, 8 iron, 2 blaze rods, 4 leather, 1 netherite scrap | 7, 1.8 times a second | none | Takes sword enchantments. Guarding halves damage from the front and sends arrows and bullets back where you look |
+
+- **Rounds** can be crafted anywhere: 8 pistol rounds from gunpowder and copper, 4 shells from gunpowder, paper and an iron nugget, 12 smart rounds from gunpowder, copper, quartz and redstone. The Tech Bench makes them for a little less. Some turn up in dungeon, mine and outpost chests.
+- **Controls:** left click shoots (hold it for the rifle), right click aims or guards, R reloads. Doors, chests and villagers still work with a gun in your hand.
+- Bullets are real things in the world: a Sandevistan slows them, a katana can turn them, and endermen dodge them like arrows.
+- Numbers are in `weapon/Gun.java` and `weapon/KatanaItem.java`.
 
 ## Mobs
 
@@ -150,7 +155,7 @@ Still to come: HUD position and size.
 - [x] 3. Implant system with five tiers, Sandevistan, Kiroshi Optics (took over the scan), Humanity, medicine, HUD, settings screen (0.4.0; on/off Sandevistan, outlines through walls and new implant models in 0.4.1; plain cooldown and lasting afterimages in 0.4.2)
 - [x] 4. Reinforced Tendons, Gorilla Arms, Mantis Blades, implants visible on the body, and Sandevistans that slow other players (0.5.0)
 - [x] New look for every screen, the HUD and every model (0.6.0): one shared interface style with its own lettering, smooth metal with cut edges, and lights that stay bright in the dark. Mantis Blades rebuilt longer, slimmer and in dark steel, with their own unfolding, cuts, sprint and leap (0.6.1)
-- [ ] 5. Weapons
+- [x] 5. Pistol, shotgun, smart rifle and katana, with rounds, aiming, recoil, reloads, a target finder and deflected shots (0.7.0)
 - [ ] 6. Mobs, boss, fixer
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance

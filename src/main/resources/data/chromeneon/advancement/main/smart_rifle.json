@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:smart_rifle"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.smart_rifle.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.smart_rifle.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:smart_rifle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/pistol"
+}

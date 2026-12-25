@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/katana",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

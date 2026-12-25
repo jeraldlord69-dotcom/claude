@@ -1,5 +1,6 @@
 package com.chromeneon.client.body;
 
+import com.chromeneon.client.weapon.Carried;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
@@ -20,6 +21,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
+        Carried.lights(getParentModel(), state, pose, out);
         Looks.Shown shown = Looks.get(state.id);
         if (shown == null || state.isInvisible) return;
         PlayerModel model = getParentModel();

@@ -31,6 +31,10 @@ SCRAP, CIRCUIT, INGOT, ALLOY = CN + "scrap", CN + "circuit", CN + "chrome_ingot"
 # Everything you need is made from vanilla materials
 shaped("tech_bench", ["CRC", "IWI", "III"], {"C": "copper_ingot", "R": "redstone", "I": "iron_ingot", "W": "crafting_table"})
 shaped("neuroblocker", [" A ", "RCR", " B "], {"A": "amethyst_shard", "R": "redstone", "C": "golden_carrot", "B": "glass_bottle"}, unlock="amethyst_shard")
+# Rounds can be made anywhere, so you never have to run home for them. A Tech Bench makes more at once
+shaped("pistol_rounds", ["C", "G"], {"C": "copper_ingot", "G": "gunpowder"}, 8, "gunpowder", "equipment")
+shaped("shotgun_shells", ["N", "P", "G"], {"N": "iron_nugget", "P": "paper", "G": "gunpowder"}, 4, "gunpowder", "equipment")
+shaped("smart_rounds", ["QR", "CG"], {"Q": "quartz", "R": "redstone", "C": "copper_ingot", "G": "gunpowder"}, 12, "gunpowder", "equipment")
 smelt("chrome_ingot", "raw_chrome", "chrome_ingot", 1.2, 200)
 for o in ("chrome_ore", "deepslate_chrome_ore"): smelt(f"chrome_ingot_{o}", o, "chrome_ingot", 1.2, 200)
 
@@ -71,6 +75,14 @@ tiers("mantis_blades", [
     {"diamond": 12, "blaze_rod": 5, "ender_eye": 4, "ghast_tear": 1},
     {"netherite_ingot": 2, "diamond": 12, "ender_eye": 6, "echo_shard": 3}], [10, 12, 15, 20, 30])
 
+blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redstone": 4, "flint": 2}, CN + "pistol")
+blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
+blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
+blueprint("katana", "weapons", 20, {"diamond": 5, "iron_ingot": 8, "blaze_rod": 2, "leather": 4, "netherite_scrap": 1}, CN + "katana")
+blueprint("pistol_rounds", "weapons", 3, {"gunpowder": 2, "copper_ingot": 2}, CN + "pistol_rounds", 24)
+blueprint("shotgun_shells", "weapons", 3, {"gunpowder": 2, "paper": 2, "iron_nugget": 2}, CN + "shotgun_shells", 10)
+blueprint("smart_rounds", "weapons", 4, {"gunpowder": 2, "copper_ingot": 2, "quartz": 2, "redstone": 2}, CN + "smart_rounds", 32)
+
 # Scrap, circuits and chrome are bonus loot: they turn into vanilla materials
 blueprint("iron_ingot", "recycle", 2, {SCRAP: 5}, "iron_ingot")
 blueprint("copper_ingot", "recycle", 2, {SCRAP: 3}, "copper_ingot")
@@ -106,8 +118,13 @@ for kind in ("block", "item"):
 tag("c", "item", "ingots", ["#c:ingots/chrome"]); tag("c", "item", "ingots/chrome", [INGOT])
 tag("c", "item", "raw_materials", ["#c:raw_materials/chrome"]); tag("c", "item", "raw_materials/chrome", [CN + "raw_chrome"])
 
-tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")]); tag("minecraft", "damage_type", "no_knockback", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")])
+tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")])
 for kind in ("cyberpsychosis", "surgery", "bleeding"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
+cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
+for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
+GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
+tag("minecraft", "item", "swords", [CN + "katana"])
+for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
 tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")])
 
 # ---- Ore generation (only in newly explored land) -------------------------------------------------------------------
@@ -134,6 +151,8 @@ RICH = ["chests/" + c for c in ("ancient_city", "end_city_treasure", "bastion_tr
 loot("chest_scrap", SCRAP, 3, 8, .60, JUNK); loot("chest_circuit", CIRCUIT, 1, 3, .30, JUNK + RICH); loot("chest_chrome", CN + "raw_chrome", 1, 2, .20, RICH)
 loot("mob_scrap", SCRAP, 1, 2, .15, ["entities/" + m for m in ("zombie", "husk", "drowned", "zombie_villager", "skeleton", "stray", "bogged", "pillager", "vindicator")], True)
 loot("mob_circuit", CIRCUIT, 1, 1, .06, ["entities/" + m for m in ("pillager", "vindicator", "evoker", "witch")], True)
+ARMED = ["chests/" + c for c in ("simple_dungeon", "abandoned_mineshaft", "pillager_outpost", "stronghold_corridor", "woodland_mansion", "village/village_weaponsmith")]
+loot("chest_pistol_rounds", CN + "pistol_rounds", 6, 16, .25, ARMED); loot("chest_shotgun_shells", CN + "shotgun_shells", 3, 8, .15, ARMED)
 dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": LOOT})
 
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
@@ -156,6 +175,11 @@ goal("gorilla_arms", "gorilla_arms_1", "ripperdoc_chair", "Firm Handshake", "Get
 goal("mantis_blades", "mantis_blades_1", "ripperdoc_chair", "Something Up Your Sleeve", "Get Mantis Blades fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
 goal("neuroblocker", "neuroblocker", "ripperdoc_chair", "Stay Human", "Make a Neuroblocker before you need one")
 goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades")]))
+goal("pistol", "pistol", "tech_bench", "Say Hello", "Make a Pistol. Don't forget the rounds")
+goal("shotgun", "shotgun", "pistol", "Mind the Door", "Make a Shotgun")
+goal("smart_rifle", "smart_rifle", "pistol", "Point and Relax", "Make a Smart Rifle, and let the rounds do the aiming")
+goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
+goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
@@ -168,8 +192,18 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
     "gui.chromeneon.tech_bench.make": "Fabricate", "gui.chromeneon.tech_bench.working": "Working", "gui.chromeneon.tech_bench.full": "Output full", "gui.chromeneon.tech_bench.makes": "%s s, makes %s",
-    "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.gear": "Gear", "gui.chromeneon.tech_bench.tab.recycle": "Recycle scrap and chrome",
+    "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.weapons": "Weapons", "gui.chromeneon.tech_bench.tab.gear": "Gear", "gui.chromeneon.tech_bench.tab.recycle": "Recycle scrap and chrome",
     "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
+    "item.chromeneon.pistol": "Pistol", "item.chromeneon.shotgun": "Shotgun", "item.chromeneon.smart_rifle": "Smart Rifle", "item.chromeneon.katana": "Katana",
+    "item.chromeneon.pistol_rounds": "Pistol Rounds", "item.chromeneon.shotgun_shells": "Shotgun Shells", "item.chromeneon.smart_rounds": "Smart Rounds", "entity.chromeneon.bullet": "Bullet",
+    "weapon.chromeneon.about.pistol": "Steady and simple. Rounds skip off walls at flat angles", "weapon.chromeneon.about.shotgun": "Deadly up close, harmless far away. You can shoot before it is full", "weapon.chromeneon.about.smart_rifle": "Its rounds steer towards the enemy in the brackets",
+    "weapon.chromeneon.about.katana": "Hold %s to guard: arrows and bullets fly back where you look", "weapon.chromeneon.guard": "Guarding blocks %s%% of damage from the front",
+    "weapon.chromeneon.loaded": "%s of %s rounds loaded", "weapon.chromeneon.damage": "%s damage", "weapon.chromeneon.pellets": "%s pellets, %s damage each", "weapon.chromeneon.rate": "%s shots a second", "weapon.chromeneon.range": "Full damage within %s blocks",
+    "weapon.chromeneon.headshot": "Headshots do %s%% more", "weapon.chromeneon.uses": "Uses: %s", "weapon.chromeneon.keys": "%s: shoot, %s: aim, %s: reload",
+    "key.chromeneon.reload": "Reload a gun", "hud.chromeneon.no_ammo": "Out of %s", "hud.chromeneon.reloading": "Reloading", "hud.chromeneon.reload": "%s to reload",
+    "death.attack.chromeneon.bullet": "%1$s was shot by %2$s", "death.attack.chromeneon.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.chromeneon.bullet.player": "%1$s was shot by %2$s",
+    "subtitles.chromeneon.gunshot": "Gun fires", "subtitles.chromeneon.dry": "Gun clicks", "subtitles.chromeneon.reload": "Gun reloads", "subtitles.chromeneon.bullet": "Bullet hits", "subtitles.chromeneon.ricochet": "Bullet bounces off",
+    "subtitles.chromeneon.katana": "Katana swings", "subtitles.chromeneon.katana.hit": "Katana cuts", "subtitles.chromeneon.katana.block": "Katana blocks", "subtitles.chromeneon.katana.draw": "Katana comes out",
     "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
     **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan"), ("reinforced_tendons", "Reinforced Tendons"), ("gorilla_arms", "Gorilla Arms"), ("mantis_blades", "Mantis Blades")) for t in range(5)},
     **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
@@ -207,4 +241,8 @@ s.update({"block.tech_bench.work": one("block/bench_work", "bench.work"), "block
     "implant.tendons.jump": one("implant/tendon_jump", "tendons"), "implant.gorilla.punch": one("implant/gorilla_punch", "gorilla"), "implant.mantis.out": one("implant/mantis_out", "blades"), "implant.mantis.in": one("implant/mantis_in", "blades.in"), "implant.mantis.cut": one("implant/mantis_cut", "cut"), "implant.mantis.leap": one("implant/mantis_leap", "leap"),
     "implant.optics.on": one("implant/optics_on", "optics"), "implant.optics.off": one("implant/optics_off", "optics"), "implant.fit": one("implant/fit", "surgery"), "implant.remove": one("implant/remove", "surgery"),
     "item.neuroblocker.use": one("item/neuroblocker_use", "neuroblocker"), "humanity.psychosis": one("implant/psychosis", "psychosis"), "humanity.glitch": one("implant/glitch", "glitch")})
+s.update({"weapon.pistol.fire": one("weapon/pistol_fire", "gunshot"), "weapon.shotgun.fire": one("weapon/shotgun_fire", "gunshot"), "weapon.smart_rifle.fire": one("weapon/smart_fire", "gunshot"), "weapon.dry": one("weapon/dry", "dry"), "weapon.smart_rifle.lock": one("weapon/smart_lock"),
+    "weapon.magazine.out": one("weapon/mag_out", "reload"), "weapon.magazine.in": one("weapon/mag_in", "reload"), "weapon.rack": one("weapon/rack", "reload"), "weapon.shell": one("weapon/shell_in", "reload"), "weapon.pump": one("weapon/pump", "reload"),
+    "weapon.bullet.hit": one("weapon/bullet_hit", "bullet"), "weapon.bullet.ricochet": one("weapon/ricochet", "ricochet"), "weapon.hit": one("weapon/hit"), "weapon.headshot": one("weapon/headshot"),
+    "weapon.katana.swing": one("weapon/katana_swing", "katana"), "weapon.katana.cut": one("weapon/katana_cut", "katana.hit"), "weapon.katana.block": one("weapon/katana_block", "katana.block"), "weapon.katana.deflect": one("weapon/katana_deflect", "katana.block"), "weapon.katana.draw": one("weapon/katana_draw", "katana.draw")})
 json.dump(s, open(path, "w"), indent=2); print("data made")

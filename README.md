@@ -14,6 +14,12 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![Slowed by another player](docs/two-players.png) | ![A punch and its shockwave](docs/gorilla-arms.png) | ![A cut](docs/mantis-blades.png) |
 
+![Pistol, shotgun, smart rifle and katana](docs/weapons.png)
+
+| Pistol | Smart rifle | Katana |
+|---|---|---|
+| ![A shot](docs/pistol.png) | ![Rounds steering to a target](docs/smart-rifle.png) | ![A cut](docs/katana.png) |
+
 **Contains flashing effects.** Press K in the game to turn them down.
 
 The full design is in [PLAN.md](PLAN.md). Finished versions are in [releases](releases).
@@ -30,6 +36,7 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
 - `tools/make_arms.py` makes the arms and legs, as items and as parts of the body. How Mantis Blades move is in `client/body/BladeMoves.java`
+- `tools/make_weapons.py` makes the weapons, rounds and gun sounds. How strong they are is in `weapon/Gun.java`, and how they move in your hands is in `client/weapon/Moves.java`
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 
 ## Credits

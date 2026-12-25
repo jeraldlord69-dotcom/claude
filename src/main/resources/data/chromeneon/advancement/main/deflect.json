@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:katana"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.deflect.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.deflect.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "deflected": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "deflected"
+    ]
+  ],
+  "parent": "chromeneon:main/katana"
+}

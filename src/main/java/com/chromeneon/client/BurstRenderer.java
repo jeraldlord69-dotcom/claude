@@ -60,6 +60,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                     cut(s, pen, 0.18F, -0.75F, 0.6F);
                 }
                 case LEAP -> leap(s, pen);
+                case SLASH -> cut(s, pen, 0, s.seed % 2 == 0 ? 0.55F : -0.55F, 0.9F);
             }
         });
     }

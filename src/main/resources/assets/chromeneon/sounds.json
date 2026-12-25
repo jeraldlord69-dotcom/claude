@@ -135,5 +135,116 @@
     "sounds": [
       "chromeneon:implant/mantis_leap"
     ]
+  },
+  "weapon.pistol.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/pistol_fire"
+    ]
+  },
+  "weapon.shotgun.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/shotgun_fire"
+    ]
+  },
+  "weapon.smart_rifle.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/smart_fire"
+    ]
+  },
+  "weapon.dry": {
+    "subtitle": "subtitles.chromeneon.dry",
+    "sounds": [
+      "chromeneon:weapon/dry"
+    ]
+  },
+  "weapon.smart_rifle.lock": {
+    "sounds": [
+      "chromeneon:weapon/smart_lock"
+    ]
+  },
+  "weapon.magazine.out": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/mag_out"
+    ]
+  },
+  "weapon.magazine.in": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/mag_in"
+    ]
+  },
+  "weapon.rack": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/rack"
+    ]
+  },
+  "weapon.shell": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/shell_in"
+    ]
+  },
+  "weapon.pump": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/pump"
+    ]
+  },
+  "weapon.bullet.hit": {
+    "subtitle": "subtitles.chromeneon.bullet",
+    "sounds": [
+      "chromeneon:weapon/bullet_hit"
+    ]
+  },
+  "weapon.bullet.ricochet": {
+    "subtitle": "subtitles.chromeneon.ricochet",
+    "sounds": [
+      "chromeneon:weapon/ricochet"
+    ]
+  },
+  "weapon.hit": {
+    "sounds": [
+      "chromeneon:weapon/hit"
+    ]
+  },
+  "weapon.headshot": {
+    "sounds": [
+      "chromeneon:weapon/headshot"
+    ]
+  },
+  "weapon.katana.swing": {
+    "subtitle": "subtitles.chromeneon.katana",
+    "sounds": [
+      "chromeneon:weapon/katana_swing"
+    ]
+  },
+  "weapon.katana.cut": {
+    "subtitle": "subtitles.chromeneon.katana.hit",
+    "sounds": [
+      "chromeneon:weapon/katana_cut"
+    ]
+  },
+  "weapon.katana.block": {
+    "subtitle": "subtitles.chromeneon.katana.block",
+    "sounds": [
+      "chromeneon:weapon/katana_block"
+    ]
+  },
+  "weapon.katana.deflect": {
+    "subtitle": "subtitles.chromeneon.katana.block",
+    "sounds": [
+      "chromeneon:weapon/katana_deflect"
+    ]
+  },
+  "weapon.katana.draw": {
+    "subtitle": "subtitles.chromeneon.katana.draw",
+    "sounds": [
+      "chromeneon:weapon/katana_draw"
+    ]
   }
 }

@@ -1,0 +1,122 @@
+{
+ "gui_light": "front",
+ "textures": {
+  "particle": "chromeneon:item/chrome_ingot"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    -90.0,
+    66.0,
+    90.0
+   ],
+   "translation": [
+    -0.69,
+    -0.22,
+    0
+   ],
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    -90.0,
+    66.0,
+    90.0
+   ],
+   "translation": [
+    -0.69,
+    -0.22,
+    0
+   ],
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.7,
+    -1.4
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.7,
+    -1.4
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.7,
+    -1.4
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.7,
+    -1.4
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  }
+ }
+}

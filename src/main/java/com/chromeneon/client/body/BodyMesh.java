@@ -17,34 +17,36 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
  * A model that is part of someone's body. It reads the same files as the item models, but is drawn on a player's
- * arm, leg or back, and moves with it. Moving parts are turned in code, because they follow what the player does.
+ * arm, leg or back, or held in their hands. Moving parts are turned in code, because they follow what the player does.
  */
-final class BodyMesh {
+public final class BodyMesh {
     /** Moves one part. The drawing position is already at the part's hinge. */
-    interface Mover { void move(String part, PoseStack pose); }
+    public interface Mover { void move(String part, PoseStack pose); }
 
     private record Quad(float[] at, float[] uv, Vector3f normal) {}
 
     private static final class Part {
         final String name;
-        final Vector3f hinge;
+        final Vector3f hinge, turn;
         final List<Quad> quads = new ArrayList<>();
         final List<Part> children = new ArrayList<>();
 
-        Part(String name, Vector3f hinge) {
+        Part(String name, Vector3f hinge, Vector3f turn) {
             this.name = name;
             this.hinge = hinge;
+            this.turn = turn;
         }
     }
 
     private static final Map<String, BodyMesh> LOADED = new HashMap<>();
     private final List<Part> roots = new ArrayList<>();
 
-    static BodyMesh get(String file) { return LOADED.computeIfAbsent(file, BodyMesh::new); }
+    public static BodyMesh get(String file) { return LOADED.computeIfAbsent(file, BodyMesh::new); }
 
     private BodyMesh(String file) {
         JsonObject model;
@@ -59,7 +61,7 @@ final class BodyMesh {
         for (var element : model.getAsJsonArray("bones")) {
             JsonObject bone = element.getAsJsonObject();
             Vector3f pivot = vector(bone.getAsJsonArray("pivot"));
-            Part part = new Part(bone.get("name").getAsString(), new Vector3f(pivot.x, -pivot.y, pivot.z).div(16));
+            Part part = new Part(bone.get("name").getAsString(), new Vector3f(pivot.x, -pivot.y, pivot.z).div(16), bone.has("rotation") ? vector(bone.getAsJsonArray("rotation")).mul((float) Math.PI / 180) : null);
             for (var cube : bone.getAsJsonArray("cubes")) read(cube.getAsJsonObject(), size, part.quads);
             parts.put(part.name, part);
             if (bone.has("parent")) parts.get(bone.get("parent").getAsString()).children.add(part);
@@ -97,7 +99,7 @@ final class BodyMesh {
         }
     }
 
-    void draw(PoseStack pose, SubmitNodeCollector out, int light, int overlay, String texture, Mover mover) {
+    public void draw(PoseStack pose, SubmitNodeCollector out, int light, int overlay, String texture, Mover mover) {
         draw(pose, out, RenderTypes.entityCutout(ChromeNeon.id("textures/" + texture + ".png")), light, overlay, mover);
         draw(pose, out, RenderTypes.eyes(ChromeNeon.id("textures/" + texture + "_glowmask.png")), 0xF000F0, OverlayTexture.NO_OVERLAY, mover);
     }
@@ -109,6 +111,7 @@ final class BodyMesh {
     private static void draw(Part part, PoseStack pose, SubmitNodeCollector out, RenderType type, int light, int overlay, Mover mover) {
         pose.pushPose();
         pose.translate(part.hinge.x, part.hinge.y, part.hinge.z);
+        if (part.turn != null) pose.rotate(new Quaternionf().rotationZYX(part.turn.z, part.turn.y, part.turn.x));
         mover.move(part.name, pose);
         pose.translate(-part.hinge.x, -part.hinge.y, -part.hinge.z);
         if (!part.quads.isEmpty()) out.submitCustomGeometry(pose, type, (p, buffer) -> {

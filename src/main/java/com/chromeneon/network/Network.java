@@ -3,6 +3,7 @@ package com.chromeneon.network;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.cyberware.Look;
+import com.chromeneon.weapon.Gunner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
@@ -17,8 +18,15 @@ public final class Network {
     private record Leap(int target) {}
     private record Show(CompoundTag body) {}
     private record Seen(int player, Look look) {}
+    private record Fire(float yaw, float pitch) {}
+    private record Hands(int what) {}
+    private record Acted(int player, int act, int count) {}
+    private record Hit(int kind) {}
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(2).simpleChannel()
+    /** For the Hands message: things you do with a gun besides shooting. */
+    public static final int RELOAD = 0, AIM = 1, LOWER = 2;
+
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(3).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -42,6 +50,26 @@ public final class Network {
             .messageBuilder(Show.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Show message, FriendlyByteBuf out) -> out.writeNbt(message.body)).decoder(in -> new Show(in.readNbt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.CyberHud.receive(message.body)).add()
+            .messageBuilder(Fire.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Fire message, FriendlyByteBuf out) -> out.writeFloat(message.yaw).writeFloat(message.pitch)).decoder(in -> new Fire(in.readFloat(), in.readFloat()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                if (player != null) Gunner.of(player).fire(player, message.yaw, message.pitch);
+            }).add()
+            .messageBuilder(Hands.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Hands message, FriendlyByteBuf out) -> out.writeVarInt(message.what)).decoder(in -> new Hands(in.readVarInt()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                if (message.what == RELOAD) Gunner.of(player).reload(player);
+                else Gunner.of(player).aim(player, message.what == AIM);
+            }).add()
+            .messageBuilder(Acted.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Acted message, FriendlyByteBuf out) -> out.writeVarInt(message.player).writeVarInt(message.act).writeVarInt(message.count)).decoder(in -> new Acted(in.readVarInt(), in.readVarInt(), in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.weapon.Holding.receive(message.player, Gunner.Act.values()[message.act], message.count)).add()
+            .messageBuilder(Hit.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Hit message, FriendlyByteBuf out) -> out.writeVarInt(message.kind)).decoder(in -> new Hit(in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.weapon.GunHud.hit(message.kind)).add()
             .build();
 
     /** Called once at start, so the channel exists before anyone joins. */
@@ -50,6 +78,17 @@ public final class Network {
     public static void use(Cyberware.Action action) {
         CHANNEL.send(new Use(action.ordinal()), PacketDistributor.SERVER.noArg());
     }
+
+    public static void fire(float yaw, float pitch) { CHANNEL.send(new Fire(yaw, pitch), PacketDistributor.SERVER.noArg()); }
+    public static void hands(int what) { CHANNEL.send(new Hands(what), PacketDistributor.SERVER.noArg()); }
+
+    /** Shows everyone nearby what a player does with a weapon. Their own game already knows about most of it. */
+    public static void act(ServerPlayer player, Gunner.Act act, int count, boolean self) {
+        CHANNEL.send(new Acted(player.getId(), act.ordinal(), count), (self ? PacketDistributor.TRACKING_ENTITY_AND_SELF : PacketDistributor.TRACKING_ENTITY).with(player));
+    }
+
+    /** Tells a shooter that a round hit: 0 body, 1 head, 2 the last one it needed. */
+    public static void hit(ServerPlayer shooter, int kind) { CHANNEL.send(new Hit(kind), PacketDistributor.PLAYER.with(shooter)); }
 
     public static void leap(int target) { CHANNEL.send(new Leap(target), PacketDistributor.SERVER.noArg()); }
 

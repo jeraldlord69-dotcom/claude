@@ -36,6 +36,8 @@ public final class CyberHud {
     public static final KeyMapping BLADES = new KeyMapping("key.chromeneon.blades", InputConstants.KEY_B, KEYS);
     public static final KeyMapping SETTINGS = new KeyMapping("key.chromeneon.settings", InputConstants.KEY_K, KEYS);
 
+    public static final KeyMapping RELOAD = new KeyMapping("key.chromeneon.reload", InputConstants.KEY_R, KEYS);
+
     private static final int SLOT = 22;
     private static final Set<KeyMapping> HELD = new HashSet<>();
     private static float shownHumanity = Stats.FULL_HUMANITY;

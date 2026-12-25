@@ -7,6 +7,7 @@ import com.chromeneon.entity.TimeField;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
+import com.chromeneon.weapon.Gunner;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -429,7 +430,10 @@ public final class Cyberware {
         save(player);
     }
 
-    public static void tickPlayer(ServerPlayer player) { of(player).tick(player); }
+    public static void tickPlayer(ServerPlayer player) {
+        of(player).tick(player);
+        Gunner.of(player).tick(player);
+    }
 
     public void leap(ServerPlayer player, int target) {
         if (combat.leap(player, target)) save(player);

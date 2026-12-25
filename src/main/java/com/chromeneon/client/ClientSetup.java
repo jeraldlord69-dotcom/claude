@@ -9,6 +9,11 @@ import com.chromeneon.client.screen.ChairScreen;
 import com.chromeneon.client.screen.Neon;
 import com.chromeneon.client.screen.SettingsScreen;
 import com.chromeneon.client.screen.TechBenchScreen;
+import com.chromeneon.client.weapon.BulletRenderer;
+import com.chromeneon.client.weapon.FirstPersonWeapon;
+import com.chromeneon.client.weapon.GunHud;
+import com.chromeneon.client.weapon.Holding;
+import com.chromeneon.client.weapon.Trigger;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ChairSeat;
@@ -17,6 +22,7 @@ import com.chromeneon.entity.TimeField;
 import com.chromeneon.menu.ChairMenu;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.registry.ModBlocks;
+import com.chromeneon.weapon.Bullet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -29,6 +35,7 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fml.config.ModConfig;
@@ -51,6 +58,7 @@ public final class ClientSetup {
         RENDERERS.register("scan_pulse", () -> (EntityRendererProvider<ScanPulse>) ScanPulseRenderer::new);
         RENDERERS.register("time_field", () -> (EntityRendererProvider<TimeField>) TimeFieldRenderer::new);
         RENDERERS.register("burst", () -> (EntityRendererProvider<Burst>) BurstRenderer::new);
+        RENDERERS.register("bullet", () -> (EntityRendererProvider<Bullet>) BulletRenderer::new);
         RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
         RENDERERS.register(context.getModBusGroup());
         BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)
@@ -71,14 +79,19 @@ public final class ClientSetup {
             event.register(CyberHud.SANDEVISTAN);
             event.register(CyberHud.BLADES);
             event.register(CyberHud.SETTINGS);
+            event.register(CyberHud.RELOAD);
         });
         ImplantMoves.listen();
         FirstPersonArms.listen();
+        FirstPersonWeapon.listen();
+        Trigger.listen(CyberHud.RELOAD);
         ItemTooltipEvent.BUS.addListener((ItemTooltipEvent event) -> {
             if (BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace().equals(ChromeNeon.MOD_ID)) Neon.restyle(event.getToolTip());
         });
         TickEvent.ClientTickEvent.Pre.BUS.addListener((TickEvent.ClientTickEvent.Pre event) -> {
-            if (!Minecraft.getInstance().isPaused()) ImplantMoves.before();
+            if (Minecraft.getInstance().isPaused()) return;
+            ImplantMoves.before();
+            Trigger.before();
         });
         TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
             if (Minecraft.getInstance().isPaused()) return;
@@ -87,9 +100,13 @@ public final class ClientSetup {
             ScreenEffects.tick();
             ImplantMoves.after();
             Looks.tick();
+            Holding.tickAll();
+            Trigger.after();
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
+            event.getLayeredDraw().add(ChromeNeon.id("gun_hud"), GunHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);
+            event.getLayeredDraw().addConditionTo(ForgeLayeredDraw.PRE_SLEEP_STACK, ForgeLayeredDraw.CROSSHAIR, () -> !GunHud.hasCrosshair());
             event.getLayeredDraw().add(ChromeNeon.id("scan_hud"), ScanHud::draw);
         });
         ViewportEvent.ComputeFov.BUS.addListener((ViewportEvent.ComputeFov event) ->

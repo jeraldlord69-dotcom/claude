@@ -5,6 +5,7 @@ import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
+import com.chromeneon.weapon.Bullet;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -39,6 +40,13 @@ public final class ModEntities {
                     .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(6).updateInterval(20)
                     .build(ENTITIES.key("burst")));
+
+    /** Everyone's own game works out the flight, so the server only has to say when something changes. */
+    public static final RegistryObject<EntityType<Bullet>> BULLET = ENTITIES.register("bullet",
+            () -> EntityType.Builder.<Bullet>of(Bullet::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(20)
+                    .build(ENTITIES.key("bullet")));
 
     private ModEntities() {}
 }

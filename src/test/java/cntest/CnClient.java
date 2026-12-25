@@ -73,6 +73,11 @@ public class CnClient {
             case "moves" -> { try { for (var e : ((Map<?, ?>) field(null, Class.forName("com.chromeneon.client.body.Looks"), "PLAYERS")).entrySet()) { var o = e.getValue(); System.out.println("[CNCLIENT] moves " + (w.length > 1 ? w[1] : "") + " player " + e.getKey() + (((Integer) e.getKey()) == mc.player.getId() ? " me" : "") + " " + Arrays.toString((float[]) field(o, o.getClass(), "now")) + " kind " + field(o, o.getClass(), "kind") + " right " + field(o, o.getClass(), "rightCuts")); } } catch (Exception x) { System.out.println("[CNCLIENT] " + x); } }
             case "tune" -> tune(w); // tune OWN_HOLD 0 10 -5 ...  or  tune OWN 2 through 30 ...
             case "freeze" -> frozen = w.length < 2 ? null : new float[] {Float.parseFloat(w[1]), Float.parseFloat(w[2]), w[3].equals("right") ? 1 : 0, w.length > 4 ? Float.parseFloat(w[4]) : 1, w.length > 5 ? Float.parseFloat(w[5]) : 0, w.length > 6 ? Float.parseFloat(w[6]) : 0}; // cut clock, kind, side, folded out, running, leaping
+            case "pose" -> { if (w.length < 2) posed = null; else { posed = new HashMap<>(); for (int i = 1; i < w.length; i++) { var kv = w[i].split("="); posed.put(kv[0], Float.parseFloat(kv[1])); } } }
+            case "lefty" -> { mc.options.mainHand().set(w[1].equals("on") ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT); mc.options.broadcastOptions(); }
+            case "trigger" -> mc.options.keyAttack.setDown(w[1].equals("on"));
+            case "reload" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.RELOAD.getKey());
+            case "gun" -> { try { for (var p : mc.level.players()) { var h = weapon(p.getId()); if (h == null) continue; var now = (float[]) field(h, h.getClass(), "now"); System.out.println("[CNCLIENT] gun " + (w.length > 1 ? w[1] : "") + " " + p.getPlainTextName() + " " + p.getMainHandItem().getItem() + " loaded " + com.chromeneon.weapon.GunItem.loaded(p.getMainHandItem()) + " health " + p.getHealth() + " " + Arrays.toString(now) + " shots " + field(h, h.getClass(), "shots") + " kind " + field(h, h.getClass(), "kind") + " bullets " + mc.level.getEntitiesOfClass(com.chromeneon.weapon.Bullet.class, p.getBoundingBox().inflate(30)).size()); } } catch (Exception e) { e.printStackTrace(); } }
             case "stop" -> { System.out.println("[CNCLIENT] done"); mc.stop(); }
             default -> run(a);
         }
@@ -89,6 +94,16 @@ public class CnClient {
         } catch (Exception e) { System.out.println("[CNCLIENT] " + e); }
     }
     /** Holds every blade still at one moment of a movement, to look at it. */
+    static Map<String, Float> posed;
+    static Object weapon(int id) throws Exception { return ((Map<?, ?>) field(null, Class.forName("com.chromeneon.client.weapon.Holding"), "PLAYERS")).get(id); }
+    /** Holds a weapon still at one moment: fired, reload, cut, struck, out, aim, run and guard are its clocks. */
+    static void holdWeapon() {
+        var mc = net.minecraft.client.Minecraft.getInstance(); if (posed == null || mc.player == null) return;
+        try { var h = weapon(mc.player.getId()); if (h == null) return; var names = List.of("fired", "reload", "cut", "struck", "out", "aim", "run", "guard");
+            for (var arr : List.of("now", "before")) { var a = (float[]) field(h, h.getClass(), arr); for (int i = 0; i < 8; i++) a[i] = posed.getOrDefault(names.get(i), i == 1 ? -1F : i < 5 ? 500F : 0F); }
+            for (var n : List.of("kind", "missing", "shots")) { var f = h.getClass().getDeclaredField(n); f.setAccessible(true); f.setInt(h, posed.getOrDefault(n, n.equals("missing") ? 5F : 0F).intValue()); } var l = h.getClass().getDeclaredField("empty"); l.setAccessible(true); l.setBoolean(h, posed.getOrDefault("empty", 0F) > 0);
+        } catch (Exception e) { e.printStackTrace(); }
+    }
     static void freeze() {
         if (frozen == null) return;
         try {
@@ -101,7 +116,7 @@ public class CnClient {
     }
 
     static void init() {
-        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> freeze());
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { freeze(); holdWeapon(); });
         try { var f = java.nio.file.Path.of("script.txt"); if (java.nio.file.Files.exists(f)) { script(f); return; } } catch (java.io.IOException e) { throw new RuntimeException(e); }
         try { SETUP = java.nio.file.Files.readString(java.nio.file.Path.of("setup.txt")).split("\n"); } catch (java.io.IOException e) {}
         for (String s : System.getProperty("cn.shots", "2,6,10,16,26,48").split(",")) SHOTS.add(Integer.parseInt(s.trim()));

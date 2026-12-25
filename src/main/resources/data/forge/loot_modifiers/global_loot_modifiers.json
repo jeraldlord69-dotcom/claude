@@ -5,6 +5,8 @@
     "chromeneon:chest_circuit",
     "chromeneon:chest_chrome",
     "chromeneon:mob_scrap",
-    "chromeneon:mob_circuit"
+    "chromeneon:mob_circuit",
+    "chromeneon:chest_pistol_rounds",
+    "chromeneon:chest_shotgun_shells"
   ]
 }

@@ -76,6 +76,12 @@ public final class Looks {
 
     static Shown get(int player) { return PLAYERS.get(player); }
 
+    /** Whether this player wears Gorilla Arms, which are much thicker than an arm. */
+    public static boolean heavyArms(int player) {
+        Shown shown = get(player);
+        return shown != null && shown.look.gorilla() > 0;
+    }
+
     public static void tick() {
         var level = Minecraft.getInstance().level;
         if (level == null) {
