@@ -20,7 +20,7 @@ public final class Neon {
     /** Text cut short with dots if it doesn't fit. */
     static void label(GuiGraphicsExtractor g, String text, int x, int y, int width, int colour) {
         var font = Minecraft.getInstance().font;
-        float squeeze = Math.max(0.75F, Math.min(1, width / (float) Math.max(1, font.width(text)))); // long names are drawn a little smaller first
+        float squeeze = squeeze(text, width);
         int room = (int) (width / squeeze);
         if (font.width(text) > room) text = font.plainSubstrByWidth(text, room - font.width("..")) + "..";
         g.pose().pushMatrix();
@@ -28,6 +28,16 @@ public final class Neon {
         g.pose().scale(squeeze);
         g.text(font, text, 0, 0, colour, false);
         g.pose().popMatrix();
+    }
+
+    /** Long names are drawn a little smaller before they are cut. */
+    private static float squeeze(String text, int width) {
+        return Math.max(0.75F, Math.min(1, width / (float) Math.max(1, Minecraft.getInstance().font.width(text))));
+    }
+
+    /** How wide a label turns out, for lining it up on the right. */
+    static int labelWidth(String text, int width) {
+        return Math.min(width, Math.round(Minecraft.getInstance().font.width(text) * squeeze(text, width)));
     }
 
     abstract static class Button extends AbstractButton {

@@ -122,9 +122,11 @@ class Stage2 {
         player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit); check("chair won't fit in a one-block gap", level.getBlockState(chair).isAir() && stack.getCount() == 1);
         level.setBlockAndUpdate(chair.north(), Blocks.AIR.defaultBlockState()); player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit); check("chair places both halves from your hand", chairWhole() && stack.isEmpty());
     }
+    boolean chromed() { return player.getAdvancements().getOrStartProgress(level.getServer().getAdvancements().get(Identifier.parse("chromeneon:main/ripperdoc_chair"))).isDone(); }
     void chairSit() {
+        player.getInventory().add(new ItemStack(ModItems.RIPPERDOC_CHAIR.get())); player.containerMenu.broadcastChanges(); check("owning a chair is not enough for the goal", !chromed());
         var hit = new BlockHitResult(Vec3.atCenterOf(chair), Direction.UP, chair, false); player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
-        check("right click sits you down", player.getVehicle() instanceof ChairSeat); check("both halves show occupied", level.getBlockState(chair).getValue(RipperdocChairBlock.OCCUPIED) && level.getBlockState(chair.north()).getValue(RipperdocChairBlock.OCCUPIED));
+        check("right click sits you down", player.getVehicle() instanceof ChairSeat); check("sitting down earns the goal", chromed()); check("both halves show occupied", level.getBlockState(chair).getValue(RipperdocChairBlock.OCCUPIED) && level.getBlockState(chair.north()).getValue(RipperdocChairBlock.OCCUPIED));
         check("seat counts as taken", ChairSeat.isTaken(level, chair));
     }
     void chairScreen() { check("body screen opens by itself", player.containerMenu instanceof ChairMenu && player.containerMenu.stillValid(player)); player.closeContainer(); player.stopRiding(); }

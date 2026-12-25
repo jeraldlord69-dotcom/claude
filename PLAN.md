@@ -35,7 +35,15 @@ Later stages add gangs, drones and structures as sources.
 | Ripperdoc Chair | 12 scrap, 4 circuits, 6 iron, 4 leather, 2 diamonds | 12 s |
 | Chrome alloy | 2 chrome ingots, 1 netherite scrap, 1 circuit | 10 s |
 
-**Ripperdoc Chair:** two blocks long. Sit down and a body scan opens with four implant places: eyes, nervous system, arms and legs. Implants can be fitted from stage 3.
+**Ripperdoc Chair:** two blocks long. Sit down and the cyberware screen opens: an x-ray of your own character, wired to 20 implant slots in 11 body systems. Implants can be fitted from stage 3.
+
+| Slots | Systems |
+|---|---|
+| 3 | Cortex, Heart, Skin |
+| 2 | Immune System, Nervous System, Skeleton |
+| 1 | Eyes, Operating System, Hands, Arms, Legs |
+
+The five planned implants use Eyes (Kiroshi), Operating System (Sandevistan), Arms (Mantis Blades or Gorilla Arms) and Legs (Tendons). The other systems have room for more implants later.
 
 ## Cyberware
 
@@ -90,7 +98,7 @@ Still to come: afterimages, HUD position and size, and a settings screen in the 
 ## Stages
 
 - [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, radar, reticles, settings)
-- [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0)
+- [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0; new cyberware screen in 0.3.1)
 - [ ] 3. Implant system, Sandevistan, Kiroshi Optics (takes over the scan), Humanity, medicine, first HUD
 - [ ] 4. Other cyberware
 - [ ] 5. Weapons

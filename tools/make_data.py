@@ -93,9 +93,9 @@ dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, 
 
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
 LANG = {}
-def goal(name, icon, parent, title, text, item=None, frame="task"):
+def goal(name, icon, parent, title, text, item=None, frame="task", when=None):
     data = {"display": {"icon": {"id": CN + icon}, "title": {"translate": f"advancements.chromeneon.{name}.title"}, "description": {"translate": f"advancements.chromeneon.{name}.text"}, "frame": frame},
-            "criteria": {"got": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": CN + (item or icon)}]}}}, "requirements": [["got"]]}
+            "criteria": {"got": when or {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": CN + (item or icon)}]}}}, "requirements": [["got"]]}
     if parent: data["parent"] = f"chromeneon:main/{parent}"
     else: data["display"].update(background="minecraft:gui/advancements/backgrounds/stone", announce_to_chat=False)
     cn(f"advancement/main/{name}", data); LANG[f"advancements.chromeneon.{name}.title"] = title; LANG[f"advancements.chromeneon.{name}.text"] = text
@@ -103,17 +103,22 @@ goal("root", "scrap", None, "Chrome & Neon", "Find scrap: mine it, loot it, or t
 goal("circuit", "circuit", "root", "Wired", "Turn scrap, copper, redstone and gold into a circuit")
 goal("tech_bench", "tech_bench", "circuit", "Open for Business", "Build a Tech Bench")
 goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world with a diamond pickaxe")
-goal("ripperdoc_chair", "ripperdoc_chair", "tech_bench", "Take a Seat", "Make a Ripperdoc Chair at the Tech Bench")
+goal("ripperdoc_chair", "ripperdoc_chair", "tech_bench", "bout time i chromed the f*** up", "Sit in a Ripperdoc Chair",
+     when={"trigger": "minecraft:started_riding", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:vehicle": {"minecraft:entity_type": CN + "chair_seat"}}}}})
 goal("chrome_alloy", "chrome_alloy", "raw_chrome", "More Metal Than Most", "Forge chrome alloy from chrome, netherite scrap and a circuit", frame="goal")
 
+SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
+           "nerves": ("Nervous System", "Reflexes"), "skin": ("Skin", "Armour under the armour"), "operating_system": ("Operating System", "One big power, like a Sandevistan"), "skeleton": ("Skeleton", "Tougher bones"),
+           "hands": ("Hands", "Grip and aim"), "arms": ("Arms", "Built-in weapons"), "legs": ("Legs", "Jumping and running")}
+
 # ---- Text -----------------------------------------------------------------------------------------------------------
-path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text.update(LANG); text.update({
+path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith("gui.chromeneon.chair")}; text.update(LANG); text.update({
     "item.chromeneon.scrap": "Scrap", "item.chromeneon.circuit": "Circuit Board", "item.chromeneon.raw_chrome": "Raw Chrome", "item.chromeneon.chrome_ingot": "Chrome Ingot", "item.chromeneon.chrome_alloy": "Chrome Alloy",
     "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
     "gui.chromeneon.tech_bench.make": "FABRICATE", "gui.chromeneon.tech_bench.working": "WORKING", "gui.chromeneon.tech_bench.full": "OUTPUT FULL", "gui.chromeneon.tech_bench.makes": "x%s  %ss",
-    "gui.chromeneon.chair.slot.eyes": "Eyes", "gui.chromeneon.chair.slot.nerves": "Nervous System", "gui.chromeneon.chair.slot.arms": "Arms", "gui.chromeneon.chair.slot.legs": "Legs", "gui.chromeneon.chair.empty": "No implant",
-    "gui.chromeneon.chair.health": "Health", "gui.chromeneon.chair.food": "Food", "gui.chromeneon.chair.armour": "Armour", "entity.chromeneon.chair_seat": "Ripperdoc Chair",
+    "gui.chromeneon.chair.title": "CYBERWARE", "gui.chromeneon.chair.empty": "Empty", "gui.chromeneon.chair.hint": "Drag to turn", **{k: v for name, (title, about) in SYSTEMS.items() for k, v in ((f"cyberware.chromeneon.{name}", title), (f"cyberware.chromeneon.{name}.about", about))},
+    "entity.chromeneon.chair_seat": "Ripperdoc Chair",
     "subtitles.chromeneon.bench.work": "Tech Bench welds", "subtitles.chromeneon.bench.done": "Tech Bench finishes", "subtitles.chromeneon.chair.sit": "Ripperdoc Chair lowers"})
 json.dump(text, open(path, "w"), indent=2)
 path = f"{ROOT}/assets/chromeneon/sounds.json"; s = json.load(open(path)); one = lambda f, sub=None: {**({"subtitle": f"subtitles.chromeneon.{sub}"} if sub else {}), "sounds": [CN + f]}

@@ -13,13 +13,17 @@
   },
   "criteria": {
     "got": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:started_riding",
       "conditions": {
-        "items": [
-          {
-            "items": "chromeneon:ripperdoc_chair"
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "chromeneon:chair_seat"
+            }
           }
-        ]
+        }
       }
     }
   },
