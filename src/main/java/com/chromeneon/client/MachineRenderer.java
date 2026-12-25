@@ -1,10 +1,14 @@
 package com.chromeneon.client;
 
 import com.chromeneon.block.TechBenchEntity;
+import com.chromeneon.client.mesh.GlowLayer;
+import com.chromeneon.client.mesh.MeshModels;
 import com.chromeneon.config.ClientConfig;
 import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.DefaultedBlockGeoModel;
 import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -12,7 +16,6 @@ import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.PerBoneRender;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.google.common.reflect.TypeToken;
 import com.mojang.math.Axis;
 import java.util.function.BiConsumer;
@@ -21,9 +24,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,13 +34,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 /** Draws the Tech Bench and Ripperdoc Chair: the moving model, a glow pass, and the item being made. */
 public class MachineRenderer<T extends BlockEntity & GeoAnimatable, R extends BlockEntityRenderState & GeoRenderState> extends GeoBlockRenderer<T, R> {
     public MachineRenderer(BlockEntityRendererProvider.Context context, BlockEntityType<T> type) {
-        super(context, type);
-        withRenderLayer(new AutoGlowingGeoLayer<>(this) {
-            @Override
-            protected RenderType getRenderType(R state) {
-                return RenderTypes.eyes(getTextureResource(state)) /* never shaded, so it stays bright from every side */;
-            }
+        super(context, new DefaultedBlockGeoModel<T>(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)) {
+            @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });
+        withRenderLayer(new GlowLayer<>(this));
         withRenderLayer(new Hologram<>(this, context.itemModelResolver()));
     }
 

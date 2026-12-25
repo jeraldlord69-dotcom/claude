@@ -36,6 +36,14 @@ Install [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) (Forge
 Because the mod adds ores, Minecraft asks once per world whether to make a backup first. Ores only appear in land nobody has explored yet.
 
 ## For developers
+**Models come from Blender** since 0.9.0. In `tools/blender`:
+- `design_*.py` holds the shapes, built with the tools in `kit.py`. `bones.json` says which parts move
+- `bake.py OUT 192 2 gpu` works out the light, shadow and glow for each one (needs Blender or its `bpy` package)
+- Then, in this order: `paint.py OUT` colours all tiers and writes the shapes, `far.py` makes the light versions, `pack.py` makes the textures small
+- The game reads them with `client/mesh/Mesh.java`. GeckoLib still moves the parts
+
+The older `make_*.py` tools below still make sounds, icons, animations and data, but they also write their old box models. After running `make_implants.py`, `make_arms.py`, `make_cyber.py`, `make_weapons.py`, `make_machines.py` or `make_assets.py`, bring back the Blender textures and the files in `geckolib/models` with git. `checks/preview.py` only shows those old box models; use `look` in `paint.py` for the new ones.
+
 - `tools/make_assets.py` makes the models, textures, screens and sounds
 - `tools/make_ui.py` draws the shapes, icons and letters all screens share, and writes `Shape.java`. The style itself (colours, frames, text) is in `client/screen/Neon.java`
 - `tools/checks/preview.py` draws an item model to a picture without starting the game

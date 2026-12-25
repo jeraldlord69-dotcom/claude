@@ -1,25 +1,23 @@
 package com.chromeneon.client;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.client.mesh.GlowLayer;
+import com.chromeneon.client.mesh.MeshModels;
 import com.chromeneon.item.MachineItem;
 import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.model.DefaultedBlockGeoModel;
 import com.geckolib.renderer.GeoItemRenderer;
+import net.minecraft.resources.Identifier;
 import com.geckolib.renderer.base.GeoRenderState;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** Draws a machine in your hand and inventory, using the block's own model. */
 public class MachineItemRenderer extends GeoItemRenderer<MachineItem> {
     public MachineItemRenderer(String name) {
-        super(new DefaultedBlockGeoModel<>(ChromeNeon.id(name)));
-        withRenderLayer(new AutoGlowingGeoLayer<>(this) {
-            @Override
-            protected RenderType getRenderType(GeoRenderState state) {
-                return RenderTypes.eyes(getTextureResource(state)) /* never shaded, so it stays bright from every side */;
-            }
+        super(new DefaultedBlockGeoModel<MachineItem>(ChromeNeon.id(name)) {
+            @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });
+        withRenderLayer(new GlowLayer<>(this));
     }
 
     public static class Provider implements GeoRenderProvider {

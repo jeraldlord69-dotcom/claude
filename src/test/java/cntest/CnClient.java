@@ -70,6 +70,15 @@ public class CnClient {
             case "goaltab" -> { var a2 = mc.player.connection.getAdvancements(); var h = a2.get(net.minecraft.resources.Identifier.parse(w[1])); if (h == null) System.out.println("[CNCLIENT] no goal " + w[1]); else a2.setSelectedTab(h, true); }
             case "calm" -> com.chromeneon.config.ClientConfig.REDUCE_FLASHING.set(true);
             case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(w[1]));
+            case "cost" -> { // how long each model takes to hand to the graphics card, in thousandths of a second
+                for (String name : java.util.List.of("block/ripperdoc_chair", "block/tech_bench", "item/smart_rifle", "item/shotgun", "item/pistol", "item/sandevistan", "item/second_heart")) try {
+                    var mesh = com.chromeneon.client.mesh.Mesh.get(name); var parts = ((Map<?, ?>) field(mesh, mesh.getClass(), "parts")).values(); var pose = new com.mojang.blaze3d.vertex.PoseStack();
+                    try (var bytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 24)) { double best = 1e9; for (int n = 0; n < 300; n++) { long t = System.nanoTime();
+                        var out = new com.mojang.blaze3d.vertex.BufferBuilder(bytes, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.ENTITY);
+                        for (var p : parts) for (boolean glow : new boolean[] {false, true}) ((com.chromeneon.client.mesh.Mesh.Part) p).draw(pose.last(), out, glow, 1, 1, false, 0xF000F0, 0, -1);
+                        out.buildOrThrow().close(); best = Math.min(best, (System.nanoTime() - t) / 1e6); }
+                    System.out.printf("[CNCLIENT] cost %s %.3f ms%n", name, best); }
+                } catch (Exception e) { e.printStackTrace(); } }
             case "stand" -> mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().stopRiding());
             case "screen" -> System.out.println("[CNCLIENT] screen " + mc.gui.screen() + " size " + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
             case "moves" -> { try { for (var e : ((Map<?, ?>) field(null, Class.forName("com.chromeneon.client.body.Looks"), "PLAYERS")).entrySet()) { var o = e.getValue(); System.out.println("[CNCLIENT] moves " + (w.length > 1 ? w[1] : "") + " player " + e.getKey() + (((Integer) e.getKey()) == mc.player.getId() ? " me" : "") + " " + Arrays.toString((float[]) field(o, o.getClass(), "now")) + " kind " + field(o, o.getClass(), "kind") + " right " + field(o, o.getClass(), "rightCuts")); } } catch (Exception x) { System.out.println("[CNCLIENT] " + x); } }

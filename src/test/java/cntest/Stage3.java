@@ -75,7 +75,7 @@ class Stage3 {
     void night() { body().use(player, Cyberware.Action.NIGHT_VISION); check("night vision turns on", body().nightVision); }
     void nightOff() { check("night vision effect is there", player.hasEffect(MobEffects.NIGHT_VISION)); body().use(player, Cyberware.Action.NIGHT_VISION); check("and goes away", !player.hasEffect(MobEffects.NIGHT_VISION));
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 3600)); body().use(player, Cyberware.Action.NIGHT_VISION); body().use(player, Cyberware.Action.NIGHT_VISION); check("a potion of night vision is left alone", player.hasEffect(MobEffects.NIGHT_VISION)); player.removeEffect(MobEffects.NIGHT_VISION); }
-    Entity spawn(String id, double x) { var e = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(id)).create(level, EntitySpawnReason.COMMAND); e.setPos(player.getX() + x, 220, player.getZ() + 3); if (e instanceof Mob m) m.setNoAi(true); level.addFreshEntity(e); return e; }
+    Entity spawn(String id, double x) { var e = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(id)).create(level, EntitySpawnReason.COMMAND); e.setPos(player.getX() + x, 220, player.getZ() + 3); if (e instanceof Mob m) { m.setNoAi(true); m.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 9999)); } level.addFreshEntity(e); return e; }
     Entity arrow(Entity owner) { var a = new Arrow(level, player.getX(), 225, player.getZ() - 3, new ItemStack(Items.ARROW), null); a.setOwner(owner); a.setNoGravity(true); a.setDeltaMovement(0.02, 0, 0); level.addFreshEntity(a); return a; }
     int[] ticks() { return new int[] {zombie.tickCount, far.tickCount, boss.tickCount, own.tickCount, other.tickCount}; }
     void slowStart() {
