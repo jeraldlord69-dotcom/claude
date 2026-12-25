@@ -142,7 +142,7 @@ SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and
            "hands": ("Hands", "Grip and aim"), "arms": ("Arms", "Built-in weapons"), "legs": ("Legs", "Jumping and running")}
 
 # ---- Text -----------------------------------------------------------------------------------------------------------
-path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing"))}; text.update(LANG); text.update({
+path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing", "hud.chromeneon.scan"))}; text.update(LANG); text.update({
     "item.chromeneon.scrap": "Scrap", "item.chromeneon.circuit": "Circuit Board", "item.chromeneon.raw_chrome": "Raw Chrome", "item.chromeneon.chrome_ingot": "Chrome Ingot", "item.chromeneon.chrome_alloy": "Chrome Alloy",
     "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
@@ -152,16 +152,17 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
     **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan")) for t in range(5)},
     **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
-    "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "Each use costs %s Humanity",
-    "implant.chromeneon.scan_range": "Finds mobs within %s blocks", "implant.chromeneon.scan_time": "Marks them for %s s", "implant.chromeneon.recharge": "Ready again after %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
-    "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Shows their health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
-    "implant.chromeneon.lasts": "Lasts %s s", "implant.chromeneon.reach": "Reaches %s blocks",
+    "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "A full charge costs %s Humanity",
+    "implant.chromeneon.scan_range": "Outlines enemies within %s blocks, even through walls", "implant.chromeneon.scan_time": "%s: scan to see names for %s s", "implant.chromeneon.scan_wait": "Scan again after %s s",
+    "implant.chromeneon.toggle": "%s: switches it on and off", "implant.chromeneon.recharge": "Recharges in %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
+    "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Scans also show health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
+    "implant.chromeneon.lasts": "Runs for %s s on a full charge", "implant.chromeneon.reach": "Reaches %s blocks",
     "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
     "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many afterimages, sparks and lights to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
-    "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the scanner readout",
+    "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the frame around a scan",
     "hud.chromeneon.missing.kiroshi": "You need Kiroshi Optics for that", "hud.chromeneon.missing.sandevistan": "You need a Sandevistan for that",
-    "hud.chromeneon.psychosis": "CYBERPSYCHOSIS", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
+    "hud.chromeneon.scan.found": "Enemies found: %s", "hud.chromeneon.scan.clear": "No enemies in range", "hud.chromeneon.psychosis": "CYBERPSYCHOSIS", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
     "death.attack.chromeneon.cyberpsychosis": "%1$s lost their mind to the chrome", "death.attack.chromeneon.cyberpsychosis.player": "%1$s lost their mind to the chrome while fighting %2$s",
     "death.attack.chromeneon.surgery": "%1$s didn't survive the ripperdoc", "death.attack.chromeneon.surgery.player": "%1$s didn't survive the ripperdoc while fighting %2$s",
     "commands.chromeneon.humanity": "Humanity is now %s (your limit is %s)", "commands.chromeneon.refresh": "All implants are ready and your Humanity is full", "entity.chromeneon.time_field": "Slowed Time",

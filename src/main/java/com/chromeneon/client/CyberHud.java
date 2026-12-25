@@ -11,6 +11,8 @@ import com.chromeneon.cyberware.Tier;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -35,6 +37,7 @@ public final class CyberHud {
 
     private static final Identifier SHEET = ChromeNeon.id("textures/gui/cyberware.png");
     private static final int DARK = 0xC00A0E18, TEXT = 0xFFE4F2FF, DIM = 0xFF7C8AA8, RED = 0xFFFF4058, SLOT = 20;
+    private static final Set<KeyMapping> HELD = new HashSet<>();
     private static float shownHumanity = Stats.FULL_HUMANITY;
     private static long drawnAt, lostAt = -10000, deniedAt = -10000;
     private static BodySystem denied;
@@ -59,13 +62,27 @@ public final class CyberHud {
             return;
         }
         Cyberware body = Cyberware.shown;
-        boolean waiting = body.slowWait > 0;
+        Tier nerves = body.tier(ImplantType.SANDEVISTAN);
+        boolean charging = nerves != null && body.slowCharge < Stats.slowTime(nerves);
         body.tickShown();
-        if (waiting && body.slowWait == 0) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.IMPLANT_READY.getHolder().orElseThrow(), 1, 0.35F));
-        while (SETTINGS.consumeClick()) mc.gui.setScreen(new SettingsScreen(null));
-        while (SCAN.consumeClick()) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
-        while (NIGHT.consumeClick()) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
-        while (SANDEVISTAN.consumeClick()) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, body.slowLeft == 0 && (body.slowWait > 0 || body.psychosis));
+        if (charging && body.slowCharge >= Stats.slowTime(nerves)) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.IMPLANT_READY.getHolder().orElseThrow(), 1, 0.35F));
+        if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
+        if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
+        if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
+        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, !body.slowOn && (body.slowCharge < Stats.SLOW_START || body.psychosis));
+    }
+
+    /**
+     * True once for every time the key goes down. While a key is held, the game keeps reporting new presses,
+     * which would switch an implant on and off over and over.
+     */
+    private static boolean pressed(KeyMapping key) {
+        boolean clicked = false;
+        while (key.consumeClick()) clicked = true;
+        boolean held = HELD.contains(key);
+        if (key.isDown()) HELD.add(key);
+        else HELD.remove(key);
+        return clicked && !held;
     }
 
     /** Sends the key press on, or says why nothing happens. */
@@ -96,17 +113,23 @@ public final class CyberHud {
             box(g, mc, x, bottom - 34, body.get(BodySystem.EYES, 0), eyes, wait, 0, body.scanWait, SCAN, BodySystem.EYES);
             if (body.nightVision || !Float.isInfinite(full) && body.nightCharge < full) { // the night vision battery
                 float charge = Float.isInfinite(full) ? 1 : body.nightCharge / full;
-                int colour = body.nightVision ? charge < 0.2F ? RED : 0xFF6CFF7A : 0xFF3C7A48;
-                g.fill(x, bottom - 37, x + SLOT, bottom - 35, DARK);
-                g.fill(x, bottom - 37, x + Math.max(1, (int) (SLOT * charge)), bottom - 35, colour);
+                battery(g, x, bottom - 37, charge, body.nightVision ? charge < 0.2F ? RED : 0xFF6CFF7A : 0xFF3C7A48);
             }
             x += SLOT + 3;
         }
         if (nerves != null) {
-            float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeftFull == 0 ? 0 : body.slowLeft / (float) body.slowLeftFull;
-            box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
+            float full = Stats.slowTime(nerves), charge = Math.min(1, body.slowCharge / full), missing = body.slowOn ? 0 : Math.max(0, Stats.SLOW_START - body.slowCharge);
+            int ticks = (int) (body.slowOn ? body.slowCharge : missing / Stats.slowRecharge(nerves));
+            box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, missing / Stats.SLOW_START, body.slowOn ? charge : 0, ticks, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
+            if (body.slowOn || charge < 1) battery(g, x, bottom - 37, charge, body.slowOn ? charge < 0.25F ? RED : 0xFF18F0E0 : missing > 0 ? 0xFF7A2A3A : 0xFF1C8C86);
         }
         if (body.psychosis) warning(g, mc);
+    }
+
+    /** A thin charge bar above an implant's box. */
+    private static void battery(GuiGraphicsExtractor g, int x, int y, float charge, int colour) {
+        g.fill(x, y, x + SLOT, y + 2, DARK);
+        g.fill(x, y, x + Math.max(1, (int) (SLOT * charge)), y + 2, colour);
     }
 
     /** One implant: its picture, a shade that shrinks as it gets ready, seconds left and its key. */

@@ -28,6 +28,9 @@ public final class ScreenEffects {
         slow = Math.clamp(slow + (running ? 0.2F : -0.1F), 0, 1);
     }
 
+    /** Whether the slowed-time picture is on screen right now. */
+    static boolean isSlowed() { return slow > 0.3F && ClientConfig.SCREEN_EFFECTS.get(); }
+
     /** 0 to 3: how badly your mind is slipping. */
     static int strain() {
         Cyberware body = Cyberware.shown;

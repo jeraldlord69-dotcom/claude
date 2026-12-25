@@ -8,6 +8,8 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![Kiroshi scan](docs/kiroshi-scan.png) | ![Fitting implants](docs/fitting.png) | ![Cyberpsychosis](docs/cyberpsychosis.png) |
 
+![The Kiroshi Optics and the Sandevistan in all five tiers](docs/implants.png)
+
 **Contains flashing effects.** Press K in the game to turn them down.
 
 The full design is in [PLAN.md](PLAN.md). Finished versions are in [releases](releases).
@@ -19,6 +21,7 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 
 ## For developers
 - `tools/make_assets.py` makes the models, textures, screens and sounds
+- `tools/checks/preview.py` draws an item model to a picture without starting the game
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client

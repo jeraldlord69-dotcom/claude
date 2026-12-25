@@ -1,24 +1,18 @@
 package com.chromeneon.client;
 
-import com.chromeneon.ChromeNeon;
 import com.chromeneon.config.ClientConfig;
-import com.chromeneon.cyberware.Stats;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.registry.ModSounds;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
-/** The scanner readout: a radar and target list that appear on screen while your own scan is running. */
+/** The look of your own scan on screen: corner brackets, a line of light, a short glitch and sounds as the wave finds enemies. */
 public final class ScanHud {
-    private static final Identifier RADAR = ChromeNeon.id("textures/gui/radar.png");
-    private static final int CYAN = 0x18F0E0, RED = 0xFF3050, YELLOW = 0xF8EE2A, DARK = 0x05080F;
-    private static final int LIST_ROWS = 5;
+    private static final int CYAN = 0x18F0E0;
     private static ScanPulse pulse;
 
     private ScanHud() {}
@@ -27,11 +21,8 @@ public final class ScanHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || started.ownerId() != mc.player.getId()) return;
         pulse = started;
-        if (!ClientConfig.SCREEN_EFFECTS.get()) {
-            int count = started.targets.size();
-            mc.player.sendOverlayMessage(count == 0 ? Component.translatable("item.chromeneon.datashard.clear")
-                    : Component.translatable("item.chromeneon.datashard.hostiles", count));
-        }
+        int count = started.targets.size();
+        mc.player.sendOverlayMessage(count == 0 ? Component.translatable("hud.chromeneon.scan.clear").withColor(CYAN) : Component.translatable("hud.chromeneon.scan.found", count).withColor(0xFF5A70));
     }
 
     /** Plays a short blip as the wave reaches each hostile, or a soft tone if there were none. */
@@ -72,10 +63,6 @@ public final class ScanHud {
         int w = g.guiWidth(), h = g.guiHeight();
 
         frame(g, w, h, open, alpha, age, calm);
-
-        int cx = 52 - (int) ((1 - open) * 70), cy = 52; // top left, clear of the chat
-        radar(g, mc, cx, cy, 34, age, partial, alpha);
-        list(g, mc, cx - 34, cy + 42, age, alpha);
         if (!calm && age >= ScanPulse.CHARGE && age < ScanPulse.CHARGE + 5) glitch(g, w, h, (int) age, 1 - (age - ScanPulse.CHARGE) / 5);
     }
 
@@ -105,70 +92,6 @@ public final class ScanHud {
             int y = (int) (h * sweep);
             g.fillGradient(0, y - 26, w, y, argb(CYAN, 0), argb(CYAN, 0.16F * alpha));
             g.fill(0, y, w, y + 1, argb(0xC8FFFF, 0.6F * alpha));
-        }
-    }
-
-    /** The round radar. Up is the way you are looking. */
-    private static void radar(GuiGraphicsExtractor g, Minecraft mc, int cx, int cy, int size, float age, float partial, float alpha) {
-        g.blit(GuiPipeline.TEXTURED, RADAR, cx - size, cy - size, 0, 0, size * 2, size * 2, 128, 128, 128, 128, argb(0xFFFFFF, alpha));
-        float reach = pulse.radius(age) / pulse.range();
-        g.pose().pushMatrix();
-        g.pose().translate(cx, cy);
-        for (int i = 0; i < 9; i++) { // sweeping hand with a fading tail
-            g.pose().pushMatrix();
-            g.pose().rotate(age * 0.22F - i * 0.07F);
-            g.fill(0, -(int) (size * 0.9F), 1, 0, argb(CYAN, alpha * 0.55F * (1 - i / 9F)));
-            g.pose().popMatrix();
-        }
-        g.pose().popMatrix();
-        float yaw = mc.player.getViewYRot(partial) * Mth.DEG_TO_RAD, cos = Mth.cos(yaw), sin = Mth.sin(yaw);
-        for (var target : pulse.targets) {
-            if (target.distance() / pulse.range() > reach || !target.mob().isAlive()) continue;
-            var to = target.mob().getPosition(partial).subtract(mc.player.getPosition(partial));
-            float x = (float) -(to.x * cos + to.z * sin), y = (float) (to.x * sin - to.z * cos), far = Mth.sqrt(x * x + y * y);
-            float k = size * 0.88F / Math.max(pulse.range(), far);
-            int bx = cx + Math.round(x * k), by = cy + Math.round(y * k);
-            float hit = age - pulse.arrival(target.distance()), ping = Math.clamp(hit / 8, 0, 1);
-            int r = 2 + (int) (ping * 5);
-            if (ping < 1) g.outline(bx - r, by - r, r * 2 + 1, r * 2 + 1, argb(RED, alpha * (1 - ping)));
-            g.fill(bx - 1, by - 1, bx + 2, by + 2, argb(RED, alpha));
-        }
-        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, argb(0xFFFFFF, alpha));
-    }
-
-    private static void list(GuiGraphicsExtractor g, Minecraft mc, int x, int y, float age, float alpha) {
-        int found = 0;
-        for (var t : pulse.targets) if (age >= pulse.arrival(t.distance())) found++;
-        boolean done = age >= ScanPulse.CHARGE + ScanPulse.TRAVEL;
-        Component title = found > 0 ? Component.translatable("hud.chromeneon.scan.hostiles", found)
-                : Component.translatable(done ? "hud.chromeneon.scan.clear" : "hud.chromeneon.scan.running");
-        int colour = found > 0 ? RED : done ? CYAN : YELLOW;
-        int width = Math.max(96, mc.font.width(title) + 12);
-        g.fill(x, y, x + width, y + 13, argb(DARK, alpha * 0.72F));
-        g.fill(x, y, x + 2, y + 13, argb(colour, alpha));
-        g.text(mc.font, title, x + 7, y + 3, argb(colour, alpha), false);
-        int row = 0;
-        for (var t : pulse.targets) {
-            float shown = Math.clamp((age - pulse.arrival(t.distance())) / 4, 0, 1);
-            if (shown <= 0) continue;
-            if (row == LIST_ROWS) {
-                g.text(mc.font, Component.translatable("hud.chromeneon.scan.more", found - LIST_ROWS), x + 7, y + 17 + row * 12, argb(0xB8C4D8, alpha), false);
-                break;
-            }
-            int top = y + 15 + row * 12, slide = (int) ((1 - ease(shown)) * 24);
-            boolean dead = !t.mob().isAlive();
-            String far = dead ? "--" : Math.round(t.mob().distanceTo(mc.player)) + "m";
-            int nameWidth = width - 16 - mc.font.width(far);
-            String name = mc.font.plainSubstrByWidth(t.mob().getType().getDescription().getString(), nameWidth);
-            float a = alpha * shown * (dead ? 0.45F : 1);
-            g.fill(x - slide, top, x + width - slide, top + 11, argb(DARK, a * 0.6F));
-            g.text(mc.font, name, x + 7 - slide, top + 2, argb(0xE8F4FF, a), false);
-            g.text(mc.font, far, x + width - 5 - mc.font.width(far) - slide, top + 2, argb(CYAN, a), false);
-            if (pulse.tier().number() >= Stats.HEALTH_TIER) { // better eyes also read how much health is left
-                float health = dead ? 0 : Math.clamp(t.mob().getHealth() / t.mob().getMaxHealth(), 0, 1);
-                g.fill(x - slide, top + 11, x + (int) (width * health) - slide, top + 12, argb(RED, a));
-            }
-            row++;
         }
     }
 

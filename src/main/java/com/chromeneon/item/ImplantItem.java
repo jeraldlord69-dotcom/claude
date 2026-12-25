@@ -46,14 +46,15 @@ public class ImplantItem extends Item implements GeoItem {
         switch (type) {
             case KIROSHI -> {
                 stat(lines, "scan_range", Stats.scanRange(tier));
-                stat(lines, "scan_time", seconds(Stats.scanTime(tier)));
-                stat(lines, "recharge", seconds(Stats.scanCooldown(tier)));
+                lines.accept(Component.translatable("implant.chromeneon.scan_time", Component.keybind("key.chromeneon.scan"), seconds(Stats.scanTime(tier))).withColor(0x7FD8D2));
+                stat(lines, "scan_wait", seconds(Stats.scanCooldown(tier)));
                 float night = Stats.nightVision(tier);
                 if (Float.isInfinite(night)) lines.accept(Component.translatable("implant.chromeneon.night_always").withColor(0x7FD8D2));
                 else stat(lines, "night", (int) night);
                 if (tier.number() >= Stats.HEALTH_TIER) lines.accept(Component.translatable("implant.chromeneon.shows_health").withColor(0x7FD8D2));
             }
             case SANDEVISTAN -> {
+                lines.accept(Component.translatable("implant.chromeneon.toggle", Component.keybind("key.chromeneon.sandevistan")).withColor(0xE8F4FF));
                 stat(lines, "world_speed", Math.round(Stats.worldSpeed(tier) * 100));
                 stat(lines, "run", Math.round(Stats.runBonus(tier) * 100));
                 stat(lines, "lasts", seconds(Stats.slowTime(tier)));

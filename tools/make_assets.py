@@ -182,19 +182,6 @@ def datashard():
         "thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": hand, "firstperson_lefthand": hand})
 
 
-def radar_texture():
-    n, s = 128, 4; img = Image.new("RGBA", (n * s, n * s)); d = ImageDraw.Draw(img); c = n * s / 2
-    circle = lambda r, **a: d.ellipse([c - r, c - r, c + r, c + r], **a)
-    circle(62 * s, fill=(4, 12, 20, 175))
-    for r, a, w in ((62, 255, 2), (42, 130, 1), (21, 110, 1)): circle(r * s, outline=CYAN + (a,), width=w * s)
-    d.line([c, c - 62 * s, c, c + 62 * s], fill=CYAN + (70,), width=s); d.line([c - 62 * s, c, c + 62 * s, c], fill=CYAN + (70,), width=s)
-    for i in range(48):
-        a = math.tau * i / 48; q = 56 if i % 4 else 52
-        d.line([c + math.cos(a) * q * s, c + math.sin(a) * q * s, c + math.cos(a) * 61 * s, c + math.sin(a) * 61 * s], fill=CYAN + (200,), width=s)
-    d.polygon([(c, c - 60 * s), (c - 4 * s, c - 52 * s), (c + 4 * s, c - 52 * s)], fill=YELLOW + (255,))
-    img.resize((n, n), Image.LANCZOS).save(f"{ROOT}/textures/gui/radar.png")
-
-
 SR = 44100
 def tone(f, ph=0): return np.sin(2 * np.pi * np.cumsum(f) / SR + ph)
 def sweep_noise(n, f0, f1, q, seed):
@@ -239,6 +226,6 @@ def sounds():
 
 if __name__ == "__main__":
     for d in ("textures/gui", "textures/item", "textures/block", "textures/entity", "sounds/item", "sounds/block", "sounds/implant"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
-    datashard(); radar_texture(); sounds()
+    datashard(); sounds()
     import make_machines, make_materials, make_implants, make_screens  # the other art files
     make_machines.main(); make_materials.main(); make_implants.main(); make_screens.main(); print("assets made")

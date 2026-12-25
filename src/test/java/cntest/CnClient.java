@@ -23,10 +23,10 @@ public class CnClient {
     static void script(java.nio.file.Path file) throws java.io.IOException {
         var steps = new java.util.TreeMap<Integer, List<String>>();
         for (String l : java.nio.file.Files.readAllLines(file)) if (!l.isBlank() && !l.startsWith("#")) { var p = l.trim().split(" ", 2); steps.computeIfAbsent(Integer.parseInt(p[0]), k -> new ArrayList<>()).add(p[1]); }
-        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { var mc = Minecraft.getInstance(); if (idle++ % 200 == 0 && ticks == 0) System.out.println("[CNCLIENT] waiting, screen " + mc.gui.screen() + " overlay " + mc.gui.overlay()); skipWarning(mc); if (mc.level == null || mc.player == null || ticks == 0 && (mc.gui.screen() != null || mc.gui.overlay() != null)) return; ticks++; for (String a : steps.getOrDefault(ticks, List.of())) act(mc, a); });
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { var mc = Minecraft.getInstance(); if (idle++ % 200 == 0 && ticks == 0) System.out.println("[CNCLIENT] waiting, screen " + mc.gui.screen() + " overlay " + mc.gui.overlay()); skipWarning(mc); if (mc.level == null || mc.player == null || ticks == 0 && (mc.gui.screen() != null || mc.gui.overlay() != null)) return; ticks++; if (holdLeft > 0) { net.minecraft.client.KeyMapping.set(held.getKey(), true); net.minecraft.client.KeyMapping.click(held.getKey()); if (--holdLeft == 0) net.minecraft.client.KeyMapping.set(held.getKey(), false); } for (String a : steps.getOrDefault(ticks, List.of())) act(mc, a); });
         TickEvent.RenderTickEvent.Post.BUS.addListener((TickEvent.RenderTickEvent.Post e) -> { if (pending != null) { shot(pending); pending = null; } });
     }
-    static String pending; static int idle, warned;
+    static String pending; static int idle, warned, holdLeft; static net.minecraft.client.KeyMapping held;
     /** Clicks through the one-time warning about worlds with added generation. */
     static void skipWarning(Minecraft mc) {
         if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen scr) || mc.gui.overlay() != null) return;
@@ -44,6 +44,7 @@ public class CnClient {
             case "mouse" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(1, 0)), false); }
             case "drag" -> mc.gui.screen().mouseDragged(new net.minecraft.client.input.MouseButtonEvent(Double.parseDouble(w[1]), Double.parseDouble(w[2]), new net.minecraft.client.input.MouseButtonInfo(1, 0)), Double.parseDouble(w[3]), 0);
             case "key" -> { var k = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; net.minecraft.client.KeyMapping.click(k.getKey()); }
+            case "hold" -> { held = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; holdLeft = Integer.parseInt(w[2]); }
             case "walk" -> { mc.options.keyUp.setDown(w[1].equals("on")); mc.options.keySprint.setDown(w[1].equals("on")); }
             case "strafe" -> mc.options.keyLeft.setDown(w[1].equals("on"));
             case "jump" -> mc.options.keyJump.setDown(w[1].equals("on"));
@@ -52,7 +53,7 @@ public class CnClient {
             case "holduse" -> mc.options.keyUse.setDown(w[1].equals("on"));
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(w[1]));
             case "calmoff" -> com.chromeneon.config.ClientConfig.REDUCE_FLASHING.set(false);
-            case "body" -> System.out.println("[CNCLIENT] body humanity " + com.chromeneon.cyberware.Cyberware.shown.humanity + "/" + com.chromeneon.cyberware.Cyberware.shown.limit() + " slow " + com.chromeneon.cyberware.Cyberware.shown.slowLeft + " wait " + com.chromeneon.cyberware.Cyberware.shown.slowWait + " fps " + mc.getFps());
+            case "body" -> System.out.println("[CNCLIENT] body humanity " + com.chromeneon.cyberware.Cyberware.shown.humanity + "/" + com.chromeneon.cyberware.Cyberware.shown.limit() + " slow " + com.chromeneon.cyberware.Cyberware.shown.slowOn + " charge " + com.chromeneon.cyberware.Cyberware.shown.slowCharge + " fps " + mc.getFps());
             case "settings" -> mc.gui.setScreen(new com.chromeneon.client.screen.SettingsScreen(null));
             case "point" -> { double f = mc.getWindow().getGuiScale(); var h = mc.mouseHandler; try { for (var n : new String[] {"xpos", "ypos"}) { var fl = net.minecraft.client.MouseHandler.class.getDeclaredField(n); fl.setAccessible(true); fl.setDouble(h, Double.parseDouble(w[n.equals("xpos") ? 1 : 2]) * f); } } catch (ReflectiveOperationException e) { System.out.println("[CNCLIENT] " + e); } }
             case "guiscale" -> { mc.options.guiScale().set(Integer.parseInt(w[1])); mc.resizeGui(); }

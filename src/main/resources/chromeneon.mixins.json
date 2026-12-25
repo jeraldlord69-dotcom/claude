@@ -4,6 +4,6 @@
   "package": "com.chromeneon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ServerLevelMixin"],
-  "client": ["ClientLevelMixin", "LevelExtractorMixin", "SoundEngineMixin", "LocalPlayerMixin"],
+  "client": ["ClientLevelMixin", "LevelExtractorMixin", "SoundEngineMixin", "LocalPlayerMixin", "EntityRendererMixin"],
   "injectors": {"defaultRequire": 1}
 }

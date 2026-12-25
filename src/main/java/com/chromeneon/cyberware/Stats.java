@@ -10,7 +10,7 @@ public final class Stats {
     private static final int[] SANDEVISTAN_STRAIN = {40, 37, 34, 31, 28};
 
     // Kiroshi Optics
-    private static final int[] SCAN_RANGE =       {12, 16, 20, 26, 32};
+    private static final int[] SCAN_RANGE =       {12, 16, 20, 26, 32};       // also how far enemies are outlined
     private static final float[] SCAN_COOLDOWN =  {6, 5, 4, 3.5F, 3};
     private static final float[] SCAN_TIME =      {3.2F, 4.5F, 6, 8, 10};
     private static final float[] NIGHT_VISION =   {20, 45, 90, 240, Float.POSITIVE_INFINITY};
@@ -18,11 +18,12 @@ public final class Stats {
 
     // Sandevistan
     private static final float[] WORLD_SPEED =     {0.6F, 0.5F, 0.4F, 0.3F, 0.2F}; // 1 is normal speed
-    private static final float[] SLOW_TIME =       {3, 4, 5, 6.5F, 8};
-    private static final float[] SLOW_COOLDOWN =   {60, 55, 50, 45, 40};
+    private static final float[] SLOW_TIME =       {3, 4, 5, 6.5F, 8};        // a full charge
+    private static final float[] SLOW_COOLDOWN =   {60, 55, 50, 45, 40};      // to recharge from empty to full
     private static final int[] SLOW_REACH =        {10, 12, 14, 17, 20};
-    private static final int[] SLOW_COST =         {10, 9, 8, 7, 6}; // Humanity paid every time
+    private static final int[] SLOW_COST =         {10, 9, 8, 7, 6}; // Humanity a full charge costs, paid bit by bit while it runs
     private static final float[] RUN_BONUS =       {0.10F, 0.15F, 0.20F, 0.25F, 0.30F};
+    public static final int SLOW_START = 20; // ticks of charge you need before it switches on
     public static final float BOSS_SPEED = 0.7F; // bosses are never slowed further than this
 
     // Humanity and medicine
@@ -48,6 +49,8 @@ public final class Stats {
     public static float worldSpeed(Tier t) { return WORLD_SPEED[t.ordinal()]; }
     public static int slowTime(Tier t) { return ticks(SLOW_TIME[t.ordinal()]); }
     public static int slowCooldown(Tier t) { return ticks(SLOW_COOLDOWN[t.ordinal()]); }
+    /** Ticks of charge it gains every tick while it is off. */
+    public static float slowRecharge(Tier t) { return slowTime(t) / (float) slowCooldown(t); }
     public static int slowReach(Tier t) { return SLOW_REACH[t.ordinal()]; }
     public static int slowCost(Tier t) { return SLOW_COST[t.ordinal()]; }
     public static float runBonus(Tier t) { return RUN_BONUS[t.ordinal()]; }

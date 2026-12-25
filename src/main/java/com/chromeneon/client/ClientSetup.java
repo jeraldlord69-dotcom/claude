@@ -66,6 +66,7 @@ public final class ClientSetup {
         TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
             if (Minecraft.getInstance().isPaused()) return;
             CyberHud.tick();
+            Optics.tick();
             ScreenEffects.tick();
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
