@@ -12,6 +12,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -24,10 +26,10 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, ChromeNeon.MOD_ID);
+    private static final Identifier STYLE = ChromeNeon.id("neon");
 
     public static final RegistryObject<Item> DATASHARD = ITEMS.register("datashard",
-            () -> new DatashardItem(new Item.Properties()
-                    .setId(ITEMS.key("datashard"))
+            () -> new DatashardItem(properties("datashard")
                     .stacksTo(1)
                     .rarity(Rarity.UNCOMMON)));
 
@@ -47,7 +49,7 @@ public final class ModItems {
     public static final RegistryObject<Item> RIPPERDOC_CHAIR = machine("ripperdoc_chair", ModBlocks.RIPPERDOC_CHAIR);
 
     public static final RegistryObject<Item> NEUROBLOCKER = ITEMS.register("neuroblocker",
-            () -> new NeuroblockerItem(new Item.Properties().setId(ITEMS.key("neuroblocker")).stacksTo(16)));
+            () -> new NeuroblockerItem(properties("neuroblocker").stacksTo(16)));
 
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
@@ -58,7 +60,7 @@ public final class ModItems {
             for (Tier tier : Tier.values()) {
                 String name = type.id() + "_" + tier.number();
                 tiers.add(ITEMS.register(name, () -> {
-                    var properties = new Item.Properties().setId(ITEMS.key(name)).stacksTo(1);
+                    var properties = properties(name).stacksTo(1);
                     return new ImplantItem(type, tier, tier == Tier.NETHERITE ? properties.fireResistant() : properties);
                 }));
             }
@@ -66,16 +68,21 @@ public final class ModItems {
         }
     }
 
+    /** The start of every item: its name, and the mod's own box behind its description. */
+    private static Item.Properties properties(String name) {
+        return new Item.Properties().setId(ITEMS.key(name)).component(DataComponents.TOOLTIP_STYLE, STYLE);
+    }
+
     private static RegistryObject<Item> item(String name, Item.Properties properties) {
-        return ITEMS.register(name, () -> new Item(properties.setId(ITEMS.key(name))));
+        return ITEMS.register(name, () -> new Item(properties.setId(ITEMS.key(name)).component(DataComponents.TOOLTIP_STYLE, STYLE)));
     }
 
     private static RegistryObject<Item> blockItem(String name, Supplier<? extends Block> block) {
-        return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties().setId(ITEMS.key(name)).useBlockDescriptionPrefix()));
+        return ITEMS.register(name, () -> new BlockItem(block.get(), properties(name).useBlockDescriptionPrefix()));
     }
 
     private static RegistryObject<Item> machine(String name, Supplier<? extends Block> block) {
-        return ITEMS.register(name, () -> new MachineItem(name, block.get(), new Item.Properties().setId(ITEMS.key(name)).useBlockDescriptionPrefix()));
+        return ITEMS.register(name, () -> new MachineItem(name, block.get(), properties(name).useBlockDescriptionPrefix()));
     }
 
     private ModItems() {}

@@ -1,7 +1,9 @@
 package com.chromeneon.client;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.client.screen.Neon;
 import com.chromeneon.client.screen.SettingsScreen;
+import com.chromeneon.client.screen.Shape;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.cyberware.BodySystem;
 import com.chromeneon.cyberware.Cyberware;
@@ -17,11 +19,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +36,7 @@ public final class CyberHud {
     public static final KeyMapping BLADES = new KeyMapping("key.chromeneon.blades", InputConstants.KEY_B, KEYS);
     public static final KeyMapping SETTINGS = new KeyMapping("key.chromeneon.settings", InputConstants.KEY_K, KEYS);
 
-    private static final Identifier SHEET = ChromeNeon.id("textures/gui/cyberware.png");
-    private static final int DARK = 0xC00A0E18, TEXT = 0xFFE4F2FF, DIM = 0xFF7C8AA8, RED = 0xFFFF4058, SLOT = 20;
+    private static final int SLOT = 22;
     private static final Set<KeyMapping> HELD = new HashSet<>();
     private static float shownHumanity = Stats.FULL_HUMANITY;
     private static long drawnAt, lostAt = -10000, deniedAt = -10000;
@@ -89,7 +88,7 @@ public final class CyberHud {
     /** Sends the key press on, or says why nothing happens. */
     private static void press(Minecraft mc, Cyberware body, Cyberware.Action action, ImplantType type, boolean notReady) {
         if (body.tier(type) == null) {
-            mc.player.sendOverlayMessage(Component.translatable("hud.chromeneon.missing." + type.id()));
+            mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.missing." + type.id())));
         } else if (notReady) {
             deny(type);
         } else {
@@ -107,108 +106,102 @@ public final class CyberHud {
         Minecraft mc = Minecraft.getInstance();
         Cyberware body = Cyberware.shown;
         if (mc.player == null || mc.player.isSpectator() || !body.hasAny() && body.humanity >= Stats.FULL_HUMANITY && !body.psychosis) return;
-        int left = 5, bottom = g.guiHeight() - 5;
+        long now = Util.getMillis();
+        float step = Math.min(200, now - drawnAt) / 1000F;
+        drawnAt = now;
+        int left = 7, bottom = g.guiHeight() - 6;
         // Never run into the hotbar, or the item in your other hand
-        int room = g.guiWidth() / 2 - 91 - 29 - left - 4, width = Math.clamp(room, 40, 96);
-        humanity(g, mc, body, left, bottom - 11, width);
-        int x = left;
+        int room = g.guiWidth() / 2 - 91 - 29 - left - 4, width = Math.clamp(room, 40, 104);
+        humanity(g, body, left, bottom - 9, width, step);
+        int x = left, y = bottom - 16 - SLOT;
         Tier eyes = body.tier(ImplantType.KIROSHI), nerves = body.tier(ImplantType.SANDEVISTAN);
         if (eyes != null) {
             float full = Stats.nightVision(eyes);
             float wait = body.scanWait / (float) Stats.scanCooldown(eyes);
-            box(g, mc, x, bottom - 34, body.get(BodySystem.EYES, 0), eyes, wait, 0, body.scanWait, SCAN, BodySystem.EYES);
+            box(g, x, y, body.get(BodySystem.EYES, 0), eyes, wait, 0, body.scanWait, SCAN, BodySystem.EYES);
             if (body.nightVision || !Float.isInfinite(full) && body.nightCharge < full) { // the night vision battery
                 float charge = Float.isInfinite(full) ? 1 : body.nightCharge / full;
-                battery(g, x, bottom - 37, charge, body.nightVision ? charge < 0.2F ? RED : 0xFF6CFF7A : 0xFF3C7A48);
+                Neon.box(g, x, y - 3.5F, SLOT, 1.5F, 0xB00A0E18);
+                Neon.box(g, x, y - 3.5F, Math.max(1, SLOT * charge), 1.5F, body.nightVision ? charge < 0.2F ? Neon.RED : 0xFF7CFF8A : 0xFF3F8450);
             }
-            x += SLOT + 3;
+            x += SLOT + 4;
         }
         if (nerves != null) {
             float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) Stats.slowTime(nerves);
-            box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
-            x += SLOT + 3;
+            box(g, x, y, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
+            x += SLOT + 4;
         }
         Tier fists = body.tier(ImplantType.GORILLA_ARMS), blades = body.tier(ImplantType.MANTIS_BLADES);
-        if (fists != null) box(g, mc, x, bottom - 34, body.get(BodySystem.ARMS, 0), fists, 0, 0, 0, null, BodySystem.ARMS);
-        if (blades != null) box(g, mc, x, bottom - 34, body.get(BodySystem.ARMS, 0), blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES, BodySystem.ARMS);
-        if (body.psychosis) warning(g, mc);
+        if (fists != null) box(g, x, y, body.get(BodySystem.ARMS, 0), fists, 0, 0, 0, null, BodySystem.ARMS);
+        if (blades != null) box(g, x, y, body.get(BodySystem.ARMS, 0), blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES, BodySystem.ARMS);
+        if (body.psychosis) warning(g);
     }
 
-    /** A thin charge bar above an implant's box. */
-    private static void battery(GuiGraphicsExtractor g, int x, int y, float charge, int colour) {
-        g.fill(x, y, x + SLOT, y + 2, DARK);
-        g.fill(x, y, x + Math.max(1, (int) (SLOT * charge)), y + 2, colour);
-    }
-
-    /** One implant: its picture, a shade that shrinks as it gets ready, seconds left and its key. */
-    private static void box(GuiGraphicsExtractor g, Minecraft mc, int x, int y, ItemStack stack, Tier tier, float wait, float running, int ticks, KeyMapping key, BodySystem system) {
-        boolean no = denied == system && Util.getMillis() - deniedAt < 350;
-        int shake = no && !ClientConfig.calm() ? (int) (Mth.sin((Util.getMillis() - deniedAt) * 0.06F) * 2) : 0;
-        x += shake;
-        int edge = no ? RED : running > 0 ? 0xFFFFFFFF : wait > 0 ? 0xFF3A4660 : 0xFF000000 | tier.colour;
-        g.fill(x + 1, y, x + SLOT - 1, y + SLOT, edge);
-        g.fill(x, y + 1, x + SLOT, y + SLOT - 1, edge);
-        g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0xF00A0E18);
-        g.item(stack, x + 2, y + 2);
+    /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. */
+    private static void box(GuiGraphicsExtractor g, float x, float y, ItemStack stack, Tier tier, float wait, float running, int ticks, KeyMapping key, BodySystem system) {
+        boolean no = denied == system && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
+        if (no && !ClientConfig.calm()) x += Mth.sin((Util.getMillis() - deniedAt) * 0.06F) * 2;
+        int own = 0xFF000000 | tier.colour, edge = no ? Neon.RED : running > 0 ? 0xFFE8FFFD : waiting ? 0xFF3A4660 : Neon.fade(own, 0.85F);
+        Neon.frame(g, Neon.Frame.CHIP, x, y, SLOT, SLOT, 0xD80B0F19, edge, no ? 0x90FF4D5E : running > 0 ? Neon.fade(0xB02EE6DA, Neon.pulse(0.6F)) : waiting ? 0 : Neon.fade(own, 0.22F));
+        g.pose().pushMatrix();
+        g.pose().translate(x + SLOT / 2F, y + SLOT / 2F - 0.5F);
+        g.item(stack, -8, -8);
+        g.pose().popMatrix();
         g.nextStratum();
-        if (wait > 0) g.fill(x + 1, y + 1, x + SLOT - 1, y + 1 + (int) Math.ceil((SLOT - 2) * wait), 0xB8080A12);
-        if (running > 0) {
-            int tall = (int) ((SLOT - 2) * running);
-            g.fill(x + 1, y + SLOT - 1 - tall, x + SLOT - 1, y + SLOT - 1, 0x7018F0E0);
+        if (waiting) Neon.box(g, x + 1, y + 1, SLOT - 2, SLOT - 2, 0xA80B0F19);
+        if (running > 0 || waiting) {
+            float full = running > 0 ? running : 1 - wait;
+            Neon.box(g, x + 4, y + SLOT - 2.5F, SLOT - 6, 1.25F, 0xFF1C2639);
+            Neon.box(g, x + 4, y + SLOT - 2.5F, (SLOT - 6) * full, 1.25F, running > 0 ? Neon.CYAN : own);
         }
         if (ticks > 0) {
-            String time = String.valueOf((ticks + 19) / 20);
-            g.text(mc.font, time, x + SLOT / 2 - mc.font.width(time) / 2 + 1, y + 6, running > 0 ? 0xFF9CFFF4 : TEXT, true);
+            Component time = Component.literal(String.valueOf((ticks + 19) / 20));
+            Neon.shadowed(g, Neon.Type.TITLE, time, x + SLOT / 2F - Neon.width(Neon.Type.TITLE, time) / 2F, y + 7, running > 0 ? 0xFFB8FFF8 : Neon.TEXT);
         } else if (key != null) {
             String name = key.getTranslatedKeyMessage().getString();
-            if (name.length() > 3) name = name.substring(0, 3);
-            g.pose().pushMatrix();
-            g.pose().translate(x + SLOT - 1 - mc.font.width(name) * 0.75F, y + SLOT - 6);
-            g.pose().scale(0.75F);
-            g.text(mc.font, name, 0, 0, TEXT, true);
-            g.pose().popMatrix();
+            Component word = Component.literal(name.length() > 3 ? name.substring(0, 3) : name);
+            float wide = Neon.width(Neon.Type.SMALL, word);
+            Neon.frame(g, Neon.Frame.SLOT, x + SLOT - wide - 3.5F, y + SLOT - 8.5F, wide + 3, 8, 0xE00B0F19, 0, 0);
+            Neon.text(g, Neon.Type.SMALL, word, x + SLOT - wide - 2, y + SLOT - 7.5F, Neon.TEXT);
         }
     }
 
-    /** Humanity: the bright part is what you have, the striped part is what your implants have taken. */
-    private static void humanity(GuiGraphicsExtractor g, Minecraft mc, Cyberware body, int x, int y, int width) {
-        long now = Util.getMillis(); // the white part catches up in about half a second, however fast the game runs
-        shownHumanity += (body.humanity - shownHumanity) * (1 - (float) Math.exp(-Math.min(200, now - drawnAt) / 160F));
-        drawnAt = now;
+    /** Humanity: the bright part is what you have, the dark red end is what your implants have taken. */
+    private static void humanity(GuiGraphicsExtractor g, Cyberware body, float x, float y, float width, float step) {
+        shownHumanity = Neon.ease(shownHumanity, body.humanity, 6, step); // the white part catches up in about half a second, however fast the game runs
         long since = Util.getMillis() - lostAt;
-        int colour = colour(body), bar = x + 13, long_ = width - 13;
-        g.fill(x, y, x + width, y + 11, DARK);
-        g.blit(GuiPipeline.TEXTURED, SHEET, x + 1, y + 1, 0, 24, 9, 9, 16, 16, 256, 64, colour); // the brain picture
-        int limit = long_ * body.limit() / Stats.FULL_HUMANITY, have = Math.round(long_ * Math.clamp(body.humanity / Stats.FULL_HUMANITY, 0F, 1F));
-        int fading = Math.round(long_ * Math.clamp(shownHumanity / Stats.FULL_HUMANITY, 0F, 1F));
-        g.fill(bar, y + 2, bar + limit, y + 9, 0xFF1C2436);
-        if (fading > have) g.fill(bar, y + 2, bar + fading, y + 9, 0xFFFFFFFF);
-        g.fillGradient(bar, y + 2, bar + have, y + 9, colour, 0xFF000000 | (colour >> 1 & 0x7F7F7F));
-        for (int i = limit + 1; i < long_ - 1; i += 3) g.fill(bar + i, y + 3, bar + i + 1, y + 8, 0xFF5A2030);
-        for (int i = 1; i < 10; i++) g.fill(bar + long_ * i / 10, y + 2, bar + long_ * i / 10 + 1, y + 9, 0x60000000);
-        String text = String.valueOf((int) body.humanity);
-        g.text(mc.font, text, bar + long_ / 2 - mc.font.width(text) / 2, y + 2, since < 500 ? 0xFFFFFFFF : TEXT, true);
+        int colour = colour(body);
+        Component text = Component.literal(String.valueOf((int) body.humanity));
+        float bar = x + 13, wide = width - 13 - 17, limit = wide * body.limit() / Stats.FULL_HUMANITY, have = wide * Math.clamp(body.humanity / Stats.FULL_HUMANITY, 0F, 1F);
+        float fading = wide * Math.clamp(shownHumanity / Stats.FULL_HUMANITY, 0F, 1F), low = body.humanity < Stats.GLITCH_LIGHT || body.psychosis ? Neon.pulse(0.6F) : 1;
+        Neon.fadeRight(g, x - 7, y - 3, width + 34, 14, 0x90060910); // keeps it readable over bright ground
+        Neon.shape(g, Shape.ICON_CORTEX, x - 0.5F, y - 1.5F, 11, 11, colour);
+        Neon.box(g, bar, y + 2.5F, wide, 3, 0xE0481A28);
+        Neon.box(g, bar, y + 2.5F, limit, 3, 0xF01E283C);
+        if (fading > have) Neon.box(g, bar, y + 2.5F, fading, 3, 0xFFFFFFFF);
+        Neon.light(g, bar + have, y + 4, 8, Neon.fade(colour, 0.55F * low));
+        Neon.box(g, bar, y + 2.5F, have, 3, Neon.fade(colour, low));
+        for (int i = 1; i < 10; i++) Neon.box(g, bar + wide * i / 10 - 0.25F, y + 2.5F, 0.5F, 3, 0xFF0B0F19);
+        Neon.shadowed(g, Neon.Type.BODY, text, bar + wide + 4, y, since < 500 ? 0xFFFFFFFF : colour);
     }
 
     public static int colour(Cyberware body) {
-        return body.psychosis || body.humanity < Stats.GLITCH_HEAVY ? RED : body.humanity < Stats.GLITCH_LIGHT ? 0xFFFF9A2E : 0xFF18F0E0;
+        return body.psychosis || body.humanity < Stats.GLITCH_HEAVY ? Neon.RED : body.humanity < Stats.GLITCH_LIGHT ? 0xFFFFA23A : Neon.CYAN;
     }
 
-    private static void warning(GuiGraphicsExtractor g, Minecraft mc) {
+    private static void warning(GuiGraphicsExtractor g) {
         boolean calm = ClientConfig.calm();
         long now = Util.getMillis();
         Component title = Component.translatable("hud.chromeneon.psychosis"), help = Component.translatable("hud.chromeneon.psychosis.help");
-        int middle = g.guiWidth() / 2, y = g.guiHeight() / 4;
-        g.pose().pushMatrix();
-        g.pose().translate(middle, y);
-        g.pose().scale(2);
-        int half = mc.font.width(title) / 2, jump = !calm && now / 90 % 7 == 0 ? (int) (now / 90 % 5) - 2 : 0;
+        float middle = g.guiWidth() / 2F, y = g.guiHeight() / 4F, half = Neon.width(Neon.Type.HUGE, title) / 2F, jump = !calm && now / 90 % 7 == 0 ? now / 90 % 5 - 2 : 0;
+        Neon.light(g, middle, y + 8, half * 1.2F, 0x50FF2038);
         if (!calm) {
-            g.text(mc.font, title, -half - 1 + jump, 0, 0x9018F0E0, false);
-            g.text(mc.font, title, -half + 1 - jump, 0, 0x90FF2E88, false);
+            Neon.text(g, Neon.Type.HUGE, title, middle - half - 1.5F + jump, y, 0x902EE6DA);
+            Neon.text(g, Neon.Type.HUGE, title, middle - half + 1.5F - jump, y, 0x90FF3D8B);
         }
-        g.text(mc.font, title, -half + jump, 0, RED, false);
-        g.pose().popMatrix();
-        g.text(mc.font, help, middle - mc.font.width(help) / 2, y + 20, 0xFFFFC0C8, true);
+        Neon.text(g, Neon.Type.HUGE, title, middle - half + jump, y, Neon.RED);
+        Neon.fadeRight(g, middle, y + 23, half, 0.75F, Neon.RED);
+        Neon.fadeLeft(g, middle - half, y + 23, half, 0.75F, Neon.RED);
+        Neon.shadowed(g, Neon.Type.TITLE, help, middle - Neon.width(Neon.Type.TITLE, help) / 2F, y + 28, 0xFFFFD0D6);
     }
 }

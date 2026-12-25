@@ -3,6 +3,8 @@ package com.chromeneon.client.screen;
 import static com.chromeneon.cyberware.BodySystem.*;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.client.screen.Neon.Frame;
+import com.chromeneon.client.screen.Neon.Type;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.client.CyberHud;
 import com.chromeneon.cyberware.BodySystem;
@@ -30,14 +32,16 @@ import org.joml.Vector3f;
 
 /** The Ripperdoc Chair screen: an x-ray of you in the middle, wired up to the implant slots on both sides. */
 public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
-    private static final Identifier SHEET = ChromeNeon.id("textures/gui/cyberware.png"), BACKDROP = ChromeNeon.id("textures/gui/cyberware_backdrop.png");
-    private static final int SLOT = 20, STEP = 21, RED = 0xFFFF5448, SOFT_RED = 0xFFFF8A78, DARK_RED = 0xFF7A1E2A, TEAL = 0xFF5FA8A0;
+    private static final Identifier BACKDROP = ChromeNeon.id("textures/gui/cyberware_backdrop.png");
+    private static final int SLOT = 20, STEP = 21, RED = 0xFFFF4A52, SOFT = 0xFFFFC4B4, DARK_RED = 0xFF8A2834, TEAL = 0xFF6FB8B4, INK = 0xF0170A12;
+    /** The picture for each system, in the order they are listed. */
+    private static final Shape[] ICONS = {Shape.ICON_CORTEX, Shape.ICON_EYES, Shape.ICON_HEART, Shape.ICON_IMMUNE, Shape.ICON_NERVES, Shape.ICON_SKIN, Shape.ICON_OPERATING_SYSTEM, Shape.ICON_SKELETON, Shape.ICON_HANDS, Shape.ICON_ARMS, Shape.ICON_LEGS};
     /** Each row holds a system on the left and one on the right. Null leaves a gap. */
     private static final BodySystem[][] ROWS = {{CORTEX, OPERATING_SYSTEM}, {EYES, null}, {HEART, SKELETON}, {IMMUNE, HANDS}, {NERVES, ARMS}, {SKIN, LEGS}};
 
     /** Where a group of slots sits. The cable leaves from its inner edge. */
     private record Group(BodySystem system, boolean left, int row, int x, int y) {
-        int inner() { return left ? x + system.slots * STEP + 1 : x - 3; }
+        float inner() { return left ? x + system.slots * STEP + 1.5F : x - 2.5F; }
     }
 
     private final Map<BodySystem, Group> groups = new EnumMap<>(BodySystem.class);
@@ -103,15 +107,15 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         List<FormattedCharSequence> note = new ArrayList<>();
         if (rows == 0) {
             boolean exists = Arrays.stream(ImplantType.values()).anyMatch(type -> type.system == chosen);
-            note.addAll(font.split(Component.translatable(exists ? "gui.chromeneon.chair.none" : "gui.chromeneon.chair.soon"), wide - 12));
-            if (exists) note.addAll(font.split(Component.translatable("gui.chromeneon.chair.make"), wide - 12));
+            note.addAll(Neon.split(Type.BODY, Component.translatable(exists ? "gui.chromeneon.chair.none" : "gui.chromeneon.chair.soon"), wide - 12));
+            if (exists) note.addAll(Neon.split(Type.BODY, Component.translatable("gui.chromeneon.chair.make"), wide - 12));
         }
-        int tall = 17 + rows * 21 + note.size() * 10 + (rows == 0 ? 3 : 0), x = group.left ? group.inner() + 4 : group.inner() - 4 - wide;
+        int tall = 20 + rows * 21 + note.size() * 10 + (rows == 0 ? 4 : 0), x = (int) (group.left ? group.inner() + 5 : group.inner() - 5 - wide);
         int y = Math.clamp(group.y - 4, 24, height - 24 - tall);
         panel = new Panel(x, y, wide, tall, note);
         int row = 0;
-        if (!fitted.isEmpty()) addRenderableWidget(new Choice(x + 4, y + 15 + row++ * 21, wide - 8, fitted, -1));
-        for (int i = 0; i < Math.min(4, choices.size()); i++) addRenderableWidget(new Choice(x + 4, y + 15 + row++ * 21, wide - 8, minecraft.player.getInventory().getItem(choices.get(i)), choices.get(i)));
+        if (!fitted.isEmpty()) addRenderableWidget(new Choice(x + 4, y + 17 + row++ * 21, wide - 8, fitted, -1));
+        for (int i = 0; i < Math.min(4, choices.size()); i++) addRenderableWidget(new Choice(x + 4, y + 17 + row++ * 21, wide - 8, minecraft.player.getInventory().getItem(choices.get(i)), choices.get(i)));
     }
 
     private record Panel(int x, int y, int width, int height, List<FormattedCharSequence> note) {}
@@ -162,19 +166,18 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         for (var child : children()) if (child instanceof Choice choice && choice.isHighlighted()) preview = choice.limitAfter();
         for (var child : children()) if (child instanceof Slot slot && slot.pointedAt()) pointedAt = slot.system;
 
-        // Enlarged in whole steps only, so its pixels stay even
-        int zoom = Math.max(1, Math.max(Mth.ceil(width / 640F), Mth.ceil(height / 360F)));
-        g.blit(GuiPipeline.TEXTURED, BACKDROP, 0, 0, 320 - width / 2F / zoom, 180 - height / 2F / zoom, width, height, Mth.ceil(width / (float) zoom), Mth.ceil(height / (float) zoom), 640, 360);
-        frame(g);
+        float zoom = Math.max(width / 640F, height / 360F), wide = width / zoom * 2, tall = height / zoom * 2;
+        g.blit(GuiPipeline.TEXTURED, BACKDROP, 0, 0, 640 - wide / 2, 360 - tall / 2, width, height, Mth.ceil(wide), Mth.ceil(tall), 1280, 720);
+        title(g);
 
         turn += (turnGoal - turn) * (1 - (float) Math.exp(-step * 7));
         body.turn = turn + 0.16F * Mth.sin(seconds * 0.6F);
         body.breathe(seconds);
         BodySystem focus = focus();
-        body.wallRing(g, body.scale * 31, seconds * 0.05F, 0x3CFF5448);
-        body.wallRing(g, body.scale * 20, -seconds * 0.09F, 0x30FF5448);
-        body.floorRing(g, 27, seconds * 0.25F, 0x90FF6A50);
-        body.floorRing(g, 16, -seconds * 0.4F, 0x60FFB060);
+        body.wallRing(g, body.scale * 31, seconds * 0.05F, 0x48FF4A52);
+        body.wallRing(g, body.scale * 20, -seconds * 0.09F, 0x38FF4A52);
+        body.floorRing(g, 27, seconds * 0.25F, 0xA0FF5A52);
+        body.floorRing(g, 16, -seconds * 0.4F, 0x70FFB070);
         ceilingCables(g, seconds, calm, Math.clamp((seconds - 0.5F) / 0.9F, 0, 1));
         for (Group group : groups.values()) cable(g, group, focus, seconds, calm, false);
 
@@ -186,10 +189,10 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
             body.draw(g, minecraft.player, focus, calm ? 0.8F : 0.78F + 0.16F * Mth.sin(seconds * 2.6F));
             g.disableScissor();
         }
-        int wide = (int) (body.scale * 11);
+        float reach = body.scale * 11;
         if (built < 1) {
-            g.fill(width / 2 - wide, line, width / 2 + wide, line + 1, 0xFFFFD0B0);
-            g.fillGradient(width / 2 - wide, line - 14, width / 2 + wide, line, 0x00FF5448, 0x60FF5448);
+            Neon.fadeUp(g, width / 2F - reach, line - 22, reach * 2, 22, 0x70FF4A52);
+            Neon.line(g, width / 2F - reach, line, width / 2F + reach, line, 0.75F, 0xFFFFD8C8);
         }
         for (Group group : groups.values()) cable(g, group, focus, seconds, calm, true);
 
@@ -197,48 +200,51 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         vitals(g);
         humanity(g);
         if (panel != null) {
-            g.fill(panel.x + 1, panel.y, panel.x + panel.width - 1, panel.y + panel.height, RED);
-            g.fill(panel.x, panel.y + 1, panel.x + panel.width, panel.y + panel.height - 1, RED);
-            g.fill(panel.x + 1, panel.y + 1, panel.x + panel.width - 1, panel.y + panel.height - 1, 0xF8160810);
-            g.fill(panel.x + 1, panel.y + 1, panel.x + panel.width - 1, panel.y + 13, 0xFF4A101A);
-            Neon.label(g, chosen.title().getString(), panel.x + 5, panel.y + 3, panel.width - 10, 0xFFFFD0C0);
-            for (int i = 0; i < panel.note.size(); i++) g.text(font, panel.note.get(i), panel.x + 6, panel.y + 17 + i * 10, 0xFFD0B0B4, false);
+            Neon.frame(g, Frame.PANEL, panel.x, panel.y, panel.width, panel.height, 0xF8180A12, RED, 0x50FF4A52);
+            Neon.fadeRight(g, panel.x + 1, panel.y + 1, panel.width - 12, 13, 0x60FF4A52);
+            Neon.fitted(g, Type.TITLE, chosen.title().getString(), panel.x + 6, panel.y + 4, panel.width - 20, SOFT, false);
+            for (int i = 0; i < panel.note.size(); i++) Neon.text(g, panel.note.get(i), panel.x + 6, panel.y + 20 + i * 10, 0xFFD8B8BC);
         }
     }
 
     /** Your Humanity and its limit. Shows what would change while you point at a choice. */
     private void humanity(GuiGraphicsExtractor g) {
-        int wide = 120, x = width / 2 - wide / 2, y = 24, limit = mine().limit(), have = (int) mine().humanity;
-        Component word = Component.translatable("gui.chromeneon.chair.humanity");
-        String numbers = have + " / " + limit + (preview >= 0 && preview != limit ? " > " + preview : "");
-        g.text(font, word, x, y, 0xFFB04440, false);
-        g.text(font, numbers, x + wide - font.width(numbers), y, preview >= 0 && preview < limit ? 0xFFFFB060 : 0xFFFFE0C0, false);
-        g.fill(x, y + 10, x + wide, y + 15, 0xFF2A0C14);
-        int end = wide * limit / 100, now = wide * have / 100;
-        g.fill(x, y + 10, x + end, y + 15, 0xFF5A2A30);
-        g.fill(x, y + 10, x + now, y + 15, CyberHud.colour(mine()));
-        if (preview >= 0 && preview < limit) g.fill(x + wide * preview / 100, y + 10, x + end, y + 15, 0xFFFF8A3A);
-        if (preview > limit) g.fill(x + end, y + 10, x + wide * preview / 100, y + 15, 0xFF4AD08A);
-        for (int i = end + 1; i < wide; i += 3) if (preview <= limit || i > wide * preview / 100) g.fill(x + i, y + 11, x + i + 1, y + 14, 0xFF6A2030);
+        float wide = 128, x = width / 2F - wide / 2, y = 24;
+        int limit = mine().limit(), have = (int) mine().humanity;
+        boolean less = preview >= 0 && preview < limit, more = preview > limit;
+        String numbers = have + " / " + limit;
+        Neon.text(g, Type.SMALL, Component.translatable("gui.chromeneon.chair.humanity"), x, y, 0xFFC06068);
+        float end = x + wide;
+        if (less || more) {
+            String change = "› " + preview;
+            end -= Neon.width(Type.BODY, change);
+            Neon.text(g, Type.BODY, change, end, y - 1, less ? 0xFFFFA24A : Neon.GREEN);
+            end -= 4;
+        }
+        Neon.text(g, Type.BODY, numbers, end - Neon.width(Type.BODY, numbers), y - 1, 0xFFFFE6D8);
+        int colour = CyberHud.colour(mine());
+        float bar = y + 11, left = wide * limit / 100F, now = wide * Math.min(have, limit) / 100F, after = wide * preview / 100F;
+        Neon.box(g, x, bar, wide, 2.5F, 0xFF2C0F18);
+        Neon.box(g, x, bar, left, 2.5F, 0xFF6A2C38);
+        Neon.box(g, x, bar, now, 2.5F, colour);
+        if (less) Neon.box(g, x + after, bar, left - after, 2.5F, Neon.fade(0xFFFFA24A, Neon.pulse(0.55F)));
+        if (more) Neon.box(g, x + left, bar, after - left, 2.5F, Neon.fade(Neon.GREEN, Neon.pulse(0.55F)));
+        Neon.light(g, x + now, bar + 1.25F, 7, Neon.fade(colour, 0.55F));
+        for (int i = 1; i < 10; i++) Neon.box(g, x + wide * i / 10 - 0.25F, bar, 0.5F, 2.5F, 0xFF14070D);
     }
 
-    /** Title and the corner pieces around the edge of the screen. */
-    private void frame(GuiGraphicsExtractor g) {
+    /** Title, and the thin corners around the edge of the screen. */
+    private void title(GuiGraphicsExtractor g) {
         Component name = Component.translatable("gui.chromeneon.chair.title");
-        int half = font.width(name) / 2 + 12, middle = width / 2;
-        g.fill(6, 6, middle - half, 7, DARK_RED);
-        g.fill(middle + half, 6, width - 6, 7, DARK_RED);
-        g.fill(6, height - 7, middle - 78, height - 6, DARK_RED);
-        g.fill(middle + 78, height - 7, width - 6, height - 6, DARK_RED);
-        for (int i = 0; i < 4; i++) g.fill(middle - half + i, 6 + i * 3, middle + half - i, 9 + i * 3, 0xFF4A101A); // the title plate, stepped like stairs
-        g.fill(middle - half, 6, middle + half, 7, RED);
-        g.text(font, name, middle - font.width(name) / 2, 9, SOFT_RED, false);
-        for (int side = 0; side < 2; side++) {
-            int x = side == 0 ? 6 : width - 9, in = side == 0 ? 1 : -1;
-            for (int y : new int[] {6, height - 21}) g.fill(x, y, x + 3, y + 15, RED);
-            for (int i = 0; i < 6; i++) g.fill(x + in * (6 + i * 4), height - 12, x + in * (6 + i * 4) + 3, height - 12 + 3, i < 4 ? DARK_RED : RED);
-        }
-        if (labelsBeside) Neon.label(g, Component.translatable("gui.chromeneon.chair.hint").getString(), 40, height - 16, 70, 0xFF8A3A40);
+        float middle = width / 2F, half = Neon.width(Type.BIG, name) / 2F + 9;
+        Neon.light(g, middle, 11, 46, 0x40FF4A52);
+        Neon.centred(g, Type.BIG, name, middle, 7, 0xFFFFE0D6);
+        Neon.fadeRight(g, middle + half, 11, 90, 0.75F, RED);
+        Neon.fadeLeft(g, middle - half - 90, 11, 90, 0.75F, RED);
+        Neon.shape(g, Shape.DOT, middle + half - 2, 10, 2.75F, 2.75F, RED);
+        Neon.shape(g, Shape.DOT, middle - half - 0.75F, 10, 2.75F, 2.75F, RED);
+        for (int i = 0; i < 4; i++) Neon.turned(g, Shape.BRACKET, i == 0 || i == 3 ? 14 : width - 14, i < 2 ? 14 : height - 14, 16, 16, i * Mth.HALF_PI, DARK_RED);
+        if (labelsBeside) Neon.text(g, Type.SMALL, Component.translatable("gui.chromeneon.chair.hint"), 14, height - 18, 0xFFA04C56);
     }
 
     private void label(GuiGraphicsExtractor g, Group group, BodySystem focus) {
@@ -246,15 +252,15 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         ItemStack fitted = ItemStack.EMPTY;
         for (int i = 0; i < group.system.slots && fitted.isEmpty(); i++) fitted = mine().get(group.system, i);
         String name = group.system.title().getString(), empty = fitted.isEmpty() ? Component.translatable("gui.chromeneon.chair.empty").getString() : fitted.getHoverName().getString();
-        int second = fitted.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : on(focus, group) ? 0xFFA8E8E0 : TEAL;
-        int colour = on ? 0xFFFFE0C0 : focus == null ? RED : 0xFFB04440;
+        int second = fitted.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : on(focus, group) ? 0xFFB8F0EC : TEAL;
+        int colour = on ? 0xFFFFE6D8 : focus == null ? 0xFFF0A09A : 0xFF9A4C54;
         if (labelsBeside) {
-            int x = group.left ? group.x - 4 : group.x + group.system.slots * STEP + 3, room = group.left ? x - (width - Math.min(width, 520)) / 2 - 5 : 92;
-            Neon.label(g, name, group.left ? x - Neon.labelWidth(name, room) : x, group.y + 1, room, colour);
-            Neon.label(g, empty, group.left ? x - Neon.labelWidth(empty, room) : x, group.y + 11, room, second);
+            int x = group.left ? group.x - 5 : group.x + group.system.slots * STEP + 4, room = group.left ? x - (width - Math.min(width, 520)) / 2 - 5 : 92;
+            Neon.fitted(g, Type.TITLE, name, x, group.y + 0.5F, room, colour, group.left);
+            Neon.fitted(g, Type.SMALL, empty, x, group.y + 11.5F, room, second, group.left);
         } else {
             int room = 3 * STEP + 6, end = group.x + group.system.slots * STEP - 1;
-            Neon.label(g, name, group.left ? end - Neon.labelWidth(name, room) : group.x, group.y - 9, room, colour);
+            Neon.fitted(g, Type.SMALL, name, group.left ? end : group.x, group.y - 9, room, colour, group.left);
         }
     }
 
@@ -267,12 +273,12 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         String[] values = {Mth.ceil(player.getHealth()) + "/" + Mth.ceil(player.getMaxHealth()), player.getFoodData().getFoodLevel() + "/20", player.getArmorValue() + "/20"};
         String[][] icons = {{"hud/heart/container", "hud/heart/full"}, {"hud/food_empty", "hud/food_full"}, {"hud/armor_empty", "hud/armor_full"}};
         int total = 0;
-        for (String value : values) total += 11 + font.width(value) + 10;
-        int x = width / 2 - (total - 10) / 2, y = height - 14;
+        for (String value : values) total += 12 + Neon.width(Type.BODY, value) + 11;
+        int x = width / 2 - (total - 11) / 2, y = height - 15;
         for (int i = 0; i < 3; i++) {
             for (String icon : icons[i]) g.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace(icon), x, y, 9, 9);
-            g.text(font, values[i], x + 11, y + 1, Neon.TEXT, true);
-            x += 21 + font.width(values[i]);
+            Neon.shadowed(g, Type.BODY, Component.literal(values[i]), x + 12, y, Neon.TEXT);
+            x += 23 + Neon.width(Type.BODY, values[i]);
         }
     }
 
@@ -281,16 +287,16 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         Vector3f socket = body.socket(group.system);
         if (socket.z > 0 != near) return;
         boolean on = focus == group.system;
-        int x = group.inner(), y = group.y + SLOT / 2, pull = Math.abs((int) socket.x - x) / 2;
-        int colour = on ? 0xFFFFC890 : focus == null ? 0xFF9C2A34 : 0xFF501822;
+        float x = group.inner(), y = group.y + SLOT / 2F - 0.25F, pull = Math.abs(socket.x - x) / 2;
+        int colour = on ? 0xFFFFC8A0 : focus == null ? 0xFFB03844 : 0xFF571C28;
         float grown = Math.clamp((seconds - 0.25F - group.row * 0.09F) / 0.4F, 0, 1);
-        curve(g, x, y, group.left ? x + pull : x - pull, y, group.left ? socket.x - pull * 0.7F : socket.x + pull * 0.7F, socket.y + 8, socket.x, socket.y, grown, colour,
-                (seconds * (calm ? 0.25F : 0.5F) + group.system.ordinal() * 0.37F) % 1, on ? 0xFFFFFFFF : focus == null ? 0xFFFF9A6A : 0xFF8A3A3C);
-        g.fill(x - 1, y - 1, x + 2, y + 2, colour);
+        curve(g, x, y, group.left ? x + pull : x - pull, y, group.left ? socket.x - pull * 0.7F : socket.x + pull * 0.7F, socket.y + 8, socket.x, socket.y, grown, on ? 1 : 0.7F, colour,
+                (seconds * (calm ? 0.25F : 0.5F) + group.system.ordinal() * 0.37F) % 1, on ? 0xFFFFFFFF : focus == null ? 0xFFFFA078 : 0xFF9A4448);
+        Neon.box(g, group.left ? x - 1 : x, y - 3, 1, 6, colour);
         if (grown == 1) {
-            int sx = Math.round(socket.x), sy = Math.round(socket.y);
-            g.fill(sx - 2, sy - 2, sx + 2, sy + 2, 0xFF2A0810);
-            g.fill(sx - 1, sy - 1, sx + 1, sy + 1, on ? 0xFFFFFFFF : 0xFFFF7A5A);
+            if (on || focus == null) Neon.light(g, socket.x, socket.y, on ? 9 : 5, on ? 0xC0FF7A5A : 0x80FF4A52);
+            Neon.shape(g, Shape.RING, socket.x - 3, socket.y - 3, 6, 6, on ? 0xFFFFE6D8 : colour);
+            Neon.shape(g, Shape.DOT, socket.x - 1.25F, socket.y - 1.25F, 2.5F, 2.5F, on ? 0xFFFFFFFF : 0xFFFF8A6A);
         }
     }
 
@@ -301,34 +307,24 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         for (int i = 0; i < 6; i++) {
             float side = i % 2 == 0 ? -1 : 1, far = 5 + i * 2.6F, sway = calm ? 0 : Mth.sin(seconds * 0.8F + i) * 2;
             Vector3f end = i < 4 ? neck : spine;
-            curve(g, body.centreX + side * far * s * 0.8F, 18, body.centreX + side * far * s + sway, 18 + s * 9, end.x + side * s * (4 + i), end.y - s * 6 + sway, end.x + side * i * 0.4F, end.y, grown,
-                    i % 3 == 0 ? 0xFF6A1C28 : 0xFF3C1420, (seconds * 0.3F + i * 0.21F) % 1, 0xFFC04A40);
+            curve(g, body.centreX + side * far * s * 0.8F, 18, body.centreX + side * far * s + sway, 18 + s * 9, end.x + side * s * (4 + i), end.y - s * 6 + sway, end.x + side * i * 0.4F, end.y, grown, i % 3 == 0 ? 1.1F : 0.8F,
+                    i % 3 == 0 ? 0xFF64202C : 0xFF401722, (seconds * 0.3F + i * 0.21F) % 1, 0xFFC8504C);
         }
     }
 
-    /** A cable made of square pixels, following a smooth curve, with a spark of light running along it. */
-    private static void curve(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float length, int colour, float spark, int sparkColour) {
-        int steps = 28, px = Math.round(x0), py = Math.round(y0);
-        for (int i = 1; i <= steps * length; i++) {
-            float t = i / (float) steps, r = 1 - t, a = r * r * r, b = 3 * r * r * t, c = 3 * r * t * t, d = t * t * t;
-            int x = Math.round(a * x0 + b * x1 + c * x2 + d * x3), y = Math.round(a * y0 + b * y1 + c * y2 + d * y3);
-            // One run across and one down, so there are never gaps
-            boolean flat = Math.abs(x - px) >= Math.abs(y - py);
-            int cornerX = flat ? x : px, cornerY = flat ? py : y;
-            if (flat && y != py) cornerX = (px + x) / 2;
-            if (!flat && x != px) cornerY = (py + y) / 2;
-            int tint = Math.abs(t - spark) < 0.05F ? sparkColour : colour;
-            run(g, px, py, flat ? cornerX : px, flat ? py : cornerY, tint);
-            run(g, flat ? cornerX : px, flat ? py : cornerY, flat ? cornerX : x, flat ? y : cornerY, tint);
-            run(g, flat ? cornerX : x, flat ? y : cornerY, x, y, tint);
+    /** A thin cable following a smooth curve, with a spark of light running along it. */
+    private static void curve(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float length, float width, int colour, float spark, int sparkColour) {
+        int steps = 26;
+        float px = x0, py = y0;
+        for (int i = 1; i <= steps && (i - 1F) / steps < length; i++) {
+            float t = Math.min(length, i / (float) steps), r = 1 - t, a = r * r * r, b = 3 * r * r * t, c = 3 * r * t * t, d = t * t * t;
+            float x = a * x0 + b * x1 + c * x2 + d * x3, y = a * y0 + b * y1 + c * y2 + d * y3, near = Math.max(0, 1 - Math.abs(t - spark) / 0.09F);
+            // Each piece reaches a little into the next, so bends have no gaps
+            float over = 0.25F / Math.max(0.5F, Mth.sqrt((x - px) * (x - px) + (y - py) * (y - py)));
+            Neon.line(g, px - (x - px) * over, py - (y - py) * over, x, y, width, Neon.mix(colour, sparkColour, near));
             px = x;
             py = y;
         }
-    }
-
-    private static void run(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int colour) {
-        if (x0 == x1 && y0 == y1) return;
-        g.fill(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1) + 1, Math.max(y0, y1) + 1, colour);
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g) {}
@@ -373,17 +369,21 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         protected void extractContents(GuiGraphicsExtractor g) {
             if (!arrived(groups.get(system).row)) return;
             BodySystem focus = focus();
-            boolean on = focus == system;
-            int x = getX(), y = getY();
-            g.blit(GuiPipeline.TEXTURED, SHEET, x, y, on ? 20 : 0, 0, SLOT, SLOT, 256, 64);
+            boolean on = focus == system, mineChosen = chosen == system && chosenSlot == slot;
+            light(on);
+            float x = getX(), y = getY(), size = SLOT - 0.5F;
             ItemStack fitted = mine().get(system, slot);
-            if (fitted.getItem() instanceof ImplantItem implant) {
-                g.outline(x + 1, y + 1, SLOT - 2, SLOT - 2, 0xFF000000 | implant.tier.colour);
-                g.item(fitted, x + 2, y + 2);
+            boolean filled = fitted.getItem() instanceof ImplantItem;
+            int tier = fitted.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : 0;
+            int edge = filled ? Neon.mix(Neon.fade(tier, 0.75F), tier, lit) : Neon.mix(focus == null ? 0xB0A03844 : 0x70802C38, 0xFFFFB898, lit);
+            Neon.frame(g, Frame.CHIP, x, y, size, size, Neon.mix(INK, 0xF03A121C, lit), mineChosen ? 0xFFFFE6D8 : edge, Neon.fade(filled ? tier : RED, 0.42F * lit + (filled ? 0.14F : 0)));
+            if (filled) {
+                Neon.fadeUp(g, x + 1, y + size / 2, size - 2, size / 2 - 1, Neon.fade(tier, 0.30F));
+                g.item(fitted, getX() + 2, getY() + 2);
                 if (pointedAt()) g.setTooltipForNextFrame(font, fitted, g.mouseX(), g.mouseY());
                 return;
             }
-            g.blit(GuiPipeline.TEXTURED, SHEET, x + 2, y + 2, system.ordinal() * 16, 24, 16, 16, 256, 64, on ? 0xE0FFD8B0 : focus == null ? 0x70FF5A50 : 0x40FF5A50);
+            Neon.shape(g, ICONS[system.ordinal()], x + 3, y + 3, 13.5F, 13.5F, Neon.mix(focus == null ? 0xA0FF6A64 : 0x58FF6A64, 0xFFFFD8C0, lit));
             if (pointedAt()) g.setComponentTooltipForNextFrame(font, List.of(system.title(), system.about().copy().withColor(0xA8B4C8)), g.mouseX(), g.mouseY());
         }
     }
@@ -414,12 +414,13 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
             if (!(stack.getItem() instanceof ImplantItem implant)) return;
             int x = getX(), y = getY(), colour = 0xFF000000 | implant.tier.colour;
             boolean remove = inventoryIndex < 0;
-            g.fill(x, y, x + width, y + height, isHighlighted() && allowed ? 0xFF5A1822 : 0xFF260C14);
-            g.fill(x, y, x + 1, y + height, allowed ? colour : 0xFF5A3A40);
-            g.item(stack, x + 3, y + 2);
-            Neon.label(g, stack.getHoverName().getString(), x + 22, y + 2, width - 25, allowed ? colour : 0xFF8A6A70);
+            light(isHighlighted() && allowed);
+            Neon.frame(g, Frame.CHIP, x, y, width, height, Neon.mix(0xFF260F19, 0xFF4A1A26, lit), Neon.mix(0xFF4A202C, allowed ? colour : 0xFF4A202C, lit), Neon.fade(colour, 0.25F * lit));
+            Neon.box(g, x, y + 3, 1.5F, height - 9, allowed ? colour : 0xFF5A3A40);
+            g.item(stack, x + 4, y + 2);
+            Neon.fitted(g, Type.BODY, stack.getHoverName().getString(), x + 24, y + 1.5F, width - 28, allowed ? colour : 0xFF8A6A70, false);
             Component below = remove ? Component.translatable("gui.chromeneon.chair.remove") : allowed ? Component.translatable("implant.chromeneon.strain", implant.strain()) : Component.translatable("gui.chromeneon.chair.too_much");
-            Neon.label(g, below.getString(), x + 22, y + 11, width - 25, remove ? 0xFFFF8A78 : allowed ? 0xFFB08088 : RED);
+            Neon.fitted(g, Type.SMALL, below.getString(), x + 24, y + 11, width - 28, remove ? 0xFFFF9A8C : allowed ? 0xFFB88A92 : RED, false);
             if (isHighlighted() && !remove) g.setTooltipForNextFrame(font, stack, g.mouseX(), g.mouseY());
         }
     }

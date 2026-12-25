@@ -2,14 +2,11 @@ package com.chromeneon.client;
 
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.config.ClientConfig.Effects;
-import com.chromeneon.cyberware.Stats;
 import com.chromeneon.entity.ScanPulse;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -17,30 +14,25 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
-/** Draws the scan wave: light racing over the ground, a wall of light at its edge, and a lock-on reticle and a name over each hostile. */
+/** Draws the scan wave: light racing over the ground, a wall of light at its edge, and a lock-on reticle over each hostile. */
 public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRenderer.State> {
     private static final float LIFT = 0.03F; // keeps light just above the block so it doesn't flicker
 
     public static class State extends EntityRenderState {
         List<ScanPulse.Tile> tiles = List.of();
         final List<Mark> marks = new ArrayList<>();
-        final List<Tag> tags = new ArrayList<>();
         final float[] edgeHeights = new float[SEGMENTS + 1];
         float age, radius, range;
         Effects detail = Effects.FULL;
         boolean calm;
     }
 
-    record Tag(float x, float y, float z, float away, FormattedCharSequence text, int width, float health, float fade) {}
     record Mark(float x, float y, float z, float halfWidth, float height, float age, float fade) {}
 
-    private static final int SEGMENTS = 72, MOST_TAGS = 12;
+    private static final int SEGMENTS = 72;
 
     public ScanPulseRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -59,20 +51,12 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
         state.detail = ClientConfig.EFFECTS.get();
         state.calm = ClientConfig.calm();
         state.marks.clear();
-        state.tags.clear();
-        Minecraft mc = Minecraft.getInstance();
-        boolean mine = mc.player != null && pulse.ownerId() == mc.player.getId(), health = pulse.tier().number() >= Stats.HEALTH_TIER;
         for (var target : pulse.targets) {
             float age = state.age - pulse.arrival(target.distance());
             if (age < 0 || !target.mob().isAlive()) continue;
             var at = target.mob().getPosition(partial).subtract(pulse.position());
             state.marks.add(new Mark((float) at.x, (float) at.y, (float) at.z, target.mob().getBbWidth() / 2,
                     target.mob().getBbHeight(), age, Math.clamp((pulse.life() - state.age) / 10, 0, 1)));
-            if (!mine || state.tags.size() == MOST_TAGS) continue;
-            float away = target.mob().distanceTo(mc.player);
-            Component text = Component.empty().append(target.mob().getDisplayName()).append(Component.literal(" " + Math.round(away) + "m").withColor(0x18F0E0));
-            state.tags.add(new Tag((float) at.x, (float) at.y + target.mob().getBbHeight(), (float) at.z, away, text.getVisualOrderText(), mc.font.width(text),
-                    health ? Math.clamp(target.mob().getHealth() / target.mob().getMaxHealth(), 0, 1) : -1, Math.min(Math.clamp(age / 5, 0, 1), Math.clamp((pulse.life() - state.age) / 10, 0, 1))));
         }
         measureEdge(state);
     }
@@ -100,7 +84,6 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
             edge(state, pen);
             for (Mark mark : state.marks) reticle(mark, state, camera, pen);
         });
-        for (Tag tag : state.tags) tag(tag, pose, out, camera);
     }
 
     /** A ring that snaps inward just before the wave leaves. */
@@ -203,24 +186,5 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
             float dx = i == 0 ? 1 : i == 1 ? -1 : 0, dy = i == 2 ? 1 : i == 3 ? -1 : 0;
             pen.board(mid, right, up, dx * w, dy * h, dx * (w - 0.14F), dy * (h - 0.14F), thin * 0.7F, colour, alpha * 0.8F);
         }
-    }
-
-    /** Name, distance and (from tier 3) health, floating over the mob. Shows through walls, like the outline. */
-    private static void tag(Tag tag, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
-        float size = 0.022F * Math.max(1, tag.away() / 8); // stays readable at a distance
-        int see = Math.max(12, (int) (tag.fade() * 255)), left = -tag.width() / 2 - 3, right = left + tag.width() + 6;
-        pose.pushPose();
-        pose.translate(tag.x(), tag.y() + 0.35F + size * 14, tag.z());
-        pose.rotate(camera.orientation);
-        pose.scale(size, -size, size);
-        out.submitTextBackground(pose, left, -2, right, 10, see * 170 / 255 << 24 | 0x05080F, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT);
-        out.submitTextBackground(pose, left - 2, -2, left, tag.health() < 0 ? 10 : 12, see << 24 | 0xFF2440, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT);
-        if (tag.health() >= 0) {
-            float end = left + (right - left) * tag.health();
-            out.submitTextBackground(pose, left, 10, end, 12, see << 24 | 0xFF2440, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT);
-            if (tag.health() < 1) out.submitTextBackground(pose, end, 10, right, 12, see << 24 | 0x40101C, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT);
-        }
-        out.submitText(pose, left + 3, 0, tag.text(), false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT, see << 24 | 0xE8F4FF, 0, 0);
-        pose.popPose();
     }
 }

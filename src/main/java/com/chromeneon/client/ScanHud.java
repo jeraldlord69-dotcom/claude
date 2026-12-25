@@ -1,18 +1,24 @@
 package com.chromeneon.client;
 
+import com.chromeneon.client.screen.Neon;
+import com.chromeneon.client.screen.Shape;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Stats;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** The look of your own scan on screen: corner brackets, a line of light, a short glitch and sounds as the wave finds enemies. */
 public final class ScanHud {
-    private static final int CYAN = 0x18F0E0;
+    private static final int CYAN = 0x2EE6DA, ENEMY = 0xFF4458, MOST_TAGS = 12;
     private static ScanPulse pulse;
 
     private ScanHud() {}
@@ -22,7 +28,7 @@ public final class ScanHud {
         if (mc.player == null || started.ownerId() != mc.player.getId()) return;
         pulse = started;
         int count = started.targets.size();
-        mc.player.sendOverlayMessage(count == 0 ? Component.translatable("hud.chromeneon.scan.clear").withColor(CYAN) : Component.translatable("hud.chromeneon.scan.found", count).withColor(0xFF5A70));
+        mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, count == 0 ? Component.translatable("hud.chromeneon.scan.clear").withColor(CYAN) : Component.translatable("hud.chromeneon.scan.found", count).withColor(0xFF7080)));
     }
 
     /** Plays a short blip as the wave reaches each hostile, or a soft tone if there were none. */
@@ -56,7 +62,9 @@ public final class ScanHud {
     static void draw(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         float partial = delta.getGameTimeDeltaPartialTick(false), age = age(partial);
-        if (age < 0 || mc.player == null || !ClientConfig.SCREEN_EFFECTS.get()) return;
+        if (age < 0 || mc.player == null) return;
+        tags(g, mc, partial, age);
+        if (!ClientConfig.SCREEN_EFFECTS.get()) return;
         boolean calm = ClientConfig.calm();
         float open = ease(age / 6), close = Math.clamp((pulse.life() - age) / 8, 0, 1), alpha = Math.min(open, close);
         if (alpha <= 0.02F) return;
@@ -77,21 +85,52 @@ public final class ScanHud {
 
     /** Corner brackets, edge glow and one line sweeping down the screen. */
     private static void frame(GuiGraphicsExtractor g, int w, int h, float open, float alpha, float age, boolean calm) {
-        int in = 8 + (int) ((1 - open) * 40), len = 26, c = argb(CYAN, alpha * 0.85F);
-        for (int side = 0; side < 4; side++) {
-            boolean right = (side & 1) == 1, low = side > 1;
-            int x = right ? w - in : in, y = low ? h - in - 40 : in; // the lower ones stay above the hotbar and the implant readout
-            g.fill(right ? x - len : x, low ? y - 2 : y, right ? x : x + len, low ? y : y + 2, c);
-            g.fill(right ? x - 2 : x, low ? y - len : y, right ? x : x + 2, low ? y : y + len, c);
+        float in = 10 + (1 - open) * 40, size = 26;
+        for (int i = 0; i < 4; i++) { // the lower ones stay above the hotbar and the implant readout
+            float x = i == 0 || i == 3 ? in + size / 2 : w - in - size / 2, y = i < 2 ? in + size / 2 : h - in - 42 - size / 2;
+            Neon.turned(g, Shape.BRACKET, x, y, size, size, i * Mth.HALF_PI, argb(CYAN, alpha * 0.9F));
+            Neon.shape(g, Shape.DOT, x - 1.5F, y - 1.5F, 3, 3, argb(CYAN, alpha * 0.5F));
         }
-        float glow = alpha * Math.clamp(1 - (age - ScanPulse.CHARGE) / 26, 0, 1) * 0.30F;
+        float glow = alpha * Math.clamp(1 - (age - ScanPulse.CHARGE) / 26, 0, 1) * 0.28F;
         g.fillGradient(0, 0, w, h / 5, argb(CYAN, glow), argb(CYAN, 0));
         g.fillGradient(0, h - h / 5, w, h, argb(CYAN, 0), argb(CYAN, glow));
         float sweep = (age - ScanPulse.CHARGE) / ScanPulse.TRAVEL;
         if (sweep > 0 && sweep < 1) {
-            int y = (int) (h * sweep);
-            g.fillGradient(0, y - 26, w, y, argb(CYAN, 0), argb(CYAN, 0.16F * alpha));
-            g.fill(0, y, w, y + 1, argb(0xC8FFFF, 0.6F * alpha));
+            float y = h * sweep;
+            Neon.fadeUp(g, 0, y - 34, w, 34, argb(CYAN, 0.20F * alpha));
+            Neon.box(g, 0, y, w, 0.75F, argb(0xC8FFFF, 0.8F * alpha));
+        }
+    }
+
+    /** A name plate for each enemy found: name, distance and (from tier 3) health, joined to the enemy by a thin line. Shows through walls, like the outline. */
+    private static void tags(GuiGraphicsExtractor g, Minecraft mc, float partial, float age) {
+        var camera = mc.gameRenderer.mainCamera();
+        Vec3 eye = camera.position();
+        boolean health = pulse.tier().number() >= Stats.HEALTH_TIER;
+        int w = g.guiWidth(), h = g.guiHeight(), count = 0;
+        List<float[]> taken = new ArrayList<>();
+        for (var target : pulse.targets) {
+            float since = age - pulse.arrival(target.distance()), fade = Math.min(ease(since / 6), Math.clamp((pulse.life() - age) / 10, 0, 1));
+            if (since < 0 || fade < 0.03F || !target.mob().isAlive()) continue;
+            Vec3 head = target.mob().getPosition(partial).add(0, target.mob().getBbHeight() + 0.25, 0);
+            Vec3 at = mc.gameRenderer.projectPointToScreen(head);
+            if (at.z > 1 || at.z < -1 || Math.abs(at.x) > 1.1 || Math.abs(at.y) > 1.1) continue; // behind you or out of sight
+            if (++count > MOST_TAGS) break;
+            String name = target.mob().getDisplayName().getString(), away = Math.round(head.distanceTo(eye)) + " m";
+            int nameWide = Neon.width(Neon.Type.BODY, name), awayWide = Neon.width(Neon.Type.SMALL, away);
+            float wide = nameWide + awayWide + 13, tall = health ? 15.5F : 12.5F, px = (float) (at.x + 1) / 2 * w, py = (float) (1 - at.y) / 2 * h;
+            float x = Math.clamp(px - wide / 2, 2, Math.max(2, w - wide - 2)), y = Math.max(2, py - 9 - tall - (1 - ease(since / 6)) * 6);
+            for (float[] other : taken) if (Math.abs(other[0] - x) < (other[2] + wide) / 2 + 2 && Math.abs(other[1] - y) < tall + 1) y = Math.max(2, other[1] - tall - 2); // plates never cover each other
+            taken.add(new float[] {x, y, wide});
+            Neon.line(g, px, y + tall, px, py, 0.75F, argb(ENEMY, 0.8F * fade));
+            Neon.shape(g, Shape.DOT, px - 1.25F, py - 1.25F, 2.5F, 2.5F, argb(ENEMY, fade));
+            Neon.frame(g, Neon.Frame.CHIP, x, y, wide, tall, argb(0x0D0810, 0.86F * fade), argb(ENEMY, 0.75F * fade), argb(ENEMY, 0.18F * fade));
+            Neon.text(g, Neon.Type.BODY, name, x + 5, y + 2.5F, argb(0xFFF0F2, fade));
+            Neon.text(g, Neon.Type.SMALL, away, x + wide - 5 - awayWide, y + 3, argb(CYAN, fade));
+            if (!health) continue;
+            float left = Math.clamp(target.mob().getHealth() / target.mob().getMaxHealth(), 0, 1);
+            Neon.box(g, x + 5, y + tall - 3.25F, wide - 7, 1.25F, argb(0x4A1420, fade));
+            Neon.box(g, x + 5, y + tall - 3.25F, (wide - 7) * left, 1.25F, argb(ENEMY, fade));
         }
     }
 

@@ -227,5 +227,5 @@ def sounds():
 if __name__ == "__main__":
     for d in ("textures/gui", "textures/item", "textures/block", "textures/entity", "sounds/item", "sounds/block", "sounds/implant"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
     datashard(); sounds()
-    import make_machines, make_materials, make_implants, make_arms, make_screens  # the other art files
-    make_machines.main(); make_materials.main(); make_implants.main(); make_arms.main(); make_screens.main(); print("assets made")
+    import make_machines, make_materials, make_implants, make_arms, make_screens, make_ui  # the other art files
+    make_machines.main(); make_materials.main(); make_implants.main(); make_arms.main(); make_screens.main(); make_ui.main(); print("assets made")
