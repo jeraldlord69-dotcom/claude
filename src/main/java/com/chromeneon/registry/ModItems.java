@@ -2,8 +2,12 @@ package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.item.DatashardItem;
+import com.chromeneon.item.MachineItem;
+import java.util.function.Supplier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -18,6 +22,33 @@ public final class ModItems {
                     .setId(ITEMS.key("datashard"))
                     .stacksTo(1)
                     .rarity(Rarity.UNCOMMON)));
+
+    // Materials, from most common to rarest
+    public static final RegistryObject<Item> SCRAP = item("scrap", new Item.Properties());
+    public static final RegistryObject<Item> CIRCUIT = item("circuit", new Item.Properties());
+    public static final RegistryObject<Item> RAW_CHROME = item("raw_chrome", new Item.Properties());
+    public static final RegistryObject<Item> CHROME_INGOT = item("chrome_ingot", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final RegistryObject<Item> CHROME_ALLOY = item("chrome_alloy", new Item.Properties().rarity(Rarity.RARE).fireResistant());
+
+    public static final RegistryObject<Item> SCRAP_ORE = blockItem("scrap_ore", ModBlocks.SCRAP_ORE);
+    public static final RegistryObject<Item> DEEPSLATE_SCRAP_ORE = blockItem("deepslate_scrap_ore", ModBlocks.DEEPSLATE_SCRAP_ORE);
+    public static final RegistryObject<Item> CHROME_ORE = blockItem("chrome_ore", ModBlocks.CHROME_ORE);
+    public static final RegistryObject<Item> DEEPSLATE_CHROME_ORE = blockItem("deepslate_chrome_ore", ModBlocks.DEEPSLATE_CHROME_ORE);
+
+    public static final RegistryObject<Item> TECH_BENCH = machine("tech_bench", ModBlocks.TECH_BENCH);
+    public static final RegistryObject<Item> RIPPERDOC_CHAIR = machine("ripperdoc_chair", ModBlocks.RIPPERDOC_CHAIR);
+
+    private static RegistryObject<Item> item(String name, Item.Properties properties) {
+        return ITEMS.register(name, () -> new Item(properties.setId(ITEMS.key(name))));
+    }
+
+    private static RegistryObject<Item> blockItem(String name, Supplier<? extends Block> block) {
+        return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties().setId(ITEMS.key(name)).useBlockDescriptionPrefix()));
+    }
+
+    private static RegistryObject<Item> machine(String name, Supplier<? extends Block> block) {
+        return ITEMS.register(name, () -> new MachineItem(name, block.get(), new Item.Properties().setId(ITEMS.key(name)).useBlockDescriptionPrefix()));
+    }
 
     private ModItems() {}
 }

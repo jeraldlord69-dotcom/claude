@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "chrome_ingot",
+  "ingredient": "chromeneon:chrome_ore",
+  "result": {
+    "id": "chromeneon:chrome_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

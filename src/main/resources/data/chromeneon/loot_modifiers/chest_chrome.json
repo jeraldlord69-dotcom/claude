@@ -1,0 +1,36 @@
+{
+  "type": "chromeneon:add_item",
+  "conditions": [
+    {
+      "type": "minecraft:any_of",
+      "terms": [
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/ancient_city"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/end_city_treasure"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/bastion_treasure"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/stronghold_library"
+        },
+        {
+          "type": "forge:loot_table_id",
+          "loot_table_id": "minecraft:chests/woodland_mansion"
+        }
+      ]
+    }
+  ],
+  "item": {
+    "id": "chromeneon:raw_chrome"
+  },
+  "min": 1,
+  "max": 2,
+  "chance": 0.2
+}

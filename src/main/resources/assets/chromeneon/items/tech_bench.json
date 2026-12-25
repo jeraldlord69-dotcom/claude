@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/tech_bench",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

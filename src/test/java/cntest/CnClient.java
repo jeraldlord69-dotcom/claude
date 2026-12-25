@@ -19,7 +19,44 @@ public class CnClient {
     static void run(String c) { var s = Minecraft.getInstance().getSingleplayerServer(); if (!c.isBlank()) s.execute(() -> s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), c.trim())); }
     static void shot(String name) { var mc = Minecraft.getInstance(); Screenshot.grab(new File("."), name + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {}); System.out.println("[CNSHOT] " + name); }
 
+    /** Runs a list of timed steps from script.txt: "tick action details". */
+    static void script(java.nio.file.Path file) throws java.io.IOException {
+        var steps = new java.util.TreeMap<Integer, List<String>>();
+        for (String l : java.nio.file.Files.readAllLines(file)) if (!l.isBlank() && !l.startsWith("#")) { var p = l.trim().split(" ", 2); steps.computeIfAbsent(Integer.parseInt(p[0]), k -> new ArrayList<>()).add(p[1]); }
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { var mc = Minecraft.getInstance(); if (idle++ % 200 == 0 && ticks == 0) System.out.println("[CNCLIENT] waiting, screen " + mc.gui.screen() + " overlay " + mc.gui.overlay()); skipWarning(mc); if (mc.level == null || mc.player == null || ticks == 0 && (mc.gui.screen() != null || mc.gui.overlay() != null)) return; ticks++; for (String a : steps.getOrDefault(ticks, List.of())) act(mc, a); });
+        TickEvent.RenderTickEvent.Post.BUS.addListener((TickEvent.RenderTickEvent.Post e) -> { if (pending != null) { shot(pending); pending = null; } });
+    }
+    static String pending; static int idle, warned;
+    /** Clicks through the one-time warning about worlds with added generation. */
+    static void skipWarning(Minecraft mc) {
+        if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen scr) || mc.gui.overlay() != null) return;
+        if (++warned == 15) pending = "00_warning";
+        if (warned == 25) { var b = scr.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button).map(c -> (net.minecraft.client.gui.components.Button) c).toList(); System.out.println("[CNCLIENT] warning buttons " + b.stream().map(x -> x.getMessage().getString()).toList()); b.get(1).onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0)); }
+    }
+    static void act(Minecraft mc, String a) {
+        String[] w = a.split(" ");
+        switch (w[0]) {
+            case "shot" -> pending = w[1];
+            case "quiet" -> { mc.gui.toastManager().clear(); mc.gui.hud.getChat().clearMessages(false); }
+            case "use" -> { var pos = new net.minecraft.core.BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]));
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false)); }
+            case "press" -> { mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, Integer.parseInt(w[1])); }
+            case "mouse" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false); }
+            case "close" -> mc.player.closeContainer();
+            case "inventory" -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            case "goals" -> { mc.gui.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(mc.player.connection.getAdvancements())); }
+            case "goaltab" -> { var a2 = mc.player.connection.getAdvancements(); var h = a2.get(net.minecraft.resources.Identifier.parse(w[1])); if (h == null) System.out.println("[CNCLIENT] no goal " + w[1]); else a2.setSelectedTab(h, true); }
+            case "calm" -> com.chromeneon.config.ClientConfig.REDUCE_FLASHING.set(true);
+            case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(w[1]));
+            case "stand" -> mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().stopRiding());
+            case "screen" -> System.out.println("[CNCLIENT] screen " + mc.gui.screen() + " size " + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
+            case "stop" -> { System.out.println("[CNCLIENT] done"); mc.stop(); }
+            default -> run(a);
+        }
+    }
+
     static void init() {
+        try { var f = java.nio.file.Path.of("script.txt"); if (java.nio.file.Files.exists(f)) { script(f); return; } } catch (java.io.IOException e) { throw new RuntimeException(e); }
         try { SETUP = java.nio.file.Files.readString(java.nio.file.Path.of("setup.txt")).split("\n"); } catch (java.io.IOException e) {}
         for (String s : System.getProperty("cn.shots", "2,6,10,16,26,48").split(",")) SHOTS.add(Integer.parseInt(s.trim()));
         TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> {

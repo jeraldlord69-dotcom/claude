@@ -13,47 +13,58 @@ def tint(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 class GeoModel:
     """Builds a GeckoLib model. Boxes are given in block pixels, 0 to 16. Each face gets its own patch of texture."""
-    def __init__(self, name, size=256, density=4, seed=7):
-        self.name, self.size, self.density = name, size, density
+    def __init__(self, name, size=256, density=4, seed=7, kind="item"):
+        self.name, self.size, self.density, self.kind = name, size, density, kind
+        self.floor = 8 if kind == "item" else 0  # items turn around their middle, blocks stand on the ground
         self.base, self.glow = Image.new("RGBA", (size, size)), Image.new("RGBA", (size, size))
-        self.x = self.y = self.row = 0; self.rng = random.Random(seed); self.bones = {}
+        self.faces = []; self.rng = random.Random(seed); self.bones = {}
 
-    def bone(self, name, parent=None, pivot=(8, 8, 8)):
-        b = {"name": name, "pivot": [8 - pivot[0], pivot[1] - 8, pivot[2] - 8], "cubes": []}
+    def bone(self, name, parent=None, pivot=(8, 8, 8), rotation=None):
+        b = {"name": name, "pivot": [8 - pivot[0], pivot[1] - self.floor, pivot[2] - 8], "cubes": []}
         if parent: b["parent"] = parent
+        if rotation: b["rotation"] = rotation
         self.bones[name] = b
 
     def patch(self, w, h, paint, glow, solid, density):
-        w, h = max(1, round(w * density)), max(1, round(h * density))
-        if self.x + w > self.size: self.x, self.y, self.row = 0, self.y + self.row, 0
-        assert self.y + h <= self.size, "texture sheet full"
-        for py in range(h):
-            for px in range(w):
-                c = paint(px, py, w, h, self.rng); c = c if len(c) == 4 else c + (255,)
-                at = (self.x + px, self.y + py)
-                if solid: self.base.putpixel(at, c)
-                if glow: self.glow.putpixel(at, c)
-        uv = {"uv": [self.x, self.y], "uv_size": [w, h]}
-        self.x += w; self.row = max(self.row, h)
+        """Paints one face now; pack() decides later where it goes on the texture."""
+        w, h = max(1, round(w * density)), max(1, round(h * density)); img = Image.new("RGBA", (w, h)); px = img.load()
+        for y in range(h):
+            for x in range(w):
+                c = paint(x, y, w, h, self.rng); px[x, y] = c if len(c) == 4 else c + (255,)
+        uv = {"uv": [0, 0], "uv_size": [w, h]}
+        self.faces.append((img, uv, glow, solid))
         return uv
 
-    def box(self, bone, a, b, paint, glow=False, solid=True, density=None, faces="north south east west up down", front=None):
+    def pack(self):
+        """Tallest faces first, in rows, which wastes very little space."""
+        x = y = row = 0
+        for img, uv, glow, solid in sorted(self.faces, key=lambda f: (-f[0].height, -f[0].width)):
+            if x + img.width > self.size: x, y, row = 0, y + row, 0
+            assert y + img.height <= self.size, f"{self.name}: texture sheet full"
+            if solid: self.base.paste(img, (x, y))
+            if glow: self.glow.paste(img, (x, y))
+            uv["uv"] = [x, y]; x += img.width; row = max(row, img.height)
+
+    def box(self, bone, a, b, paint, glow=False, solid=True, density=None, faces="north south east west up down", front=None, only=None, turn=None):
         dx, dy, dz = (b[i] - a[i] for i in range(3)); uv = {}
         sizes = dict(north=(dx, dy), south=(dx, dy), east=(dz, dy), west=(dz, dy), up=(dx, dz), down=(dx, dz))
         for f in faces.split():
-            p = front if front and f in ("north", "south") else paint
+            p = (only or {}).get(f) or (front if front and f in ("north", "south") else paint)
             uv[f] = self.patch(*sizes[f], p, glow, solid, density or self.density)
-        self.bones[bone]["cubes"].append({"origin": [round(8 - b[0], 4), round(a[1] - 8, 4), round(a[2] - 8, 4)],
-                                          "size": [round(v, 4) for v in (dx, dy, dz)], "uv": uv})
+        cube = {"origin": [round(8 - b[0], 4), round(a[1] - self.floor, 4), round(a[2] - 8, 4)],
+                "size": [round(v, 4) for v in (dx, dy, dz)], "uv": uv}
+        if turn: cube["pivot"] = [8 - turn[0][0], turn[0][1] - self.floor, turn[0][2] - 8]; cube["rotation"] = turn[1]
+        self.bones[bone]["cubes"].append(cube)
 
     def save(self, animations, display):
+        self.pack()
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
             "identifier": f"geometry.{self.name}", "texture_width": self.size, "texture_height": self.size,
             "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0, 0]}, "bones": list(self.bones.values())}]}
-        dump(geo, f"geckolib/models/item/{self.name}.geo.json")
-        dump({"format_version": "1.8.0", "animations": animations}, f"geckolib/animations/item/{self.name}.animation.json")
-        dump({"gui_light": "front", "textures": {"particle": f"chromeneon:item/{self.name}"}, "display": display}, f"models/item/{self.name}.json")
-        self.base.save(f"{ROOT}/textures/item/{self.name}.png"); self.glow.save(f"{ROOT}/textures/item/{self.name}_glowmask.png")
+        dump(geo, f"geckolib/models/{self.kind}/{self.name}.geo.json")
+        dump({"format_version": "1.8.0", "animations": animations}, f"geckolib/animations/{self.kind}/{self.name}.animation.json")
+        dump({"gui_light": "front", "textures": {"particle": "chromeneon:item/datashard" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
+        self.base.save(f"{ROOT}/textures/{self.kind}/{self.name}.png"); self.glow.save(f"{ROOT}/textures/{self.kind}/{self.name}_glowmask.png")
 
 
 def dump(data, path):
@@ -196,8 +207,9 @@ def save_sound(name, x, peak):
     x = np.tanh(x * 1.15); n = int(SR * .02); x[-n:] *= np.linspace(1, 0, n); x *= peak / np.abs(x).max()
     with wave.open("/tmp/cn.wav", "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
+    os.makedirs(os.path.dirname(f"{ROOT}/sounds/{name}"), exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/cn.wav", "-c:a", "libvorbis", "-q:a", "6",
-                    "-map_metadata", "-1", f"{ROOT}/sounds/item/{name}.ogg"], check=True)
+                    "-map_metadata", "-1", f"{ROOT}/sounds/{name}.ogg"], check=True)
 
 def sounds():
     n = int(SR * 2.2); t = np.arange(n) / SR; x = np.zeros(n); hit = .2; u = np.maximum(0, t - hit); on = t >= hit
@@ -213,17 +225,19 @@ def sounds():
         e = np.linspace(1, 0, L) ** 1.5; w = np.sin(2 * np.pi * f * np.arange(L) / SR + 1.8 * np.sin(2 * np.pi * f * 2.01 * np.arange(L) / SR))
         x[s:s + L] += .17 * (1 - i / 18) * e * w
     for d, g in ((.137, .30), (.283, .16)): k = int(SR * d); x[k:] += g * x[:-k]             # echo
-    save_sound("datashard_scan", x, .92)
+    save_sound("item/datashard_scan", x, .92)
     n = int(SR * .3); t = np.arange(n) / SR; x = np.zeros(n)
     for s, f in ((0, 1318), (.055, 1976)):
         u = np.maximum(0, t - s); x += (t >= s) * np.exp(-u * 26) * (np.sign(np.sin(2 * np.pi * f * u)) * .3 + np.sin(2 * np.pi * f * u) * .7)
-    save_sound("datashard_lock", x, .75)
+    save_sound("item/datashard_lock", x, .75)
     n = int(SR * .8); t = np.arange(n) / SR; x = np.zeros(n)
     for s, f in ((0, 880), (.11, 1318.5)):
         u = np.maximum(0, t - s); x += (t >= s) * np.minimum(1, u / .008) * np.exp(-u * 7) * (np.sin(2 * np.pi * f * u) + .25 * np.sin(4 * np.pi * f * u))
-    save_sound("datashard_clear", x, .6)
+    save_sound("item/datashard_clear", x, .6)
 
 
 if __name__ == "__main__":
-    os.makedirs(f"{ROOT}/textures/gui", exist_ok=True)
-    datashard(); radar_texture(); sounds(); print("assets made")
+    for d in ("textures/gui", "textures/item", "textures/block", "sounds/item", "sounds/block"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
+    datashard(); radar_texture(); sounds()
+    import make_machines, make_materials, make_screens  # the other art files
+    make_machines.main(); make_materials.main(); make_screens.main(); print("assets made")

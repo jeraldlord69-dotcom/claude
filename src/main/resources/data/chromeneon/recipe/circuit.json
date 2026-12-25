@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "CGC",
+    "SRS"
+  ],
+  "key": {
+    "S": "chromeneon:scrap",
+    "R": "minecraft:redstone",
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "chromeneon:circuit",
+    "count": 1
+  }
+}

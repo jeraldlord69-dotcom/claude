@@ -1,8 +1,12 @@
 package com.chromeneon;
 
 import com.chromeneon.client.ClientSetup;
+import com.chromeneon.registry.ModBlocks;
 import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModItems;
+import com.chromeneon.registry.ModLoot;
+import com.chromeneon.registry.ModMenus;
+import com.chromeneon.registry.ModRecipes;
 import com.chromeneon.registry.ModSounds;
 import com.chromeneon.registry.ModTabs;
 import com.mojang.logging.LogUtils;
@@ -22,7 +26,13 @@ public final class ChromeNeon {
         var modBus = context.getModBusGroup();
         ModSounds.SOUNDS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModMenus.MENUS.register(modBus);
+        ModRecipes.TYPES.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
+        ModLoot.MODIFIERS.register(modBus);
         ModTabs.TABS.register(modBus);
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");

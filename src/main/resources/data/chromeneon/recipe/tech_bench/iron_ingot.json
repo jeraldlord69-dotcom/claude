@@ -1,0 +1,16 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "order": 20,
+  "ticks": 40,
+  "costs": [
+    {
+      "item": "chromeneon:scrap",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+  }
+}

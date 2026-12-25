@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:raw_chrome"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.raw_chrome.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.raw_chrome.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:raw_chrome"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

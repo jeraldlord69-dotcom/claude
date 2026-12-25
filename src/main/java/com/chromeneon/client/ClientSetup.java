@@ -1,10 +1,22 @@
 package com.chromeneon.client;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.block.RipperdocChairEntity;
+import com.chromeneon.block.TechBenchEntity;
+import com.chromeneon.client.screen.ChairScreen;
+import com.chromeneon.client.screen.TechBenchScreen;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
+import com.chromeneon.menu.ChairMenu;
+import com.chromeneon.menu.TechBenchMenu;
+import com.chromeneon.registry.ModBlocks;
 import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.fml.config.ModConfig;
@@ -16,10 +28,24 @@ public final class ClientSetup {
     private static final DeferredRegister<EntityRendererProvider<?>> RENDERERS =
             DeferredRegister.create(ClientRegistries.ENTITY_RENDERER, ChromeNeon.MOD_ID);
 
+    private static final DeferredRegister<BlockEntityRendererProvider<?, ?>> BLOCK_RENDERERS =
+            DeferredRegister.create(ClientRegistries.BLOCK_ENTITY_RENDERER, ChromeNeon.MOD_ID);
+    private static final DeferredRegister<MenuScreens.ScreenConstructor<?, ?>> SCREENS =
+            DeferredRegister.create(ClientRegistries.MENU_SCREEN, ChromeNeon.MOD_ID);
+
     public static void init(FMLJavaModLoadingContext context) {
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         RENDERERS.register("scan_pulse", () -> (EntityRendererProvider<ScanPulse>) ScanPulseRenderer::new);
+        RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
         RENDERERS.register(context.getModBusGroup());
+        BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)
+                c -> MachineRenderer.create(c, ModBlocks.TECH_BENCH_ENTITY.get()));
+        BLOCK_RENDERERS.register("ripperdoc_chair", () -> (BlockEntityRendererProvider<RipperdocChairEntity, BlockEntityRenderState>)
+                c -> MachineRenderer.create(c, ModBlocks.RIPPERDOC_CHAIR_ENTITY.get()));
+        BLOCK_RENDERERS.register(context.getModBusGroup());
+        SCREENS.register("tech_bench", () -> (MenuScreens.ScreenConstructor<TechBenchMenu, TechBenchScreen>) TechBenchScreen::new);
+        SCREENS.register("ripperdoc_chair", () -> (MenuScreens.ScreenConstructor<ChairMenu, ChairScreen>) ChairScreen::new);
+        SCREENS.register(context.getModBusGroup());
         ScanPulse.onClientStart = ScanHud::start;
         ScanPulse.onClientTick = ScanHud::tick;
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) ->

@@ -1,0 +1,32 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "order": 40,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:scrap",
+      "count": 12
+    },
+    {
+      "item": "chromeneon:circuit",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ripperdoc_chair",
+    "count": 1
+  }
+}

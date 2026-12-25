@@ -1,6 +1,7 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -18,6 +19,12 @@ public final class ModEntities {
                     .sized(0.1F, 0.1F).noSave().noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(4).updateInterval(20)
                     .build(ENTITIES.key("scan_pulse")));
+
+    public static final RegistryObject<EntityType<ChairSeat>> CHAIR_SEAT = ENTITIES.register("chair_seat",
+            () -> EntityType.Builder.<ChairSeat>of(ChairSeat::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune().passengerAttachments(0F)
+                    .clientTrackingRange(6).updateInterval(20)
+                    .build(ENTITIES.key("chair_seat")));
 
     private ModEntities() {}
 }

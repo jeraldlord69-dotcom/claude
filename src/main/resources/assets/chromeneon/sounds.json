@@ -1,5 +1,43 @@
 {
-  "item.datashard.scan": {"subtitle": "subtitles.chromeneon.datashard.scan", "sounds": ["chromeneon:item/datashard_scan"]},
-  "item.datashard.lock": {"subtitle": "subtitles.chromeneon.datashard.lock", "sounds": ["chromeneon:item/datashard_lock"]},
-  "item.datashard.clear": {"subtitle": "subtitles.chromeneon.datashard.clear", "sounds": ["chromeneon:item/datashard_clear"]}
+  "item.datashard.scan": {
+    "subtitle": "subtitles.chromeneon.datashard.scan",
+    "sounds": [
+      "chromeneon:item/datashard_scan"
+    ]
+  },
+  "item.datashard.lock": {
+    "subtitle": "subtitles.chromeneon.datashard.lock",
+    "sounds": [
+      "chromeneon:item/datashard_lock"
+    ]
+  },
+  "item.datashard.clear": {
+    "subtitle": "subtitles.chromeneon.datashard.clear",
+    "sounds": [
+      "chromeneon:item/datashard_clear"
+    ]
+  },
+  "block.tech_bench.work": {
+    "subtitle": "subtitles.chromeneon.bench.work",
+    "sounds": [
+      "chromeneon:block/bench_work"
+    ]
+  },
+  "block.tech_bench.done": {
+    "subtitle": "subtitles.chromeneon.bench.done",
+    "sounds": [
+      "chromeneon:block/bench_done"
+    ]
+  },
+  "block.ripperdoc_chair.sit": {
+    "subtitle": "subtitles.chromeneon.chair.sit",
+    "sounds": [
+      "chromeneon:block/chair_sit"
+    ]
+  },
+  "ui.click": {
+    "sounds": [
+      "chromeneon:ui_click"
+    ]
+  }
 }

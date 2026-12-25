@@ -1,0 +1,127 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "minecraft:block/deepslate",
+  "stone": "minecraft:block/deepslate",
+  "metal": "chromeneon:block/chrome_ore_metal",
+  "glow": "chromeneon:block/chrome_ore_glow"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#stone",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#stone",
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#stone",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#stone",
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#stone",
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#stone",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#metal",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#metal",
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#metal",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#metal",
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#metal",
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#metal",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "light_emission": 15,
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "texture": "#glow",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#glow",
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#glow",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#glow",
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#glow",
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#glow",
+     "cullface": "east"
+    }
+   }
+  }
+ ]
+}

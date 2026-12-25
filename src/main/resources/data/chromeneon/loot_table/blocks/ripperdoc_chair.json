@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ripperdoc_chair"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "chromeneon:ripperdoc_chair",
+            "state": {
+              "part": "foot"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "random_sequence": "chromeneon:blocks/ripperdoc_chair"
+}

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:ripperdoc_chair"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.ripperdoc_chair.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.ripperdoc_chair.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:ripperdoc_chair"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

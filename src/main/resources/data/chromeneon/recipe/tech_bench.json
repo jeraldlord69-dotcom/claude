@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "SWS",
+    "SSS"
+  ],
+  "key": {
+    "C": "chromeneon:circuit",
+    "I": "minecraft:iron_ingot",
+    "S": "chromeneon:scrap",
+    "W": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "chromeneon:tech_bench",
+    "count": 1
+  }
+}

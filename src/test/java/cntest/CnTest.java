@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only mod. It never ships: it plays through the stage on a real server and prints PASS or FAIL. */
 @Mod("cntest")
 public class CnTest {
-    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard;
+    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two;
     static void check(String what, boolean ok) { if (!ok) fails++; System.out.println("[CNTEST] " + (ok ? "PASS " : "FAIL ") + what); }
 
     public CnTest() {
@@ -37,7 +37,8 @@ public class CnTest {
             if (t == 20) check("one scan wave exists for others to see", pulses(player) == 1);
             if (t == ScanPulse.LIFE + 5) check("the wave removes itself", pulses(player) == 0);
             if (t == DatashardItem.COOLDOWN_TICKS - 5) check("still cooling down just before 4 s", player.getCooldowns().isOnCooldown(shard));
-            if (t == DatashardItem.COOLDOWN_TICKS + 5) { check("ready again after 4 s", !player.getCooldowns().isOnCooldown(shard)); end(e.server()); } });
+            if (t == DatashardItem.COOLDOWN_TICKS + 5) { check("ready again after 4 s", !player.getCooldowns().isOnCooldown(shard)); two = new Stage2(player); }
+            if (two != null) { two.tick(); if (two.finished) end(e.server()); } });
     }
     static void useIt(ServerLevel level) {
         InteractionResult first = player.gameMode.useItem(player, level, shard, InteractionHand.MAIN_HAND);

@@ -15,10 +15,27 @@ All art, models, sounds and names of gangs and characters are original. Nothing 
 
 | Material | Where it comes from |
 |---|---|
-| Scrap | Scrap ore (common, y 0 to 64), gang drops, structure chests |
-| Circuit | Crafted from scrap, copper, redstone and gold; drones sometimes drop one |
-| Raw chrome | Chrome ore, deep and rarer than diamond, needs a diamond pickaxe |
-| Chrome alloy | Smelted raw chrome + netherite scrap + circuit; the boss drops 2 to 3 |
+| Scrap | Scrap ore (y -16 to 80, stone pickaxe, 1 to 3 each), many chests (60%), 15% of monsters you kill |
+| Circuit | Crafted from scrap, redstone, copper and gold; some chests (30%); 6% of pillagers, vindicators, evokers and witches |
+| Raw chrome | Chrome ore near the bottom of the world, diamond pickaxe, about 4 times rarer than diamond; rich chests (20%) |
+| Chrome ingot | Smelted raw chrome |
+| Chrome alloy | 2 chrome ingots + netherite scrap + circuit at the Tech Bench; later the boss drops some |
+
+Later stages add gangs, drones and structures as sources.
+
+## Workstations
+
+**Tech Bench:** 5 scrap, 2 circuits, 1 iron ingot and a crafting table. It takes the exact price from your inventory, works for a few seconds, and gives everything back if it is broken halfway.
+
+| Blueprint | Price | Time |
+|---|---|---|
+| 2 circuits | 3 scrap, 1 redstone, 1 copper, 1 gold (a crafting table makes only 1, for more scrap) | 3 s |
+| Iron ingot | 5 scrap | 2 s |
+| Copper ingot | 3 scrap | 2 s |
+| Ripperdoc Chair | 12 scrap, 4 circuits, 6 iron, 4 leather, 2 diamonds | 12 s |
+| Chrome alloy | 2 chrome ingots, 1 netherite scrap, 1 circuit | 10 s |
+
+**Ripperdoc Chair:** two blocks long. Sit down and a body scan opens with four implant places: eyes, nervous system, arms and legs. Implants can be fitted from stage 3.
 
 ## Cyberware
 
@@ -73,7 +90,7 @@ Still to come: afterimages, HUD position and size, and a settings screen in the 
 ## Stages
 
 - [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, radar, reticles, settings)
-- [ ] 2. Materials, ores, Tech Bench, Ripperdoc Chair
+- [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0)
 - [ ] 3. Implant system, Sandevistan, Kiroshi Optics (takes over the scan), Humanity, medicine, first HUD
 - [ ] 4. Other cyberware
 - [ ] 5. Weapons

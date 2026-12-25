@@ -15,6 +15,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DATASHARD_LOCK = sound("item.datashard.lock");
     public static final RegistryObject<SoundEvent> DATASHARD_CLEAR = sound("item.datashard.clear");
 
+    public static final RegistryObject<SoundEvent> BENCH_WORK = sound("block.tech_bench.work");
+    public static final RegistryObject<SoundEvent> BENCH_DONE = sound("block.tech_bench.done");
+    public static final RegistryObject<SoundEvent> CHAIR_SIT = sound("block.ripperdoc_chair.sit");
+    public static final RegistryObject<SoundEvent> UI_CLICK = sound("ui.click");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }
