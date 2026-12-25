@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 870,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:titanium_bones_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 16
+    },
+    {
+      "item": "minecraft:nautilus_shell",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:titanium_bones_5",
+    "count": 1
+  }
+}

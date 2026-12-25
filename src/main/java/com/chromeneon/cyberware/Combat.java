@@ -6,6 +6,7 @@ import com.chromeneon.registry.ModEffects;
 import com.chromeneon.registry.ModSounds;
 import java.util.Objects;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,11 +16,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -42,7 +41,7 @@ public final class Combat {
 
     Combat(Cyberware body) { this.body = body; }
 
-    private record Fitted(Tier legs, Tier gorilla, Tier mantis, ServerPlayer player) {}
+    private record Fitted(Tier legs, Tier ankles, Tier gorilla, Tier mantis, Tier wire, ServerPlayer player) {}
 
     /** The tier of these arms if they can be used right now: fitted, with an empty hand, and for blades also out. */
     private Tier ready(ServerPlayer player, ImplantType type) {
@@ -51,16 +50,17 @@ public final class Combat {
 
     void tick(ServerPlayer player) {
         Tier legs = body.tier(ImplantType.REINFORCED_TENDONS), gorilla = ready(player, ImplantType.GORILLA_ARMS), mantis = ready(player, ImplantType.MANTIS_BLADES);
-        Fitted now = new Fitted(legs, gorilla, mantis, player);
+        Tier ankles = body.tier(ImplantType.FORTIFIED_ANKLES), wire = ready(player, ImplantType.MONOWIRE);
+        Fitted now = new Fitted(legs, ankles, gorilla, mantis, wire, player);
         if (!Objects.equals(now, fitted)) {
             fitted = now;
-            set(player, Attributes.SAFE_FALL_DISTANCE, LEGS, legs == null ? 0 : Stats.softLanding(legs));
-            double damage = gorilla != null ? Stats.punchDamage(gorilla) : mantis != null ? Stats.bladeDamage(mantis) : 1;
-            double speed = gorilla != null ? Stats.punchSpeed(gorilla) : mantis != null ? Stats.bladeSpeed(mantis) : 4;
+            set(player, Attributes.SAFE_FALL_DISTANCE, LEGS, legs != null ? Stats.softLanding(legs) : ankles != null ? Stats.leapLanding(ankles) : 0);
+            double damage = gorilla != null ? Stats.punchDamage(gorilla) : mantis != null ? Stats.bladeDamage(mantis) : wire != null ? Stats.wireDamage(wire) : 1;
+            double speed = gorilla != null ? Stats.punchSpeed(gorilla) : mantis != null ? Stats.bladeSpeed(mantis) : wire != null ? Stats.wireSpeed(wire) : 4;
             set(player, Attributes.ATTACK_DAMAGE, ARMS, damage - 1); // a bare fist does 1 damage, 4 times a second
             set(player, Attributes.ATTACK_SPEED, ARMS, speed - 4);
             set(player, Attributes.ATTACK_KNOCKBACK, ARMS, gorilla == null ? 0 : Stats.punchKnockback(gorilla));
-            set(player, Attributes.ENTITY_INTERACTION_RANGE, ARMS, mantis == null ? 0 : Stats.BLADE_REACH);
+            set(player, Attributes.ENTITY_INTERACTION_RANGE, ARMS, mantis != null ? Stats.BLADE_REACH : wire != null ? Stats.wireReach(wire) : 0);
         }
         if (prey != null) chase(player, mantis);
     }
@@ -74,7 +74,7 @@ public final class Combat {
 
     /** Punches and cuts come from both arms in turn. */
     void leftPunch(ServerPlayer player) {
-        if (ready(player, ImplantType.GORILLA_ARMS) == null && ready(player, ImplantType.MANTIS_BLADES) == null) return;
+        if (ready(player, ImplantType.GORILLA_ARMS) == null && ready(player, ImplantType.MANTIS_BLADES) == null && ready(player, ImplantType.MONOWIRE) == null) return;
         player.resetLastActionTime();
         player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
         player.resetAttackStrengthTicker();
@@ -84,7 +84,7 @@ public final class Combat {
 
     private void hit(ServerPlayer player, LivingEntity target) {
         if (strength < 0.9F) return;
-        Tier gorilla = ready(player, ImplantType.GORILLA_ARMS), mantis = ready(player, ImplantType.MANTIS_BLADES);
+        Tier gorilla = ready(player, ImplantType.GORILLA_ARMS), mantis = ready(player, ImplantType.MANTIS_BLADES), wire = ready(player, ImplantType.MONOWIRE);
         Vec3 middle = target.position().add(0, target.getBbHeight() * 0.55, 0);
         if (gorilla != null) {
             Cyberware.play(player, ModSounds.GORILLA_PUNCH.get(), 0.9F);
@@ -95,6 +95,30 @@ public final class Combat {
             Vec3 front = middle.subtract(player.getLookAngle().scale(target.getBbWidth() * 0.5 + 0.35)); // not hidden inside the target
             Burst.spawn(player.level(), Burst.Kind.CUT, mantis, front, player.getYRot(), player.getXRot());
             target.addEffect(new MobEffectInstance(ModEffects.BLEEDING.getHolder().orElseThrow(), Stats.bleedTime(mantis) + 1, 0, false, false, true), player);
+        } else if (wire != null) {
+            Cyberware.play(player, ModSounds.WIRE_HIT.get(), 0.7F);
+            sparks(player, middle);
+            sweep(player, target, wire);
+        }
+    }
+
+    private static void sparks(ServerPlayer player, Vec3 at) { player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 5, 0.12, 0.2, 0.12, 0.25); }
+
+    /** The wire cuts through everything in front of you, all the way out to its end. */
+    private void sweep(ServerPlayer player, LivingEntity target, Tier tier) {
+        double reach = 3 + Stats.wireReach(tier);
+        Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
+        DamageSource source = player.damageSources().playerAttack(player);
+        spreading = true;
+        try {
+            for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach, 1.5, reach))) {
+                if (near == target || !Quiet.mayHurt(player, near) || near.distanceTo(player) > reach + near.getBbWidth() * 0.5) continue;
+                Vec3 way = near.position().subtract(player.position()).multiply(1, 0, 1);
+                if (way.lengthSqr() > 0.6 && way.normalize().dot(look) < Math.cos(Math.toRadians(Stats.WIRE_ARC)) || !player.hasLineOfSight(near)) continue;
+                if (near.hurtServer(player.level(), source, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * Stats.WIRE_SHARE)) sparks(player, near.position().add(0, near.getBbHeight() * 0.55, 0));
+            }
+        } finally {
+            spreading = false;
         }
     }
 
@@ -104,8 +128,7 @@ public final class Combat {
         spreading = true;
         try {
             for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(reach, 0.5, reach))) {
-                if (near == player || near == target || player.isAlliedTo(near) || near instanceof ArmorStand || near.distanceTo(target) > reach + near.getBbWidth()) continue;
-                if (near instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerReference() == null ? null : pet.getOwnerReference().getUUID())) continue;
+                if (near == target || !Quiet.mayHurt(player, near) || near.distanceTo(target) > reach + near.getBbWidth()) continue;
                 if (!near.hurtServer(player.level(), source, damage)) continue;
                 float yaw = player.getYRot() * Mth.DEG_TO_RAD;
                 near.knockback(Stats.punchKnockback(tier) * 0.5F, Mth.sin(yaw), -Mth.cos(yaw), source, damage);

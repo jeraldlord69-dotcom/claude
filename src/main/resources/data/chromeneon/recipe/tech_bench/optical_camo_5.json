@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 770,
+  "ticks": 600,
+  "costs": [
+    {
+      "item": "chromeneon:optical_camo_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 3
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:optical_camo_5",
+    "count": 1
+  }
+}

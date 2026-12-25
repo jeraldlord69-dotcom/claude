@@ -23,7 +23,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 /** The link between the Tech Bench and its screen: one slot for finished items, your inventory, and the blueprint list. */
 public class TechBenchMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 256, HEIGHT = 222, OUTPUT_X = 225, OUTPUT_Y = 104, INVENTORY_X = 48, INVENTORY_Y = 140;
+    public static final int WIDTH = 256, HEIGHT = 235, OUTPUT_X = 225, OUTPUT_Y = 117, INVENTORY_X = 48, INVENTORY_Y = 153;
     private static final StreamCodec<RegistryFriendlyByteBuf, List<StationRecipe>> LIST = StationRecipe.STREAM.apply(ByteBufCodecs.list());
 
     public final List<StationRecipe> blueprints;

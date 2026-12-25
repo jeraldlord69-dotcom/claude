@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 350,
+  "ticks": 300,
+  "costs": [
+    {
+      "item": "chromeneon:berserk_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 20
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:nether_wart",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:berserk_3",
+    "count": 1
+  }
+}

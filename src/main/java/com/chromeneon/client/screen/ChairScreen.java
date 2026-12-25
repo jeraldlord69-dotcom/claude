@@ -35,6 +35,7 @@ import org.joml.Vector3f;
 /** The Ripperdoc Chair screen: an x-ray of you in the middle, wired up to the implant slots on both sides. */
 public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     private static final Identifier BACKDROP = ChromeNeon.id("textures/gui/cyberware_backdrop.png");
+    private static final int CHOICES = 7; // how many fit in the box
     private static final int SLOT = 20, STEP = 21, RED = 0xFFFF4A52, SOFT = 0xFFFFC4B4, DARK_RED = 0xFF8A2834, TEAL = 0xFF6FB8B4, INK = 0xF0170A12;
     /** The picture for each system, in the order they are listed. */
     private static final Shape[] ICONS = {Shape.ICON_CORTEX, Shape.ICON_EYES, Shape.ICON_HEART, Shape.ICON_IMMUNE, Shape.ICON_NERVES, Shape.ICON_SKIN, Shape.ICON_OPERATING_SYSTEM, Shape.ICON_SKELETON, Shape.ICON_HANDS, Shape.ICON_ARMS, Shape.ICON_LEGS};
@@ -94,6 +95,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         List<Integer> found = new ArrayList<>();
         var inventory = minecraft.player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i).getItem() instanceof ImplantItem implant && implant.type.system == system) found.add(i);
+        found.removeIf(i -> found.stream().anyMatch(j -> j < i && inventory.getItem(j).is(inventory.getItem(i).getItem()))); // one of each is enough to choose from
         found.sort((a, b) -> ((ImplantItem) inventory.getItem(b).getItem()).tier.compareTo(((ImplantItem) inventory.getItem(a).getItem()).tier));
         return found;
     }
@@ -105,7 +107,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         Group group = groups.get(chosen);
         ItemStack fitted = mine().get(chosen, chosenSlot);
         List<Integer> choices = carried(chosen);
-        int rows = Math.min(4, choices.size()) + (fitted.isEmpty() ? 0 : 1), wide = Math.min(148, width / 2 - 8);
+        int rows = Math.min(CHOICES, choices.size()) + (fitted.isEmpty() ? 0 : 1), wide = Math.min(148, width / 2 - 8);
         List<FormattedCharSequence> note = new ArrayList<>();
         if (rows == 0) {
             boolean exists = Arrays.stream(ImplantType.values()).anyMatch(type -> type.system == chosen);
@@ -117,7 +119,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         panel = new Panel(x, y, wide, tall, note);
         int row = 0;
         if (!fitted.isEmpty()) addRenderableWidget(new Choice(x + 4, y + 17 + row++ * 21, wide - 8, fitted, -1));
-        for (int i = 0; i < Math.min(4, choices.size()); i++) addRenderableWidget(new Choice(x + 4, y + 17 + row++ * 21, wide - 8, minecraft.player.getInventory().getItem(choices.get(i)), choices.get(i)));
+        for (int i = 0; i < Math.min(CHOICES, choices.size()); i++) addRenderableWidget(new Choice(x + 4, y + 17 + row++ * 21, wide - 8, minecraft.player.getInventory().getItem(choices.get(i)), choices.get(i)));
     }
 
     private record Panel(int x, int y, int width, int height, List<FormattedCharSequence> note) {}

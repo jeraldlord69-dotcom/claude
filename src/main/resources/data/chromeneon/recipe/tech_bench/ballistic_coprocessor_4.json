@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 960,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:ballistic_coprocessor_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 3
+    },
+    {
+      "item": "minecraft:slime_block",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ballistic_coprocessor_4",
+    "count": 1
+  }
+}

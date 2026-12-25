@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 740,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:optical_camo_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:tinted_glass",
+      "count": 4
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 10
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "chromeneon:optical_camo_2",
+    "count": 1
+  }
+}

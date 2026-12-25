@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 780,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 24
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:shock_n_awe_1",
+    "count": 1
+  }
+}

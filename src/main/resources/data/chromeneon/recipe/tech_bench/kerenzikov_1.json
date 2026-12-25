@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 580,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:kerenzikov_1",
+    "count": 1
+  }
+}

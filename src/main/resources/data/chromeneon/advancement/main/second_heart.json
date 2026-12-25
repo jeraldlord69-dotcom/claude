@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:second_heart_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.second_heart.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.second_heart.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "saved": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "saved"
+    ]
+  ],
+  "parent": "chromeneon:main/ripperdoc_chair"
+}

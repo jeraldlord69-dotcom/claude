@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 460,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:blood_pump_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:blood_pump_4",
+    "count": 1
+  }
+}

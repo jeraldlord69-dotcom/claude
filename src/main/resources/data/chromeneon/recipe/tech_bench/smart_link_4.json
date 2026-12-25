@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1010,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:smart_link_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 4
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 3
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:smart_link_4",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 680,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 20
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 6
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:subdermal_armor_1",
+    "count": 1
+  }
+}

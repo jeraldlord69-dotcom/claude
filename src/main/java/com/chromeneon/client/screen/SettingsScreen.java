@@ -15,7 +15,7 @@ import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 
 /** The mod's settings: open it with its key, or from the Mods list. Changes are saved straight away. */
 public class SettingsScreen extends Screen {
-    private static final int WIDE = 268, TALL = 168, ROW = 34;
+    private static final int WIDE = 268, TALL = 202, ROW = 34;
     private final Screen back;
     private int left, top;
 
@@ -32,6 +32,7 @@ public class SettingsScreen extends Screen {
         top = (height - TALL) / 2;
         addRenderableWidget(new Switch(0, "reduce_flashing", ClientConfig.REDUCE_FLASHING));
         addRenderableWidget(new Switch(1, "screen_effects", ClientConfig.SCREEN_EFFECTS));
+        addRenderableWidget(new Switch(3, "damage_counter", ClientConfig.DAMAGE_COUNTER));
         for (Effects level : Effects.values()) addRenderableWidget(new Level(level));
         addRenderableWidget(new Done());
     }

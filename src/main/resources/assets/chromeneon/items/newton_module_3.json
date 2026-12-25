@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/newton_module",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

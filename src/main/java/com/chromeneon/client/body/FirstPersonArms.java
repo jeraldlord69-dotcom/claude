@@ -11,6 +11,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraftforge.client.event.RenderArmEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
+import org.joml.Vector3f;
 
 /** Your own arms with implants in them. The game only shows one empty hand; implanted arms work as a pair. */
 public final class FirstPersonArms {
@@ -26,14 +27,14 @@ public final class FirstPersonArms {
     /** Whether these arms can fight right now: an empty hand, and blades must be out. */
     public static boolean ready(LocalPlayer player) {
         Looks.Shown shown = player == null ? null : Looks.get(player.getId());
-        return shown != null && player.getMainHandItem().isEmpty() && (shown.look.gorilla() > 0 || shown.look.mantis() > 0 && shown.look.bladesOut());
+        return shown != null && player.getMainHandItem().isEmpty() && (shown.look.gorilla() + shown.look.wire() > 0 || shown.look.mantis() > 0 && shown.look.bladesOut());
     }
 
     /** Adds the implant to an arm. Gorilla Arms replace it. True means the game should not draw its own. */
     private static boolean arm(RenderArmEvent event) {
         var player = Minecraft.getInstance().player;
         Looks.Shown shown = player == null ? null : Looks.get(player.getId());
-        if (shown == null || shown.look.gorilla() + shown.look.mantis() == 0) return false;
+        if (shown == null || shown.look.gorilla() + shown.look.mantis() + shown.look.wire() == 0) return false;
         boolean right = event.getArm() == HumanoidArm.RIGHT;
         PoseStack pose = event.getPoseStack();
         var swinging = player.getCurrentSwing();
@@ -54,18 +55,28 @@ public final class FirstPersonArms {
         Looks.Shown shown = Looks.get(player.getId());
         if (shown == null) return false;
         boolean main = event.getHand() == InteractionHand.MAIN_HAND, blades = shown.look.mantis() > 0 && !shown.folded();
-        if (!blades && (main || shown.look.gorilla() == 0)) return false;
+        boolean wire = !blades && shown.look.wire() > 0;
+        if (!blades && !wire && (main || shown.look.gorilla() == 0)) return false;
+        if (wire && !main && !BladeMoves.cutting(shown.cut())) return false; // the second hand only comes up to throw
         boolean right = main == (player.getMainArm() == HumanoidArm.RIGHT);
         int side = right ? 1 : -1;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        if (blades) {
+        if (wire) {
+            float time = player.tickCount + event.getPartialTick(), away = event.getEquipProgress() + (main ? 0 : 1 - BladeMoves.smooth(Math.min(shown.cut(), BladeMoves.CUT - shown.cut()) / 1.5F));
+            PoseStack own = new PoseStack();
+            bladeArm(own, shown, right, main, shown.cut(right), time, away, 1);
+            implant(own, right);
+            Wire.draw(pose, event.getNodeCollector(), shown, right, own.last().pose().transformPosition(new Vector3f(right ? -1 / 16F : 1 / 16F, 10 / 16F, 0)), true);
+            bladeArm(pose, shown, right, main, shown.cut(right), time, away, 1);
+        } else if (blades) {
+            float held = BladeMoves.smooth(shown.out() * 1.3F);
             float lower = event.getEquipProgress() + (main ? 0 : 1 - BladeMoves.smooth(shown.out() * 2.2F)), time = player.tickCount + event.getPartialTick();
             Trail.draw(pose, event.getNodeCollector(), shown, right, (p, then) -> {
-                bladeArm(p, shown, right, main, then, time, lower);
+                bladeArm(p, shown, right, main, then, time, lower, held);
                 implant(p, right);
             });
-            bladeArm(pose, shown, right, main, shown.cut(right), time, lower);
+            bladeArm(pose, shown, right, main, shown.cut(right), time, lower, held);
         } else {
             fist(pose, side, event.getSwingProgress(), event.getEquipProgress());
         }
@@ -98,9 +109,9 @@ public final class FirstPersonArms {
     }
 
     /** Holds a blade: starts from the game's own pose, then turns the whole arm around the shoulder. */
-    private static void bladeArm(PoseStack pose, Looks.Shown shown, boolean right, boolean main, float cut, float time, float lower) {
+    private static void bladeArm(PoseStack pose, Looks.Shown shown, boolean right, boolean main, float cut, float time, float lower, float held) {
         int side = right ? 1 : -1;
-        float out = shown.out(), held = BladeMoves.smooth(out * 1.3F);
+        float out = shown.out();
         float[] at = BladeMoves.rest(BladeMoves.OWN_READY, BladeMoves.OWN_RUN, BladeMoves.OWN_LEAP, shown.running(), shown.leaping(), time, shown.stride() + (right ? 0 : Mth.PI), main);
         at = BladeMoves.cut(at, BladeMoves.OWN[shown.kind], cut);
         float flick = Mth.sin(Mth.PI * Math.clamp(out, 0, 1)); // the arm throws the blade open

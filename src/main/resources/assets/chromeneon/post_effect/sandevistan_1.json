@@ -30,6 +30,16 @@
       "name": "Calm",
       "type": "float",
       "value": 0.0
+     },
+     {
+      "name": "Rage",
+      "type": "float",
+      "value": 0.0
+     },
+     {
+      "name": "Hide",
+      "type": "float",
+      "value": 0.0
      }
     ]
    }

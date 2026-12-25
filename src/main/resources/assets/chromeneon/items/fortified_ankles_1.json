@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/fortified_ankles",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

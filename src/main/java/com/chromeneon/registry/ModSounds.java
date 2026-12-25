@@ -44,6 +44,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> BULLET_HIT = sound("weapon.bullet.hit"), RICOCHET = sound("weapon.bullet.ricochet"), HIT_MARK = sound("weapon.hit"), HEADSHOT = sound("weapon.headshot");
     public static final RegistryObject<SoundEvent> KATANA_SWING = sound("weapon.katana.swing"), KATANA_CUT = sound("weapon.katana.cut"), KATANA_BLOCK = sound("weapon.katana.block"), KATANA_DEFLECT = sound("weapon.katana.deflect"), KATANA_DRAW = sound("weapon.katana.draw");
 
+    public static final RegistryObject<SoundEvent> RAGE_START = sound("implant.berserk.start"), RAGE_END = sound("implant.berserk.end"), REVIVE = sound("implant.second_heart"), PUMP_BLOOD = sound("implant.blood_pump"), KILL_HEAL = sound("implant.heal_on_kill");
+    public static final RegistryObject<SoundEvent> DODGE = sound("implant.kerenzikov"), ADRENALINE = sound("implant.adreno_trigger"), CAMO_ON = sound("implant.optical_camo.on"), CAMO_OFF = sound("implant.optical_camo.off"), SHOCK = sound("implant.shock_n_awe");
+    public static final RegistryObject<SoundEvent> WIRE_SWING = sound("implant.monowire.swing"), WIRE_HIT = sound("implant.monowire.hit"), HIGH_JUMP = sound("implant.fortified_ankles");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }

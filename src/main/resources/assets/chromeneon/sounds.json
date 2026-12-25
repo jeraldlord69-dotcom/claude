@@ -246,5 +246,82 @@
     "sounds": [
       "chromeneon:weapon/katana_draw"
     ]
+  },
+  "implant.berserk.start": {
+    "subtitle": "subtitles.chromeneon.berserk",
+    "sounds": [
+      "chromeneon:implant/berserk_start"
+    ]
+  },
+  "implant.berserk.end": {
+    "subtitle": "subtitles.chromeneon.berserk",
+    "sounds": [
+      "chromeneon:implant/berserk_end"
+    ]
+  },
+  "implant.second_heart": {
+    "subtitle": "subtitles.chromeneon.heart",
+    "sounds": [
+      "chromeneon:implant/second_heart"
+    ]
+  },
+  "implant.blood_pump": {
+    "subtitle": "subtitles.chromeneon.pump",
+    "sounds": [
+      "chromeneon:implant/blood_pump"
+    ]
+  },
+  "implant.heal_on_kill": {
+    "sounds": [
+      "chromeneon:implant/heal_on_kill"
+    ]
+  },
+  "implant.kerenzikov": {
+    "subtitle": "subtitles.chromeneon.dodge",
+    "sounds": [
+      "chromeneon:implant/kerenzikov"
+    ]
+  },
+  "implant.adreno_trigger": {
+    "subtitle": "subtitles.chromeneon.heart",
+    "sounds": [
+      "chromeneon:implant/adreno_trigger"
+    ]
+  },
+  "implant.optical_camo.on": {
+    "subtitle": "subtitles.chromeneon.camo",
+    "sounds": [
+      "chromeneon:implant/camo_on"
+    ]
+  },
+  "implant.optical_camo.off": {
+    "subtitle": "subtitles.chromeneon.camo",
+    "sounds": [
+      "chromeneon:implant/camo_off"
+    ]
+  },
+  "implant.shock_n_awe": {
+    "subtitle": "subtitles.chromeneon.shock",
+    "sounds": [
+      "chromeneon:implant/shock"
+    ]
+  },
+  "implant.monowire.swing": {
+    "subtitle": "subtitles.chromeneon.wire",
+    "sounds": [
+      "chromeneon:implant/wire_swing"
+    ]
+  },
+  "implant.monowire.hit": {
+    "subtitle": "subtitles.chromeneon.wire",
+    "sounds": [
+      "chromeneon:implant/wire_hit"
+    ]
+  },
+  "implant.fortified_ankles": {
+    "subtitle": "subtitles.chromeneon.high_jump",
+    "sounds": [
+      "chromeneon:implant/high_jump"
+    ]
   }
 }

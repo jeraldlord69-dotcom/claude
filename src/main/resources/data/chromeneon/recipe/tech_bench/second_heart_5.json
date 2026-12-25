@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 420,
+  "ticks": 600,
+  "costs": [
+    {
+      "item": "chromeneon:second_heart_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 1
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:second_heart_5",
+    "count": 1
+  }
+}

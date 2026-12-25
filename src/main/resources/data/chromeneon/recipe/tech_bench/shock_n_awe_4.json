@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 810,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:shock_n_awe_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:shock_n_awe_4",
+    "count": 1
+  }
+}

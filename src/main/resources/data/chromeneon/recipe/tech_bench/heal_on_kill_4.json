@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 510,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:heal_on_kill_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:heal_on_kill_4",
+    "count": 1
+  }
+}

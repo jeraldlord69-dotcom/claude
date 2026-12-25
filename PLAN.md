@@ -26,7 +26,7 @@ The mod's own finds are bonus loot, never required. The Tech Bench recycles them
 
 ## Workstations
 
-**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has three pages: implants, gear and recycling. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
+**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has four pages: implants, weapons, gear and recycling. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
 
 **Ripperdoc Chair** (Tech Bench): 8 iron, 8 copper, 8 redstone, 4 leather, 2 diamonds. Sit down to fit, swap or remove implants. Each operation costs 2 hearts but never kills.
 
@@ -100,7 +100,35 @@ Afterimages stay where they are for as long as it is on. When it stops they vani
 | IV | 12 diamonds, 5 blaze rods, 4 eyes of ender, 1 ghast tear | 7.5 | 1.9 | 5 s | 8.5 | 7 s | -20 |
 | V | 2 netherite, 12 diamonds, 6 eyes of ender, 3 echo shards | 8.5 | 2 | 6 s | 10 | 6 s | -18 |
 
-There is one slot for arms, so you choose one of the two. For comparison, a netherite sword does 8 damage 1.6 times a second and can still be enchanted.
+There is one slot for arms, so you choose one kind. For comparison, a netherite sword does 8 damage 1.6 times a second and can still be enchanted.
+
+## More implants (0.8.0)
+
+Each range runs from tier I to V. All of them can be seen in the Tech Bench, with one row for every implant and a button for each tier.
+
+| Implant | Where | What it does | Tier I | Tier V, on top of tier IV |
+|---|---|---|---|---|
+| Newton Module | Cortex | Every kill takes 2 to 7 s off all waiting times | 8 copper, 6 redstone, 1 clock, 4 string | 1 netherite, 8 diamond, 6 ender eye, 2 echo shard |
+| Second Heart | Heart | Brings you back when you would die, with 30 to 75% health. Rests 10 to 4 minutes | 12 copper, 16 redstone, 1 golden apple, 4 leather | 2 netherite, 10 diamond, 1 totem of undying, 2 echo shard |
+| Blood Pump | Heart | H heals 6 to 16 over 3 s. Rests 60 to 36 s | 10 copper, 8 redstone, 4 glass, 2 glistering melon slice | 1 netherite, 8 diamond, 2 ghast tear, 1 echo shard |
+| Heal-On-Kill | Heart | Every kill heals 1 to 4 | 8 copper, 4 redstone, 4 apple, 4 bone | 1 netherite, 7 diamond, 2 golden apple, 1 ghast tear |
+| Detoxifier | Immune system | Bad effects are 25 to 85% shorter. No poison from tier III, no wither at V | 8 copper, 8 charcoal, 1 milk bucket, 2 glass | 1 netherite, 6 diamond, 1 wither rose, 1 ghast tear |
+| Kerenzikov | Nerves | C dodges where you walk and slows time around you for 0.6 to 1.4 s. Rests 8 to 4 s | 12 copper, 12 redstone, 1 clock, 4 rabbit hide | 1 netherite, 10 diamond, 4 breeze rod, 2 echo shard |
+| Adreno-Trigger | Nerves | 10 to 30% faster for 3 to 8 s when a fight begins | 8 copper, 6 redstone, 12 sugar, 2 glass | 1 netherite, 7 diamond, 3 breeze rod, 4 blaze rod |
+| Subdermal Armor | Skin | +2 to +8 armour, up to +3 toughness | 20 copper, 6 leather, 6 redstone, 4 flint | 2 netherite, 14 diamond, 2 shulker shell, 6 crying obsidian |
+| Optical Camo | Skin | X makes enemies lose you for 5 to 15 s, bosses excepted. Attacking gives you away. Rests 60 to 40 s | 14 copper, 14 redstone, 16 glass, 6 amethyst shard | 2 netherite, 10 diamond, 3 echo shard, 6 ender eye |
+| Shock-n-Awe | Skin | 15 to 40% chance to shock everyone around you for 2 to 6 when you get hit | 24 copper, 12 redstone, 1 lightning rod, 4 string | 1 netherite, 9 diamond, 4 breeze rod, 1 echo shard |
+| Titanium Bones | Skeleton | 1 to 5 extra hearts | 14 copper, 12 bone, 6 redstone, 12 iron nugget | 1 netherite, 10 diamond, 16 bone block, 1 nautilus shell |
+| Dense Marrow | Skeleton | Hits up close do 10 to 30% more, and make you hungrier | 10 copper, 24 bone meal, 6 redstone, 2 leather | 1 netherite, 9 diamond, 1 wither skeleton skull, 12 bone block |
+| Ballistic Coprocessor | Hands | Pistol and shotgun rounds bounce 1 to 3 times, towards enemies, and do 20 to 60% more after a bounce | 10 copper, 8 redstone, 6 flint, 2 slime ball | 1 netherite, 8 diamond, 4 ender eye, 1 echo shard |
+| Smart Link | Hands | Smart Rifle: 4 to 20 blocks further, wider aim, 10 to 30% more damage | 10 copper, 10 redstone, 1 compass, 2 glass | 1 netherite, 8 diamond, 6 ender eye, 1 echo shard |
+| Monowire | Arms | Empty hand. 4 to 8 damage, reaches 4.5 to 6.5 blocks, everyone in front takes 70% of it | 18 copper, 12 redstone, 16 string, 4 flint | 2 netherite, 12 diamond, 3 breeze rod, 3 echo shard |
+| Berserk | Operating system | On the Sandevistan key. 5 to 10 s of 15 to 40% more damage up close and 20 to 40% less taken. Kills heal 2 to 6. Rests 60 to 40 s | 16 copper, 16 redstone, 12 rotten flesh, 4 spider eye | 2 netherite, 12 diamond, 1 wither skeleton skull, 3 echo shard |
+| Fortified Ankles | Legs | Sneak and jump: 2.6 to 6.8 blocks high. Falls 3 to 9 blocks longer without getting hurt | 10 copper, 4 redstone, 3 slime ball, 3 leather | 1 netherite, 8 diamond, 3 breeze rod, 3 slime block |
+
+You can wear different implants in one part of the body, but never two of the same. Only one of Sandevistan and Berserk, one of the three arms, one of the two legs, and one of the two hands.
+
+**Damage counter:** the number next to an enemy adds up all your hits on it, after its armour. Yellow is a headshot or a critical hit, red is the last hit. It can be switched off with K.
 
 ## Humanity
 
@@ -113,7 +141,7 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, N is night vision, Z is the Sandevistan, B the Mantis Blades, R reloads a gun, K opens the effect settings. All can be changed under Controls.
+V scans, N is night vision, Z is the Sandevistan or Berserk, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -145,7 +173,7 @@ Small natural structures: noodle stand, back-alley clinic, drone relay, gang hid
 
 ## Settings
 
-Press K, or open Mods, Chrome & Neon, Config: reduce flashing, effect detail (full, reduced, minimal), and screen effects on or off. The game's own "Hide Lightning Flashes" option also turns on reduced flashing.
+Press K, or open Mods, Chrome & Neon, Config: reduce flashing, effect detail (full, reduced, minimal), screen effects on or off, and the damage counter on or off. The game's own "Hide Lightning Flashes" option also turns on reduced flashing.
 Still to come: HUD position and size.
 
 ## Stages
@@ -156,6 +184,7 @@ Still to come: HUD position and size.
 - [x] 4. Reinforced Tendons, Gorilla Arms, Mantis Blades, implants visible on the body, and Sandevistans that slow other players (0.5.0)
 - [x] New look for every screen, the HUD and every model (0.6.0): one shared interface style with its own lettering, smooth metal with cut edges, and lights that stay bright in the dark. Mantis Blades rebuilt longer, slimmer and in dark steel, with their own unfolding, cuts, sprint and leap (0.6.1)
 - [x] 5. Pistol, shotgun, smart rifle and katana, with rounds, aiming, recoil, reloads, a target finder and deflected shots (0.7.0)
+- [x] Damage counter, and 17 more implants with ideas from the setting (0.8.0). Also fixed: enemies in slowed time could shrug off most hits
 - [ ] 6. Mobs, boss, fixer
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance

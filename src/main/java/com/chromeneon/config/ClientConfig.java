@@ -18,6 +18,10 @@ public final class ClientConfig {
             .comment("Colour, blur and glitch effects over the whole screen, and the scanner readout. When off, scans show a short text message instead.")
             .define("screenEffects", true);
 
+    public static final ForgeConfigSpec.BooleanValue DAMAGE_COUNTER = B
+            .comment("Shows next to an enemy how much damage you did to it.")
+            .define("damageCounter", true);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     /** True when flashing should be kept away: set here, or with the game's own "Hide Lightning Flashes" option. */

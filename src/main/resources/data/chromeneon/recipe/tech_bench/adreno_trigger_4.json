@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 660,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:adreno_trigger_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 24
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:adreno_trigger_4",
+    "count": 1
+  }
+}

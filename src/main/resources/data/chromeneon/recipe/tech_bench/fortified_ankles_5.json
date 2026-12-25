@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1120,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:fortified_ankles_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:slime_block",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:fortified_ankles_5",
+    "count": 1
+  }
+}

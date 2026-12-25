@@ -5,12 +5,12 @@ import com.chromeneon.client.screen.Neon;
 import com.chromeneon.client.screen.SettingsScreen;
 import com.chromeneon.client.screen.Shape;
 import com.chromeneon.config.ClientConfig;
-import com.chromeneon.cyberware.BodySystem;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.network.Network;
+import com.chromeneon.registry.ModItems;
 import com.chromeneon.registry.ModSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
@@ -36,13 +36,16 @@ public final class CyberHud {
     public static final KeyMapping BLADES = new KeyMapping("key.chromeneon.blades", InputConstants.KEY_B, KEYS);
     public static final KeyMapping SETTINGS = new KeyMapping("key.chromeneon.settings", InputConstants.KEY_K, KEYS);
 
+    public static final KeyMapping PUMP = new KeyMapping("key.chromeneon.blood_pump", InputConstants.KEY_H, KEYS);
+    public static final KeyMapping DODGE = new KeyMapping("key.chromeneon.kerenzikov", InputConstants.KEY_C, KEYS);
+    public static final KeyMapping CAMO = new KeyMapping("key.chromeneon.optical_camo", InputConstants.KEY_X, KEYS);
     public static final KeyMapping RELOAD = new KeyMapping("key.chromeneon.reload", InputConstants.KEY_R, KEYS);
 
     private static final int SLOT = 22;
     private static final Set<KeyMapping> HELD = new HashSet<>();
     private static float shownHumanity = Stats.FULL_HUMANITY;
     private static long drawnAt, lostAt = -10000, deniedAt = -10000;
-    private static BodySystem denied;
+    private static ImplantType denied;
 
     private CyberHud() {}
 
@@ -70,7 +73,15 @@ public final class CyberHud {
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
-        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, body.slowLeft == 0 && (body.slowWait > 0 || body.psychosis));
+        ImplantType system = body.tier(ImplantType.BERSERK) != null ? ImplantType.BERSERK : ImplantType.SANDEVISTAN;
+        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, system, body.slowLeft == 0 && body.rageLeft == 0 && (body.slowWait > 0 || body.psychosis));
+        if (pressed(PUMP)) press(mc, body, Cyberware.Action.PUMP, ImplantType.BLOOD_PUMP, body.waiting(ImplantType.BLOOD_PUMP) > 0 || mc.player.getHealth() >= mc.player.getMaxHealth());
+        if (pressed(CAMO)) press(mc, body, Cyberware.Action.CAMO, ImplantType.OPTICAL_CAMO, body.waiting(ImplantType.OPTICAL_CAMO) > 0 && body.left(ImplantType.OPTICAL_CAMO) == 0);
+        if (pressed(DODGE)) {
+            boolean ready = body.tier(ImplantType.KERENZIKOV) != null && body.waiting(ImplantType.KERENZIKOV) == 0;
+            press(mc, body, Cyberware.Action.DODGE, ImplantType.KERENZIKOV, !ready);
+            if (ready) ImplantMoves.dodge(mc.player);
+        }
         if (pressed(BLADES)) press(mc, body, Cyberware.Action.BLADES, ImplantType.MANTIS_BLADES, false);
     }
 
@@ -100,7 +111,7 @@ public final class CyberHud {
 
     /** Makes an implant's box flash red: not ready yet. */
     static void deny(ImplantType type) {
-        denied = type.system;
+        denied = type;
         deniedAt = Util.getMillis();
     }
 
@@ -115,33 +126,68 @@ public final class CyberHud {
         // Never run into the hotbar, or the item in your other hand
         int room = g.guiWidth() / 2 - 91 - 29 - left - 4, width = Math.clamp(room, 40, 104);
         humanity(g, body, left, bottom - 9, width, step);
-        int x = left, y = bottom - 16 - SLOT;
+        boxX = boxLeft = left;
+        boxY = bottom - 16 - SLOT;
+        boxRight = Math.max(left + 3 * (SLOT + 4), g.guiWidth() / 2F - 91 - 6);
         Tier eyes = body.tier(ImplantType.KIROSHI), nerves = body.tier(ImplantType.SANDEVISTAN);
         if (eyes != null) {
             float full = Stats.nightVision(eyes);
             float wait = body.scanWait / (float) Stats.scanCooldown(eyes);
-            box(g, x, y, body.get(BodySystem.EYES, 0), eyes, wait, 0, body.scanWait, SCAN, BodySystem.EYES);
+            float x = boxX, y = boxY;
+            box(g, ImplantType.KIROSHI, eyes, wait, 0, body.scanWait, SCAN);
             if (body.nightVision || !Float.isInfinite(full) && body.nightCharge < full) { // the night vision battery
                 float charge = Float.isInfinite(full) ? 1 : body.nightCharge / full;
                 Neon.box(g, x, y - 3.5F, SLOT, 1.5F, 0xB00A0E18);
                 Neon.box(g, x, y - 3.5F, Math.max(1, SLOT * charge), 1.5F, body.nightVision ? charge < 0.2F ? Neon.RED : 0xFF7CFF8A : 0xFF3F8450);
             }
-            x += SLOT + 4;
         }
         if (nerves != null) {
             float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) Stats.slowTime(nerves);
-            box(g, x, y, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
-            x += SLOT + 4;
+            box(g, ImplantType.SANDEVISTAN, nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
         }
+        Tier rage = body.tier(ImplantType.BERSERK);
+        if (rage != null) box(g, ImplantType.BERSERK, rage, body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, body.rageLeft / (float) Stats.rageTime(rage), body.rageLeft > 0 ? body.rageLeft : body.slowWait, SANDEVISTAN);
         Tier fists = body.tier(ImplantType.GORILLA_ARMS), blades = body.tier(ImplantType.MANTIS_BLADES);
-        if (fists != null) box(g, x, y, body.get(BodySystem.ARMS, 0), fists, 0, 0, 0, null, BodySystem.ARMS);
-        if (blades != null) box(g, x, y, body.get(BodySystem.ARMS, 0), blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES, BodySystem.ARMS);
+        if (fists != null) box(g, ImplantType.GORILLA_ARMS, fists, 0, 0, 0, null);
+        if (blades != null) box(g, ImplantType.MANTIS_BLADES, blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES);
+        Tier wire = body.tier(ImplantType.MONOWIRE), dodge = body.tier(ImplantType.KERENZIKOV), camo = body.tier(ImplantType.OPTICAL_CAMO), pump = body.tier(ImplantType.BLOOD_PUMP), heart = body.tier(ImplantType.SECOND_HEART);
+        if (wire != null) box(g, ImplantType.MONOWIRE, wire, 0, 0, 0, null);
+        if (dodge != null) timed(g, body, ImplantType.KERENZIKOV, dodge, 0, DODGE);
+        if (camo != null) timed(g, body, ImplantType.OPTICAL_CAMO, camo, body.left(ImplantType.OPTICAL_CAMO) / (float) Stats.camoTime(camo), CAMO);
+        if (pump != null) timed(g, body, ImplantType.BLOOD_PUMP, pump, body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME, PUMP);
+        if (heart != null) timed(g, body, ImplantType.SECOND_HEART, heart, 0, null);
+        float saved = body.left(ImplantType.SECOND_HEART) / 40F, healing = body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME;
+        if (saved > 0) edges(g, 0xFF2844, saved * 0.75F);
+        if (healing > 0) edges(g, 0xFF5A7A, Math.min(1, healing * 3) * Math.min(1, (1 - healing) * 6) * 0.22F);
         if (body.psychosis) warning(g);
     }
 
-    /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. */
-    private static void box(GuiGraphicsExtractor g, float x, float y, ItemStack stack, Tier tier, float wait, float running, int ticks, KeyMapping key, BodySystem system) {
-        boolean no = denied == system && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
+    private static float boxX, boxY, boxLeft, boxRight; // where the next box goes
+
+    /** A coloured glow from the top and bottom of the screen. */
+    private static void edges(GuiGraphicsExtractor g, int colour, float alpha) {
+        if (!ClientConfig.SCREEN_EFFECTS.get()) return;
+        int strong = Math.clamp((int) (alpha * (ClientConfig.calm() ? 0.5F : 1) * 255), 0, 255) << 24 | colour, w = g.guiWidth(), h = g.guiHeight();
+        g.fillGradient(0, 0, w, h / 3, strong, colour);
+        g.fillGradient(0, h - h / 3, w, h, colour, strong);
+    }
+
+    /** An implant that rests for a set time after it was used. */
+    private static void timed(GuiGraphicsExtractor g, Cyberware body, ImplantType type, Tier tier, float running, KeyMapping key) {
+        int wait = body.waiting(type);
+        box(g, type, tier, Math.min(1, wait / (float) Stats.rest(type, tier)), running, running > 0 ? body.left(type) : wait, key);
+    }
+
+    /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. They line up beside each other, and start a new row before they reach the hotbar. */
+    private static void box(GuiGraphicsExtractor g, ImplantType type, Tier tier, float wait, float running, int ticks, KeyMapping key) {
+        if (boxX + SLOT > boxRight) {
+            boxX = boxLeft;
+            boxY -= SLOT + 6;
+        }
+        float x = boxX, y = boxY;
+        boxX += SLOT + 4;
+        ItemStack stack = new ItemStack(ModItems.IMPLANTS.get(type).get(tier.ordinal()).get());
+        boolean no = denied == type && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
         if (no && !ClientConfig.calm()) x += Mth.sin((Util.getMillis() - deniedAt) * 0.06F) * 2;
         int own = 0xFF000000 | tier.colour, edge = no ? Neon.RED : running > 0 ? 0xFFE8FFFD : waiting ? 0xFF3A4660 : Neon.fade(own, 0.85F);
         Neon.frame(g, Neon.Frame.CHIP, x, y, SLOT, SLOT, 0xD80B0F19, edge, no ? 0x90FF4D5E : running > 0 ? Neon.fade(0xB02EE6DA, Neon.pulse(0.6F)) : waiting ? 0 : Neon.fade(own, 0.22F));
@@ -157,7 +203,7 @@ public final class CyberHud {
             Neon.box(g, x + 4, y + SLOT - 2.5F, (SLOT - 6) * full, 1.25F, running > 0 ? Neon.CYAN : own);
         }
         if (ticks > 0) {
-            Component time = Component.literal(String.valueOf((ticks + 19) / 20));
+            Component time = Component.literal(ticks > 1980 ? (ticks + 1199) / 1200 + "m" : String.valueOf((ticks + 19) / 20));
             Neon.shadowed(g, Neon.Type.TITLE, time, x + SLOT / 2F - Neon.width(Neon.Type.TITLE, time) / 2F, y + 7, running > 0 ? 0xFFB8FFF8 : Neon.TEXT);
         } else if (key != null) {
             String name = key.getTranslatedKeyMessage().getString();

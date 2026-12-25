@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 490,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:heal_on_kill_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:heal_on_kill_2",
+    "count": 1
+  }
+}

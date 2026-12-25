@@ -10,6 +10,12 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![Every implant in all five tiers](docs/implants.png)
 
+![The implants added in 0.8.0](docs/implants-2.png)
+
+| Damage counter | Monowire | Berserk |
+|---|---|---|
+| ![Damage next to an enemy](docs/damage-counter.png) | ![A wire cutting three enemies](docs/monowire.png) | ![Rage](docs/berserk.png) |
+
 | Another player's Sandevistan | Gorilla Arms | Mantis Blades |
 |---|---|---|
 | ![Slowed by another player](docs/two-players.png) | ![A punch and its shockwave](docs/gorilla-arms.png) | ![A cut](docs/mantis-blades.png) |
@@ -36,6 +42,7 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
 - `tools/make_arms.py` makes the arms and legs, as items and as parts of the body. How Mantis Blades move is in `client/body/BladeMoves.java`
+- `tools/make_cyber.py` makes the implants of 0.8.0 and their sounds. How strong they are is in `cyberware/Stats.java`, and what they do is in `cyberware/Quiet.java`
 - `tools/make_weapons.py` makes the weapons, rounds and gun sounds. How strong they are is in `weapon/Gun.java`, and how they move in your hands is in `client/weapon/Moves.java`
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 

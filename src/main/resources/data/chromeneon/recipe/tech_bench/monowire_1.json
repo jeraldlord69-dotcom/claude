@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1030,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 18
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:string",
+      "count": 16
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:monowire_1",
+    "count": 1
+  }
+}

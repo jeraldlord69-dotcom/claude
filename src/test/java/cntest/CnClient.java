@@ -42,11 +42,13 @@ public class CnClient {
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false)); }
             case "press" -> { mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, Integer.parseInt(w[1])); }
             case "mouse" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(1, 0)), false); }
+            case "scroll" -> mc.gui.screen().mouseScrolled(Double.parseDouble(w[1]), Double.parseDouble(w[2]), 0, Double.parseDouble(w[3]));
             case "drag" -> mc.gui.screen().mouseDragged(new net.minecraft.client.input.MouseButtonEvent(Double.parseDouble(w[1]), Double.parseDouble(w[2]), new net.minecraft.client.input.MouseButtonInfo(1, 0)), Double.parseDouble(w[3]), 0);
-            case "key" -> { var k = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; case "blades" -> com.chromeneon.client.CyberHud.BLADES; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; net.minecraft.client.KeyMapping.click(k.getKey()); }
-            case "hold" -> { held = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; case "blades" -> com.chromeneon.client.CyberHud.BLADES; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; holdLeft = Integer.parseInt(w[2]); }
+            case "key" -> { var k = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; case "blades" -> com.chromeneon.client.CyberHud.BLADES; case "pump" -> com.chromeneon.client.CyberHud.PUMP; case "dodge" -> com.chromeneon.client.CyberHud.DODGE; case "camo" -> com.chromeneon.client.CyberHud.CAMO; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; net.minecraft.client.KeyMapping.click(k.getKey()); }
+            case "hold" -> { held = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; case "blades" -> com.chromeneon.client.CyberHud.BLADES; case "pump" -> com.chromeneon.client.CyberHud.PUMP; case "dodge" -> com.chromeneon.client.CyberHud.DODGE; case "camo" -> com.chromeneon.client.CyberHud.CAMO; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; holdLeft = Integer.parseInt(w[2]); }
             case "walk" -> { mc.options.keyUp.setDown(w[1].equals("on")); mc.options.keySprint.setDown(w[1].equals("on")); }
             case "strafe" -> mc.options.keyLeft.setDown(w[1].equals("on"));
+            case "sneak" -> mc.options.keyShift.setDown(w[1].equals("on"));
             case "jump" -> mc.options.keyJump.setDown(w[1].equals("on"));
             case "attack" -> net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
             case "useitem" -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);

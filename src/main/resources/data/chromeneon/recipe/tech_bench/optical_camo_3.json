@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 750,
+  "ticks": 300,
+  "costs": [
+    {
+      "item": "chromeneon:optical_camo_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 3
+    },
+    {
+      "item": "minecraft:tinted_glass",
+      "count": 6
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "chromeneon:optical_camo_3",
+    "count": 1
+  }
+}

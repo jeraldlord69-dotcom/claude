@@ -3,12 +3,14 @@ package com.chromeneon.client.body;
 import com.chromeneon.cyberware.Look;
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.entity.Burst;
+import com.chromeneon.registry.ModSounds;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -25,6 +27,8 @@ public final class Looks {
         /** The current cut: which kind, and whether the right arm does it. */
         int kind;
         boolean rightCuts;
+        /** Whether it is a Monowire that cuts, instead of blades. */
+        boolean whip;
 
         private float at(int i) { return Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), before[i], now[i]); }
         float out() { return at(0); }
@@ -53,19 +57,31 @@ public final class Looks {
             var swing = player.getCurrentSwing();
             float progress = swing == null ? 1 : player.getSwingAnimation(1);
             if (swing != null && progress >= 1 && swingBefore + 1.05F / Math.max(1, swing.durationTicks()) < 1) progress = 0;
-            if (swing != null && progress < swingBefore - 0.001F && !folded()) cut(player, swing.hand() == InteractionHand.MAIN_HAND);
+            whip = look.wire() > 0 && folded() && player.getMainHandItem().isEmpty();
+            if (swing != null && progress < swingBefore - 0.001F && (whip || !folded())) cut(player, swing.hand() == InteractionHand.MAIN_HAND);
             swingBefore = progress;
         }
 
         private void cut(Player player, boolean main) {
             boolean both = leapLeft > 0;
             // Four different cuts in turn, then both blades together
-            kind = both || ++cuts % 5 == 0 ? BladeMoves.CROSS : (cuts % 5 - 1) / 2 % 2 == 0 ? BladeMoves.DOWN : cuts % 5 == 3 ? BladeMoves.BACK : BladeMoves.UP;
+            if (whip) sound(player);
+            kind = whip ? ++cuts % 2 == 0 ? BladeMoves.BACK : BladeMoves.DOWN : both || ++cuts % 5 == 0 ? BladeMoves.CROSS : (cuts % 5 - 1) / 2 % 2 == 0 ? BladeMoves.DOWN : cuts % 5 == 3 ? BladeMoves.BACK : BladeMoves.UP;
             rightCuts = main == (player.getMainArm() == HumanoidArm.RIGHT);
             leapLeft = 0;
             before[1] = 0;
             now[1] = TimeSlow.speed(player); // already on its way, so a cut never feels late
         }
+    }
+
+    private static void sound(Player player) {
+        player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), ModSounds.WIRE_SWING.get(), SoundSource.PLAYERS, 0.6F, 0.94F + 0.12F * player.getRandom().nextFloat(), false);
+    }
+
+    /** Whether this player is out of sight behind Optical Camo. */
+    public static boolean hidden(int player) {
+        Shown shown = get(player);
+        return shown != null && shown.look.hidden();
     }
 
     private static final Map<Integer, Shown> PLAYERS = new HashMap<>();
@@ -108,9 +124,23 @@ public final class Looks {
         return BladeMoves.cut(rest, BladeMoves.SEEN[shown.kind], cut);
     }
 
+    /** One arm throws the wire; the rest of the body keeps doing what it did. */
+    private static void whip(PlayerModel model, Shown shown) {
+        ModelPart arm = shown.rightCuts ? model.rightArm : model.leftArm;
+        int side = shown.rightCuts ? 1 : -1;
+        float[] now = BladeMoves.cut(new float[] {arm.xRot * Mth.RAD_TO_DEG, arm.yRot * side * Mth.RAD_TO_DEG, arm.zRot * side * Mth.RAD_TO_DEG}, BladeMoves.SEEN[shown.kind], shown.cut());
+        arm.xRot = now[0] * Mth.DEG_TO_RAD;
+        arm.yRot = now[1] * side * Mth.DEG_TO_RAD;
+        arm.zRot = now[2] * side * Mth.DEG_TO_RAD;
+    }
+
     /** Moves the arms and chest while the blades are out, instead of the game's own swing. */
     public static void pose(PlayerModel model, AvatarRenderState state) {
         Shown shown = get(state.id);
+        if (shown != null && shown.whip && BladeMoves.cutting(shown.cut())) {
+            whip(model, shown);
+            return;
+        }
         if (shown == null || shown.folded() || state.isFallFlying || state.swimAmount > 0) return;
         float out = BladeMoves.smooth(shown.out() * 1.4F), cut = shown.cut();
         float chest = BladeMoves.chest(shown.kind, cut) * (shown.rightCuts ? 1 : -1) * Mth.DEG_TO_RAD;

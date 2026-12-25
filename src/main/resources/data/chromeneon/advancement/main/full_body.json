@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:newton_module_5"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.full_body.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.full_body.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/second_heart"
+}

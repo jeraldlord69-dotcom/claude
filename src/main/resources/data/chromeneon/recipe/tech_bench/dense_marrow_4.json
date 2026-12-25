@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 910,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:dense_marrow_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:dense_marrow_4",
+    "count": 1
+  }
+}

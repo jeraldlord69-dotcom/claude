@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 950,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:ballistic_coprocessor_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 14
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    },
+    {
+      "item": "minecraft:slime_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ballistic_coprocessor_3",
+    "count": 1
+  }
+}

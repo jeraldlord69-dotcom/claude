@@ -1,0 +1,61 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 1.1,
+   "bones": {
+    "heart": {
+     "scale": {
+      "0.00": {
+       "vector": [
+        1,
+        1,
+        1
+       ]
+      },
+      "0.10": {
+       "vector": [
+        1.1,
+        1.1,
+        1.1
+       ],
+       "easing": "easeOutCubic"
+      },
+      "0.26": {
+       "vector": [
+        0.98,
+        0.98,
+        0.98
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.36": {
+       "vector": [
+        1.06,
+        1.06,
+        1.06
+       ],
+       "easing": "easeOutCubic"
+      },
+      "0.58": {
+       "vector": [
+        1,
+        1,
+        1
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1.10": {
+       "vector": [
+        1,
+        1,
+        1
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

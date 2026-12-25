@@ -52,6 +52,91 @@ public final class Stats {
     private static final float[] LEAP_COOLDOWN =   {10, 9, 8, 7, 6};
     public static final float LEAP_BONUS = 1.3F, BLADE_REACH = 0.5F;
 
+    // Berserk. Uses the same key and rest as a Sandevistan, because you can only have one of the two
+    private static final int[] BERSERK_STRAIN =    {36, 33, 30, 27, 24};
+    private static final float[] RAGE_TIME =       {5, 6, 7, 8.5F, 10};
+    private static final float[] RAGE_COOLDOWN =   {60, 55, 50, 45, 40};
+    private static final float[] RAGE_GUARD =      {0.20F, 0.25F, 0.30F, 0.35F, 0.40F}; // part of all damage it stops
+    private static final float[] RAGE_POWER =      {0.15F, 0.20F, 0.25F, 0.30F, 0.40F}; // extra damage up close
+    private static final float[] RAGE_HEAL =       {2, 3, 4, 5, 6};           // health back for every kill
+    private static final int[] RAGE_COST =         {8, 7, 6, 5, 4};           // Humanity for a full use
+
+    // Frontal cortex: Newton Module
+    private static final int[] NEWTON_STRAIN =     {10, 9, 8, 7, 6};
+    private static final float[] NEWTON_SAVES =    {2, 3, 4, 5, 7};           // seconds every kill takes off all waiting times
+
+    // Heart
+    private static final int[] SECOND_HEART_STRAIN = {22, 20, 18, 16, 14};
+    private static final float[] REVIVE_HEALTH =   {0.30F, 0.40F, 0.50F, 0.60F, 0.75F}; // part of your full health
+    private static final float[] REVIVE_COOLDOWN = {600, 480, 360, 300, 240};
+    private static final int[] BLOOD_PUMP_STRAIN = {10, 9, 8, 7, 6};
+    private static final float[] PUMP_HEAL =       {6, 8, 10, 13, 16};
+    private static final float[] PUMP_COOLDOWN =   {60, 54, 48, 42, 36};
+    public static final int PUMP_TIME = 60; // ticks it takes to heal all of that
+    private static final int[] HEAL_ON_KILL_STRAIN = {8, 7, 6, 5, 4};
+    private static final float[] KILL_HEAL =       {1, 1.5F, 2, 3, 4};
+
+    // Immune system: Detoxifier
+    private static final int[] DETOXIFIER_STRAIN = {7, 6, 5, 4, 3};
+    private static final float[] DETOX_LEFT =      {0.75F, 0.60F, 0.45F, 0.30F, 0.15F}; // part of a bad effect's time that is left
+    public static final int NO_POISON_TIER = 3, NO_WITHER_TIER = 5;
+
+    // Nerves
+    private static final int[] KERENZIKOV_STRAIN = {16, 15, 14, 13, 12};
+    private static final float[] DODGE_TIME =      {0.6F, 0.75F, 0.9F, 1.1F, 1.4F};
+    private static final float[] DODGE_SPEED =     {0.6F, 0.5F, 0.45F, 0.35F, 0.25F}; // how fast the world runs meanwhile
+    private static final float[] DODGE_COOLDOWN =  {8, 7, 6, 5, 4};
+    public static final int DODGE_REACH = 9;
+    public static final float DODGE_PUSH = 0.95F;
+    private static final int[] ADRENO_STRAIN =     {8, 7, 6, 5, 4};
+    private static final float[] ADRENO_SPEED =    {0.10F, 0.15F, 0.20F, 0.25F, 0.30F};
+    private static final float[] ADRENO_TIME =     {3, 4, 5, 6, 8};
+    public static final int CALM_AFTER = 160; // ticks without fighting before a new fight counts
+
+    // Skin
+    private static final int[] SUBDERMAL_STRAIN =  {14, 13, 12, 11, 10};
+    private static final int[] SKIN_ARMOR =        {2, 3, 4, 6, 8};           // a full set of iron has 15, diamond 20
+    private static final int[] SKIN_TOUGHNESS =    {0, 1, 1, 2, 3};
+    private static final int[] CAMO_STRAIN =       {18, 17, 16, 15, 14};
+    private static final float[] CAMO_TIME =       {5, 7, 9, 12, 15};
+    private static final float[] CAMO_COOLDOWN =   {60, 55, 50, 45, 40};
+    private static final int[] SHOCK_STRAIN =      {10, 9, 8, 7, 6};
+    private static final float[] SHOCK_CHANCE =    {0.15F, 0.20F, 0.25F, 0.30F, 0.40F};
+    private static final float[] SHOCK_DAMAGE =    {2, 3, 4, 5, 6};
+    private static final float[] SHOCK_REACH =     {2.5F, 3, 3.5F, 4, 5};
+    public static final int SHOCK_REST = 40; // ticks between two shocks
+
+    // Skeleton
+    private static final int[] BONES_STRAIN =      {10, 9, 8, 7, 6};
+    private static final int[] BONES_HEALTH =      {2, 4, 6, 8, 10};
+    private static final int[] MARROW_STRAIN =     {10, 9, 8, 7, 6};
+    private static final float[] MARROW_POWER =    {0.10F, 0.14F, 0.18F, 0.24F, 0.30F}; // extra damage up close
+    public static final float MARROW_HUNGER = 0.15F; // for every hit; a normal one costs 0.1
+
+    // Hands
+    private static final int[] COPROCESSOR_STRAIN = {8, 7, 6, 5, 4};
+    private static final int[] BOUNCES =           {1, 1, 2, 2, 3};
+    private static final int[] BOUNCE_ANGLE =      {30, 38, 46, 58, 75};      // the steepest hit that still bounces, in degrees. Without it: 20
+    private static final float[] BOUNCE_POWER =    {0.20F, 0.30F, 0.40F, 0.50F, 0.60F}; // extra damage after a bounce
+    public static final int BOUNCE_SEEKS = 14;     // a bounced round turns to an enemy this close
+    private static final int[] SMART_LINK_STRAIN = {8, 7, 6, 5, 4};
+    private static final int[] LINK_CONE =         {2, 4, 6, 8, 10};
+    private static final int[] LINK_RANGE =        {4, 8, 12, 16, 20};
+    private static final float[] LINK_POWER =      {0.10F, 0.15F, 0.20F, 0.25F, 0.30F};
+
+    // Monowire, with an empty hand. It hits everything in front of you, but softer than blades
+    private static final int[] MONOWIRE_STRAIN =   {26, 24, 22, 20, 18};
+    private static final float[] WIRE_DAMAGE =     {4, 5, 6, 7, 8};
+    private static final float[] WIRE_SPEED =      {1.1F, 1.15F, 1.2F, 1.3F, 1.4F};
+    private static final float[] WIRE_REACH =      {1.5F, 2, 2.5F, 3, 3.5F};  // on top of the usual 3 blocks
+    public static final float WIRE_SHARE = 0.7F, WIRE_ARC = 60;               // damage to the others, and how far to each side it cuts, in degrees
+
+    // Fortified Ankles
+    private static final int[] ANKLES_STRAIN =     {10, 9, 8, 7, 6};
+    private static final float[] LEAP_POWER =      {0.68F, 0.76F, 0.84F, 0.95F, 1.08F}; // a normal jump is 0.42
+    private static final int[] LEAP_LANDING =      {3, 4, 5, 6, 9};
+    private static final float[] LEAP_HUNGER =     {0.8F, 0.7F, 0.6F, 0.5F, 0.4F};
+
     // Humanity and medicine
     public static final int FULL_HUMANITY = 100, LOWEST_LIMIT = 10; // you can't fit an implant that would push your limit below this
     public static final float REST_PER_SECOND = 0.05F; // comes back slowly by itself
@@ -66,6 +151,23 @@ public final class Stats {
             case REINFORCED_TENDONS -> TENDONS_STRAIN[t.ordinal()];
             case GORILLA_ARMS -> GORILLA_STRAIN[t.ordinal()];
             case MANTIS_BLADES -> MANTIS_STRAIN[t.ordinal()];
+            case BERSERK -> BERSERK_STRAIN[t.ordinal()];
+            case NEWTON_MODULE -> NEWTON_STRAIN[t.ordinal()];
+            case SECOND_HEART -> SECOND_HEART_STRAIN[t.ordinal()];
+            case BLOOD_PUMP -> BLOOD_PUMP_STRAIN[t.ordinal()];
+            case HEAL_ON_KILL -> HEAL_ON_KILL_STRAIN[t.ordinal()];
+            case DETOXIFIER -> DETOXIFIER_STRAIN[t.ordinal()];
+            case KERENZIKOV -> KERENZIKOV_STRAIN[t.ordinal()];
+            case ADRENO_TRIGGER -> ADRENO_STRAIN[t.ordinal()];
+            case SUBDERMAL_ARMOR -> SUBDERMAL_STRAIN[t.ordinal()];
+            case OPTICAL_CAMO -> CAMO_STRAIN[t.ordinal()];
+            case SHOCK_N_AWE -> SHOCK_STRAIN[t.ordinal()];
+            case TITANIUM_BONES -> BONES_STRAIN[t.ordinal()];
+            case DENSE_MARROW -> MARROW_STRAIN[t.ordinal()];
+            case BALLISTIC_COPROCESSOR -> COPROCESSOR_STRAIN[t.ordinal()];
+            case SMART_LINK -> SMART_LINK_STRAIN[t.ordinal()];
+            case MONOWIRE -> MONOWIRE_STRAIN[t.ordinal()];
+            case FORTIFIED_ANKLES -> ANKLES_STRAIN[t.ordinal()];
         };
     }
 
@@ -87,10 +189,13 @@ public final class Stats {
     public static int softLanding(Tier t) { return SOFT_LANDING[t.ordinal()]; }
     public static int fallLimit(Tier t) { return FALL_LIMIT[t.ordinal()]; }
     public static float jumpHunger(Tier t) { return JUMP_HUNGER[t.ordinal()]; }
-    /** How many blocks higher the jump in mid-air takes you. Follows the game's own gravity. */
-    public static float jumpHeight(Tier t) {
+    /** How many blocks higher the jump in mid-air takes you. */
+    public static float jumpHeight(Tier t) { return height(jumpPower(t)); }
+
+    /** Follows the game's own gravity. */
+    private static float height(float power) {
         float height = 0;
-        for (float speed = jumpPower(t); speed > 0; speed = (speed - 0.08F) * 0.98F) height += speed;
+        for (float speed = power; speed > 0; speed = (speed - 0.08F) * 0.98F) height += speed;
         return Math.round(height * 10) / 10F;
     }
 
@@ -104,6 +209,55 @@ public final class Stats {
     public static int bleedTime(Tier t) { return ticks(BLEED_TIME[t.ordinal()]); }
     public static float leapRange(Tier t) { return LEAP_RANGE[t.ordinal()]; }
     public static int leapCooldown(Tier t) { return ticks(LEAP_COOLDOWN[t.ordinal()]); }
+
+    public static int rageTime(Tier t) { return ticks(RAGE_TIME[t.ordinal()]); }
+    public static int rageCooldown(Tier t) { return ticks(RAGE_COOLDOWN[t.ordinal()]); }
+    public static float rageGuard(Tier t) { return RAGE_GUARD[t.ordinal()]; }
+    public static float ragePower(Tier t) { return RAGE_POWER[t.ordinal()]; }
+    public static float rageHeal(Tier t) { return RAGE_HEAL[t.ordinal()]; }
+    public static int rageCost(Tier t) { return RAGE_COST[t.ordinal()]; }
+    public static int newtonSaves(Tier t) { return ticks(NEWTON_SAVES[t.ordinal()]); }
+    public static float reviveHealth(Tier t) { return REVIVE_HEALTH[t.ordinal()]; }
+    public static float pumpHeal(Tier t) { return PUMP_HEAL[t.ordinal()]; }
+    public static float killHeal(Tier t) { return KILL_HEAL[t.ordinal()]; }
+    public static float detoxLeft(Tier t) { return DETOX_LEFT[t.ordinal()]; }
+    public static int dodgeTime(Tier t) { return ticks(DODGE_TIME[t.ordinal()]); }
+    public static float dodgeSpeed(Tier t) { return DODGE_SPEED[t.ordinal()]; }
+    public static float adrenoSpeed(Tier t) { return ADRENO_SPEED[t.ordinal()]; }
+    public static int adrenoTime(Tier t) { return ticks(ADRENO_TIME[t.ordinal()]); }
+    public static int skinArmor(Tier t) { return SKIN_ARMOR[t.ordinal()]; }
+    public static int skinToughness(Tier t) { return SKIN_TOUGHNESS[t.ordinal()]; }
+    public static int camoTime(Tier t) { return ticks(CAMO_TIME[t.ordinal()]); }
+    public static float shockChance(Tier t) { return SHOCK_CHANCE[t.ordinal()]; }
+    public static float shockDamage(Tier t) { return SHOCK_DAMAGE[t.ordinal()]; }
+    public static float shockReach(Tier t) { return SHOCK_REACH[t.ordinal()]; }
+    public static int bonesHealth(Tier t) { return BONES_HEALTH[t.ordinal()]; }
+    public static float marrowPower(Tier t) { return MARROW_POWER[t.ordinal()]; }
+    public static int bounces(Tier t) { return BOUNCES[t.ordinal()]; }
+    public static int bounceAngle(Tier t) { return BOUNCE_ANGLE[t.ordinal()]; }
+    public static float bouncePower(Tier t) { return BOUNCE_POWER[t.ordinal()]; }
+    public static int linkCone(Tier t) { return t == null ? 0 : LINK_CONE[t.ordinal()]; }
+    public static int linkRange(Tier t) { return t == null ? 0 : LINK_RANGE[t.ordinal()]; }
+    public static float linkPower(Tier t) { return t == null ? 0 : LINK_POWER[t.ordinal()]; }
+    public static float wireDamage(Tier t) { return WIRE_DAMAGE[t.ordinal()]; }
+    public static float wireSpeed(Tier t) { return WIRE_SPEED[t.ordinal()]; }
+    public static float wireReach(Tier t) { return WIRE_REACH[t.ordinal()]; }
+    public static float leapPower(Tier t) { return LEAP_POWER[t.ordinal()]; }
+    public static float leapHeight(Tier t) { return height(leapPower(t)); }
+    public static int leapLanding(Tier t) { return LEAP_LANDING[t.ordinal()]; }
+    public static float leapHunger(Tier t) { return LEAP_HUNGER[t.ordinal()]; }
+
+    /** How long an implant with its own key or moment has to rest after it was used. */
+    public static int rest(ImplantType type, Tier t) {
+        return switch (type) {
+            case SECOND_HEART -> ticks(REVIVE_COOLDOWN[t.ordinal()]);
+            case BLOOD_PUMP -> ticks(PUMP_COOLDOWN[t.ordinal()]);
+            case KERENZIKOV -> ticks(DODGE_COOLDOWN[t.ordinal()]);
+            case OPTICAL_CAMO -> ticks(CAMO_COOLDOWN[t.ordinal()]);
+            case SHOCK_N_AWE -> SHOCK_REST;
+            default -> 0;
+        };
+    }
 
     private static int ticks(float seconds) { return Math.round(seconds * 20); }
 

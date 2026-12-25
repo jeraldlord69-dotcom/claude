@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 880,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 24
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:dense_marrow_1",
+    "count": 1
+  }
+}

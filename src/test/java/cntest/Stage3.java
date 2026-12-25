@@ -62,7 +62,7 @@ class Stage3 {
     }
     void swap() {
         var menu = new ChairMenu(9); player.setHealth(2); check("upgrade swaps and gives the old pair back", menu.clickMenuButton(player, ChairMenu.fitButton(EYES, 0, 5)) && body().tier(K) == Tier.NETHERITE && Stage2count(implant(K, 2)) == 1 && body().limit() == 92);
-        check("surgery never kills (" + player.getHealth() + ")", player.getHealth() >= 1); player.setHealth(20); player.setInvulnerableTime(0);
+        check("surgery never kills (" + player.getHealth() + ")", player.getHealth() >= 1); player.setHealth(20); player.damageCooldownTime = 0;
         check("no goal for only carrying a Sandevistan", !goal()); check("Sandevistan fitted", menu.clickMenuButton(player, ChairMenu.fitButton(OS, 0, 4)) && body().tier(S) == Tier.COPPER && body().limit() == 52); check("fitting it gives the goal", goal()); check("taking it out returns it", menu.clickMenuButton(player, ChairMenu.removeButton(OS, 0)) && body().tier(S) == null && Stage2count(implant(S, 1)) == 1 && body().limit() == 92);
         player.getInventory().setItem(8, new ItemStack(implant(S, 5))); menu.clickMenuButton(player, ChairMenu.fitButton(OS, 0, 8)); check("tier 5 Sandevistan fitted", body().tier(S) == Tier.NETHERITE && body().limit() == 64); player.stopRiding(); player.setHealth(20);
     }
@@ -81,12 +81,12 @@ class Stage3 {
     void slowStart() {
         zombie = spawn("zombie", 3); far = spawn("zombie", 27); boss = spawn("elder_guardian", -6); own = arrow(player); other = arrow(zombie); mind = body().humanity; body().use(player, Cyberware.Action.SANDEVISTAN);
         check("one press switches the Sandevistan on", TimeSlow.find(player) != null && body().slowLeft == 160); check("you run 30% faster", Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.1 - 1.3) < 0.01);
-        ((LivingEntity) zombie).hurtServer(level, level.damageSources().playerAttack(player), 1); zombie.setInvulnerableTime(20);
+        ((LivingEntity) zombie).hurtServer(level, level.damageSources().playerAttack(player), 1); ((LivingEntity) zombie).damageCooldownTime = 20;
     }
     void slowed() {
         int[] n = ticks(); double[] s = new double[5]; for (int i = 0; i < 5; i++) s[i] = (n[i] - start[i]) / 60.0; System.out.printf("[CNTEST] INFO speeds: zombie %.2f, far zombie %.2f, boss %.2f, own arrow %.2f, other arrow %.2f%n", s[0], s[1], s[2], s[3], s[4]);
         check("mobs near you run at 20%", Math.abs(s[0] - 0.2) < 0.03); check("mobs out of reach are not slowed", s[1] == 1); check("bosses only slow to 70%", Math.abs(s[2] - 0.7) < 0.03); check("your own arrows are not slowed", s[3] == 1); check("other arrows are", Math.abs(s[4] - 0.2) < 0.03);
-        check("slowed mobs can be hit again at normal pace", zombie.getInvulnerableTime() == 0);
+        check("slowed mobs can be hit again at normal pace", ((LivingEntity) zombie).damageCooldownTime == 0);
     }
     void slowOver() {
 check("stops by itself after 8 seconds, then waits 40 (" + body().slowWait + ")", TimeSlow.find(player) == null && body().slowLeft == 0 && body().slowWait > 780 && body().slowWait <= 800);
@@ -105,7 +105,7 @@ check("stops by itself after 8 seconds, then waits 40 (" + body().slowWait + ")"
         var tag = body().write(player.registryAccess()); var copy = new Cyberware(); copy.read(tag, player.registryAccess()); check("saving keeps everything", copy.tier(K) == Tier.NETHERITE && copy.tier(S) == Tier.NETHERITE && copy.humanity == body().humanity && copy.slowWait == body().slowWait && copy.slowWait > 0 && copy.limit() == body().limit());
         body().changeHumanity(player, 20 - body().humanity); player.stopSleepInBed(false, true); check("getting out of bed early restores nothing", body().humanity < 21); player.stopSleepInBed(false, false); check("a night's sleep restores 30 (" + body().humanity + ")", Math.abs(body().humanity - 50) < 0.5);
     }
-    void madness() { check("the empty field is cleaned up", level.getEntitiesOfClass(TimeField.class, player.getBoundingBox().inflate(9)).isEmpty()); player.setHealth(20); player.setInvulnerableTime(0); body().changeHumanity(player, -500); check("no Humanity means cyberpsychosis", body().psychosis && body().humanity == 0); health = player.getHealth(); body().slowWait = 0; body().use(player, Cyberware.Action.SANDEVISTAN); check("no Sandevistan while your mind is gone", TimeSlow.find(player) == null); }
+    void madness() { check("the empty field is cleaned up", level.getEntitiesOfClass(TimeField.class, player.getBoundingBox().inflate(9)).isEmpty()); player.setHealth(20); player.damageCooldownTime = 0; body().changeHumanity(player, -500); check("no Humanity means cyberpsychosis", body().psychosis && body().humanity == 0); health = player.getHealth(); body().slowWait = 0; body().use(player, Cyberware.Action.SANDEVISTAN); check("no Sandevistan while your mind is gone", TimeSlow.find(player) == null); }
     void cure() {
         System.out.println("[CNTEST] INFO health after 5 s of cyberpsychosis: " + player.getHealth()); check("it hurts, but slowly", player.getHealth() <= health - 2 && player.getHealth() >= health - 4); check("it doesn't heal by itself", body().psychosis && body().humanity == 0);
         var stack = new ItemStack(ModItems.NEUROBLOCKER.get(), 3); stack.getItem().finishUsingItem(stack, level, player); check("a Neuroblocker cures it and is used up (" + body().humanity + ")", !body().psychosis && body().humanity == 40 && stack.getCount() == 2);

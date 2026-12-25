@@ -72,6 +72,7 @@ public final class ClientSetup {
         ScanPulse.onClientStart = ScanHud::start;
         ScanPulse.onClientTick = ScanHud::tick;
         TimeField.onClientTick = TimeFieldRenderer::record;
+        com.chromeneon.cyberware.Quiet.hiddenOnScreen = player -> com.chromeneon.client.body.Looks.hidden(player.getId());
         Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); };
         RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(CyberHud.SCAN);
@@ -80,6 +81,9 @@ public final class ClientSetup {
             event.register(CyberHud.BLADES);
             event.register(CyberHud.SETTINGS);
             event.register(CyberHud.RELOAD);
+            event.register(CyberHud.PUMP);
+            event.register(CyberHud.DODGE);
+            event.register(CyberHud.CAMO);
         });
         ImplantMoves.listen();
         FirstPersonArms.listen();
@@ -104,6 +108,7 @@ public final class ClientSetup {
             Trigger.after();
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
+            event.getLayeredDraw().add(ChromeNeon.id("damage_hud"), DamageHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("gun_hud"), GunHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);
             event.getLayeredDraw().addConditionTo(ForgeLayeredDraw.PRE_SLEEP_STACK, ForgeLayeredDraw.CROSSHAIR, () -> !GunHud.hasCrosshair());

@@ -15,6 +15,8 @@ layout(std140) uniform CyberConfig {
     float Slow;
     float Glitch;
     float Calm;
+    float Rage;
+    float Hide;
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -69,6 +71,19 @@ void main() {
     float speck = random(floor(texCoord * InSize / 3.0) + beat);
     colour += (speck - 0.5) * 0.22 * power;
     colour = mix(colour, colour.brg, step(0.90, random(vec2(strip, beat + 4.0))) * power);
+
+    // Berserk: hard contrast, only reds left, and dark red closing in from the edges with every heartbeat
+    light = brightness(colour);
+    float beat2 = moving * pow(max(0.0, sin(seconds * 7.0)), 6.0);
+    vec3 hot = vec3(light * 1.25, light * 0.55, light * 0.50);
+    hot = mix(hot, hot * hot * (3.0 - 2.0 * hot), 0.7);
+    colour = mix(colour, hot, Rage * (0.34 + 0.34 * smoothstep(0.15, 0.9, edge)));
+    colour = mix(colour, vec3(0.42, 0.0, 0.02), Rage * smoothstep(0.55 - 0.05 * beat2, 1.25, edge) * 0.7);
+
+    // Optical Camo: pale and cold, as if you look through glass, with a thin bright rim
+    light = brightness(colour);
+    colour = mix(colour, vec3(light) * vec3(0.84, 1.0, 1.10), 0.55 * Hide);
+    colour += vec3(0.05, 0.19, 0.27) * Hide * smoothstep(0.60, 1.15, edge) * (0.75 + 0.25 * sin(texCoord.y * InSize.y * 0.8));
 
     fragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }

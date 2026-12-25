@@ -1,0 +1,47 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.2,
+   "bones": {
+    "core": {
+     "scale": {
+      "0.00": {
+       "vector": [
+        0.96,
+        0.96,
+        0.96
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.55": {
+       "vector": [
+        1.03,
+        1.03,
+        1.03
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1.32": {
+       "vector": [
+        0.96,
+        0.96,
+        0.96
+       ],
+       "easing": "easeInOutSine"
+      },
+      "2.20": {
+       "vector": [
+        0.96,
+        0.96,
+        0.96
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  }
+ }
+}

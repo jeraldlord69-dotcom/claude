@@ -114,7 +114,7 @@ public final class TimeSlow {
         }
         pace.waiting = true;
         // The short protection after being hit runs at normal speed, otherwise your attacks would do nothing
-        if (side == SERVER && entity instanceof LivingEntity && !(entity instanceof Player) && entity.getInvulnerableTime() > 0) entity.setInvulnerableTime(entity.getInvulnerableTime() - 1);
+        if (side == SERVER && entity instanceof LivingEntity mob && !(entity instanceof Player) && mob.damageCooldownTime > 0) mob.damageCooldownTime--;
         return true;
     }
 

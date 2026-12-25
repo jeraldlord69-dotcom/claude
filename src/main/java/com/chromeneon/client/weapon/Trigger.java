@@ -2,6 +2,8 @@ package com.chromeneon.client.weapon;
 
 import com.chromeneon.client.screen.Neon;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
@@ -216,7 +218,7 @@ public final class Trigger {
         if (climb < 0.01F) climb = 0;
         if (up > 0.001F) player.setXRot(Math.clamp(player.getXRot() - up, -90, 90));
         LivingEntity before = target;
-        target = Gun.of(player.getMainHandItem()) == Gun.SMART_RIFLE ? SmartAim.find(player, player.getYRot(), player.getXRot(), aiming) : null;
+        target = Gun.of(player.getMainHandItem()) == Gun.SMART_RIFLE ? SmartAim.find(player, player.getYRot(), player.getXRot(), aiming, Cyberware.shown.tier(ImplantType.SMART_LINK)) : null;
         if (target != null && target != before) GunHud.locked();
     }
 

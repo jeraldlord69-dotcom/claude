@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 830,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "chromeneon:titanium_bones_1",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:optical_camo_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.optical_camo.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.optical_camo.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/kiroshi"
+}

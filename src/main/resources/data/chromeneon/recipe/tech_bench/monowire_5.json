@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1070,
+  "ticks": 600,
+  "costs": [
+    {
+      "item": "chromeneon:monowire_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 12
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:monowire_5",
+    "count": 1
+  }
+}

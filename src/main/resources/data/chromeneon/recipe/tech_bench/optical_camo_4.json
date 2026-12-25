@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 760,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:optical_camo_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 6
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 4
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:optical_camo_4",
+    "count": 1
+  }
+}

@@ -21,6 +21,7 @@ import net.minecraftforge.client.event.InputEvent;
 final class ImplantMoves {
     private static boolean jumpWasDown, left, sendLeft;
     private static int jumps;
+    private static boolean springing; // sneak and jump were pressed together with Fortified Ankles
 
     private ImplantMoves() {}
 
@@ -39,6 +40,8 @@ final class ImplantMoves {
         if (player == null) return;
         boolean grounded = player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger();
         if (grounded) jumps = 0;
+        Tier ankles = Cyberware.shown.tier(ImplantType.FORTIFIED_ANKLES);
+        springing = pressed && ankles != null && player.onGround() && mc.options.keyShift.isDown() && !player.isPassenger() && !player.getAbilities().flying;
         Tier legs = Cyberware.shown.tier(ImplantType.REINFORCED_TENDONS);
         if (!pressed || grounded || legs == null || jumps >= Stats.airJumps(legs) || player.fallDistance > Stats.fallLimit(legs)) return;
         if (player.getAbilities().mayfly || player.isFallFlying() || player.isSpectator()) return;
@@ -50,7 +53,25 @@ final class ImplantMoves {
         Network.use(Cyberware.Action.AIR_JUMP);
     }
 
+    /** A quick step to where you are walking, or backwards when you stand still. */
+    static void dodge(LocalPlayer player) {
+        var keys = Minecraft.getInstance().options;
+        int ahead = (keys.keyUp.isDown() ? 1 : 0) - (keys.keyDown.isDown() ? 1 : 0), side = (keys.keyRight.isDown() ? 1 : 0) - (keys.keyLeft.isDown() ? 1 : 0);
+        if (ahead == 0 && side == 0) ahead = -1;
+        if (player.isPassenger() || player.isFallFlying()) return;
+        Vec3 way = Vec3.directionFromRotation(0, player.getYRot()).scale(ahead).add(Vec3.directionFromRotation(0, player.getYRot() + 90).scale(side)).normalize().scale(player.onGround() ? Stats.DODGE_PUSH : Stats.DODGE_PUSH * 0.6);
+        player.setDeltaMovement(way.x, player.onGround() ? 0.14 : Math.max(0.05, player.getDeltaMovement().y), way.z);
+    }
+
     static void after() {
+        LocalPlayer jumper = Minecraft.getInstance().player;
+        Tier ankles = Cyberware.shown.tier(ImplantType.FORTIFIED_ANKLES);
+        if (springing && jumper != null && ankles != null && !jumper.onGround() && jumper.getDeltaMovement().y > 0.2) { // the normal jump just happened, make it a high one
+            Vec3 way = jumper.getDeltaMovement(), look = Vec3.directionFromRotation(0, jumper.getYRot()).scale(Minecraft.getInstance().options.keyUp.isDown() ? 0.35 : 0);
+            jumper.setDeltaMovement(way.x + look.x, Stats.leapPower(ankles), way.z + look.z);
+            Network.use(Cyberware.Action.HIGH_JUMP);
+        }
+        springing = false;
         if (sendLeft && Minecraft.getInstance().player != null) Network.use(Cyberware.Action.LEFT_PUNCH);
         sendLeft = false;
     }

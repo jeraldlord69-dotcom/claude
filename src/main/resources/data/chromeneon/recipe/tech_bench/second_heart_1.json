@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 380,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:second_heart_1",
+    "count": 1
+  }
+}

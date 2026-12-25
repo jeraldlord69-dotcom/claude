@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/optical_camo",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

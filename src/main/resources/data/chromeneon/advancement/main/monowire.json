@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:monowire_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.monowire.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.monowire.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/mantis_blades"
+}

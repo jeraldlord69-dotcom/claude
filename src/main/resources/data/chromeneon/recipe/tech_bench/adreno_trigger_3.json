@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 650,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:adreno_trigger_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 12
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 24
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:adreno_trigger_3",
+    "count": 1
+  }
+}

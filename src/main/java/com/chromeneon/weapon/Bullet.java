@@ -1,6 +1,9 @@
 package com.chromeneon.weapon;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.Stats;
+import com.chromeneon.cyberware.Tier;
+import com.chromeneon.network.DamageCounter;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModSounds;
@@ -22,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -36,10 +40,12 @@ public class Bullet extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("bullet"));
     private static final EntityDataAccessor<Integer> GUN = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
+    /** The tier of the implant in the shooter's hands that helps this round, or 0. */
+    private static final EntityDataAccessor<Integer> CHIP = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final int LIFE = 60;
 
     private double travelled;
-    private boolean bounced;
+    private int bounces;
     /** On screen only: where it has been in the last few ticks, newest first, and whether it has hit something and waits for the server to take it away. */
     public final java.util.ArrayDeque<Vec3> past = new java.util.ArrayDeque<>();
     public boolean spent;
@@ -47,11 +53,12 @@ public class Bullet extends Projectile {
 
     public Bullet(EntityType<? extends Bullet> type, Level level) { super(type, level); }
 
-    Bullet(LivingEntity shooter, Gun gun, Vec3 way, LivingEntity target) {
+    Bullet(LivingEntity shooter, Gun gun, Vec3 way, LivingEntity target, Tier chip) {
         this(ModEntities.BULLET.get(), shooter.level());
         setOwner(shooter);
         entityData.set(GUN, gun.ordinal());
         entityData.set(TARGET, target == null ? -1 : target.getId());
+        entityData.set(CHIP, chip == null ? 0 : chip.number());
         Vec3 from = shooter.getEyePosition();
         setPos(from.x, from.y - 0.05, from.z);
         fly(way.scale(gun.speed));
@@ -60,6 +67,7 @@ public class Bullet extends Projectile {
     }
 
     public Gun gun() { return Gun.values()[Math.clamp(entityData.get(GUN), 0, Gun.values().length - 1)]; }
+    private Tier chip() { int tier = entityData.get(CHIP); return tier < 1 || tier > 5 ? null : Tier.values()[tier - 1]; }
     public double travelled() { return travelled; }
 
     private void fly(Vec3 way) {
@@ -115,14 +123,17 @@ public class Bullet extends Projectile {
         fly(way.scale(speed));
     }
 
-    /** Pistol rounds skip off a wall once if they hit it at a flat angle. */
+    /** Pistol rounds skip off a wall once if they hit it at a flat angle. A Ballistic Coprocessor makes that happen much more often, for shotguns too, and finds someone to bounce to. */
     private boolean bounce(BlockHitResult hit) {
-        if (gun() != Gun.PISTOL || bounced || hit.isWorldBorderHit() || level().getBlockState(hit.getBlockPos()).isAir()) return false;
+        Tier chip = gun() == Gun.SMART_RIFLE ? null : chip();
+        if (gun() != Gun.PISTOL && chip == null || bounces >= (chip == null ? 1 : Stats.bounces(chip)) || hit.isWorldBorderHit() || level().getBlockState(hit.getBlockPos()).isAir()) return false;
         Vec3 way = getDeltaMovement(), out = hit.getDirection().getUnitVec3();
         double into = -way.normalize().dot(out);
-        if (into > 0.34) return false; // steeper than about 20 degrees
-        bounced = true;
-        fly(way.add(out.scale(2 * into * way.length())).scale(0.85));
+        if (into > Math.sin(Math.toRadians(chip == null ? 20 : Stats.bounceAngle(chip)))) return false; // too steep
+        bounces++;
+        way = way.add(out.scale(2 * into * way.length())).scale(0.85);
+        LivingEntity next = chip == null ? null : nextTarget(way.normalize(), out);
+        fly(next == null ? way : SmartAim.middle(next).subtract(position()).normalize().scale(way.length()));
         setPos(position().add(out.scale(0.02)));
         if (level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 5, 0.02, 0.02, 0.02, 0.15);
@@ -130,6 +141,22 @@ public class Bullet extends Projectile {
             needsSync = true;
         }
         return true;
+    }
+
+    /** The enemy closest to where a bounced round is going, if there is one it can reach. */
+    private LivingEntity nextTarget(Vec3 way, Vec3 out) {
+        LivingEntity best = null;
+        double least = 0.35; // about 70 degrees to each side
+        for (LivingEntity mob : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(Stats.BOUNCE_SEEKS))) {
+            if (mob == getOwner() || !mob.isAlive() || !SmartAim.isEnemy(mob)) continue;
+            Vec3 to = SmartAim.middle(mob).subtract(position());
+            double far = to.length(), straight = to.dot(way) / Math.max(0.01, far);
+            if (far > Stats.BOUNCE_SEEKS || straight < least || to.dot(out) <= 0.05) continue;
+            if (level().clip(new ClipContext(position().add(out.scale(0.05)), SmartAim.middle(mob), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
+            least = straight;
+            best = mob;
+        }
+        return best;
     }
 
     /** Called when a katana turns this round around. */
@@ -149,7 +176,11 @@ public class Bullet extends Projectile {
         Gun gun = gun();
         boolean head = gun == Gun.PISTOL && target instanceof LivingEntity && target.getBbHeight() > 1 && getY() > target.getEyeY() - target.getBbHeight() * 0.1;
         var source = new DamageSource(server.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), this, owner);
-        boolean hurt = target.hurtServer(server, source, gun.damageAt(travelled) * (head ? Gun.HEADSHOT : 1));
+        Tier chip = chip();
+        float power = chip == null ? 1 : gun == Gun.SMART_RIFLE ? 1 + Stats.linkPower(chip) : bounces > 0 ? 1 + Stats.bouncePower(chip) : 1;
+        DamageCounter.strong = head;
+        boolean hurt = target.hurtServer(server, source, gun.damageAt(travelled) * power * (head ? Gun.HEADSHOT : 1));
+        DamageCounter.strong = false;
         if (hurt && target instanceof LivingEntity mob) {
             Vec3 way = getDeltaMovement();
             float push = gun == Gun.SHOTGUN ? travelled < 6 ? 0.16F : 0.04F : gun == Gun.PISTOL ? 0.18F : 0.06F;
@@ -172,7 +203,7 @@ public class Bullet extends Projectile {
         discard();
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(GUN, 0).define(TARGET, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(GUN, 0).define(TARGET, -1).define(CHIP, 0); }
     @Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); }
     @Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); }
     @Override public boolean shouldBeSaved() { return false; }

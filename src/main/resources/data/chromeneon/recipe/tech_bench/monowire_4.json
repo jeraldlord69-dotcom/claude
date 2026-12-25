@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1060,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:monowire_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 12
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 5
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:monowire_4",
+    "count": 1
+  }
+}

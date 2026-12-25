@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:berserk_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.berserk.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.berserk.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/sandevistan"
+}

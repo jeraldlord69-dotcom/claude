@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /** Short lights on weapons: the flash at a muzzle, the glint and sparks on a blade, and the ribbon of light behind a cut. */
-final class Flash {
+public final class Flash {
     static final float LIFE = 1.7F; // of a muzzle flash, in ticks
 
     private Flash() {}
@@ -74,7 +74,7 @@ final class Flash {
     }
 
     /** Joins lines of points into a sheet of light: line 0 is where the blade is now, the last one where it was a moment ago. */
-    static void ribbon(SubmitNodeCollector out, Vector3f[][] lines, int colour, float strength, float[] shine) {
+    public static void ribbon(SubmitNodeCollector out, Vector3f[][] lines, int colour, float strength, float[] shine) {
         out.submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (p, buffer) -> {
             Pen pen = new Pen(p, buffer);
             int steps = lines.length - 1;

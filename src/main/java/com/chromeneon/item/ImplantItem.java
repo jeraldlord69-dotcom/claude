@@ -82,6 +82,97 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "bleed", seconds(Stats.bleedTime(tier)));
                 lines.accept(Component.translatable("implant.chromeneon.leap", Component.keybind("key.use"), number(Stats.leapRange(tier)), seconds(Stats.leapCooldown(tier))).withColor(0x7FD8D2));
             }
+            case BERSERK -> {
+                about(lines, Component.keybind("key.chromeneon.sandevistan"));
+                stat(lines, "guard", percent(Stats.rageGuard(tier)));
+                stat(lines, "power", percent(Stats.ragePower(tier)));
+                stat(lines, "kill_heals", number(Stats.rageHeal(tier)));
+                stat(lines, "lasts", seconds(Stats.rageTime(tier)));
+                stat(lines, "cooldown", seconds(Stats.rageCooldown(tier)));
+                lines.accept(Component.translatable("implant.chromeneon.cost", Stats.rageCost(tier)).withColor(0xFF7A86));
+            }
+            case NEWTON_MODULE -> {
+                about(lines);
+                stat(lines, "newton", seconds(Stats.newtonSaves(tier)));
+            }
+            case SECOND_HEART -> {
+                about(lines);
+                stat(lines, "revive", percent(Stats.reviveHealth(tier)));
+                stat(lines, "cooldown_minutes", number(Stats.rest(type, tier) / 1200F));
+            }
+            case BLOOD_PUMP -> {
+                about(lines, Component.keybind("key.chromeneon.blood_pump"));
+                stat(lines, "pump", number(Stats.pumpHeal(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case HEAL_ON_KILL -> {
+                about(lines);
+                stat(lines, "kill_heals", number(Stats.killHeal(tier)));
+            }
+            case DETOXIFIER -> {
+                about(lines);
+                stat(lines, "detox", percent(1 - Stats.detoxLeft(tier)));
+                if (tier.number() >= Stats.NO_POISON_TIER) lines.accept(Component.translatable("implant.chromeneon.no_poison").withColor(0x7FD8D2));
+                if (tier.number() >= Stats.NO_WITHER_TIER) lines.accept(Component.translatable("implant.chromeneon.no_wither").withColor(0x7FD8D2));
+            }
+            case KERENZIKOV -> {
+                about(lines, Component.keybind("key.chromeneon.kerenzikov"));
+                stat(lines, "world_speed", percent(Stats.dodgeSpeed(tier)));
+                stat(lines, "lasts", seconds(Stats.dodgeTime(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case ADRENO_TRIGGER -> {
+                about(lines);
+                stat(lines, "run", percent(Stats.adrenoSpeed(tier)));
+                stat(lines, "lasts", seconds(Stats.adrenoTime(tier)));
+            }
+            case SUBDERMAL_ARMOR -> {
+                about(lines);
+                stat(lines, "armor", Stats.skinArmor(tier));
+                if (Stats.skinToughness(tier) > 0) stat(lines, "toughness", Stats.skinToughness(tier));
+            }
+            case OPTICAL_CAMO -> {
+                about(lines, Component.keybind("key.chromeneon.optical_camo"));
+                stat(lines, "lasts", seconds(Stats.camoTime(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case SHOCK_N_AWE -> {
+                about(lines);
+                stat(lines, "chance", percent(Stats.shockChance(tier)));
+                stat(lines, "shock", number(Stats.shockDamage(tier)));
+                stat(lines, "reach", number(Stats.shockReach(tier)));
+            }
+            case TITANIUM_BONES -> {
+                about(lines);
+                stat(lines, "health", number(Stats.bonesHealth(tier) / 2F));
+            }
+            case DENSE_MARROW -> {
+                about(lines);
+                stat(lines, "power", percent(Stats.marrowPower(tier)));
+            }
+            case BALLISTIC_COPROCESSOR -> {
+                about(lines);
+                stat(lines, "bounces", Stats.bounces(tier));
+                stat(lines, "bounce_angle", Stats.bounceAngle(tier));
+                stat(lines, "bounce_power", percent(Stats.bouncePower(tier)));
+            }
+            case SMART_LINK -> {
+                about(lines);
+                stat(lines, "link_range", Stats.linkRange(tier));
+                stat(lines, "link_cone", Stats.linkCone(tier));
+                stat(lines, "link_power", percent(Stats.linkPower(tier)));
+            }
+            case MONOWIRE -> {
+                about(lines);
+                stat(lines, "damage", number(Stats.wireDamage(tier)));
+                stat(lines, "speed", number(Stats.wireSpeed(tier)));
+                stat(lines, "wire_reach", number(3 + Stats.wireReach(tier)));
+            }
+            case FORTIFIED_ANKLES -> {
+                about(lines, Component.keybind("key.sneak"), Component.keybind("key.jump"));
+                stat(lines, "leap_height", Stats.leapHeight(tier));
+                stat(lines, "soft_landing", Stats.leapLanding(tier));
+            }
         }
         lines.accept(Component.translatable("implant.chromeneon.strain", strain()).withColor(0xFF7A86));
     }
@@ -89,6 +180,10 @@ public class ImplantItem extends Item implements GeoItem {
     private static void stat(Consumer<Component> lines, String key, Object value) {
         lines.accept(Component.translatable("implant.chromeneon." + key, value).withColor(0x7FD8D2));
     }
+
+    /** What it does, in one line. */
+    private void about(Consumer<Component> lines, Object... keys) { lines.accept(Component.translatable("implant.chromeneon.about." + type.id(), keys).withColor(0xE8F4FF)); }
+    private static int percent(float part) { return Math.round(part * 100); }
 
     private static String number(float value) { return value == (int) value ? String.valueOf((int) value) : String.valueOf(value); }
 

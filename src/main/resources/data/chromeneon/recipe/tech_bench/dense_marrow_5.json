@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 920,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:dense_marrow_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 9
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "chromeneon:dense_marrow_5",
+    "count": 1
+  }
+}

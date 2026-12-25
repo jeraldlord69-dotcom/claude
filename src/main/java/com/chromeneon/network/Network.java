@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
@@ -22,11 +23,12 @@ public final class Network {
     private record Hands(int what) {}
     private record Acted(int player, int act, int count) {}
     private record Hit(int kind) {}
+    private record Damage(int target, float amount, int kind) {}
 
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(3).simpleChannel()
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(4).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -43,9 +45,9 @@ public final class Network {
             .messageBuilder(Seen.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Seen message, FriendlyByteBuf out) -> {
                 Look look = message.look;
-                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis()}) out.writeVarInt(n);
-                out.writeBoolean(look.bladesOut());
-            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean())))
+                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis(), look.ankles(), look.wire()}) out.writeVarInt(n);
+                out.writeBoolean(look.bladesOut()).writeBoolean(look.hidden()).writeBoolean(look.raging());
+            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean(), in.readBoolean())))
             .consumerMainThread((message, context) -> com.chromeneon.client.body.Looks.receive(message.player, message.look)).add()
             .messageBuilder(Show.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Show message, FriendlyByteBuf out) -> out.writeNbt(message.body)).decoder(in -> new Show(in.readNbt()))
@@ -70,6 +72,9 @@ public final class Network {
             .messageBuilder(Hit.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Hit message, FriendlyByteBuf out) -> out.writeVarInt(message.kind)).decoder(in -> new Hit(in.readVarInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.weapon.GunHud.hit(message.kind)).add()
+            .messageBuilder(Damage.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Damage message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeFloat(message.amount).writeVarInt(message.kind)).decoder(in -> new Damage(in.readVarInt(), in.readFloat(), in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.DamageHud.receive(message.target, message.amount, message.kind)).add()
             .build();
 
     /** Called once at start, so the channel exists before anyone joins. */
@@ -89,6 +94,9 @@ public final class Network {
 
     /** Tells a shooter that a round hit: 0 body, 1 head, 2 the last one it needed. */
     public static void hit(ServerPlayer shooter, int kind) { CHANNEL.send(new Hit(kind), PacketDistributor.PLAYER.with(shooter)); }
+
+    /** Tells a player how much damage one of their hits did. */
+    static void damage(ServerPlayer player, Entity target, float amount, int kind) { if (player.connection != null) CHANNEL.send(new Damage(target.getId(), amount, kind), PacketDistributor.PLAYER.with(player)); }
 
     public static void leap(int target) { CHANNEL.send(new Leap(target), PacketDistributor.SERVER.noArg()); }
 

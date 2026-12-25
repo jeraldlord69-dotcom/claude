@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 640,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:adreno_trigger_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 16
+    },
+    {
+      "item": "minecraft:cocoa_beans",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:adreno_trigger_2",
+    "count": 1
+  }
+}

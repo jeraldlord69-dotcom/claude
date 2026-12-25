@@ -37,7 +37,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         state.kind = burst.kind();
         state.t = Math.clamp((burst.tickCount + partial) / state.kind.life, 0, 1);
         state.light = LIGHTS[burst.tier().ordinal()];
-        state.size = state.kind == Burst.Kind.PUNCH ? Stats.waveReach(burst.tier()) : 1;
+        state.size = state.kind == Burst.Kind.PUNCH ? Stats.waveReach(burst.tier()) : state.kind == Burst.Kind.SHOCK ? Stats.shockReach(burst.tier()) : 1;
         state.seed = burst.getId();
         state.strength = ClientConfig.calm() ? 0.45F : 1;
         state.pieces = ClientConfig.EFFECTS.get() == Effects.FULL ? 16 : ClientConfig.EFFECTS.get() == Effects.REDUCED ? 9 : 5;
@@ -61,6 +61,12 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 }
                 case LEAP -> leap(s, pen);
                 case SLASH -> cut(s, pen, 0, s.seed % 2 == 0 ? 0.55F : -0.55F, 0.9F);
+                case SHOCK -> shock(s, pen);
+                case REVIVE -> {
+                    revive(s, pen, 0, 0xFF3C5A);
+                    revive(s, pen, 0.22F, 0xFFFFFF);
+                }
+                case RAGE -> revive(s, pen, 0, 0xFF2A2A);
             }
         });
     }
@@ -130,6 +136,47 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
     private static Vector3f arc(State s, Vector3f a, Vector3f b, float along, float edge) {
         float angle = (along - 0.5F) * 2.2F, thick = Mth.sin(along * Mth.PI) * (edge < 1 ? 0.13F : 0.05F), r = 1.2F + thick * (edge - 1);
         return new Vector3f(a).mul(Mth.sin(angle) * r).add(new Vector3f(b).mul(Mth.cos(angle) * r - 0.95F)).add(new Vector3f(s.ahead).mul(-0.25F));
+    }
+
+    /** Crooked lines of electricity jumping outwards, in a new shape every other tick. */
+    private static void shock(State s, Pen pen) {
+        float fade = (1 - s.t) * s.strength, grow = Math.min(1, s.t * 4);
+        int shape = (int) (s.t * 5), arms = Math.max(5, s.pieces * 2 / 3);
+        ring(pen, new Vector3f(0, -0.7F, 0), FLAT_X, FLAT_Z, 0.4F + grow * s.size, 0.4F, 0x9FE8FF, fade * 0.7F);
+        for (int i = 0; i < arms; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i + shape * 31)) / arms, rise = random(s, i + 200 + shape * 7) * 1.4F - 0.9F, far = s.size * (0.6F + 0.4F * random(s, i + 300)) * grow;
+            Vector3f out = new Vector3f(Mth.cos(a), 0, Mth.sin(a)), last = new Vector3f(out).mul(0.3F);
+            int joints = 6;
+            for (int j = 1; j <= joints; j++) {
+                float r = 0.3F + (far - 0.3F) * j / joints, side = (random(s, i * 13 + j * 5 + shape * 97) - 0.5F) * 0.55F, up = (random(s, i * 17 + j * 3 + shape * 61) - 0.5F) * 0.5F;
+                Vector3f next = new Vector3f(out).mul(r).add(-out.z * side, rise * j / joints + up, out.x * side);
+                bolt(pen, last, next, 0.05F, 0x5CC8FF, fade * 0.5F);
+                bolt(pen, last, next, 0.016F, 0xFFFFFF, fade);
+                last = next;
+            }
+        }
+    }
+
+    /** Two crossed strips, so a line looks equally thick from every side. */
+    private static void bolt(Pen pen, Vector3f a, Vector3f b, float w, int colour, float alpha) {
+        pen.quad(a.x, a.y - w, a.z, colour, alpha, a.x, a.y + w, a.z, colour, alpha, b.x, b.y + w, b.z, colour, alpha, b.x, b.y - w, b.z, colour, alpha);
+        Vector3f side = new Vector3f(b).sub(a).cross(0, 1, 0);
+        if (side.lengthSquared() < 1.0E-6F) return;
+        side.normalize(w);
+        pen.quad(a.x - side.x, a.y - side.y, a.z - side.z, colour, alpha, a.x + side.x, a.y + side.y, a.z + side.z, colour, alpha, b.x + side.x, b.y + side.y, b.z + side.z, colour, alpha, b.x - side.x, b.y - side.y, b.z - side.z, colour, alpha);
+    }
+
+    /** A heartbeat: a ring that races along the ground, one standing around the body, and thin rays upwards. */
+    private static void revive(State s, Pen pen, float late, int colour) {
+        float t = (s.t - late) / (1 - late);
+        if (t <= 0) return;
+        float grow = 1 - (1 - t) * (1 - t) * (1 - t), fade = (1 - t) * s.strength;
+        ring(pen, new Vector3f(0, -0.95F, 0), FLAT_X, FLAT_Z, 0.3F + grow * 3.2F, 0.7F, colour, fade);
+        ring(pen, new Vector3f(0, 0, 0), s.right, s.up, 0.2F + grow * 1.3F, 0.35F, colour, fade * 0.8F);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, r = 0.5F + random(s, i + 40) * 0.6F;
+            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, -0.9F + grow * 0.8F, 0.2F + grow * 2.2F * random(s, i + 90), 0.018F, colour, fade, 0);
+        }
     }
 
     private static void leap(State s, Pen pen) {

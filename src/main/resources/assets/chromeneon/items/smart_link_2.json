@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/smart_link",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

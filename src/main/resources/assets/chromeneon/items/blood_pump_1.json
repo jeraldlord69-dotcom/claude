@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/blood_pump",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

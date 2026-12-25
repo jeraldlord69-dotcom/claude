@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/subdermal_armor",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

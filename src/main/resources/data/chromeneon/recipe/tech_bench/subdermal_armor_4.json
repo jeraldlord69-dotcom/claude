@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 710,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:subdermal_armor_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 12
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 8
+    },
+    {
+      "item": "minecraft:turtle_scute",
+      "count": 2
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:subdermal_armor_4",
+    "count": 1
+  }
+}

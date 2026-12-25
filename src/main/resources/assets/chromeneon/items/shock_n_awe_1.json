@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/shock_n_awe",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

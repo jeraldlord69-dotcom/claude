@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 320,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:newton_module_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 6
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:newton_module_5",
+    "count": 1
+  }
+}

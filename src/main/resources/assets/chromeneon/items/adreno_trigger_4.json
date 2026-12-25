@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/adreno_trigger",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

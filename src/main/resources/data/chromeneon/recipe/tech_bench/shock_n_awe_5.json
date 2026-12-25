@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 820,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:shock_n_awe_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 9
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:shock_n_awe_5",
+    "count": 1
+  }
+}

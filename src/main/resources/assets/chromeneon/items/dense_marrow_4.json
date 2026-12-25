@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/dense_marrow",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

@@ -1,5 +1,8 @@
 package com.chromeneon.weapon;
 
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Tier;
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
@@ -147,13 +150,16 @@ public final class Gunner {
         pitch = Math.clamp(pitch, -90, 90);
         float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
         heat = Math.min(1.4F, heat + (gun == Gun.PISTOL ? 0.35F : gun.automatic ? 0.13F : 0.2F));
-        LivingEntity target = gun == Gun.SMART_RIFLE ? SmartAim.find(player, yaw, pitch, aiming) : null;
+        Cyberware body = Cyberware.of(player);
+        body.quiet.reveal(player);
+        LivingEntity target = gun == Gun.SMART_RIFLE ? SmartAim.find(player, yaw, pitch, aiming, body.tier(ImplantType.SMART_LINK)) : null;
+        Tier chip = body.tier(gun == Gun.SMART_RIFLE ? ImplantType.SMART_LINK : ImplantType.BALLISTIC_COPROCESSOR);
         var random = player.getRandom();
         for (int i = 0; i < gun.pellets; i++) {
             // Evenly over a round patch, so a shotgun's pellets don't all end up in the middle
             double turn = random.nextFloat() * Mth.TWO_PI, away = spread * Math.sqrt(random.nextFloat());
             Vec3 way = Vec3.directionFromRotation(pitch + (float) (Math.sin(turn) * away), yaw + (float) (Math.cos(turn) * away));
-            player.level().addFreshEntity(new Bullet(player, gun, way, target));
+            player.level().addFreshEntity(new Bullet(player, gun, way, target, chip));
         }
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         player.resetLastActionTime();

@@ -75,6 +75,110 @@ tiers("mantis_blades", [
     {"diamond": 12, "blaze_rod": 5, "ender_eye": 4, "ghast_tear": 1},
     {"netherite_ingot": 2, "diamond": 12, "ender_eye": 6, "echo_shard": 3}], [10, 12, 15, 20, 30])
 
+# From the brain down to the feet
+tiers("newton_module", [
+    {"copper_ingot": 8, "redstone": 6, "clock": 1, "string": 4},
+    {"iron_ingot": 10, "redstone": 10, "clock": 1, "amethyst_shard": 4},
+    {"gold_ingot": 10, "quartz": 10, "clock": 2, "ender_pearl": 2},
+    {"diamond": 6, "ender_eye": 3, "quartz": 16, "breeze_rod": 1},
+    {"netherite_ingot": 1, "diamond": 8, "ender_eye": 6, "echo_shard": 2}], [6, 8, 10, 14, 20])
+tiers("berserk", [
+    {"copper_ingot": 16, "redstone": 16, "rotten_flesh": 12, "spider_eye": 4},
+    {"iron_ingot": 16, "redstone": 24, "magma_cream": 2, "spider_eye": 6},
+    {"gold_ingot": 20, "magma_cream": 6, "blaze_rod": 4, "nether_wart": 8},
+    {"diamond": 10, "blaze_rod": 6, "magma_cream": 8, "ghast_tear": 2},
+    {"netherite_ingot": 2, "diamond": 12, "wither_skeleton_skull": 1, "echo_shard": 3}], [10, 12, 15, 20, 30])
+tiers("second_heart", [
+    {"copper_ingot": 12, "redstone": 16, "golden_apple": 1, "leather": 4},
+    {"iron_ingot": 14, "redstone": 20, "golden_apple": 2, "slime_ball": 2},
+    {"gold_ingot": 24, "quartz": 12, "ghast_tear": 1, "golden_apple": 2},
+    {"diamond": 10, "ghast_tear": 2, "golden_apple": 4, "ender_eye": 3},
+    {"netherite_ingot": 2, "diamond": 10, "totem_of_undying": 1, "echo_shard": 2}], [10, 12, 15, 20, 30])
+tiers("blood_pump", [
+    {"copper_ingot": 10, "redstone": 8, "glass": 4, "glistering_melon_slice": 2},
+    {"iron_ingot": 10, "redstone": 12, "glass": 4, "glistering_melon_slice": 4},
+    {"gold_ingot": 12, "piston": 1, "glistering_melon_slice": 6, "quartz": 6},
+    {"diamond": 6, "ghast_tear": 1, "glistering_melon_slice": 8, "gold_ingot": 6},
+    {"netherite_ingot": 1, "diamond": 8, "ghast_tear": 2, "echo_shard": 1}], [6, 8, 10, 14, 20])
+tiers("heal_on_kill", [
+    {"copper_ingot": 8, "redstone": 4, "apple": 4, "bone": 4},
+    {"iron_ingot": 8, "redstone": 8, "honey_bottle": 1, "bone": 8},
+    {"gold_ingot": 10, "golden_carrot": 4, "quartz": 6, "blaze_powder": 2},
+    {"diamond": 5, "golden_apple": 1, "ghast_tear": 1, "gold_ingot": 6},
+    {"netherite_ingot": 1, "diamond": 7, "golden_apple": 2, "ghast_tear": 1}], [6, 8, 10, 14, 20])
+tiers("detoxifier", [
+    {"copper_ingot": 8, "charcoal": 8, "milk_bucket": 1, "glass": 2},
+    {"iron_ingot": 8, "charcoal": 12, "honey_bottle": 2, "redstone": 6},
+    {"gold_ingot": 8, "fermented_spider_eye": 2, "honey_bottle": 3, "quartz": 6},
+    {"diamond": 5, "ghast_tear": 1, "phantom_membrane": 2, "gold_ingot": 6},
+    {"netherite_ingot": 1, "diamond": 6, "wither_rose": 1, "ghast_tear": 1}], [6, 8, 10, 14, 20])
+tiers("kerenzikov", [
+    {"copper_ingot": 12, "redstone": 12, "clock": 1, "rabbit_hide": 4},
+    {"iron_ingot": 12, "redstone": 18, "clock": 1, "ender_pearl": 2},
+    {"gold_ingot": 14, "quartz": 12, "clock": 2, "ender_pearl": 4},
+    {"diamond": 8, "ender_eye": 4, "breeze_rod": 2, "blaze_rod": 2},
+    {"netherite_ingot": 1, "diamond": 10, "breeze_rod": 4, "echo_shard": 2}], [8, 10, 12, 16, 24])
+tiers("adreno_trigger", [
+    {"copper_ingot": 8, "redstone": 6, "sugar": 12, "glass": 2},
+    {"iron_ingot": 8, "redstone": 10, "sugar": 16, "cocoa_beans": 8},
+    {"gold_ingot": 10, "glowstone_dust": 12, "sugar": 24, "blaze_powder": 2},
+    {"diamond": 5, "breeze_rod": 1, "glowstone_dust": 24, "blaze_rod": 2},
+    {"netherite_ingot": 1, "diamond": 7, "breeze_rod": 3, "blaze_rod": 4}], [6, 8, 10, 14, 20])
+tiers("subdermal_armor", [
+    {"copper_ingot": 20, "leather": 6, "redstone": 6, "flint": 4},
+    {"iron_ingot": 24, "leather": 6, "redstone": 10, "turtle_scute": 1},
+    {"gold_ingot": 16, "iron_ingot": 16, "obsidian": 4, "quartz": 8},
+    {"diamond": 12, "obsidian": 8, "turtle_scute": 2, "shulker_shell": 1},
+    {"netherite_ingot": 2, "diamond": 14, "shulker_shell": 2, "crying_obsidian": 6}], [8, 10, 12, 16, 24])
+tiers("optical_camo", [
+    {"copper_ingot": 14, "redstone": 14, "glass": 16, "amethyst_shard": 6},
+    {"iron_ingot": 14, "tinted_glass": 4, "amethyst_shard": 10, "redstone": 16},
+    {"gold_ingot": 16, "phantom_membrane": 3, "tinted_glass": 6, "quartz": 12},
+    {"diamond": 10, "phantom_membrane": 6, "ender_eye": 4, "prismarine_crystals": 8},
+    {"netherite_ingot": 2, "diamond": 10, "echo_shard": 3, "ender_eye": 6}], [10, 12, 15, 20, 30])
+tiers("shock_n_awe", [
+    {"copper_ingot": 24, "redstone": 12, "lightning_rod": 1, "string": 4},
+    {"copper_ingot": 32, "iron_ingot": 10, "redstone": 20, "lightning_rod": 2},
+    {"gold_ingot": 14, "copper_block": 4, "quartz": 10, "blaze_powder": 4},
+    {"diamond": 8, "blaze_rod": 3, "breeze_rod": 1, "copper_block": 6},
+    {"netherite_ingot": 1, "diamond": 9, "breeze_rod": 4, "echo_shard": 1}], [8, 10, 12, 16, 24])
+tiers("titanium_bones", [
+    {"copper_ingot": 14, "bone": 12, "redstone": 6, "iron_nugget": 12},
+    {"iron_ingot": 18, "bone": 16, "redstone": 8, "slime_ball": 2},
+    {"gold_ingot": 12, "iron_ingot": 16, "bone_block": 6, "quartz": 8},
+    {"diamond": 8, "bone_block": 10, "obsidian": 4, "gold_ingot": 8},
+    {"netherite_ingot": 1, "diamond": 10, "bone_block": 16, "nautilus_shell": 1}], [8, 10, 12, 16, 24])
+tiers("dense_marrow", [
+    {"copper_ingot": 10, "bone_meal": 24, "redstone": 6, "leather": 2},
+    {"iron_ingot": 12, "bone_block": 4, "redstone": 10, "iron_block": 1},
+    {"gold_ingot": 12, "bone_block": 6, "magma_cream": 3, "quartz": 8},
+    {"diamond": 7, "bone_block": 8, "magma_cream": 6, "blaze_rod": 3},
+    {"netherite_ingot": 1, "diamond": 9, "wither_skeleton_skull": 1, "bone_block": 12}], [8, 10, 12, 16, 24])
+tiers("ballistic_coprocessor", [
+    {"copper_ingot": 10, "redstone": 8, "flint": 6, "slime_ball": 2},
+    {"iron_ingot": 12, "redstone": 12, "comparator": 1, "slime_ball": 4},
+    {"gold_ingot": 12, "quartz": 14, "comparator": 2, "slime_block": 1},
+    {"diamond": 7, "ender_eye": 2, "comparator": 3, "slime_block": 2},
+    {"netherite_ingot": 1, "diamond": 8, "ender_eye": 4, "echo_shard": 1}], [6, 8, 10, 14, 20])
+tiers("smart_link", [
+    {"copper_ingot": 10, "redstone": 10, "compass": 1, "glass": 2},
+    {"iron_ingot": 12, "redstone": 14, "compass": 1, "ender_pearl": 1},
+    {"gold_ingot": 12, "quartz": 14, "observer": 2, "ender_pearl": 3},
+    {"diamond": 7, "ender_eye": 4, "observer": 3, "glowstone": 3},
+    {"netherite_ingot": 1, "diamond": 8, "ender_eye": 6, "echo_shard": 1}], [6, 8, 10, 14, 20])
+tiers("monowire", [
+    {"copper_ingot": 18, "redstone": 12, "string": 16, "flint": 4},
+    {"iron_ingot": 20, "redstone": 16, "string": 24, "amethyst_shard": 6},
+    {"gold_ingot": 18, "quartz": 16, "blaze_powder": 6, "tripwire_hook": 2},
+    {"diamond": 12, "blaze_rod": 5, "breeze_rod": 1, "ender_eye": 3},
+    {"netherite_ingot": 2, "diamond": 12, "breeze_rod": 3, "echo_shard": 3}], [10, 12, 15, 20, 30])
+tiers("fortified_ankles", [
+    {"copper_ingot": 10, "redstone": 4, "slime_ball": 3, "leather": 3},
+    {"iron_ingot": 12, "redstone": 8, "slime_ball": 5, "rabbit_foot": 1},
+    {"gold_ingot": 12, "piston": 3, "slime_block": 1, "quartz": 8},
+    {"diamond": 7, "piston": 4, "slime_block": 2, "phantom_membrane": 2},
+    {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 3, "slime_block": 3}], [6, 8, 10, 14, 20])
+
 blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redstone": 4, "flint": 2}, CN + "pistol")
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
 blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
@@ -155,6 +259,9 @@ ARMED = ["chests/" + c for c in ("simple_dungeon", "abandoned_mineshaft", "pilla
 loot("chest_pistol_rounds", CN + "pistol_rounds", 6, 16, .25, ARMED); loot("chest_shotgun_shells", CN + "shotgun_shells", 3, 8, .15, ARMED)
 dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": LOOT})
 
+NEW = {"newton_module": "Newton Module", "berserk": "Berserk", "second_heart": "Second Heart", "blood_pump": "Blood Pump", "heal_on_kill": "Heal-On-Kill", "detoxifier": "Detoxifier", "kerenzikov": "Kerenzikov", "adreno_trigger": "Adreno-Trigger",
+       "subdermal_armor": "Subdermal Armor", "optical_camo": "Optical Camo", "shock_n_awe": "Shock-n-Awe", "titanium_bones": "Titanium Bones", "dense_marrow": "Dense Marrow", "ballistic_coprocessor": "Ballistic Coprocessor", "smart_link": "Smart Link", "monowire": "Monowire", "fortified_ankles": "Fortified Ankles"}
+
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
 LANG = {}
 def goal(name, icon, parent, title, text, item=None, frame="task", when=None, got="got"):
@@ -173,8 +280,14 @@ goal("sandevistan", "sandevistan_1", "ripperdoc_chair", "A rudimentary implant",
 goal("reinforced_tendons", "reinforced_tendons_1", "ripperdoc_chair", "Spring in Your Step", "Get Reinforced Tendons fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
 goal("gorilla_arms", "gorilla_arms_1", "ripperdoc_chair", "Firm Handshake", "Get Gorilla Arms fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
 goal("mantis_blades", "mantis_blades_1", "ripperdoc_chair", "Something Up Your Sleeve", "Get Mantis Blades fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
+fitted = lambda name, parent, title, text: goal(name, f"{name}_1", parent, title, text, when={"trigger": "minecraft:impossible"}, got="fitted")
+fitted("berserk", "sandevistan", "Seeing Red", "Get a Berserk fitted in a Ripperdoc Chair")
+fitted("monowire", "mantis_blades", "Loose Thread", "Get a Monowire fitted in a Ripperdoc Chair")
+fitted("optical_camo", "kiroshi", "Now You See Me", "Get Optical Camo fitted in a Ripperdoc Chair")
+goal("second_heart", "second_heart_1", "ripperdoc_chair", "Not Today", "Let a Second Heart bring you back", when={"trigger": "minecraft:impossible"}, got="saved")  # given by Quiet.java
+goal("full_body", "newton_module_5", "second_heart", "How Much of You Is Left?", "Have eight implants fitted at the same time", frame="goal", when={"trigger": "minecraft:impossible"}, got="fitted")  # given by Cyberware.java
 goal("neuroblocker", "neuroblocker", "ripperdoc_chair", "Stay Human", "Make a Neuroblocker before you need one")
-goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades")]))
+goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades", *NEW)]))
 goal("pistol", "pistol", "tech_bench", "Say Hello", "Make a Pistol. Don't forget the rounds")
 goal("shotgun", "shotgun", "pistol", "Mind the Door", "Make a Shotgun")
 goal("smart_rifle", "smart_rifle", "pistol", "Point and Relax", "Make a Smart Rifle, and let the rounds do the aiming")
@@ -205,10 +318,30 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "subtitles.chromeneon.gunshot": "Gun fires", "subtitles.chromeneon.dry": "Gun clicks", "subtitles.chromeneon.reload": "Gun reloads", "subtitles.chromeneon.bullet": "Bullet hits", "subtitles.chromeneon.ricochet": "Bullet bounces off",
     "subtitles.chromeneon.katana": "Katana swings", "subtitles.chromeneon.katana.hit": "Katana cuts", "subtitles.chromeneon.katana.block": "Katana blocks", "subtitles.chromeneon.katana.draw": "Katana comes out",
     "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
-    **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan"), ("reinforced_tendons", "Reinforced Tendons"), ("gorilla_arms", "Gorilla Arms"), ("mantis_blades", "Mantis Blades")) for t in range(5)},
+    **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan"), ("reinforced_tendons", "Reinforced Tendons"), ("gorilla_arms", "Gorilla Arms"), ("mantis_blades", "Mantis Blades"), *NEW.items()) for t in range(5)},
     **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
     "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "Each use costs up to %s Humanity",
     "implant.chromeneon.scan_range": "Outlines enemies within %s blocks, even through walls", "implant.chromeneon.scan_time": "%s: scan to see names for %s s", "implant.chromeneon.scan_wait": "Scan again after %s s",
+    **{f"implant.chromeneon.name.{k}": v for k, v in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan"), ("reinforced_tendons", "Reinforced Tendons"), ("gorilla_arms", "Gorilla Arms"), ("mantis_blades", "Mantis Blades"), *NEW.items())},
+    "implant.chromeneon.about.berserk": "%s: a fit of rage. You hit harder and take less damage", "implant.chromeneon.about.newton_module": "Every kill makes your other implants ready sooner",
+    "implant.chromeneon.about.second_heart": "Brings you back when you would die", "implant.chromeneon.about.blood_pump": "%s: heals you over 3 seconds", "implant.chromeneon.about.heal_on_kill": "Every kill heals you a little",
+    "implant.chromeneon.about.detoxifier": "Bad effects end sooner", "implant.chromeneon.about.kerenzikov": "%s: dodge where you are walking, and slow time around you for a moment",
+    "implant.chromeneon.about.adreno_trigger": "You run faster when a fight begins", "implant.chromeneon.about.subdermal_armor": "Plates under your skin. They work together with the armour you wear",
+    "implant.chromeneon.about.optical_camo": "%s: enemies lose sight of you. Attacking gives you away", "implant.chromeneon.about.shock_n_awe": "Sometimes shocks everyone around you when you get hit",
+    "implant.chromeneon.about.titanium_bones": "Stronger bones, more hearts", "implant.chromeneon.about.dense_marrow": "Heavier bones hit harder, and make you a bit hungrier",
+    "implant.chromeneon.about.ballistic_coprocessor": "Pistol and shotgun rounds bounce off walls towards enemies", "implant.chromeneon.about.smart_link": "Joins your hand to a Smart Rifle",
+    "implant.chromeneon.about.monowire": "A wire that cuts everything in front of you. It needs an empty hand", "implant.chromeneon.about.fortified_ankles": "%s and %s together: a very high jump",
+    "implant.chromeneon.guard": "Stops %s%% of all damage", "implant.chromeneon.power": "Hits up close do %s%% more damage", "implant.chromeneon.kill_heals": "Each kill heals %s health", "implant.chromeneon.newton": "Takes %s s off every waiting time",
+    "implant.chromeneon.revive": "You come back with %s%% health", "implant.chromeneon.cooldown_minutes": "Cooldown: %s minutes", "implant.chromeneon.pump": "Heals %s health", "implant.chromeneon.detox": "Bad effects are %s%% shorter",
+    "implant.chromeneon.no_poison": "Poison doesn't work on you", "implant.chromeneon.no_wither": "Wither doesn't work on you", "implant.chromeneon.armor": "+%s armour", "implant.chromeneon.toughness": "+%s armour toughness",
+    "implant.chromeneon.chance": "%s%% chance, at most once every 2 s", "implant.chromeneon.shock": "The shock does %s damage and slows", "implant.chromeneon.health": "+%s hearts",
+    "implant.chromeneon.bounces": "Rounds can bounce %s times", "implant.chromeneon.bounce_angle": "They bounce at angles up to %s degrees", "implant.chromeneon.bounce_power": "%s%% more damage after a bounce",
+    "implant.chromeneon.link_range": "Finds targets %s blocks further away", "implant.chromeneon.link_cone": "And %s degrees further from your crosshair", "implant.chromeneon.link_power": "Smart rounds do %s%% more damage",
+    "implant.chromeneon.wire_reach": "Reaches %s blocks", "implant.chromeneon.leap_height": "Jumps %s blocks high",
+    "key.chromeneon.blood_pump": "Blood Pump", "key.chromeneon.kerenzikov": "Dodge (Kerenzikov)", "key.chromeneon.optical_camo": "Optical Camo", "gui.chromeneon.tech_bench.takes": "%s s",
+    **{f"hud.chromeneon.missing.{k}": f"You need {v} for that" for k, v in (("blood_pump", "a Blood Pump"), ("kerenzikov", "a Kerenzikov"), ("optical_camo", "Optical Camo"), ("berserk", "a Berserk"))},
+    "settings.chromeneon.damage_counter": "Damage counter", "settings.chromeneon.damage_counter.about": "Shows next to an enemy how much damage you did to it",
+    "subtitles.chromeneon.berserk": "Someone goes berserk", "subtitles.chromeneon.heart": "Heart beats", "subtitles.chromeneon.pump": "Blood Pump hisses", "subtitles.chromeneon.dodge": "Someone dodges", "subtitles.chromeneon.camo": "Air bends", "subtitles.chromeneon.shock": "Electricity crackles", "subtitles.chromeneon.wire": "Wire cracks", "subtitles.chromeneon.high_jump": "Springs release",
     "implant.chromeneon.toggle": "%s: switches it on and off", "implant.chromeneon.cooldown": "Cooldown: %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
     "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Scans also show health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
     "implant.chromeneon.lasts": "Lasts up to %s s", "implant.chromeneon.reach": "Reaches %s blocks",
@@ -220,9 +353,9 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "subtitles.chromeneon.tendons": "Tendons snap", "subtitles.chromeneon.gorilla": "Steel fist slams", "subtitles.chromeneon.blades": "Blades unfold", "subtitles.chromeneon.blades.in": "Blades fold away", "subtitles.chromeneon.cut": "Blades cut", "subtitles.chromeneon.leap": "Someone leaps",
     "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
-    "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many afterimages, sparks and lights to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
+    "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many lights and sparks to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
     "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the frame around a scan",
-    "hud.chromeneon.missing.kiroshi": "You need Kiroshi Optics for that", "hud.chromeneon.missing.sandevistan": "You need a Sandevistan for that",
+    "hud.chromeneon.missing.kiroshi": "You need Kiroshi Optics for that", "hud.chromeneon.missing.sandevistan": "You need a Sandevistan or a Berserk for that",
     "hud.chromeneon.scan.found": "Enemies found: %s", "hud.chromeneon.scan.clear": "No enemies in range", "hud.chromeneon.psychosis": "Cyberpsychosis", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
     "death.attack.chromeneon.cyberpsychosis": "%1$s lost their mind to the chrome", "death.attack.chromeneon.cyberpsychosis.player": "%1$s lost their mind to the chrome while fighting %2$s",
     "death.attack.chromeneon.surgery": "%1$s didn't survive the ripperdoc", "death.attack.chromeneon.surgery.player": "%1$s didn't survive the ripperdoc while fighting %2$s",
@@ -245,4 +378,7 @@ s.update({"weapon.pistol.fire": one("weapon/pistol_fire", "gunshot"), "weapon.sh
     "weapon.magazine.out": one("weapon/mag_out", "reload"), "weapon.magazine.in": one("weapon/mag_in", "reload"), "weapon.rack": one("weapon/rack", "reload"), "weapon.shell": one("weapon/shell_in", "reload"), "weapon.pump": one("weapon/pump", "reload"),
     "weapon.bullet.hit": one("weapon/bullet_hit", "bullet"), "weapon.bullet.ricochet": one("weapon/ricochet", "ricochet"), "weapon.hit": one("weapon/hit"), "weapon.headshot": one("weapon/headshot"),
     "weapon.katana.swing": one("weapon/katana_swing", "katana"), "weapon.katana.cut": one("weapon/katana_cut", "katana.hit"), "weapon.katana.block": one("weapon/katana_block", "katana.block"), "weapon.katana.deflect": one("weapon/katana_deflect", "katana.block"), "weapon.katana.draw": one("weapon/katana_draw", "katana.draw")})
+s.update({"implant.berserk.start": one("implant/berserk_start", "berserk"), "implant.berserk.end": one("implant/berserk_end", "berserk"), "implant.second_heart": one("implant/second_heart", "heart"), "implant.blood_pump": one("implant/blood_pump", "pump"), "implant.heal_on_kill": one("implant/heal_on_kill"),
+    "implant.kerenzikov": one("implant/kerenzikov", "dodge"), "implant.adreno_trigger": one("implant/adreno_trigger", "heart"), "implant.optical_camo.on": one("implant/camo_on", "camo"), "implant.optical_camo.off": one("implant/camo_off", "camo"), "implant.shock_n_awe": one("implant/shock", "shock"),
+    "implant.monowire.swing": one("implant/wire_swing", "wire"), "implant.monowire.hit": one("implant/wire_hit", "wire"), "implant.fortified_ankles": one("implant/high_jump", "high_jump")})
 json.dump(s, open(path, "w"), indent=2); print("data made")

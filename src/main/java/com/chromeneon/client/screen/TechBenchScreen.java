@@ -3,23 +3,30 @@ package com.chromeneon.client.screen;
 import com.chromeneon.client.screen.Neon.Frame;
 import com.chromeneon.client.screen.Neon.Type;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Tier;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.recipe.StationRecipe;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** The Tech Bench screen: blueprints on the left, price and result on the right, your inventory below. */
 public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
-    private static final int ROWS = 5, ROW_HEIGHT = 20, LIST_X = 8, LIST_Y = 25, LIST_WIDTH = 116;
-    private static final int COST_X = 137, COST_Y = 64, MAKE_X = 137, MAKE_Y = 104, MAKE_WIDTH = 74;
+    private static final int ROWS = 6, ROW_HEIGHT = 18, LIST_X = 8, LIST_Y = 25, LIST_WIDTH = 116;
+    private static final int COST_X = 137, COST_Y = 77, MAKE_X = 137, MAKE_Y = 117, MAKE_WIDTH = 74;
 
     /** The pages, with the picture shown on each tab. */
     private static final String[] TABS = {"implants", "weapons", "gear", "recycle"};
@@ -29,6 +36,8 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     private final List<Integer> shown = new ArrayList<>(); // which blueprints are on this page
     private int selected; // a place in the full list, not on the page
     private int scroll;
+    /** On the implants page: which blueprint makes each tier of each kind. The list shows one row for every kind. */
+    private final Map<ImplantType, int[]> kinds = new EnumMap<>(ImplantType.class);
     private float shownScroll, swap = 1; // swap goes from 0 to 1 after you pick another blueprint
     private long lastFrame = Util.getMillis();
     private Neon.Button make;
@@ -51,6 +60,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
         for (int i = 0; i < TABS.length; i++) addRenderableWidget(new Tab(i));
         open(tab);
         for (int i = 0; i < ROWS; i++) addRenderableWidget(new Row(i));
+        if (!kinds.isEmpty()) for (Tier tier : Tier.values()) addRenderableWidget(new TierButton(tier));
         make = addRenderableWidget(new MakeButton());
         containerTick();
     }
@@ -58,9 +68,25 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     private void open(String page) {
         tab = page;
         shown.clear();
-        for (int i = 0; i < menu.blueprints.size(); i++) if (menu.blueprints.get(i).tab().equals(page)) shown.add(i);
+        kinds.clear();
+        for (int i = 0; i < menu.blueprints.size(); i++) {
+            if (!menu.blueprints.get(i).tab().equals(page)) continue;
+            if (implant(i) instanceof ImplantItem implant) kinds.computeIfAbsent(implant.type, type -> new int[] {-1, -1, -1, -1, -1})[implant.tier.ordinal()] = i;
+            else shown.add(i);
+        }
+        kinds.keySet().stream().sorted(Comparator.comparing((ImplantType type) -> type.system)).forEach(type -> shown.add(kinds.get(type)[next(type)]));
         scroll = 0;
         if (!shown.contains(selected)) selected = shown.isEmpty() ? 0 : best();
+    }
+
+    private Item implant(int blueprint) { return menu.blueprints.get(blueprint).result().item().value(); }
+
+    /** The tier to start on: one better than the best you have, in your body or in your bag. */
+    private int next(ImplantType type) {
+        Tier fitted = Cyberware.shown.tier(type);
+        int best = fitted == null ? -1 : fitted.ordinal();
+        for (int i = 0; i < minecraft.player.getInventory().getContainerSize(); i++) if (minecraft.player.getInventory().getItem(i).getItem() instanceof ImplantItem have && have.type == type) best = Math.max(best, have.tier.ordinal());
+        return Math.min(4, best + 1);
     }
 
     /** Starts on the first thing you can pay for. */
@@ -104,9 +130,9 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
         Neon.box(g, 9, 8, 1.5F, 9, Neon.CYAN);
         Neon.light(g, 9.75F, 12.5F, 11, 0x502EE6DA);
         Neon.fadeRight(g, 9, 20.5F, imageWidth - 18, 0.5F, Neon.CYAN);
-        Neon.box(g, 130.5F, 26, 0.5F, 97, 0xFF24314A);
+        Neon.box(g, 130.5F, 26, 0.5F, 110, 0xFF24314A);
         // Your inventory sits on a slightly lighter shelf
-        Neon.box(g, 1, 128, imageWidth - 2, 0.5F, 0xFF24314A);
+        Neon.box(g, 1, 141, imageWidth - 2, 0.5F, 0xFF24314A);
         for (var slot : menu.slots) {
             boolean output = slot == menu.slots.getFirst();
             if (!output) Neon.frame(g, Frame.SLOT, slot.x - 0.75F, slot.y - 0.75F, 17.5F, 17.5F, 0xFF151C2B, 0xFF24304A, 0);
@@ -151,18 +177,24 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
         g.item(result, -8, -8);
         g.pose().popMatrix();
         if (inside(mouseX, mouseY, 138, 25, 36, 36)) g.setTooltipForNextFrame(font, result, g.mouseX(), g.mouseY());
-        var name = Neon.split(Type.TITLE, result.getHoverName(), 70);
+        var name = Neon.split(Type.TITLE, result.getItem() instanceof ImplantItem kind ? Component.translatable("implant.chromeneon.name." + kind.type.id()) : result.getHoverName(), 70);
         int lines = Math.min(2, name.size());
-        float top = 37 - lines * 5.5F;
+        boolean body = result.getItem() instanceof ImplantItem;
+        float top = body ? 34.5F - lines * 5.25F : 37 - lines * 5.5F, below = top + lines * 10.5F + 1.5F;
         for (int i = 0; i < lines; i++) Neon.text(g, name.get(i), 179, top + i * 10.5F, colour);
-        Neon.shape(g, Shape.ICON_TIME, 178.5F, top + lines * 10.5F + 1.5F, 7, 7, Neon.DIM);
-        Neon.text(g, Type.SMALL, Component.translatable("gui.chromeneon.tech_bench.makes", String.format("%.0f", recipe.ticks() / 20F), recipe.result().count()), 187.5F, top + lines * 10.5F + 1.5F, Neon.DIM);
+        if (result.getItem() instanceof ImplantItem part) {
+            Neon.text(g, Type.SMALL, part.type.system.title(), 179, below, Neon.DIM);
+            below += 8.5F;
+        }
+        Neon.shape(g, Shape.ICON_TIME, 178.5F, below, 7, 7, Neon.DIM);
+        String seconds = String.format("%.0f", recipe.ticks() / 20F);
+        Neon.text(g, Type.SMALL, body ? Component.translatable("gui.chromeneon.tech_bench.takes", seconds) : Component.translatable("gui.chromeneon.tech_bench.makes", seconds, recipe.result().count()), 187.5F, below, Neon.DIM);
 
         for (int i = 0; i < recipe.costs().size(); i++) {
             var cost = recipe.costs().get(i);
             // Five or six ingredients need three smaller columns
             int columns = recipe.costs().size() > 4 ? 3 : 2, step = columns == 3 ? 37 : 55, wide = step - 2;
-            int x = COST_X + i % columns * step, y = COST_Y + i / columns * 19, have = menu.carried(cost);
+            int x = COST_X + i % columns * step, y = COST_Y - (body ? 0 : 7) + i / columns * 19, have = menu.carried(cost);
             var options = cost.ingredient().items().toList();
             if (options.isEmpty()) continue;
             ItemStack shown = new ItemStack(options.get((int) (Util.getMillis() / 1200 % options.size())));
@@ -245,10 +277,47 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
             Neon.fadeRight(g, x, y, width, height, Neon.fade(light, lit * (on ? 0.30F : 0.16F)));
             if (on) Neon.box(g, x, y, 1.5F, height, Neon.fade(Neon.CYAN, lit));
             else Neon.box(g, x, y + height + 0.25F, width, 0.5F, 0xFF172033);
-            g.item(result, x + 4, y + 1);
-            Neon.fitted(g, Type.BODY, result.getHoverName().getString(), x + 24 + lit, y + 5.5F, width - 33, ready || on ? colour : Neon.fade(colour, 0.5F), false);
-            if (ready) Neon.light(g, x + width - 4, y + 9.5F, 5, 0x802EE6DA);
-            Neon.shape(g, Shape.DOT, x + width - 5.5F, y + 8, 3, 3, ready ? Neon.CYAN : 0xFF33405A); // can you afford it?
+            g.item(result, x + 4, y);
+            Neon.fitted(g, Type.BODY, result.getHoverName().getString(), x + 24 + lit, y + 4.5F, width - 33, ready || on ? colour : Neon.fade(colour, 0.5F), false);
+            if (ready) Neon.light(g, x + width - 4, y + 8.5F, 5, 0x802EE6DA);
+            Neon.shape(g, Shape.DOT, x + width - 5.5F, y + 7, 3, 3, ready ? Neon.CYAN : 0xFF33405A); // can you afford it?
+        }
+    }
+
+    /** One of the five buttons that choose the tier of an implant. */
+    private class TierButton extends Neon.Button {
+        private final Tier tier;
+
+        TierButton(Tier tier) {
+            super(leftPos + COST_X + tier.ordinal() * 22, topPos + 63, 20, 11, tier.title());
+            this.tier = tier;
+        }
+
+        private int blueprint() {
+            return selected < menu.blueprints.size() && implant(selected) instanceof ImplantItem now && kinds.get(now.type) != null ? kinds.get(now.type)[tier.ordinal()] : -1;
+        }
+
+        @Override
+        void pressed() {
+            int next = blueprint(), row = shown.indexOf(selected);
+            if (next < 0 || next == selected) return;
+            if (row >= 0) shown.set(row, next);
+            selected = next;
+            swap = 0;
+            containerTick();
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g) {
+            int blueprint = blueprint(), own = 0xFF000000 | tier.colour;
+            if (blueprint < 0) return;
+            boolean on = blueprint == selected;
+            light(on || isHighlighted());
+            Neon.frame(g, Frame.SLOT, getX(), getY(), width, height, Neon.mix(0xFF141B2A, Neon.mix(0xFF141B2A, own, 0.35F), lit), on ? own : Neon.mix(0xFF2B3853, own, 0.25F + 0.4F * lit), 0);
+            Component word = Component.literal(tier.numeral);
+            Neon.centred(g, Type.SMALL, word, getX() + width / 2F, getY() + 2, on ? 0xFFFFFFFF : Neon.fade(own, 0.6F + 0.4F * lit));
+            if (canPay(menu.blueprints.get(blueprint))) Neon.shape(g, Shape.DOT, getX() + width - 4.5F, getY() + 1.5F, 2.5F, 2.5F, Neon.CYAN);
+            if (isHighlighted()) Neon.tip(g, menu.blueprints.get(blueprint).result().create().getHoverName(), tier.title().copy().withColor(tier.colour));
         }
     }
 

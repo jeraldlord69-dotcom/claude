@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 340,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:berserk_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 24
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 2
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:berserk_2",
+    "count": 1
+  }
+}

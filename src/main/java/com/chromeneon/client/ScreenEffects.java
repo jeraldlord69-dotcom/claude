@@ -3,6 +3,7 @@ package com.chromeneon.client;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.TimeSlow;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import net.minecraft.util.Mth;
 public final class ScreenEffects {
     private static final Identifier[] SLOW = {ChromeNeon.id("sandevistan_1"), ChromeNeon.id("sandevistan_2"), ChromeNeon.id("sandevistan_3")};
     private static final Identifier SLOW_CALM = ChromeNeon.id("sandevistan_calm"), GLITCH_CALM = ChromeNeon.id("glitch_calm");
+    private static final Identifier RAGE = ChromeNeon.id("berserk"), RAGE_CALM = ChromeNeon.id("berserk_calm"), HIDDEN = ChromeNeon.id("optical_camo");
     private static final Identifier[] GLITCH = {ChromeNeon.id("glitch_1"), ChromeNeon.id("glitch_2"), ChromeNeon.id("glitch_3")};
     private static float slow, wide, wideBefore; // 0 to 1, eased so the effects grow and fade
     private static TimeField lastHeld;
@@ -29,7 +31,7 @@ public final class ScreenEffects {
         boolean running = player != null && TimeSlow.find(player) != null;
         // Caught in someone else's slowed time: the same picture, but gentler
         TimeField held = player == null || running ? null : TimeSlow.heldBy(player);
-        if (held != null && held != lastHeld && held.owner() != null) player.sendOverlayMessage(Component.translatable("hud.chromeneon.slowed_by", held.owner().getDisplayName()).withColor(0x18F0E0));
+        if (held != null && held != lastHeld && held.owner() != null && held.kind() == TimeField.SANDEVISTAN) player.sendOverlayMessage(Component.translatable("hud.chromeneon.slowed_by", held.owner().getDisplayName()).withColor(0x18F0E0));
         if (held != null) lastHeld = held;
         slow = ease(slow, running ? 1 : held != null ? 0.6F : 0);
         wideBefore = wide;
@@ -52,10 +54,13 @@ public final class ScreenEffects {
     public static List<Identifier> with(List<Identifier> already) {
         int strain = strain();
         var player = Minecraft.getInstance().player;
-        if (slow <= 0 && strain == 0 || !ClientConfig.SCREEN_EFFECTS.get() || player == null || player.isDeadOrDying()) return already;
+        boolean raging = Cyberware.shown.rageLeft > 0, hidden = Cyberware.shown.left(ImplantType.OPTICAL_CAMO) > 0;
+        if (slow <= 0 && strain == 0 && !raging && !hidden || !ClientConfig.SCREEN_EFFECTS.get() || player == null || player.isDeadOrDying()) return already;
         var all = new ArrayList<>(already);
         boolean calm = ClientConfig.calm();
         if (slow > 0) all.add(calm ? SLOW_CALM : SLOW[slow < 0.35F ? 0 : slow < 0.75F ? 1 : 2]);
+        if (raging) all.add(calm ? RAGE_CALM : RAGE);
+        if (hidden) all.add(HIDDEN);
         if (strain > 0) all.add(calm ? GLITCH_CALM : GLITCH[strain - 1]);
         return all;
     }

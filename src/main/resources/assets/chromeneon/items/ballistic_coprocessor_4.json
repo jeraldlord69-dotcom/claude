@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/ballistic_coprocessor",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

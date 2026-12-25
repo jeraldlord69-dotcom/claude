@@ -72,14 +72,14 @@ class Stage5 {
 
     void rifle() { clear(); hold(a, gun(Gun.SMART_RIFLE, 24)); target = mob(EntityTypes.HUSK, 3, 20); side = mob(EntityTypes.COW, -1, 20); }
     void homing() {
-        Gunner.of(a).aim(a, false); check("the rifle picks the enemy, not the cow", SmartAim.find(a, 0, 0, false) == target); check("it can't pick someone behind you", SmartAim.find(a, 180, 0, true) == null);
+        Gunner.of(a).aim(a, false); check("the rifle picks the enemy, not the cow", SmartAim.find(a, 0, 0, false, null) == target); check("it can't pick someone behind you", SmartAim.find(a, 180, 0, true, null) == null);
         Gunner.of(a).fire(a, 0, 0); check("a smart round flies", bullets().size() == 1);
     }
     void homingHit() { check("the round steers into the enemy 8 degrees away (" + target.getHealth() + ")", target.getHealth() == 97); check("and leaves the cow alone", side.getHealth() == 100); }
     void rate() { count = loaded(); steps.put(now + 1, this::burst); }
     void burst() { if (now < 237) { Gunner.of(a).fire(a, 0, 0); steps.put(now + 1, this::burst); } }
     void rated() { int used = count - loaded(); check("holding the trigger shoots 5 times a second (" + used + " in a second)", used >= 5 && used <= 6); }
-    void pet() { clear(); var wolf = (net.minecraft.world.entity.animal.wolf.Wolf) mob(EntityTypes.WOLF, 0, 10); wolf.tame(a); check("your own dog is never a target", SmartAim.find(a, 0, 0, false) == null); b.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); wolf.discard(); }
+    void pet() { clear(); var wolf = (net.minecraft.world.entity.animal.wolf.Wolf) mob(EntityTypes.WOLF, 0, 10); wolf.tame(a); check("your own dog is never a target", SmartAim.find(a, 0, 0, false, null) == null); b.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); wolf.discard(); }
 
     void katana() {
         clear(); hold(a, new ItemStack(ModItems.KATANA.get())); target = mob(EntityTypes.HUSK, 0, 2);
@@ -88,16 +88,16 @@ class Stage5 {
         double dmg = Math.round(a.getAttributeValue(Attributes.ATTACK_DAMAGE) * 100) / 100.0, speed = Math.round(a.getAttributeValue(Attributes.ATTACK_SPEED) * 100) / 100.0; check("the katana does 7 damage, 1.8 times a second (" + dmg + ", " + speed + ")", dmg == 7 && speed == 1.8);
         a.setOnGround(true); a.attack(target); check("a cut does 7 (" + target.getHealth() + ")", Math.abs(target.getHealth() - 93) < 0.01);
     }
-    void guard() { clear(); a.setHealth(20); a.setInvulnerableTime(0); a.startUsingItem(InteractionHand.MAIN_HAND); check("the use key guards", KatanaItem.guarding(a)); target = mob(EntityTypes.HUSK, 0, 2); }
-    void guarded() { a.setInvulnerableTime(0); a.hurtServer(level, level.damageSources().mobAttack(target), 8); check("guarding halves a blow from the front (" + a.getHealth() + ")", Math.abs(a.getHealth() - 16) < 0.01); a.setHealth(20); a.setInvulnerableTime(0); }
+    void guard() { clear(); a.setHealth(20); a.damageCooldownTime = 0; a.startUsingItem(InteractionHand.MAIN_HAND); check("the use key guards", KatanaItem.guarding(a)); target = mob(EntityTypes.HUSK, 0, 2); }
+    void guarded() { a.damageCooldownTime = 0; a.hurtServer(level, level.damageSources().mobAttack(target), 8); check("guarding halves a blow from the front (" + a.getHealth() + ")", Math.abs(a.getHealth() - 16) < 0.01); a.setHealth(20); a.damageCooldownTime = 0; }
     void arrow() { target.discard(); side = mob(EntityTypes.SKELETON, 0, 12); arrow = new Arrow(level, side, new ItemStack(Items.ARROW), null); arrow.setPos(side.getX(), a.getEyeY() - 0.2, side.getZ() - 1); arrow.shoot(0, 0.02, -1, 2.2F, 0); level.addFreshEntity(arrow); check("still guarding", KatanaItem.guarding(a)); }
     void arrowBack() {
         check("the arrow doesn't hurt (" + a.getHealth() + ")", a.getHealth() == 20); check("it flies back the other way, and is yours now", arrow.getOwner() == a && (arrow.getDeltaMovement().z > 0 || side.getHealth() < 100)); check("sending it back wears the blade a little (" + a.getMainHandItem().getDamageValue() + ")", a.getMainHandItem().getDamageValue() > 0);
         var goal = level.getServer().getAdvancements().get(com.chromeneon.ChromeNeon.id("main/deflect")); check("Return to Sender is given", goal != null && a.getAdvancements().getOrStartProgress(goal).isDone());
     }
-    void duel() { clear(); arrow.discard(); put(b, 0, 10, 180, 0); hold(b, gun(Gun.PISTOL, 12)); b.setHealth(20); b.setInvulnerableTime(0); }
+    void duel() { clear(); arrow.discard(); put(b, 0, 10, 180, 0); hold(b, gun(Gun.PISTOL, 12)); b.setHealth(20); b.damageCooldownTime = 0; }
     void duelShot() { check("guard still up", KatanaItem.guarding(a)); Gunner.of(b).aim(b, true); Gunner.of(b).fire(b, 180, 0); }
-    void duelled() { check("a bullet between players flies back at the shooter (" + a.getHealth() + ", " + b.getHealth() + ")", a.getHealth() == 20 && b.getHealth() < 20); a.stopUsingItem(); b.setHealth(20); b.setInvulnerableTime(0); a.setInvulnerableTime(0); a.startUsingItem(InteractionHand.MAIN_HAND); }
+    void duelled() { check("a bullet between players flies back at the shooter (" + a.getHealth() + ", " + b.getHealth() + ")", a.getHealth() == 20 && b.getHealth() < 20); a.stopUsingItem(); b.setHealth(20); b.damageCooldownTime = 0; a.damageCooldownTime = 0; a.startUsingItem(InteractionHand.MAIN_HAND); }
     void behind() { put(a, 0, 0, 180, 0); Gunner.of(b).fire(b, 180, 0); }
     void behindHit() { check("a guard doesn't cover your back (" + a.getHealth() + ")", a.getHealth() < 20); a.stopUsingItem(); a.setHealth(20); }
 

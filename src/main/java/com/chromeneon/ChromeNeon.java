@@ -3,6 +3,7 @@ package com.chromeneon;
 import com.chromeneon.client.ClientSetup;
 import com.chromeneon.cyberware.CyberCommand;
 import com.chromeneon.cyberware.Combat;
+import com.chromeneon.cyberware.Quiet;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModBlocks;
@@ -46,6 +47,7 @@ public final class ChromeNeon {
         Network.init();
         Cyberware.listen();
         Combat.listen();
+        Quiet.listen();
         Gunner.listen();
         CyberCommand.listen();
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
