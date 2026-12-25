@@ -3,48 +3,35 @@ import math, random
 import numpy as np
 from make_assets import *
 
-STEEL, RUST, LEATHER, CHROME = (112, 118, 140), (128, 72, 44), (118, 26, 40), (196, 206, 222)
+STEEL, RUST, LEATHER, CHROME = (150, 159, 180), (128, 72, 44), (142, 28, 48), (206, 214, 228)
+GRAPHITE, CERAMIC, AMBER = (38, 42, 56), (226, 232, 242), (240, 186, 44)
+chrome = polished(CHROME)
 
 
-def chrome(x, y, w, h, r):
-    """Polished metal: a bright sky, a dark horizon and a lit floor."""
-    t = y / max(1, h - 1)
-    k = .95 - .35 * t if t < .42 else .30 + .1 * r.random() if t < .56 else .50 + .55 * (t - .56) / .44
-    if x == 0: k *= 1.2
-    return tint(CHROME, k * r.uniform(.97, 1.03))
-def vents(base):
-    m = metal(base)
-    return lambda x, y, w, h, r: tint(base, .28) if 3 < x < w - 4 and 3 < y < h - 4 and y % 4 < 2 else m(x, y, w, h, r)
 def leather(x, y, w, h, r):
-    """Padded leather with a stitched border."""
-    dx, dy = abs(x / max(1, w - 1) * 2 - 1), abs(y / max(1, h - 1) * 2 - 1); k = 1.12 - .38 * max(dx, dy) ** 3
-    if w > 12 and h > 10:
-        if (x in (2, w - 3) and y % 3 == 0 and 1 < y < h - 2) or (y in (2, h - 3) and x % 3 == 0 and 1 < x < w - 2): return tint((224, 150, 120), .8)
-        if x % 13 == 6 and 3 < y < h - 4: k *= .72         # seams
-    return tint(LEATHER, k * r.uniform(.94, 1.05))
-def drawer(x, y, w, h, r):
-    if x in (0, w - 1) or y in (0, h - 1): return tint(DARK, .5)
-    if h * .36 < y < h * .62 and w * .32 < x < w * .68: return tint(CHROME, .95 if y < h * .48 else .45)
-    return metal(MID)(x, y, w, h, r)
+    """A smooth cushion: full in the middle, falling away to a neat seam around it."""
+    dx, dy = min(x, w - 1 - x), min(y, h - 1 - y); u, v = (x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1; k = 1.16 - .34 * max(abs(u), abs(v)) ** 4 - .16 * v + .18 * band(v + .25 * u, -.42, .2)
+    if w > 30 and h > 20 and (dx == 4 and dy >= 4 or dy == 4 and dx >= 4): return tint(LEATHER, .55)
+    if w > 30 and h > 20 and (dx == 5 and dy >= 5 or dy == 5 and dx >= 5): return lift(LEATHER, k * 1.18)
+    return lift(LEATHER, k)
 def cutting_mat(x, y, w, h, r):
-    if x % 8 == 0 or y % 8 == 0: return tint(CYAN, .55 if (x % 16 == 0 or y % 16 == 0) else .32)
-    return tint((14, 60, 66), r.uniform(.9, 1.1))
+    line = max(1 if x % 40 == 0 or y % 40 == 0 else 0, .45 if x % 8 == 0 or y % 8 == 0 else 0); return blend(tint((18, 58, 66), 1.1 - .25 * y / h), CYAN, .42 * line)
 def pegboard(x, y, w, h, r):
-    return tint(DARK, .45) if x % 6 == 3 and y % 6 == 3 else metal((54, 57, 78))(x, y, w, h, r)
+    d = math.hypot(x % 12 - 5.5, y % 12 - 5.5); c = metal((52, 57, 76))(x, y, w, h, r); return tint(c, .42) if d < 1.7 else lift(c, 1.12) if d < 2.6 and y % 12 > 5 else c
 def waveform(colour, seed, bars=False):
-    rnd = random.Random(seed); heights = [rnd.random() for _ in range(64)]
+    """A dark screen with a fine grid, a glowing curve and a few level bars."""
+    rnd = random.Random(seed); heights = [.35 + .65 * rnd.random() for _ in range(64)]
     def paint(x, y, w, h, r):
-        if bars and x < w * .34 and 2 < y < h - 3:
-            return tint(colour, .9) if y % 5 < 2 and x > 2 and x / (w * .34) < heights[y // 5 % 64] else tint(colour, .10)
-        mid = h * (.5 + .3 * math.sin(x * .55 + seed) * math.exp(-((x - w * .62) / (w * .2)) ** 2) * (1 if x % 2 else -.6))
-        if abs(y - mid) < 1.1: return tint(colour, 1)
-        return tint(colour, .17 if (x % 7 == 0 or y % 7 == 0) else .08)
+        u, v = (x + .5) / w, (y + .5) / h; c = tint(colour, .10 + .05 * (1 - v)); c = blend(c, colour, .10 if x % 8 == 0 or y % 8 == 0 else 0)
+        if bars and .05 < u < .32 and .08 < v < .92: row = int((v - .08) / .84 * 9); return blend(c, colour, .85) if ((v - .08) / .84 * 9) % 1 < .5 and (u - .05) / .27 < heights[row] else c
+        mid = .5 + .28 * math.sin(u * 34 + seed) * math.exp(-((u - .66) / .17) ** 2); d = abs(v - mid) * h; return blend(blend(c, colour, .45 * math.exp(-(d / 5) ** 2)), (225, 255, 252), max(0, 1.4 - d))
     return paint
 def body_scan(x, y, w, h, r):
-    u, v = (x + .5) / w * 2 - 1, (y + .5) / h
-    inside = (u * u * 6 + (v - .14) ** 2 * 90 < 1) or (.25 < v < .58 and abs(u) < .34) or (.27 < v < .6 and .42 < abs(u) < .6) or (.58 <= v < .95 and .06 < abs(u) < .32)
-    if y == int(h * .38): return WHITE
-    return tint(CYAN, .85 if inside and (x + y) % 2 else .5 if inside else .16 if x % 6 == 0 or y % 6 == 0 else .07)
+    """A figure made of light, with a scan line across it."""
+    u, v = abs((x + .5) / w * 2 - 1), (y + .5) / h; box = lambda x0, x1, y0, y1: max(x0 - u, u - x1, (y0 - v) * 1.6, (v - y1) * 1.6)
+    d = min(math.hypot(u, (v - .15) * 1.7) - .19, box(-1, .30, .28, .60), box(.38, .54, .29, .62), box(.05, .27, .60, .95)); c = blend(tint(CYAN, .09), CYAN, .10 if x % 8 == 0 or y % 8 == 0 else 0)
+    if d < 0: c = blend(tint(CYAN, .30), tint(CYAN, .55), v)
+    c = blend(c, (190, 255, 250), max(0, 1 - abs(d) * w / 3.2)); return blend(c, (255, 255, 255), max(0, 1 - abs(v - .38) * h / 1.6))
 
 
 def key(v, e=None): return {"vector": v, **({"easing": e} if e else {})}
@@ -75,58 +62,48 @@ def arm(stops, ease="easeInOutSine"):
 
 
 def tech_bench():
-    m = GeoModel("tech_bench", size=512, kind="block", seed=11)
+    m = GeoModel("tech_bench", kind="block", seed=11)
     m.bone("root", pivot=(8, 0, 8))
-    b = lambda *a, **k: m.box("root", *a, **k)
-    # Cabinet with drawers, vents and feet
-    b((1, 1, 3), (15, 11, 15), metal(DARK), only={"east": vents(DARK), "west": vents(DARK)})
-    for x in (1.2, 12.8):
-        for z in (3.2, 12.8): b((x, 0, z), (x + 2, 1, z + 2), metal(EDGE))
-    b((1.6, 7.6, 2.5), (8, 10.4, 3.1), drawer); b((1.6, 4.5, 2.5), (8, 7.3, 3.1), drawer); b((1.6, 1.4, 2.5), (8, 4.2, 3.1), drawer)
-    b((8.7, 1.4, 2.6), (14.4, 7.4, 3.1), metal((50, 52, 72)), front=vents((50, 52, 72)))
-    b((8.7, 7.8, 2.6), (14.4, 10.4, 3.1), hazard)
-    for i, c in enumerate((CYAN, MAGENTA, YELLOW)): b((9.4 + i * 1.6, 5.9, 2.4), (10.2 + i * 1.6, 6.6, 2.7), flat(c), True)
-    # Worktop
-    b((0, 11, .6), (16, 12.6, 16), metal(STEEL)); b((0, 11.2, .3), (16, 12.3, .7), hazard)
-    b((.6, 11.4, .2), (15.4, 11.7, .4), flat(CYAN), True)
-    b((1.6, 12.6, 2), (10.4, 12.8, 10.6), cutting_mat, density=5)
+    b = lambda *a, **k: m.box("root", *a, **k); cut = lambda *a, **k: bevelled(m.box, *a, **k); rod = lambda *a, **k: rounded(m.box, *a, **k); dark, frame, plate = metal(GRAPHITE), metal(EDGE), panelled(MID)
+    # Cabinet: three drawers with lit handles, and a vented door
+    cut("root", (1, 1, 3), (15, 11, 15), panelled(GRAPHITE, 8), .6, skip="up"); cut("root", (1.6, 0, 3.6), (14.4, 1.05, 14.4), matte((20, 22, 30)), .5, skip="up"); b((1.7, .45, 3.52), (14.3, .7, 3.62), flat(CYAN), True)
+    for i in range(3): y = 1.6 + i * 3.05; cut("root", (1.7, y, 2.55), (8, y + 2.8, 3.1), metal(MID), .25, "x"); b((3.4, y + 1.95, 2.46), (6.3, y + 2.2, 2.58), flat(CYAN if i < 2 else MAGENTA), True)
+    cut("root", (8.5, 1.6, 2.55), (14.3, 7.45, 3.1), metal(MID), .4, "z", only={"north": vents(MID)}); cut("root", (8.5, 7.75, 2.55), (14.3, 10.5, 3.1), metal(MID), .4, "z")
+    for i, c in enumerate((CYAN, MAGENTA, YELLOW)): rod("root", (9.9 + i * 1.5, 9.1), .42, 2.42, 2.6, flat(c), axis="z", glow=True)
+    # Worktop: one clean slab with a line of light along its front
+    cut("root", (0, 11, .5), (16, 12.6, 16), metal((92, 100, 122)), .45, "x"); b((.5, 11.65, .42), (15.5, 11.95, .54), flat(CYAN), True)
+    b((1.6, 12.6, 2), (10.4, 12.72, 10.6), matte(DARK), only={"up": cutting_mat})
     # Tool wall with a neon tube
-    b((0, 12.6, 14.4), (16, 22, 15.6), metal(DARK), only={"north": pegboard})
-    b((.8, 22.2, 14.2), (15.2, 22.9, 14.9), flat(MAGENTA), True); b((.2, 22, 14), (.9, 23.1, 15.2), metal(EDGE)); b((15.1, 22, 14), (15.8, 23.1, 15.2), metal(EDGE))
-    b((1.2, 15, 13.9), (1.9, 20.6, 14.4), chrome); b((.8, 19.8, 13.8), (2.3, 21.2, 14.4), chrome)                     # spanner
-    b((3.1, 17.4, 13.8), (3.8, 20.8, 14.4), flat(RED := (220, 50, 50))); b((3.3, 14.6, 14), (3.6, 17.4, 14.3), chrome)   # screwdrivers
-    b((4.7, 17.4, 13.8), (5.4, 20.8, 14.4), flat(YELLOW)); b((4.9, 15, 14), (5.2, 17.4, 14.3), chrome)
-    for i, c in enumerate((CYAN, MAGENTA, GOLD)): b((6.2, 15.2 + i * 1.9, 13.4), (7.9, 16.7 + i * 1.9, 14.4), flat(tint(c, .7)))   # cable reels
-    # Clutter: circuit boards, a mug, a soldering iron
-    for i in range(3): b((.7 + i * .25, 12.6 + i * .5, 11.6), (3.4 + i * .25, 13 + i * .5, 13.8), flat((20, 74, 62)) if i % 2 else metal((30, 40, 60)))
-    b((13.4, 12.6, 1.6), (15, 14.4, 3.2), flat((190, 62, 50))); b((13.7, 14.3, 1.9), (14.7, 14.5, 2.9), flat((44, 24, 16))); b((15, 13, 2.1), (15.5, 14, 2.7), flat((160, 50, 42)))
-    b((11.2, 12.6, 1.8), (12, 13.2, 4.6), metal(DARK)); b((11.45, 12.75, .9), (11.75, 13.05, 1.8), flat((255, 150, 60)), True)
+    cut("root", (0, 12.6, 14.4), (16, 22, 15.6), dark, .5, "z", only={"north": pegboard, "south": panelled(GRAPHITE)}); rod("root", (22.55, 14.6), .34, .9, 15.1, flat(MAGENTA), axis="x", glow=True)
+    for x in (.2, 15.1): cut("root", (x, 22, 14), (x + .7, 23.1, 15.2), frame, .25, "x")
+    b((1.3, 15, 14), (1.8, 20.4, 14.4), chrome); rod("root", (1.55, 20.6), .85, 13.95, 14.4, chrome, axis="z", n=3)                                              # spanner
+    for x, c in ((3.45, (232, 62, 74)), (5.05, YELLOW)): rod("root", (x, 14.1), .36, 17.5, 20.8, matte(c), n=3); rod("root", (x, 14.1), .14, 14.8, 17.5, chrome, n=2)  # screwdrivers
+    for i, c in enumerate((CYAN, MAGENTA, GOLD)): rod("root", (7.1, 16 + i * 1.9), .8, 13.5, 14.4, matte(tint(c, .72)), axis="z"); rod("root", (7.1, 16 + i * 1.9), .32, 13.42, 13.6, dark, axis="z", n=3)   # cable reels
+    # A soldering iron in its holder, and a small stack of circuit boards
+    cut("root", (11.2, 12.6, 1.8), (12, 13.2, 4.6), dark, .2, "z"); rod("root", (11.6, 12.9), .15, .9, 1.8, flat((255, 150, 60)), axis="z", n=2, glow=True)
+    for i in range(2): b((.9, 12.6 + i * .5, 11.5), (3.3, 12.85 + i * .5, 13.8), matte((24, 86, 78))); b((1.5, 12.85 + i * .5, 12.1), (2.7, 13.05 + i * .5, 13.2), dark)
     # Tilted monitor
     m.bone("monitor", "root", (12, 14, 12.6), [-8, 14, 0])
-    m.box("monitor", (11.4, 12.6, 12.2), (12.6, 15, 13), metal(EDGE)); m.box("monitor", (8.8, 14.6, 12), (15.4, 20.4, 13), metal(DARK))
-    m.box("monitor", (9.2, 15, 11.85), (15, 20, 12.1), flat(tint(CYAN, .1)), True, density=7, only={"north": waveform(CYAN, 3, True)})
-    m.bone("scanline", "monitor"); m.box("scanline", (9.2, 15.1, 11.75), (15, 15.35, 11.9), flat(WHITE), True)
+    rod("monitor", (12, 12.7), .45, 12.6, 15, frame); cut("monitor", (8.7, 14.5, 12.1), (15.5, 20.5, 12.9), dark, .5, "z")
+    m.box("monitor", (9.05, 14.85, 11.98), (15.15, 20.15, 12.12), matte(DARK), True, density=10, faces="north", only={"north": waveform(CYAN, 3, True)})
+    m.bone("scanline", "monitor"); m.box("scanline", (9.05, 15.0, 11.93), (15.15, 15.15, 11.97), flat(WHITE), True, faces="north")
     # Hologram plate, with the item being made floating above it
-    b((10.9, 12.6, 5.6), (15.1, 13.1, 9.8), metal(MID))
-    m.bone("plate", "root", (13, 13.2, 7.7)); m.box("plate", (11.2, 13.15, 5.9), (14.8, 13.15, 9.5), hologram_ring, True, False, density=9, faces="up down")
+    rod("root", (13, 7.7), 2.15, 12.6, 13.0, frame, n=8); rod("root", (13, 7.7), 1.85, 12.95, 13.1, dark, n=8)
+    m.bone("plate", "root", (13, 13.2, 7.7)); m.box("plate", (11.2, 13.15, 5.9), (14.8, 13.15, 9.5), hologram_ring, True, False, density=16, faces="up down")
     m.bone("holo_beam", "root", (13, 13.2, 7.7))
-    beam = lambda x, y, w, h, r: CYAN + (int(140 * (y / h) ** 1.2 * (1 - abs(x / w * 2 - 1) * .8)),)
+    beam = lambda x, y, w, h, r: CYAN + (int(140 * (y / h) ** 1.2 * (1 - abs((x + .5) / w * 2 - 1) ** 2)),)
     m.box("holo_beam", (11.2, 13.2, 7.7), (14.8, 19, 7.7), beam, True, False, faces="north south"); m.box("holo_beam", (13, 13.2, 5.9), (13, 19, 9.5), beam, True, False, faces="east west")
     m.bone("holo_item", "root", (13, 14.6, 7.7))
-    # Robot arm
-    m.bone("arm_yaw", "root", (4.4, 13, 11.8)); m.box("arm_yaw", (2.6, 12.6, 10), (6.2, 13.8, 13.6), metal(MID)); m.box("arm_yaw", (3, 13.8, 10.4), (5.8, 14.3, 13.2), flat(YELLOW))
-    m.box("arm_yaw", (3.2, 14.3, 11), (5.6, 16, 12.6), metal(EDGE))
-    m.bone("arm_upper", "arm_yaw", (4.4, 15.3, 11.8)); m.box("arm_upper", (3.8, 14.8, 11.2), (5, 21.4, 12.4), metal((226, 178, 40)))
-    m.box("arm_upper", (3.55, 16.2, 11.6), (3.85, 20.4, 12), flat(CYAN), True); m.box("arm_upper", (3.4, 20.4, 10.9), (5.4, 22.4, 12.7), metal(DARK))
-    m.bone("arm_lower", "arm_upper", (4.4, 21.4, 11.8)); m.box("arm_lower", (3.9, 20.9, 5.6), (4.9, 21.9, 11), metal((226, 178, 40)))
-    m.box("arm_lower", (4.2, 21.9, 6.4), (4.6, 22.3, 10.6), flat(DARK))
-    m.bone("arm_head", "arm_lower", (4.4, 21.4, 5.6)); m.box("arm_head", (3.5, 20.4, 4.3), (5.3, 22.3, 6.1), metal(DARK))
-    m.box("arm_head", (3.4, 21, 4.8), (5.4, 21.4, 5.6), flat(MAGENTA), True); m.box("arm_head", (4, 18.6, 4.8), (4.8, 20.4, 5.6), chrome)
-    m.box("arm_head", (4.2, 17.8, 5), (4.6, 18.6, 5.4), flat((255, 190, 110)), True)
+    # Robot arm: round joints, slim amber links and a lit seam
+    amber = metal(AMBER); m.bone("arm_yaw", "root", (4.4, 13, 11.8)); rod("arm_yaw", (4.4, 11.8), 1.8, 12.6, 13.7, dark, n=8); rod("arm_yaw", (4.4, 11.8), 1.5, 13.65, 14.0, flat(AMBER), n=8, glow=True); rod("arm_yaw", (4.4, 11.8), 1.35, 13.9, 14.6, frame, n=8)
+    for x in (3.3, 4.9): cut("arm_yaw", (x, 14.3, 11), (x + .6, 16.1, 12.6), dark, .4, "x")
+    m.bone("arm_upper", "arm_yaw", (4.4, 15.3, 11.8)); cut("arm_upper", (3.9, 14.8, 11.25), (4.9, 21.2, 12.35), amber, .3); b2 = lambda *a, **k: m.box("arm_upper", *a, **k); b2((4.25, 16.4, 11.14), (4.55, 20, 11.27), flat(CYAN), True); rod("arm_upper", (15.3, 11.8), .95, 3.85, 4.95, frame, axis="x"); rod("arm_upper", (21.4, 11.8), 1.0, 3.5, 5.3, dark, axis="x"); rod("arm_upper", (21.4, 11.8), .45, 3.42, 5.38, flat(CYAN), axis="x", glow=True)
+    m.bone("arm_lower", "arm_upper", (4.4, 21.4, 11.8)); cut("arm_lower", (3.95, 20.95, 5.6), (4.85, 21.85, 11), amber, .25, "z"); rod("arm_lower", (4.4, 22.0), .18, 6.4, 10.6, matte(DARK), axis="z", n=2)
+    m.bone("arm_head", "arm_lower", (4.4, 21.4, 5.6)); rod("arm_head", (21.3, 5.2), .95, 3.55, 5.25, dark, axis="x"); rod("arm_head", (21.3, 5.2), .42, 3.47, 5.33, flat(MAGENTA), axis="x", glow=True); rod("arm_head", (4.4, 5.2), .42, 18.6, 20.6, chrome, n=3); rod("arm_head", (4.4, 5.2), .2, 17.8, 18.6, flat((255, 190, 110)), n=2, glow=True)
     m.bone("flash", "arm_head", (4.4, 17.6, 5.2))
-    spark = lambda x, y, w, h, r: WHITE + (int(255 * max(0, 1 - math.hypot(x / w * 2 - 1 + 1 / w, y / h * 2 - 1 + 1 / h)) ** 1.6),)
+    spark = lambda x, y, w, h, r: WHITE + (int(255 * max(0, 1 - math.hypot((x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1)) ** 1.6),)
     for f, a, c in (("north south", (2.6, 15.8, 5.2), (6.2, 19.4, 5.2)), ("east west", (4.4, 15.8, 3.4), (4.4, 19.4, 7)), ("up down", (2.6, 17.6, 3.4), (6.2, 17.6, 7))):
-        m.box("flash", a, c, spark, True, False, density=6, faces=f)
+        m.box("flash", a, c, spark, True, False, density=8, faces=f)
 
     hide, show = [.001] * 3, [1, 1, 1]
     scan = {"position": {"0.0": key([0, 0, 0]), "1.5": key([0, 4.6, 0], "easeInOutSine"), "3.0": key([0, 0, 0], "easeInOutSine")}}
@@ -151,61 +128,61 @@ def tech_bench():
 
 
 def ripperdoc_chair():
-    m = GeoModel("ripperdoc_chair", size=512, kind="block", seed=23)
-    m.bone("root", pivot=(8, 0, 0)); b = lambda *a, **k: m.box("root", *a, **k)
-    # Floor plate, pedestal and lift
-    b((2, 0, -12), (14, .9, 11), metal(DARK)); b((1.8, .2, 10.8), (14.2, .8, 11.3), hazard); b((2.6, .95, -11), (13.4, 1, 10.4), vents((38, 40, 58)), faces="up")
-    b((5, .9, -3.5), (11, 3.6, 5.5), metal(MID)); b((4.9, 2, -3.6), (11.1, 2.4, 5.6), flat(MAGENTA), True)
-    b((6.6, 3.6, -1), (9.4, 5.8, 3), chrome); b((5.2, 3.6, 3.4), (6, 5.8, 4.2), chrome); b((10, 3.6, 3.4), (10.8, 5.8, 4.2), chrome)
+    m = GeoModel("ripperdoc_chair", density=7, kind="block", seed=23)
+    m.bone("root", pivot=(8, 0, 0)); b = lambda *a, **k: m.box("root", *a, **k); cut = lambda *a, **k: bevelled(m.box, *a, **k); rod = lambda *a, **k: rounded(m.box, *a, **k); dark, frame, mid = metal(GRAPHITE), metal(EDGE), metal(MID)
+    # Floor plate with a ring of light, and a round pedestal
+    cut("root", (2, 0, -12), (14, .8, 11.3), dark, 1.6, skip="down"); cut("root", (2.6, .78, -11.4), (13.4, .92, 10.7), panelled(MID), 1.4, skip="down"); cut("root", (1.94, .3, -12.06), (14.06, .5, 11.36), flat(MAGENTA), 1.6, glow=True, edge=flat(MAGENTA), ends=False)
+    rod("root", (8, 1), 4.0, .9, 2.2, mid, n=8); rod("root", (8, 1), 3.4, 2.15, 2.5, flat(MAGENTA), n=8, glow=True); rod("root", (8, 1), 3.1, 2.45, 3.6, dark, n=8); rod("root", (8, 1), 1.5, 3.6, 5.9, chrome, n=6)
+    for x in (5.6, 10.4): rod("root", (x, 3.8), .42, 3.4, 5.9, chrome, n=3)
     # Seat
-    b((2.8, 5.8, -4), (13.2, 7.1, 9), metal(EDGE)); b((2.6, 6.1, -3.6), (13.4, 6.5, 8.6), flat(CYAN), True, faces="east west")
-    b((3.4, 7.1, -3.6), (12.6, 8.9, 2.6), leather); b((3.4, 7.1, 2.8), (12.6, 8.9, 8.8), leather)
-    b((2.3, 7, -3.6), (3.4, 9.7, 8.6), leather); b((12.6, 7, -3.6), (13.7, 9.7, 8.6), leather)
+    cut("root", (2.8, 5.8, -4), (13.2, 7.1, 9), frame, .45, "z")
+    for x in (2.7, 13.18): b((x, 6.3, -3.4), (x + .12, 6.6, 8.4), flat(CYAN), True, faces="east west")
+    cut("root", (3.4, 7.1, -3.6), (12.6, 8.9, 2.6), leather, .4, "x"); cut("root", (3.4, 7.1, 2.8), (12.6, 8.9, 8.8), leather, .4, "x")
+    for x in (2.3, 12.6): cut("root", (x, 7, -3.6), (x + 1.1, 9.7, 8.6), leather, .35, "z")
     # Leg rest
     m.bone("legrest", "root", (8, 7.6, 8.8), [16, 0, 0]); l = lambda *a, **k: m.box("legrest", *a, **k)
-    l((3.8, 6, 8.8), (12.2, 7, 15.6), metal(DARK)); l((3.6, 7, 8.9), (12.4, 8.5, 12), leather); l((3.6, 7, 12.2), (12.4, 8.5, 15.2), leather)
-    l((3.4, 6, 15.2), (12.6, 9.6, 16), metal(EDGE)); l((4, 8.9, 15), (12, 9.3, 15.3), flat(CYAN), True)
+    cut("legrest", (3.8, 6, 8.8), (12.2, 7, 15.6), dark, .3, "z"); cut("legrest", (3.6, 7, 8.9), (12.4, 8.5, 12), leather, .35, "x"); cut("legrest", (3.6, 7, 12.2), (12.4, 8.5, 15.2), leather, .35, "x")
+    cut("legrest", (3.4, 6, 15.2), (12.6, 9.6, 16), frame, .35, "x"); l((4.2, 8.9, 15.1), (11.8, 9.15, 15.24), flat(CYAN), True)
     # Back rest, head rest and neural halo
     m.bone("back", "root", (8, 8, -3.4), [-9, 0, 0]); k = lambda *a, **q: m.box("back", *a, **q)
-    k((2.8, 7.6, -7), (13.2, 23, -5.4), metal(DARK)); k((3.4, 8.6, -5.4), (12.6, 13, -3.6), leather); k((3.4, 13.2, -5.4), (12.6, 17.8, -3.6), leather); k((3.8, 18, -5.4), (12.2, 22.4, -3.8), leather)
-    k((2.4, 9, -5.6), (3.4, 17.4, -3), leather); k((12.6, 9, -5.6), (13.6, 17.4, -3), leather)
-    for i in range(6): k((7, 9 + i * 2.2, -7.9), (9, 10.4 + i * 2.2, -7), metal(EDGE)); k((7.5, 9.4 + i * 2.2, -8.1), (8.5, 10 + i * 2.2, -7.8), flat(MAGENTA), True)
-    k((7, 23, -6.6), (9, 24.4, -5.8), chrome); k((5, 23.6, -6.4), (11, 27.2, -4.6), leather)
-    m.bone("halo", "back", (8, 26, -5)); h = lambda *a, **q: m.box("halo", *a, **q)
-    h((3, 25.6, -7), (13, 26.8, -6.2), metal(EDGE)); h((3, 25.6, -6.2), (3.8, 26.8, -1), metal(EDGE)); h((12.2, 25.6, -6.2), (13, 26.8, -1), metal(EDGE))
-    h((3.8, 26, -6.3), (12.2, 26.4, -6.05), flat(CYAN), True); h((3.75, 26, -6), (3.95, 26.4, -1.2), flat(CYAN), True); h((12.05, 26, -6), (12.25, 26.4, -1.2), flat(CYAN), True)
-    for x in (3.1, 12.1): h((x, 25.3, -1.4), (x + .8, 27.1, -.6), flat(MAGENTA), True)
+    cut("back", (2.8, 7.6, -7), (13.2, 23, -5.4), dark, .7, "z")
+    for lo, hi, x in ((8.6, 13, 3.4), (13.2, 17.8, 3.4), (18, 22.4, 3.8)): cut("back", (x, lo, -5.4), (16 - x, hi, -3.7), leather, .4, "x")
+    for x in (2.4, 12.6): cut("back", (x, 9, -5.6), (x + 1, 17.4, -3), leather, .35)
+    for i in range(6): y = 9 + i * 2.2; cut("back", (6.9, y, -7.9), (9.1, y + 1.5, -7), frame, .35, "x"); k((7.4, y + .55, -8.02), (8.6, y + .95, -7.88), flat(MAGENTA), True)
+    for x in (7.3, 8.7): rod("back", (x, -6.2), .3, 23, 24.4, chrome, n=3)
+    cut("back", (5, 23.6, -6.4), (11, 27.2, -4.6), leather, .5, "x")
+    m.bone("halo", "back", (8, 26, -5)); h = lambda *a, **q: m.box("halo", *a, **q); white = metal(CERAMIC)
+    cut("halo", (3, 25.6, -7), (13, 26.8, -6.2), white, .3, "x"); cut("halo", (3, 25.6, -6.4), (3.8, 26.8, -1), white, .25, "z"); cut("halo", (12.2, 25.6, -6.4), (13, 26.8, -1), white, .25, "z")
+    h((3.9, 26.05, -6.22), (12.1, 26.35, -6.1), flat(CYAN), True); h((3.78, 26.05, -6), (3.9, 26.35, -1.3), flat(CYAN), True); h((12.1, 26.05, -6), (12.22, 26.35, -1.3), flat(CYAN), True)
+    for x in (3.4, 12.6): rod("halo", (x, 26.2), .75, -1.3, -.6, dark, axis="z"); rod("halo", (x, 26.2), .38, -.66, -.5, flat(MAGENTA), axis="z", glow=True)
     # Arm rests with cuffs
     for x in (.4, 13.4):
-        b((x + .5, 6.4, 0), (x + 1.7, 10.2, 1.6), metal(MID)); b((x, 10.2, -4), (x + 2.2, 11.1, 6.4), metal(EDGE)); b((x + .1, 11.1, -3.6), (x + 2.1, 11.8, 5.8), leather)
-        b((x - .1, 11.7, 3), (x + 2.3, 12.6, 4.4), metal(DARK)); b((x - .15, 12, 3.4), (x + 2.35, 12.3, 4), flat(YELLOW), True)
+        rod("root", (x + 1.1, .8), .6, 6.4, 10.2, chrome, n=4); cut("root", (x, 10.2, -4), (x + 2.2, 11.1, 6.4), frame, .3, "z"); cut("root", (x + .1, 11.1, -3.6), (x + 2.1, 11.8, 5.8), leather, .3, "z")
+        cut("root", (x - .1, 11.0, 3), (x + 2.3, 12.5, 4.4), dark, .4, "z"); cut("root", (x - .16, 10.95, 3.55), (x + 2.36, 12.56, 3.85), flat(YELLOW), .42, "z", glow=True, edge=flat(YELLOW))
     # Equipment column and boom
-    b((12.4, 0, -15.6), (15.6, 1.4, -12.4), metal(EDGE)); b((13, 1.4, -15), (15, 29, -13), metal(DARK), only={"north": vents(DARK)}); b((12.85, 8, -14.4), (13.05, 27, -13.6), flat(CYAN), True)
-    b((13.3, 4, -13.1), (13.9, 26, -12.5), flat((150, 30, 60))); b((14.2, 4, -13.1), (14.8, 26, -12.5), flat((30, 90, 130)))
-    b((3.6, 28.6, -15.2), (15.4, 30.4, -12.8), metal(MID)); b((3.6, 29.2, -12.9), (12.8, 29.6, -12.6), hazard)
-    b((7, 28.8, -12.8), (9, 30, -1), metal(MID)); b((7.7, 30, -12.8), (8.3, 30.5, -2), flat((40, 42, 60)))
+    cut("root", (12.3, 0, -15.7), (15.7, 1.4, -12.3), frame, .7); cut("root", (13, 1.4, -15), (15, 29, -13), dark, .45, only={"north": vents(GRAPHITE)}); b((12.92, 8, -14.2), (13.04, 27, -13.8), flat(CYAN), True)
+    for z, c in ((-13.55, (196, 40, 82)), (-14.45, (46, 122, 176))): rod("root", (15.15, z), .26, 4, 27, matte(c), n=3, ends=False)
+    cut("root", (3.6, 28.6, -15.2), (15.4, 30.4, -12.8), mid, .5, "x"); b((4, 29.35, -12.86), (12.6, 29.6, -12.74), flat(CYAN), True)
+    cut("root", (7, 28.8, -12.8), (9, 30, -1), mid, .35, "z"); rod("root", (8, 30.1), .3, -12.8, -2, matte(DARK), axis="z", n=3)
     # Ring lamp
-    m.bone("lamp", "root", (8, 28.8, -1)); p = lambda *a, **q: m.box("lamp", *a, **q)
-    p((3.6, 27.6, -5), (12.4, 28.9, 3.4), metal(EDGE)); p((4.2, 27.4, -4.4), (11.8, 27.65, 2.8), flat((232, 250, 255)), True, faces="down north south east west"); p((6.6, 27.2, -2.2), (9.4, 27.5, .6), metal(DARK))
+    m.bone("lamp", "root", (8, 28.8, -1)); rod("lamp", (8, -.8), 4.6, 27.75, 28.9, white, n=8); rod("lamp", (8, -.8), 4.1, 27.45, 27.8, flat((232, 250, 255)), n=8, glow=True); rod("lamp", (8, -.8), 1.7, 27.3, 27.5, dark, n=8); rod("lamp", (8, -.8), 1.2, 28.9, 29.4, frame, n=6)
     # Two surgical arms
     for n, x, c in (("a", 4.6, MAGENTA), ("b", 11.4, CYAN)):
-        m.bone(f"{n}_upper", "root", (x, 29, -8)); m.box(f"{n}_upper", (x - 1.1, 28, -9.1), (x + 1.1, 30.2, -6.9), metal(DARK)); m.box(f"{n}_upper", (x - .6, 21.6, -8.6), (x + .6, 28.4, -7.4), chrome)
-        m.box(f"{n}_upper", (x - .75, 23, -8.2), (x + .75, 27, -7.8), flat(c), True)
-        m.bone(f"{n}_lower", f"{n}_upper", (x, 21.6, -8)); m.box(f"{n}_lower", (x - .95, 20.7, -8.95), (x + .95, 22.5, -7.05), metal(EDGE)); m.box(f"{n}_lower", (x - .45, 15.6, -8.45), (x + .45, 21, -7.55), metal(STEEL))
-        m.bone(f"{n}_tool", f"{n}_lower", (x, 15.6, -8)); m.box(f"{n}_tool", (x - .9, 14.6, -8.9), (x + .9, 16, -7.1), metal(DARK))
+        m.bone(f"{n}_upper", "root", (x, 29, -8)); rod(f"{n}_upper", (29, -8), 1.15, x - 1.0, x + 1.0, dark, axis="x"); rod(f"{n}_upper", (x, -8), .62, 21.6, 28.4, white, n=4); rod(f"{n}_upper", (x, -8), .7, 24.4, 25.0, flat(c), n=4, glow=True)
+        m.bone(f"{n}_lower", f"{n}_upper", (x, 21.6, -8)); rod(f"{n}_lower", (21.6, -8), .95, x - .9, x + .9, dark, axis="x"); rod(f"{n}_lower", (21.6, -8), .4, x - .97, x + .97, flat(c), axis="x", glow=True); rod(f"{n}_lower", (x, -8), .45, 15.6, 21, chrome, n=4)
+        m.bone(f"{n}_tool", f"{n}_lower", (x, 15.6, -8)); rod(f"{n}_tool", (x, -8), .92, 14.6, 16, dark)
         if n == "a":
-            for dx, dz in ((-.8, -.2), (.5, -.2), (-.15, -.9), (-.15, .5)): m.box("a_tool", (x + dx, 12.6, -8 + dz), (x + dx + .3, 14.6, -8 + dz + .4), chrome)
-            m.box("a_tool", (x - .2, 13.2, -8.2), (x + .2, 14.6, -7.8), flat(MAGENTA), True)
-        else:
-            m.box("b_tool", (x - .55, 12.6, -8.55), (x + .55, 14.6, -7.45), flat(CYAN), True); m.box("b_tool", (x - .7, 12.4, -8.7), (x + .7, 12.7, -7.3), metal(EDGE)); m.box("b_tool", (x - .1, 10.8, -8.1), (x + .1, 12.4, -7.9), chrome)
+            for i in range(3): q = i * math.tau / 3; rod("a_tool", (x + .6 * math.cos(q), -8 + .6 * math.sin(q)), .15, 12.5, 14.7, chrome, n=2)
+            rod("a_tool", (x, -8), .2, 13.2, 14.6, flat(MAGENTA), n=3, glow=True)
+        else: rod("b_tool", (x, -8), .55, 12.7, 14.6, flat(CYAN), n=4, glow=True); rod("b_tool", (x, -8), .7, 12.4, 12.75, frame, n=4); rod("b_tool", (x, -8), .1, 10.8, 12.4, chrome, n=2)
     # Body monitor on a swing arm
-    b((13.6, 18, -13), (14.4, 18.8, -5.4), metal(EDGE))
-    m.bone("monitor", "root", (14, 18.4, -5.4), [0, 24, 0]); v = lambda *a, **q: m.box("monitor", *a, **q)
-    v((13.7, 14.4, -5.8), (14.7, 23.4, .4), metal(DARK)); v((13.55, 14.8, -5.4), (14.85, 23, 0), flat(tint(CYAN, .1)), True, density=7, only={"east": body_scan, "west": body_scan})
+    rod("root", (14, 18.4), .4, -13, -5.4, frame, axis="z", n=4)
+    m.bone("monitor", "root", (14, 18.4, -5.4), [0, 24, 0]); cut("monitor", (13.75, 14.4, -5.8), (14.65, 23.4, .4), dark, .5, "x"); m.box("monitor", (13.63, 14.8, -5.4), (14.77, 23, 0), matte(DARK), True, density=11, faces="east west", only={"east": body_scan, "west": body_scan})
     # Tray of tools and vials
-    b((2, .9, -11), (2.8, 14, -10.2), chrome); b((.3, 14, -13.4), (4.5, 14.5, -7.8), chrome); b((.3, 14.5, -13.4), (4.5, 14.9, -13.1), metal(EDGE)); b((.3, 14.5, -8.1), (4.5, 14.9, -7.8), metal(EDGE))
-    for i, c in enumerate((MAGENTA, CYAN, (120, 255, 120))): b((.8 + i * 1.1, 14.5, -12.6), (1.5 + i * 1.1, 16.2, -11.9), flat(c), True); b((.7 + i * 1.1, 16.2, -12.7), (1.6 + i * 1.1, 16.6, -11.8), metal(DARK))
-    b((.9, 14.5, -11), (3.9, 14.75, -10.7), chrome); b((.9, 14.5, -10.2), (3.4, 14.75, -9.9), chrome); b((1.2, 14.5, -9.4), (2.6, 14.8, -8.5), flat((20, 74, 62)))
+    rod("root", (2.4, -10.6), .4, .8, 14, chrome, n=4); cut("root", (.3, 14, -13.4), (4.5, 14.45, -7.8), white, .4)
+    for i, c in enumerate((MAGENTA, CYAN, (120, 255, 120))): rod("root", (1.15 + i * 1.1, -12.25), .38, 14.4, 16.2, flat(c), n=4, glow=True); rod("root", (1.15 + i * 1.1, -12.25), .44, 16.15, 16.55, dark, n=4)
+    for z, x in ((-10.85, 3.9), (-10.05, 3.4)): rod("root", (14.6, z), .14, .9, x, chrome, axis="x", n=2)
+    cut("root", (1.2, 14.4, -9.3), (3.0, 14.75, -8.4), matte((24, 86, 78)), .15)
 
     fold = {"a_upper": (-62, 0, -14), "a_lower": (118, 0, 0), "a_tool": (-20, 0, 0), "b_upper": (-62, 0, 14), "b_lower": (118, 0, 0), "b_tool": (-20, 0, 0)}
     ready = {"a_upper": (-34, 0, -6), "a_lower": (14, 0, 6), "a_tool": (12, 0, 0), "b_upper": (-30, 0, 6), "b_lower": (10, 0, -6), "b_tool": (14, 0, 0)}

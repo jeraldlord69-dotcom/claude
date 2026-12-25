@@ -27,7 +27,7 @@ import net.minecraft.util.Util;
 public final class Neon {
     public static final int CYAN = 0xFF2EE6DA, MAGENTA = 0xFFFF3D8B, YELLOW = 0xFFFCE83A, RED = 0xFFFF4D5E, GREEN = 0xFF63E88A,
             TEXT = 0xFFEAF3FC, DIM = 0xFF8593AC, FAINT = 0xFF46526A, GLASS = 0xF20B0F19, WELL = 0xFF141B2A;
-    private static final Identifier SHEET = ChromeNeon.id("textures/gui/ui.png"), DIAL = ChromeNeon.id("textures/gui/cyberware_ring.png");
+    private static final Identifier SHEET = ChromeNeon.id("textures/gui/ui.png"), DIAL = ChromeNeon.id("textures/gui/cyberware_ring.png"), STYLE = ChromeNeon.id("neon");
 
     /** A box in three layers: its inside, its thin edge, and the soft light around it. */
     public enum Frame {
@@ -156,13 +156,16 @@ public final class Neon {
 
     /** The mod's own letters cover western languages. Anything else falls back to the game's font. */
     private static boolean covered(String text) {
-        for (int i = 0; i < text.length(); i++) if (text.charAt(i) > 0xFF && "–—‘’“”…€™".indexOf(text.charAt(i)) < 0) return false;
+        for (int i = 0; i < text.length(); i++) if (text.charAt(i) > 0xFF && "–—‘’“”…€™‹›•".indexOf(text.charAt(i)) < 0) return false;
         return true;
     }
 
     public static Component styled(Type type, Component text) {
         return covered(text.getString()) ? text.copy().withStyle(style -> style.withFont(type.font())) : text;
     }
+
+    /** The game draws a heavy shadow behind descriptions, which only blurs letters this fine. */
+    private static Component plain(Type type, Component text) { return styled(type, text).copy().withStyle(style -> style.withShadowColor(0)); }
 
     private static Component styled(Type type, String text) { return styled(type, Component.literal(text)); }
     private static Font font() { return Minecraft.getInstance().font; }
@@ -207,6 +210,16 @@ public final class Neon {
         int wide = width(type, text);
         text(g, type, text, right ? x - wide : x, y, colour);
         return wide;
+    }
+
+    /** A short note beside the mouse, in the mod's own box. */
+    static void tip(GuiGraphicsExtractor g, Component... lines) {
+        g.setComponentTooltipForNextFrame(font(), java.util.Arrays.stream(lines).map(line -> plain(Type.BODY, line)).toList(), g.mouseX(), g.mouseY(), STYLE);
+    }
+
+    /** Puts an item's description in the mod's lettering, with its name a little stronger. */
+    public static void restyle(List<Component> description) {
+        for (int i = 0; i < description.size(); i++) description.set(i, plain(i == 0 ? Type.TITLE : Type.BODY, description.get(i)));
     }
 
     // ---- Movement ----

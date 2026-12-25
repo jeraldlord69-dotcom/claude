@@ -99,7 +99,7 @@ final class BodyMesh {
 
     void draw(PoseStack pose, SubmitNodeCollector out, int light, int overlay, String texture, Mover mover) {
         draw(pose, out, RenderTypes.entityCutout(ChromeNeon.id("textures/" + texture + ".png")), light, overlay, mover);
-        draw(pose, out, RenderTypes.entityTranslucentEmissive(ChromeNeon.id("textures/" + texture + "_glowmask.png")), 0xF000F0, OverlayTexture.NO_OVERLAY, mover);
+        draw(pose, out, RenderTypes.eyes(ChromeNeon.id("textures/" + texture + "_glowmask.png")), 0xF000F0, OverlayTexture.NO_OVERLAY, mover);
     }
 
     private void draw(PoseStack pose, SubmitNodeCollector out, RenderType type, int light, int overlay, Mover mover) {
@@ -112,7 +112,9 @@ final class BodyMesh {
         mover.move(part.name, pose);
         pose.translate(-part.hinge.x, -part.hinge.y, -part.hinge.z);
         if (!part.quads.isEmpty()) out.submitCustomGeometry(pose, type, (p, buffer) -> {
-            for (Quad q : part.quads) for (int i = 0; i < 4; i++) {
+            boolean mirrored = p.pose().determinant() < 0; // on the left arm and leg the corners have to go round the other way
+            for (Quad q : part.quads) for (int n = 0; n < 4; n++) {
+                int i = mirrored ? 3 - n : n;
                 buffer.addVertex(p, q.at[i * 3], q.at[i * 3 + 1], q.at[i * 3 + 2]).setColor(-1).setUv(q.uv[i * 2], q.uv[i * 2 + 1]).setOverlay(overlay).setLight(light).setNormal(p, q.normal.x, q.normal.y, q.normal.z);
             }
         });

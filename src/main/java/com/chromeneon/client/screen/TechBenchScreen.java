@@ -171,7 +171,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
             g.item(shown, x + 2, y + 1);
             String count = columns == 3 ? String.valueOf(cost.count()) : Math.min(have, 999) + "/" + cost.count();
             Neon.fitted(g, Type.BODY, count, x + (columns == 3 ? 19 : 21), y + 5, wide - (columns == 3 ? 20 : 23), enough ? Neon.TEXT : Neon.RED, false);
-            if (inside(mouseX, mouseY, x, y, wide, 18)) g.setComponentTooltipForNextFrame(font, List.of(shown.getHoverName(), Component.translatable("gui.chromeneon.tech_bench.have", have, cost.count()).withColor(enough ? 0x2EE6DA : 0xFF4D5E)), g.mouseX(), g.mouseY());
+            if (inside(mouseX, mouseY, x, y, wide, 18)) Neon.tip(g, shown.getHoverName(), Component.translatable("gui.chromeneon.tech_bench.have", have, cost.count()).withColor(enough ? 0x2EE6DA : 0xFF4D5E));
         }
     }
 
@@ -209,7 +209,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
             int x = getX(), y = getY(), colour = on ? Neon.CYAN : Neon.mix(Neon.DIM, Neon.TEXT, lit);
             Neon.frame(g, Frame.CHIP, x, y, width, height, on ? 0xF2123038 : Neon.mix(Neon.GLASS, 0xF21B2438, lit), on ? Neon.CYAN : Neon.mix(0xFF2B3B55, 0xFF6A7C9C, lit), on ? 0x602EE6DA : 0);
             Neon.shape(g, icon, x + 3, y + 3, 16, 16, colour);
-            if (isHighlighted()) g.setTooltipForNextFrame(font, getMessage(), g.mouseX(), g.mouseY());
+            if (isHighlighted()) Neon.tip(g, getMessage());
         }
     }
 
@@ -281,7 +281,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
                 Neon.frame(g, Frame.CHIP, x, y, width, height, Neon.WELL, 0xFF2B3853, 0);
                 word = Neon.FAINT;
             }
-            Neon.centred(g, Type.TITLE, getMessage(), x + width / 2F, y + 6, word);
+            Neon.centred(g, Type.TITLE, Component.literal(getMessage().getString()), x + width / 2F, y + 6, word); // without the grey the game adds to buttons that are off
         }
     }
 }

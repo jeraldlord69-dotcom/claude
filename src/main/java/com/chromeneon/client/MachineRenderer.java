@@ -35,7 +35,7 @@ public class MachineRenderer<T extends BlockEntity & GeoAnimatable, R extends Bl
         withRenderLayer(new AutoGlowingGeoLayer<>(this) {
             @Override
             protected RenderType getRenderType(R state) {
-                return RenderTypes.entityTranslucentEmissive(getTextureResource(state));
+                return RenderTypes.eyes(getTextureResource(state)) /* never shaded, so it stays bright from every side */;
             }
         });
         withRenderLayer(new Hologram<>(this, context.itemModelResolver()));

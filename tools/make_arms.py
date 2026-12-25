@@ -4,19 +4,15 @@ import numpy as np
 from PIL import Image
 from make_assets import *
 from make_machines import key, path, noise, highpass, chime
-from make_implants import TIERS, plated, hands
+from make_implants import TIERS, GRAPHITE, STEEL, plated, hands
 
-STEEL, RUBBER, CORE = (150, 158, 178), (34, 38, 58), (26, 28, 40)
+CORE = (30, 33, 46)
 
 
 class BodyModel(GeoModel):
     """A part worn on the right arm or leg. y is 20 at the shoulder or hip and goes down from there; the outside is at high x."""
     def __init__(self, name, seed): super().__init__(name, seed=seed, kind="body"); self.floor = 20
-    def save(self, texture):
-        self.pack(); os.makedirs(f"{ROOT}/textures/body", exist_ok=True)
-        dump({"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.{self.name}", "texture_width": self.size, "texture_height": self.size,
-            "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0, 0]}, "bones": list(self.bones.values())}]}, f"geckolib/models/body/{self.name}.geo.json")
-        self.base.save(f"{ROOT}/textures/body/{texture}.png"); self.glow.save(f"{ROOT}/textures/body/{texture}_glowmask.png")
+    def save(self, texture): self.pack(); dump(self.shape(), f"geckolib/models/body/{self.name}.geo.json"); self.pictures("body", texture)
 
 
 def placed(m, dx, dy, k=1):
@@ -27,56 +23,64 @@ def placed(m, dx, dy, k=1):
         m.box(bone, at(a), at(b), paint, glow, **o)
     return box, (lambda name, parent=None, pivot=(8, 8, 8): m.bone(name, parent, at(pivot)))
 def fibre(x, y, w, h, r):
-    """Dark artificial muscle: long strands with a dull shine."""
-    c = tint(CORE, (1.7 if x % 3 == 0 else .75 if x % 3 == 1 else 1.15) * r.uniform(.85, 1.15)); return tint(c, 1.5) if y % 9 == 0 else c
-def vents(base):
-    m = metal(base)
-    return lambda x, y, w, h, r: tint(base, .28) if 1 < x < w - 2 and 1 < y < h - 2 and y % 3 == 0 else m(x, y, w, h, r)
+    """Dark artificial muscle: smooth strands side by side, held by thin bands."""
+    k = .72 + .95 * abs(math.sin(math.pi * (x + .5) / 6)) ** 1.6 * (.8 + .2 * math.sin(y * .12)); d = y % 22; return tint(CORE, .5) if d == 0 else lift(CORE, 1.9) if d == 1 else lift(CORE, k)
+def tools(m, bone_box):
+    """Short names for the shapes every implant is built from."""
+    return (lambda *a, **k: bevelled(bone_box, *a, **k)), (lambda *a, **k: rounded(bone_box, *a, **k))
 
 
 def gorilla(m, tier, dx=0, dy=0, k=1):
-    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); armour, lit, steel, dark = plated(base, trim), flat(light), metal(STEEL), metal(CORE)
-    bone("arm", None, (9, 20, 8)); b("arm", (6.7, 14.6, 5.7), (11.3, 22.28, 10.3), fibre); b("arm", (6.72, 9.72, 5.72), (11.28, 14.7, 10.28), metal(CORE))
-    b("arm", (6.9, 18.7, 5.0), (12.3, 22.9, 11.0), armour); b("arm", (8.2, 22.7, 5.8), (12.0, 23.7, 10.2), armour); b("arm", (12.1, 19.5, 6.2), (12.7, 22.3, 9.8), metal(base)); b("arm", (12.6, 20.4, 6.9), (12.85, 21.0, 9.1), lit, True)
-    for z in (4.75, 10.95): b("arm", (8.6, 19.6, z), (10.6, 20.1, z + .3), lit, True)
-    for z in (4.9, 10.2): b("arm", (8.0, 17.0, z), (10.0, 19.0, z + .9), metal(trim)); b("arm", (8.5, 14.2, z + .15), (9.5, 17.2, z + .75), steel)                       # pistons in front and behind
-    b("arm", (11.2, 15.4, 7.0), (12.1, 18.9, 9.0), vents(base)); b("arm", (6.6, 14.9, 5.5), (11.6, 16.2, 10.5), dark); b("arm", (11.5, 14.9, 7.2), (12.2, 16.1, 8.8), metal(trim))
-    bone("ram", "arm", (9, 13, 8))                                                                                                                                   # the gauntlet that shoots forward in a punch
-    b("ram", (6.4, 11.2, 4.8), (12.4, 15.2, 11.2), armour); b("ram", (6.3, 14.3, 4.7), (12.5, 14.7, 11.3), lit, True); b("ram", (12.3, 11.6, 5.8), (13.1, 14.9, 10.2), armour); b("ram", (13.0, 12.6, 6.6), (13.2, 13.2, 9.4), lit, True)
-    for z in (5.6, 8.9): b("ram", (7.2, 15.1, z), (9.8, 16.3, z + 1.5), vents(tint(base, .8)))
-    bone("fist", "arm", (9, 11, 8)); b("fist", (6.6, 8.9, 5.2), (11.9, 11.6, 10.8), dark); b("fist", (11.6, 9.2, 5.8), (12.2, 11.3, 10.2), metal(tint(base, .8)))
-    for i in range(4): z = 5.2 + i * 1.42; b("fist", (7.0, 7.7, z), (11.7, 9.1, z + 1.32), metal(tint(base, .92))); b("fist", (8.1, 7.35, z + .26), (11.2, 7.8, z + 1.06), metal(trim)); b("fist", (11.65, 8.0, z + .3), (11.85, 8.6, z + 1.0), lit, True)
-    b("fist", (6.1, 8.8, 5.0), (7.1, 11.0, 7.0), metal(tint(base, .85)))
+    """A heavy arm: a round shoulder, pistons, a gauntlet that slides like a ram, and a graphite fist with lit knuckles."""
+    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); cut, rod = tools(m, b); armour, lit, steel, dark, plate = plated(base, trim), flat(light), polished(STEEL), metal(GRAPHITE), metal(base)
+    bone("arm", None, (9, 20, 8)); b("arm", (6.7, 14.6, 5.7), (11.3, 22.28, 10.3), fibre); b("arm", (6.72, 9.72, 5.72), (11.28, 14.7, 10.28), dark)
+    cut("arm", (6.9, 18.7, 5.0), (12.3, 22.9, 11.0), armour, .7); cut("arm", (8.0, 22.8, 5.9), (11.9, 23.65, 10.1), plate, .6, edge=plate); cut("arm", (12.1, 19.5, 6.2), (12.75, 22.3, 9.8), dark, .4, "x"); b("arm", (12.7, 20.6, 6.9), (12.86, 21.0, 9.1), lit, True)
+    for z in (4.86, 10.98): b("arm", (8.3, 19.5, z), (10.9, 19.8, z + .16), lit, True)
+    for z in (5.35, 10.65): rod("arm", (9.0, z), .56, 17.0, 18.9, dark); rod("arm", (9.0, z), .32, 14.2, 17.1, steel, n=3, ends=False)                                         # pistons in front and behind
+    cut("arm", (11.2, 15.5, 6.9), (12.0, 18.8, 9.1), vents(GRAPHITE), .3, "x", only={"east": vents(GRAPHITE)}); cut("arm", (6.55, 14.9, 5.45), (11.65, 16.1, 10.55), dark, .5); b("arm", (6.5, 15.4, 5.4), (11.7, 15.6, 10.6), flat(trim))
+    bone("ram", "arm", (9, 13, 8))                                                                                                                                    # the gauntlet that shoots forward in a punch
+    cut("ram", (6.4, 11.2, 4.8), (12.4, 15.2, 11.2), armour, .8); cut("ram", (6.32, 14.3, 4.72), (12.48, 14.62, 11.28), lit, .8, glow=True, edge=lit); cut("ram", (12.3, 11.7, 5.8), (13.05, 14.1, 10.2), dark, .45, "x"); b("ram", (13.0, 12.75, 6.7), (13.16, 13.1, 9.3), lit, True)
+    for z in (5.7, 8.9): cut("ram", (7.3, 15.1, z), (9.7, 16.2, z + 1.4), vents(tint(base, .8)), .3)
+    bone("fist", "arm", (9, 11, 8)); cut("fist", (6.6, 8.9, 5.2), (11.9, 11.6, 10.8), dark, .5); cut("fist", (11.7, 9.3, 5.9), (12.2, 11.2, 10.1), plate, .3, "x")
+    for i in range(4): z = 5.2 + i * 1.42; cut("fist", (7.0, 7.7, z), (11.7, 9.2, z + 1.34), metal(tint(base, .92)), .3, "x", edge=metal(tint(base, .92))); b("fist", (8.2, 7.6, z + .4), (11.0, 7.75, z + .94), steel); b("fist", (11.66, 8.1, z + .42), (11.82, 8.5, z + .92), lit, True)
+    cut("fist", (6.1, 8.8, 5.0), (7.1, 11.0, 7.0), metal(tint(base, .85)), .3)
 
 
 def mantis(m, tier, dx=0, dy=0, k=1, item=False):
-    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); armour, lit, dark = plated(base, trim), flat(light), metal(CORE); blade = metal(tint(tuple((v + 210) // 2 for v in base), .95))
+    """A forearm sleeve with a folding blade: two smooth cuffs, a glowing gap, and a long curved edge of light."""
+    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); cut, rod = tools(m, b); armour, lit, dark, steel = plated(base, trim), flat(light), metal(GRAPHITE), polished(STEEL); bright = blend(base, (226, 232, 244), .62)
+    def blade(x, y, w, h, r): u = (x + .5) / w; u = u if u < .5 else 1 - u; return lift(bright, .62 + .5 * u + .5 * band(u, .33, .05))                               # a ground edge on both sides, running on over every slice
     bone("arm", None, (9, 20, 8))
-    if item: b("arm", (7.0, 11.4, 6.0), (11.0, 18.6, 10.0), fibre); b("arm", (7.4, 18.5, 6.4), (10.6, 19.4, 9.6), metal(trim))
-    b("arm", (6.6, 12.3, 5.6), (11.4, 14.4, 10.4), armour); b("arm", (6.6, 15.0, 5.6), (11.4, 17.9, 10.4), armour); b("arm", (6.7, 14.3, 5.7), (11.3, 15.1, 10.3), dark); b("arm", (7.6, 14.55, 5.5), (10.4, 14.85, 10.5), lit, True)
-    b("arm", (8.0, 15.4, 5.2), (10.0, 17.5, 5.7), metal(trim)); b("arm", (8.6, 15.8, 5.05), (9.4, 17.1, 5.25), lit, True); b("arm", (11.3, 12.4, 6.6), (11.75, 17.6, 9.4), dark); b("arm", (8.2, 12.6, 10.3), (9.8, 17.4, 10.9), vents(base))
-    bone("flap", "arm", (11.6, 17.6, 8)); b("flap", (11.6, 13.9, 5.9), (12.0, 17.7, 6.7), armour); b("flap", (11.6, 13.9, 9.3), (12.0, 17.7, 10.1), armour)
-    bone("blade", "arm", (12.2, 12.8, 8)); b("blade", (11.7, 12.0, 7.2), (12.75, 13.6, 8.8), metal(trim)); b("blade", (12.7, 12.5, 7.7), (12.85, 13.1, 8.3), lit, True)
-    b("blade", (12.0, 6.0, 7.15), (12.4, 12.2, 8.75), blade); b("blade", (12.08, 6.0, 6.75), (12.32, 12.0, 7.17), lit, True); b("blade", (11.93, 6.8, 8.7), (12.47, 11.8, 9.05), metal(tint(base, .8)))
-    bone("tip", "blade", (12.2, 6.2, 8)); b("tip", (11.85, 5.4, 7.3), (13.0, 7.0, 8.7), metal(trim)); n = 7
-    for i in range(n):                                                                                                                                                # a curved point in thin slices
-        y1, y0 = 6.2 - 9.2 * i / n, 6.2 - 9.2 * (i + 1) / n; w = 1.75 * (1 - i / n) ** .75 + .12; z = 8.05 - .055 * i ** 1.9
-        b("tip", (12.48, y0, z - w / 2), (12.84, y1 + .05, z + w / 2), blade); b("tip", (12.55, y0, z - w / 2 - .34), (12.77, y1 + .05, z - w / 2 + .03), lit, True)
-        if i < 4: b("tip", (12.4, y0, z + w / 2 - .1), (12.92, y1 + .05, z + w / 2 + .2), metal(tint(base, .8)))
+    if item: rod("arm", (9, 8), 2.05, 11.4, 18.6, fibre, ends=False); rod("arm", (9, 8), 2.2, 18.4, 19.2, metal(trim)); rod("arm", (9, 8), 2.15, 11.2, 11.7, dark)
+    cut("arm", (6.6, 12.3, 5.6), (11.4, 14.4, 10.4), armour, .7); cut("arm", (6.6, 15.0, 5.6), (11.4, 17.9, 10.4), armour, .7); cut("arm", (6.75, 14.3, 5.75), (11.25, 15.1, 10.25), dark, .7); cut("arm", (6.68, 14.58, 5.68), (11.32, 14.82, 10.32), lit, .7, glow=True, edge=lit)
+    cut("arm", (8.0, 15.5, 5.25), (10.0, 17.4, 5.75), dark, .3, "z"); b("arm", (8.7, 15.9, 5.15), (9.3, 17.0, 5.28), lit, True); cut("arm", (11.3, 12.5, 6.7), (11.75, 17.5, 9.3), dark, .25, "x"); cut("arm", (8.2, 12.7, 10.3), (9.8, 17.3, 10.85), vents(GRAPHITE), .25, "z")
+    bone("flap", "arm", (11.6, 17.6, 8)); cut("flap", (11.6, 13.9, 5.9), (12.0, 17.7, 6.7), metal(base), .15, "x"); cut("flap", (11.6, 13.9, 9.3), (12.0, 17.7, 10.1), metal(base), .15, "x")
+    bone("blade", "arm", (12.2, 12.8, 8)); rod("blade", (12.8, 8), .82, 11.75, 12.72, dark, axis="x"); rod("blade", (12.8, 8), .42, 12.6, 12.86, lit, axis="x", n=3, glow=True)
+    b("blade", (12.0, 6.0, 7.15), (12.4, 12.2, 8.75), blade); b("blade", (12.1, 6.0, 6.75), (12.3, 12.0, 7.17), lit, True); b("blade", (11.94, 6.8, 8.65), (12.46, 11.8, 8.98), dark); b("blade", (11.96, 7.4, 7.85), (12.44, 11.2, 8.05), matte(tint(GRAPHITE, .8)))
+    bone("tip", "blade", (12.2, 6.2, 8)); rod("tip", (6.2, 8), .74, 11.86, 12.98, dark, axis="x"); rod("tip", (6.2, 8), .34, 12.9, 13.06, lit, axis="x", n=3, glow=True); n = 12
+    at = lambda i: (6.2 - 9.2 * i / n, 8.05 - .055 * (i * 7 / n) ** 1.9)
+    for i in range(n):                                                                                                                                                # a curved point: short pieces, each turned to follow the bend
+        (y1, z1), (y0, z0) = at(i), at(i + 1); w = 1.72 * (1 - (i + .5) / n) ** .75 + .06; mid = (12.66, (y0 + y1) / 2, (z0 + z1) / 2); long = math.hypot(y1 - y0, z1 - z0) / 2 + .06; bend = ((mid[0], mid[1], mid[2]), [-math.degrees(math.atan2(z1 - z0, y1 - y0)), 0, 0])
+        part = lambda x0, x1, z0, z1, paint, **o: b("tip", (x0, mid[1] - long, mid[2] + z0), (x1, mid[1] + long, mid[2] + z1), paint, turn=bend, **o)
+        part(12.5, 12.82, -w / 2, w / 2, blade); part(12.57, 12.75, -w / 2 - .3, -w / 2 + .03, lit, glow=True)
+        if i < 7: part(12.45, 12.87, w / 2 - .08, w / 2 + .12, dark)
 
 
 def tendons(m, tier, dx=0, dy=0, k=1, item=False):
-    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); armour, lit, steel, dark, cable = plated(base, trim), flat(light), metal(STEEL), metal(CORE), metal(RUBBER)
+    """A leg brace: a shin guard, a knee with round joints, and one big shining tendon down the back between two bundles of cable."""
+    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); cut, rod = tools(m, b); armour, lit, steel, dark, plate = plated(base, trim), flat(light), polished(STEEL), metal(GRAPHITE), metal(base)
     bone("leg", None, (8, 20, 8))
-    if item: b("leg", (6.4, 9.0, 6.4), (9.6, 19.2, 9.6), fibre); b("leg", (6.0, 7.2, 4.2), (10.0, 8.6, 10.0), dark); b("leg", (6.3, 8.5, 5.2), (9.7, 9.2, 9.8), metal(tint(base, .8)))
-    b("leg", (5.6, 17.3, 5.6), (10.4, 18.5, 10.4), dark); b("leg", (5.6, 14.0, 5.6), (10.4, 15.2, 10.4), dark); b("leg", (5.55, 8.4, 5.55), (10.45, 10.0, 10.45), armour)
-    for x in (5.35, 10.2): b("leg", (x, 17.0, 7.2), (x + .45, 18.8, 8.8), metal(trim)); b("leg", (x, 13.6, 7.0), (x + .45, 15.6, 9.0), armour); b("leg", (x - .06 if x < 8 else x + .4, 14.3, 7.7), (x + .05 if x < 8 else x + .52, 14.9, 8.3), lit, True)
-    b("leg", (6.5, 13.3, 5.0), (9.5, 15.9, 5.8), armour); b("leg", (7.2, 14.3, 4.85), (8.8, 14.8, 5.05), lit, True)
-    b("leg", (6.7, 9.6, 5.1), (9.3, 13.1, 5.75), armour); b("leg", (7.8, 9.9, 4.95), (8.2, 12.8, 5.15), lit, True)
-    b("leg", (7.1, 12.0, 10.3), (8.9, 16.2, 11.5), armour); b("leg", (7.5, 9.6, 10.6), (8.5, 12.2, 11.3), steel); b("leg", (6.9, 8.2, 10.3), (9.1, 9.7, 11.7), metal(trim)); b("leg", (7.75, 12.6, 11.45), (8.25, 15.6, 11.6), lit, True)       # the big tendon at the back
-    for x in (6.0, 9.4):
-        for i in range(5): y = 9.8 + i * 1.5; b("leg", (x, y, 10.35), (x + .6, y + 1.2, 10.95), cable); b("leg", (x - .08, y + 1.1, 10.3), (x + .68, y + 1.55, 11.05), lit if i % 2 else metal(trim), bool(i % 2))
-    for x in (5.3, 10.25): b("leg", (x, 10.0, 7.7), (x + .45, 13.7, 8.3), cable)
+    if item: rod("leg", (8, 8), 1.85, 9.0, 19.2, fibre, ends=False); cut("leg", (6.0, 7.2, 4.2), (10.0, 8.5, 10.0), dark, .5); cut("leg", (6.3, 8.4, 5.2), (9.7, 9.2, 9.8), plate, .5); b("leg", (6.8, 7.7, 4.12), (9.2, 7.95, 4.25), lit, True)
+    cut("leg", (5.6, 17.3, 5.6), (10.4, 18.5, 10.4), dark, .5); cut("leg", (5.52, 17.75, 5.52), (10.48, 17.98, 10.48), flat(trim), .5, edge=flat(trim)); cut("leg", (5.6, 14.0, 5.6), (10.4, 15.2, 10.4), dark, .5); cut("leg", (5.5, 8.4, 5.5), (10.5, 10.0, 10.5), armour, .6)
+    for s in (-1, 1):
+        side = lambda lo, hi: sorted((8 + s * lo, 8 + s * hi)); lo, hi = side(2.35, 2.8); rod("leg", (17.9, 8), .72, lo, hi, plate, axis="x"); rod("leg", (14.6, 8), 1.05, lo, hi, plate, axis="x", n=6); lo, hi = side(2.75, 2.88); rod("leg", (14.6, 8), .44, lo, hi, lit, axis="x", glow=True)
+        x = 8 + s * 2.55; rod("leg", (x, 8), .2, 10.0, 13.7, steel, n=2, ends=False); rod("leg", (x, 8), .2, 15.5, 17.3, steel, n=2, ends=False)
+    cut("leg", (6.4, 13.3, 5.0), (9.6, 15.9, 5.8), armour, .5, "z"); b("leg", (7.1, 14.45, 4.88), (8.9, 14.75, 5.02), lit, True)
+    cut("leg", (6.6, 9.6, 5.1), (9.4, 13.1, 5.75), armour, .4, "z"); b("leg", (7.85, 9.95, 4.98), (8.15, 12.75, 5.12), lit, True)
+    rod("leg", (8, 10.8), .95, 12.0, 16.2, plate); rod("leg", (8, 10.95), .5, 9.6, 12.2, steel); cut("leg", (6.9, 8.2, 10.3), (9.1, 9.7, 11.7), dark, .4); b("leg", (7.8, 12.6, 11.68), (8.2, 15.6, 11.82), lit, True)       # the big tendon at the back
+    for x in (6.25, 9.75):
+        rod("leg", (x, 10.65), .3, 9.8, 17.3, metal(CORE), n=3, ends=False)
+        for i in range(5): y = 10.9 + i * 1.5; rod("leg", (x, 10.65), .38, y, y + .32, lit if i % 2 else metal(trim), n=3, glow=bool(i % 2))
 
 
 def items(t):

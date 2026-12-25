@@ -25,8 +25,12 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 
 ## For developers
 - `tools/make_assets.py` makes the models, textures, screens and sounds
+- `tools/make_ui.py` draws the shapes, icons and letters all screens share, and writes `Shape.java`. The style itself (colours, frames, text) is in `client/screen/Neon.java`
 - `tools/checks/preview.py` draws an item model to a picture without starting the game
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
 - `tools/make_arms.py` makes the arms and legs, as items and as parts of the body
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
+
+## Credits
+The interface uses letters made from [Saira Semi Condensed](https://github.com/Omnibus-Type/Saira), under the SIL Open Font License 1.1. A copy of the licence is in `tools/fonts` and inside the jar.

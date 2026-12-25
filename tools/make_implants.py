@@ -5,24 +5,23 @@ from make_assets import *
 from make_machines import chrome, key, path, noise, highpass, chime
 
 # Metal, light and trim of each tier: copper, iron, gold, diamond, netherite
-TIERS = [((186, 104, 66), (255, 158, 84), (74, 160, 132)), ((176, 184, 198), (140, 214, 255), (96, 104, 122)), ((222, 172, 62), (255, 236, 96), (150, 96, 34)),
-         ((66, 168, 176), (92, 255, 236), (214, 250, 255)), ((66, 56, 72), (222, 96, 255), (150, 112, 74))]
+TIERS = [((192, 106, 68), (255, 158, 84), (96, 196, 164)), ((190, 199, 214), (140, 214, 255), (84, 150, 214)), ((226, 172, 66), (255, 232, 96), (255, 246, 206)),
+         ((62, 170, 180), (92, 255, 236), (220, 252, 255)), ((88, 78, 106), (222, 96, 255), (206, 158, 104))]
+GRAPHITE, STEEL, CERAMIC = (38, 42, 56), (150, 159, 180), (232, 237, 245)
 
 
 def plated(base, trim):
-    """Metal with a bright top edge, a dark bottom edge and thin trim lines."""
-    m = metal(base)
+    """An armour plate: satin metal with a set-in panel, and a short accent mark on the larger ones."""
+    m = panelled(base)
     def paint(x, y, w, h, r):
-        c = m(x, y, w, h, r)
-        if y == 0: return tint(c, 1.35)
-        if y == h - 1: return tint(c, .6)
-        return tint(trim, r.uniform(.9, 1.1)) if h > 6 and y == h // 2 and 1 < x < w - 2 else c
+        if w >= 26 and h >= 22 and h - 11 <= y < h - 9 and 10 <= x < 10 + w // 4: return lift(trim, 1.1)
+        return m(x, y, w, h, r)
     return paint
 def spin(p, deg, c=(8, 8)):
     """Turns a point around the line that runs from front to back through c."""
     a = math.radians(deg); x, y = p[0] - c[0], p[1] - c[1]
     return (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), p[2])
-def solid(m, bone, a, b, colour, deg=0, c=(8, 8), glow=False, faces="north south east west up down"):
+def solid(m, bone, a, b, colour, deg=0, c=(8, 8), glow=False, faces="north south east west up down", density=None):
     """A box painted by where each pixel is in space, so a pattern runs on smoothly over many boxes."""
     def face(f):
         def paint(x, y, w, h, r):
@@ -30,76 +29,87 @@ def solid(m, bone, a, b, colour, deg=0, c=(8, 8), glow=False, faces="north south
             q = {"north": (X, Y, a[2]), "south": (a[0] + b[0] - X, Y, b[2]), "west": (a[0], Y, a[2] + (b[2] - a[2]) * u), "east": (b[0], Y, b[2] + (a[2] - b[2]) * u), "up": (X, b[1], b[2] + (a[2] - b[2]) * v), "down": (X, a[1], a[2] + (b[2] - a[2]) * v)}[f]
             return colour(spin(q, deg, c), r)
         return paint
-    m.box(bone, a, b, None, glow, True, faces=faces, only={f: face(f) for f in faces.split()}, turn=((c[0], c[1], 8), [0, 0, deg]) if deg else None)
-def drum(m, bone, radius, z0, z1, colour, c=(8, 8), glow=False, ends="north south"):
-    """A solid eight-sided drum lying from front to back: four long boxes, each turned a bit further."""
-    half = radius * math.tan(math.pi / 8)
-    for i in range(4): solid(m, bone, (c[0] - half, c[1] - radius, z0 - .012 * i), (c[0] + half, c[1] + radius, z1 + .012 * i), colour, i * 45, c, glow, f"up down {ends}".strip())
-def pipe(m, bone, radius, wall, z0, z1, colour, c=(8, 8), glow=False, skip=()):
-    """A hollow eight-sided pipe: eight wall plates around the middle."""
-    half = radius * math.tan(math.pi / 8)
-    for i in range(8):
-        if i not in skip: solid(m, bone, (c[0] - half, c[1] + radius - wall, z0), (c[0] + half, c[1] + radius, z1), colour, i * 45, c, glow)
+    m.box(bone, a, b, None, glow, True, density, faces, only={f: face(f) for f in faces.split()}, turn=((c[0], c[1], 8), [0, 0, deg]) if deg else None)
+def drum(m, bone, radius, z0, z1, colour, c=(8, 8), glow=False, ends="north south", n=6, density=None):
+    """A round drum lying from front to back, with 2 times n sides: long boxes, each turned a bit further."""
+    half = radius * math.tan(math.pi / 2 / n)
+    for i in range(n): solid(m, bone, (c[0] - half, c[1] - radius, z0 - .008 * i), (c[0] + half, c[1] + radius, z1 + .008 * i), colour, i * 180 / n, c, glow, f"up down {ends}".strip(), density)
+def pipe(m, bone, radius, wall, z0, z1, colour, c=(8, 8), glow=False, skip=(), n=6):
+    """A hollow pipe with 2 times n wall plates around the middle."""
+    half = radius * math.tan(math.pi / 2 / n)
+    for i in range(2 * n):
+        if i not in skip: solid(m, bone, (c[0] - half, c[1] + radius - wall, z0), (c[0] + half, c[1] + radius, z1), colour, i * 180 / n, c, glow, "north south up down")
 
 
-def flesh(p, r):
-    """The eyeball: white in front, warmer and bloodshot towards the back."""
-    d = (p[2] + 1.2) / 5.4; a = math.atan2(p[1] - 8, p[0] - 8); vein = abs(math.sin(a * 5 + math.sin(p[2] * 2.1) * 1.1)) < .16 + .1 * d and d > .24
-    back = max(0, min(1, (d - .3) * 1.7)); c = tuple(int(u + (v - u) * back) for u, v in zip((240, 240, 236), (206, 122, 96)))
-    return tint((190, 66, 62) if vein and r.random() < .62 else c, r.uniform(.93, 1.05) * (1.06 if p[1] > 9 else .84 if p[1] < 5.6 else .96))
-def iris(light):
-    """A dark rim, glowing fibres, a second light ring around the pupil, and two reflections."""
-    def paint(x, y, w, h, r):
-        dx, dy = (x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1; d = math.hypot(dx, dy); a = math.atan2(dy, dx)
-        if d > 1: return (0, 0, 0, 0)
-        if math.hypot(dx + .42, dy + .42) < .2: return WHITE + (255,)
-        if math.hypot(dx - .44, dy - .36) < .13: return tint(light, 1.6) + (255,)
-        if d < .3: return (6, 8, 14, 255)
-        if d < .46: return tint(light, 1.35) + (255,)
-        if d > .86: return tint(light, .3) + (255,)
-        return tint(light, .98 if math.sin(a * 11) > .1 else .55) + (255,)
-    return paint
-def armour(base, trim):
-    """Shell metal by position: a bright rim, dark seams, a trim band and scuffs, darker underneath."""
+def ball(m, bone, centre, radius, front, back, colour, n=8, step=13, density=8):
+    """A round ball made of small flat tiles, each facing straight out. front and back are how far it reaches, in degrees from its middle."""
+    rows = max(1, round((back - front) / step)); step = (back - front) / rows; half_long = radius * math.tan(math.radians(step / 2)) + .02
+    for i in range(rows):
+        lean = front + step * (i + .5); wide = radius * math.cos(math.radians(max(0, abs(lean) - step / 2))) * math.tan(math.pi / 2 / n) + .01
+        for k in range(2 * n):
+            turn = [-lean, 0, k * 180 / n]; mat = turned(turn)
+            def paint(x, y, w, h, r): q = mat @ np.array([wide - 2 * wide * (x + .5) / w, radius, half_long - 2 * half_long * (y + .5) / h]); return colour(tuple(q + centre), r)
+            m.box(bone, (centre[0] - wide, centre[1] + radius - .1, centre[2] - half_long), (centre[0] + wide, centre[1] + radius, centre[2] + half_long), paint, faces="up", density=density, turn=(centre, turn))
+
+
+def around(p, c=(8, 8)): return math.degrees(math.atan2(p[1] - c[1], p[0] - c[0])) % 360
+def ceramic(light):
+    """The eyeball: glossy white, cooler towards the back, with one fine ring and thin glowing nerves running into the socket."""
     def colour(p, r):
-        k = r.uniform(.93, 1.06) * (1.16 if p[1] > 9.6 else .66 if p[1] < 6 else .94); a = (math.degrees(math.atan2(p[1] - 8, p[0] - 8)) + 360) % 90
-        if p[2] < 7.0: return tint(base, 1.42 * k)
-        if 8.9 < p[2] < 9.2 or (abs(a - 45) < 4 and p[2] > 7.6): return tint(base, .42)
-        if 10.4 < p[2] < 10.8: return tint(trim, k * 1.1)
-        return tint(base, k * (1.35 if r.random() < .03 else 1))
+        d = (p[2] + 2.2) / 5.6; c = blend(CERAMIC, (164, 176, 200), (d - .35) * 1.3); k = .86 + .24 * (p[1] - 4.5) / 7; a = around(p) % 45
+        if abs(p[2] - .15) < .07: return tint(c, .55 * k)
+        if p[2] > 1.0 and min(a, 45 - a) < 2.2 + .6 * math.sin(p[2] * 3): return blend(c, light, .85)
+        return lift(c, k)
     return colour
-def rubber(p, r): return tint((40, 46, 74), r.uniform(.8, 1.1) * (1.5 if p[1] % 1.1 > .85 else 1))
+def iris(light):
+    """A dark rim, glowing fibres, a ring of fine marks, a second light ring around the pupil, and two reflections."""
+    def paint(x, y, w, h, r):
+        dx, dy = (x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1; d = math.hypot(dx, dy); a = math.atan2(dy, dx); near = lambda at, wide: max(0, min(1, (wide - abs(d - at)) * w / 2.4 + .5))
+        if d > 1: return (0, 0, 0, 0)
+        c = tint(light, .34 + .42 * (1 - d) + .30 * (.5 + .5 * math.sin(a * 26 + 2.2 * math.sin(a * 7))) * band(d, .66, .16)); c = blend(c, tint(light, .16), near(.95, .05)); c = blend(c, light, near(.84, .018) * (1 if math.degrees(a) % 30 < 20 else .25))
+        c = blend(c, blend(light, (255, 255, 255), .45), near(.44, .035)); c = blend(c, (4, 6, 12), max(0, min(1, (.36 - d) * w / 2.4 + .5)))
+        c = blend(c, (255, 255, 255), max(0, min(1, (.17 - math.hypot(dx + .40, dy + .40)) * w / 3 + .5))); c = blend(c, (255, 255, 255), .55 * max(0, min(1, (.09 - math.hypot(dx - .44, dy - .38)) * w / 3 + .5))); return c + (255,)
+    return paint
+def shell(base, trim, front=6.6):
+    """Satin metal by position: brighter on top with one long reflection, a bright lip, and two fine seams."""
+    def colour(p, r):
+        a = around(p); k = .80 + .30 * (p[1] - 4) / 8 + .26 * band(a, 62, 13) + .10 * band(a, 205, 16)
+        if p[2] < front + .22: return lift(base, 1.45 * k)
+        if abs(p[2] - 8.95) < .07 or abs(p[2] - 10.1) < .07: return tint(base, .42)
+        if 9.15 < p[2] < 9.45: return lift(trim, k)
+        return lift(base, k)
+    return colour
+def even(c, k=1): return lambda p, r: lift(c, k * (.86 + .26 * max(0, min(1, (p[1] - 4.5) / 7))))
+def light_of(c): return lambda p, r: blend(c, (255, 255, 255), .22)
 
 
 def kiroshi(t):
     """One eye, slid out of its opened shell on a dark core, with two nerve cables trailing behind."""
-    base, light, trim = TIERS[t]; m = GeoModel("kiroshi", seed=31); m.bone("root"); shell = armour(base, trim); steel, dark = metal(EDGE), lambda p, r: tint((30, 33, 46), r.uniform(.8, 1.15)); lit = lambda p, r: tint(light, r.uniform(.94, 1.08))
+    base, light, trim = TIERS[t]; m = GeoModel("kiroshi", seed=31); m.bone("root"); hull = shell(base, trim); dark, lit = even(GRAPHITE), light_of(light)
     # The shell: a hollow cup, a stepped back and a plug
-    pipe(m, "root", 3.75, .55, 6.6, 7.2, shell); pipe(m, "root", 3.6, .5, 7.2, 10.1, shell); pipe(m, "root", 3.05, .9, 10.1, 11.2, shell); drum(m, "root", 2.2, 10.7, 11.9, shell); drum(m, "root", 3.05, 9.7, 10.1, dark, ends="north")
-    pipe(m, "root", 3.86, .2, 7.35, 7.6, lit, glow=True, skip=(1, 3, 5, 7))
+    pipe(m, "root", 3.75, .5, 6.6, 7.25, hull); pipe(m, "root", 3.58, .5, 7.25, 10.1, hull); pipe(m, "root", 3.05, .9, 10.1, 11.0, hull); drum(m, "root", 2.35, 10.9, 11.5, dark); drum(m, "root", 1.9, 11.4, 12.0, hull); drum(m, "root", 3.05, 9.7, 10.1, dark, ends="north")
+    pipe(m, "root", 3.66, .2, 7.62, 7.8, lit, glow=True, skip=(0, 3, 6, 9))
     for i, deg in enumerate((45, 135, 225, 315)):                                                       # four guard petals that open around the rim
-        x, y, _ = spin((8, 11.6, 0), deg); n = f"petal_{i}"; m.bone(n, "root", (x, y, 6.7)); solid(m, n, (7.0, 11.15, 5.0), (9.0, 11.6, 6.7), shell, deg); solid(m, n, (7.45, 11.1, 4.4), (8.55, 11.5, 5.0), lambda p, r: tint(trim, r.uniform(.9, 1.1)), deg)
-    for deg in (90, 270): solid(m, "root", (7.1, 11.4, 7.9), (8.9, 12.1, 9.7), lambda p, r: tint(base, .6 * r.uniform(.9, 1.1)), deg); solid(m, "root", (7.5, 11.9, 8.3), (8.5, 12.25, 8.7), lit, deg, glow=True)
+        x, y, _ = spin((8, 11.6, 0), deg); n = f"petal_{i}"; m.bone(n, "root", (x, y, 6.7)); solid(m, n, (6.9, 11.2, 5.2), (9.1, 11.58, 6.7), hull, deg); solid(m, n, (7.3, 11.15, 4.5), (8.7, 11.5, 5.2), hull, deg); solid(m, n, (7.75, 11.55, 4.8), (8.25, 11.66, 6.3), lit, deg, glow=True)
+    for deg in (90, 270): solid(m, "root", (7.2, 11.4, 7.95), (8.8, 11.95, 9.75), even(base, .7), deg); solid(m, "root", (7.55, 11.9, 8.25), (8.45, 12.05, 8.6), lit, deg, glow=True)
     # The part that slides: core, struts and collar, and on it the eye, which looks around
-    m.bone("slide", "root", (8, 8, 8)); drum(m, "slide", 1.25, 3.4, 9.9, dark, ends=""); drum(m, "slide", 1.45, 5.2, 5.6, lit, glow=True); drum(m, "slide", 1.45, 7.3, 7.7, lit, glow=True)
-    for deg in (22, 112, 202, 292): solid(m, "slide", (7.7, 10.1, 3.6), (8.3, 10.7, 9.6), lambda p, r: tint((112, 120, 142), r.uniform(.8, 1.2)), deg); solid(m, "slide", (7.5, 9.9, 5.9), (8.5, 10.9, 6.5), dark, deg)
-    pipe(m, "slide", 3.05, 1.2, 3.5, 4.2, dark); drum(m, "slide", 2.7, 3.2, 3.6, lambda p, r: tint(base, .5 * r.uniform(.9, 1.1)))
-    m.bone("eye", "slide", (8, 8, 1.2)); R = 3.45; cut = [-3.2, -2.75, -2.1, -1.2, .1, 1.3, 2.1]
-    for z0, z1 in zip(cut, cut[1:]): drum(m, "eye", math.sqrt(R * R - (min(abs(z0), abs(z1)) if z0 * z1 > 0 else 0) ** 2 * .94), 1.2 + z0, 1.2 + z1, flesh)
-    for deg, long in ((0, .9), (45, .5), (90, 1.1), (180, .7), (225, 1.2), (315, .8)): solid(m, "eye", (7.2, 10.2, 3.1), (8.8, 11.0, 3.2 + long), lambda p, r: tint((172, 74, 62), r.uniform(.8, 1.15)), deg)      # torn edge at the back
-    drum(m, "eye", 2.15, -2.16, -1.9, lambda p, r: (26, 22, 32), ends="north")
-    m.bone("iris", "eye", (8, 8, -2.26)); m.box("iris", (5.95, 5.95, -2.26), (10.05, 10.05, -2.26), iris(light), True, False, density=5, faces="north")
+    m.bone("slide", "root", (8, 8, 8)); drum(m, "slide", 1.25, 3.4, 9.9, dark, ends=""); drum(m, "slide", 1.42, 5.25, 5.5, lit, glow=True); drum(m, "slide", 1.42, 7.35, 7.6, lit, glow=True)
+    for deg in (30, 120, 210, 300): solid(m, "slide", (7.75, 10.1, 3.6), (8.25, 10.6, 9.6), even(STEEL), deg); solid(m, "slide", (7.55, 9.95, 5.9), (8.45, 10.75, 6.4), dark, deg)
+    drum(m, "slide", 2.95, 3.55, 4.15, dark); pipe(m, "slide", 3.1, .3, 3.7, 3.95, even(base, 1.05))
+    m.bone("eye", "slide", (8, 8, 1.2)); ball(m, "eye", (8, 8, 1.2), 3.45, -54, 45, ceramic(light))
+    drum(m, "eye", 2.24, -2.2, -1.2, even((58, 64, 84)), ends="north", n=8); drum(m, "eye", 2.6, 3.2, 3.7, even(GRAPHITE), ends="south", n=8)
+    m.bone("iris", "eye", (8, 8, -2.29)); m.box("iris", (5.9, 5.9, -2.29), (10.1, 10.1, -2.29), iris(light), True, False, density=20, faces="north")
     # Two cables, each a chain of flat links that sways, ending in a split plug
     bones = {}
     for side, x, y, droop in (("a", 9.7, 9.2, 9), ("b", 6.4, 6.7, -5)):
         parent = "root"; z = 11.4
         for i, long in enumerate((1.7, 2.1, 2.1, 2.1)):
-            n = f"cable_{side}{i}"; m.bone(n, parent, (x, y, z)); w = 1.05 if i == 0 else .85 - .05 * i
-            solid(m, n, (x - w, y - .5, z), (x + w, y + .5, z + long + .15), rubber); solid(m, n, (x - w * .3, y + .5, z + .3), (x + w * .3, y + .62, z + long - .2), lit if i % 2 else dark, glow=bool(i % 2))
-            solid(m, n, (x - w - .14, y - .62, z + long - .3), (x + w + .14, y + .62, z + long + .1), lambda p, r: tint((86, 94, 122), r.uniform(.85, 1.15)))
+            n = f"cable_{side}{i}"; m.bone(n, parent, (x, y, z)); w = .82 - .05 * i
+            drum(m, n, w * .82, z, z + long + .15, even(GRAPHITE, .95), (x, y), ends="", n=4); drum(m, n, w, z + long - .32, z + long + .08, even(STEEL, .8) if i % 2 else hull, (x, y), n=4)
+            solid(m, n, (x - w * .22, y + w * .78, z + .25), (x + w * .22, y + w * .92, z + long - .4), lit if i % 2 else dark, glow=bool(i % 2))
             bones[n] = {"rotation": path([(q, droop * (.5 if i else 1) + 3 * math.sin(q / 6 * math.tau - i * .9), (2.5 if side == "a" else -2.5) + 2.5 * math.cos(q / 6 * math.tau - i * .7 + (side == "b")), 0) for q in (0, 1, 2, 3, 4, 5, 6)])}
             parent = n; z += long
-        for s in (-1, 1): solid(m, parent, (x + s * .5 - .22, y - .35, z), (x + s * .5 + .22, y + .35, z + 1.0 + .3 * s), rubber); m.box(parent, (x + s * .5 - .1, y - .1, z + .9 + .3 * s), (x + s * .5 + .1, y + .1, z + 1.5 + .3 * s), metal(GOLD))
+        for s in (-1, 1): drum(m, parent, .24, z, z + 1.0 + .3 * s, dark, (x + s * .34, y), n=2); m.box(parent, (x + s * .34 - .1, y - .1, z + .9 + .3 * s), (x + s * .34 + .1, y + .1, z + 1.5 + .3 * s), metal(GOLD))
     glance = [(0, 0, 0, 0), (1.5, 0, 0, 0), (1.62, -7, 15, 0), (2.5, -7, 15, 0), (2.64, 6, -13, 0), (3.6, 6, -13, 0), (3.8, 0, 0, 0), (6, 0, 0, 0)]
     ease = lambda keys: {f"{q:.2f}": key(v, *e) for q, v, *e in keys}; shut, out = [0, 0, 2.3], [0, 0, 0]
     bones |= {"slide": {"position": ease([(0, out), (4.4, out), (4.75, shut, "easeInOutSine"), (5.05, shut), (5.5, out, "easeOutBack"), (6, out)])}, "eye": {"rotation": path(glance)},
@@ -113,44 +123,46 @@ def kiroshi(t):
 
 def sandevistan(t):
     """A slim spine: a long neck with a ball joint, five vertebrae with light blocks between them, and a thin tail."""
-    base, light, trim = TIERS[t]; m = GeoModel("sandevistan", seed=37); body = plated(base, trim); dark, mid, edge, lit = metal(DARK), metal(MID), metal(EDGE), flat(light); bones = {}
+    base, light, trim = TIERS[t]; m = GeoModel("sandevistan", seed=37); body, dark, mid, edge, lit = plated(base, trim), metal(GRAPHITE), metal(MID), polished(STEEL), flat(light); bones = {}; rod = lambda bone, at, *a, **k: rounded(m.box, bone, at, *a, **k); cut = lambda *a, **k: bevelled(m.box, *a, **k)
     m.bone("root", None, (8, 15, 8)); b = lambda *a, **k: m.box("root", *a, **k)
     # Neck: a rod with rings, a light seam, and the joint that plugs in under the skull
-    b((7.3, 12.2, 7.4), (8.7, 19.0, 8.8), mid); b((7.7, 12.6, 7.2), (8.3, 18.6, 7.4), lit, True); b((7.05, 13.4, 7.15), (8.95, 14.0, 9.05), edge); b((7.05, 17.2, 7.15), (8.95, 17.8, 9.05), edge); b((6.8, 11.4, 7), (9.2, 12.4, 9.2), body)
-    for dy, r in ((19.0, .95), (19.45, 1.45), (20.6, 1.0)): b((8 - r, dy, 8.1 - r), (8 + r, dy + (1.15 if r > 1.2 else .5), 8.1 + r), body if r > 1.2 else edge)
-    for s in (-1, 1): b((8 + s * 1.65 - .3, 19.55, 7.6), (8 + s * 1.65 + .3, 20.4, 8.6), dark); b((8 + s * .6 - .2, 21.1, 7.9), (8 + s * .6 + .2, 21.9, 8.3), metal(GOLD))
-    b((7.5, 19.75, 6.45), (8.5, 20.3, 6.7), lit, True)
+    rod("root", (8, 8.1), .72, 12.2, 19.0, mid); b((7.8, 12.7, 7.28), (8.2, 18.5, 7.42), lit, True)
+    for y in (13.4, 15.3, 17.2): rod("root", (8, 8.1), .98, y, y + .42, edge)
+    cut("root", (6.75, 11.35, 6.95), (9.25, 12.45, 9.25), body, .45); rod("root", (8, 8.1), .95, 19.0, 19.4, edge)
+    for y, r in ((19.3, 1.12), (19.5, 1.42), (19.85, 1.5), (20.2, 1.38), (20.5, 1.0)): rod("root", (8, 8.1), r, y, y + .36, metal(base))
+    b((7.45, 19.75, 6.52), (8.55, 20.15, 6.62), lit, True)
+    for s in (-1, 1): rod("root", (20.02, 8.1), .42, 8 + s * 1.62 - .22, 8 + s * 1.62 + .22, dark, axis="x"); rod("root", (8 + s * .5, 8.1), .17, 20.8, 21.9, metal(GOLD), n=2)
     # Vertebrae hang from each other, so a wave can run down the whole spine
     parent, y = "root", 11.4; swing = lambda i, amp=2.6: path([(q, amp * math.sin(q / 4 * math.tau - i * .75) + (3, 1, -2, -3, -1, 1, 2)[i], 0, amp * .8 * math.cos(q / 4 * math.tau - i * .75)) for q in (0, 1, 2, 3, 4)])
     def pulse(i): a = i * .16; lo, hi = [.82, .9, .9], [1.22, 1.06, 1.18]; return {"scale": {"0.0": key(lo), **{f"{o + a + d:.2f}": key(v, *e) for o in (0, 2) for d, v, e in ((.2, lo, ()), (.35, hi, ("easeOutSine",)), (1.1, lo, ("easeInOutSine",)))}, "4.0": key(lo)}}
     for i in range(5):
         v, led = f"bone_{i}", f"led_{i}"; w = (1.75, 2.0, 2.1, 1.95, 1.7)[i]; m.bone(v, parent, (8, y, 8.1)); q = lambda *a, **k: m.box(v, *a, **k)
-        q((7.5, y - 1.2, 7.7), (8.5, y + .1, 8.6), dark); m.bone(led, v, (8, y - .55, 7.9)); m.box(led, (7.0, y - 1.02, 6.95), (9.0, y - .1, 8.9), lit, True)                       # the light block above this vertebra
-        for s in (-1, 1): q((8 + s * 1.15 - .16, y - 1.2, 7.3), (8 + s * 1.15 + .16, y + .1, 7.7), edge)                                                                    # thin rods beside it
+        rod(v, (8, 8.15), .5, y - 1.2, y + .1, dark, n=3); m.bone(led, v, (8, y - .55, 7.9)); cut(led, (7.0, y - 1.0, 6.98), (9.0, y - .12, 8.9), lit, .4, glow=True, edge=lit)                 # the light block above this vertebra
+        for s in (-1, 1): rod(v, (8 + s * 1.22, 7.5), .15, y - 1.2, y + .1, edge, n=2, ends=False)                                                                     # thin rods beside it
         top, low = y - 1.1, y - 2.75
-        q((8 - w * .8, low, 6.9), (8 + w * .8, top, 9.3), body); q((8 - w * .5, low + .3, 6.45), (8 + w * .5, top - .3, 6.95), dark); q((8 - .3, low + .5, 6.3), (8 + .3, top - .5, 6.5), flat(trim)); q((8 - w * .62, low - .15, 7.2), (8 + w * .62, top + .15, 9), mid)
-        for s in (-1, 1):                                                                                                                                                 # side nubs on short arms
-            q((8 + min(s * w * .75, s * (w + .6)), low + .55, 7.6), (8 + max(s * w * .75, s * (w + .6)), low + 1.1, 8.4), mid); x = 8 + s * (w + .85)
-            q((x - .5, low + .2, 7.35), (x + .5, low + 1.45, 8.65), body); q((x - .28, low + .55, 7.2), (x + .28, low + 1.1, 7.36), flat(trim))
-        m.box(v, (7.65, low - .5, 9.1), (8.35, top - .2, 10.7), edge, turn=((8, top - .3, 9.2), [-24, 0, 0]))                                                                 # a fin at the back
+        cut(v, (8 - w * .82, low, 6.85), (8 + w * .82, top, 9.3), body, .5); cut(v, (8 - w * .46, low + .28, 6.5), (8 + w * .46, top - .28, 7.0), dark, .2, "z"); q((8 - w * .28, low + .68, 6.4), (8 + w * .28, top - .68, 6.52), flat(trim))
+        for s in (-1, 1):                                                                                                                                              # side nubs on short arms
+            x = 8 + s * (w + .72); rod(v, (low + .82, 8), .24, *sorted((8 + s * w * .7, x)), edge, axis="x", n=2, ends=False); cut(v, (x - .46, low + .16, 7.4), (x + .46, low + 1.48, 8.6), metal(base), .28); q((x - .14, low + .5, 7.3), (x + .14, low + 1.14, 7.42), lit, True)
+        m.box(v, (7.72, low - .5, 9.1), (8.28, top - .2, 10.7), polished(STEEL), turn=((8, top - .3, 9.2), [-24, 0, 0]))                                                # a fin at the back
         bones[v] = {"rotation": swing(i)}; bones[led] = pulse(i); parent, y = v, low
-    for i, (long, r) in enumerate(((2.0, .75), (2.4, .45))):                                                                                                                 # the tail gets thinner
-        n = f"tail_{i}"; m.bone(n, parent, (8, y, 8.1)); m.box(n, (8 - r, y - long, 8.1 - r), (8 + r, y, 8.1 + r), mid if i else dark); m.box(n, (8 - r - .15, y - long - .1, 8 - r), (8 + r + .15, y - long + .4, 8.2 + r), edge)
-        if i: m.box(n, (7.8, y - long - .9, 7.9), (8.2, y - long, 8.3), lit, True)
+    for i, (long, r) in enumerate(((2.0, .75), (2.4, .45))):                                                                                                              # the tail gets thinner
+        n = f"tail_{i}"; m.bone(n, parent, (8, y, 8.1)); rod(n, (8, 8.1), r, y - long, y, mid if i else dark); rod(n, (8, 8.1), r + .16, y - long - .1, y - long + .36, metal(base)); rod(n, (8, 8.1), r + .1, y - long * .55, y - long * .55 + .16, edge)
+        if i: rod(n, (8, 8.1), .2, y - long - .9, y - long, lit, n=2, glow=True)
         bones[n] = {"rotation": swing(5 + i, 4)}; parent, y = n, y - long
     m.save({"idle": {"loop": True, "animation_length": 4, "bones": bones}}, {
         "gui": {"rotation": [0, 200, -45], "translation": [-.75, .85, 0], "scale": [.74, .74, .74]}, "ground": {"translation": [0, 2, 0], "scale": [.45, .45, .45]}, "fixed": {"rotation": [0, 180, 0], "scale": [.62, .62, .62]}, **hands(.3, [0, 172, 16], [-.5, 4.6, -2])}, f"sandevistan_{t + 1}")
 
 
 def neuroblocker():
-    m = GeoModel("neuroblocker", seed=41); m.bone("root"); b = lambda *a, **k: m.box("root", *a, **k); GREEN, SHELL = (96, 255, 150), (206, 214, 226)
-    b((5.6, 1.4, 6.2), (10.4, 9.4, 9.8), metal(SHELL)); b((5.4, 2.2, 6), (10.6, 3.4, 10), flat(tint(MAGENTA, .85))); b((5.2, 8.2, 5.9), (10.8, 9.8, 10.1), metal(DARK))
-    b((6.4, 4.4, 5.9), (9.6, 7.2, 6.2), flat((16, 22, 34))); b((6.7, 5.2, 5.8), (9.3, 5.7, 5.95), flat(GREEN), True); b((7.7, 4.7, 5.8), (8.3, 6.2, 5.95), flat(GREEN), True)       # a small display with a cross
-    b((6.3, .6, 2.8), (9.7, 3.6, 6.4), metal(DARK)); b((6.7, 1, 1.6), (9.3, 3.2, 2.9), metal(SHELL)); b((7.1, 1.4, 1.5), (8.9, 2.8, 1.65), flat((10, 12, 20)))                      # mouthpiece
-    m.bone("vial", "root", (8, 9.8, 8)); v = lambda *a, **k: m.box("vial", *a, **k)
-    v((6.5, 9, 6.6), (9.5, 14, 9.4), lambda x, y, w, h, r: tint(GREEN, .55 + .45 * (y / h)) if y > h * .2 else (40, 60, 70), True); v((6.3, 13.6, 6.4), (9.7, 14.6, 9.6), metal(GOLD)); v((7.2, 14.6, 7.2), (8.8, 15.2, 8.8), metal(EDGE))
-    for x in (6.35, 9.4): v((x, 9.6, 6.45), (x + .25, 13.6, 6.7), metal(EDGE))
-    m.bone("bubble", "vial"); m.box("bubble", (7.3, 10, 6.45), (7.8, 10.5, 6.6), flat(WHITE), True); m.box("bubble", (8.4, 10.9, 6.45), (8.8, 11.3, 6.6), flat(WHITE), True)
+    """An inhaler: a smooth white body, a graphite collar, and a glass vial of green light."""
+    m = GeoModel("neuroblocker", seed=41); m.bone("root"); b = lambda *a, **k: m.box("root", *a, **k); GREEN = (96, 255, 150); cut = lambda *a, **k: bevelled(m.box, "root", *a, **k); rod = lambda bone, *a, **k: rounded(m.box, bone, *a, **k)
+    cut((5.5, 1.4, 6.1), (10.5, 9.2, 9.9), panelled(CERAMIC, 5), .8); cut((5.4, 2.4, 6.0), (10.6, 2.9, 10.0), flat(MAGENTA), .8, glow=True, edge=flat(MAGENTA)); cut((5.25, 8.3, 5.85), (10.75, 9.8, 10.15), metal(GRAPHITE), .85)
+    cut((6.5, 4.3, 5.9), (9.5, 7.3, 6.3), matte((20, 24, 36)), .35, "z"); b((6.95, 5.6, 5.82), (9.05, 6.0, 5.9), flat(GREEN), True); b((7.8, 4.75, 5.82), (8.2, 6.85, 5.9), flat(GREEN), True)      # a small display with a cross
+    cut((6.4, .6, 2.8), (9.6, 3.5, 6.4), metal(GRAPHITE), .5, "z"); cut((6.75, .95, 1.6), (9.25, 3.15, 2.9), metal(CERAMIC), .45, "z"); b((7.3, 1.45, 1.5), (8.7, 2.65, 1.62), matte((12, 14, 22)))                       # mouthpiece
+    m.bone("vial", "root", (8, 9.8, 8)); glass = lambda x, y, w, h, r: blend((52, 92, 96), blend(GREEN, (255, 255, 255), .35 * band(x / w, .3, .2)), (y / h - .16) * 14)
+    rod("vial", (8, 8), 1.55, 9, 14, glass, glow=True, n=6, ends=False); rod("vial", (8, 8), 1.75, 13.7, 14.6, metal(GOLD), n=6); rod("vial", (8, 8), .85, 14.6, 15.2, polished(STEEL)); rod("vial", (8, 8), 1.7, 9.6, 9.95, polished(STEEL), n=6)
+    for x in (6.32, 9.4): m.box("vial", (x, 9.8, 7.8), (x + .28, 13.8, 8.2), polished(STEEL))
+    m.bone("bubble", "vial"); m.box("bubble", (7.3, 10, 6.38), (7.7, 10.4, 6.5), flat(WHITE), True); m.box("bubble", (8.4, 10.9, 6.38), (8.7, 11.2, 6.5), flat(WHITE), True)
     rise = {"position": {"0.0": key([0, 0, 0]), "2.4": key([0, 2.4, 0], "easeInOutSine"), "2.41": key([0, 0, 0])}}
     m.save({"idle": {"loop": True, "animation_length": 2.41, "bones": {"bubble": rise}},
             "use": {"animation_length": 1.5, "bones": {"vial": {"position": {"0.0": key([0, 0, 0]), "0.25": key([0, .7, 0], "easeOutSine"), "0.5": key([0, -3.2, 0], "easeInBack"), "1.2": key([0, -3.2, 0]), "1.45": key([0, 0, 0], "easeOutBack")},

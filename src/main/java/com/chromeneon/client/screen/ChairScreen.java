@@ -20,6 +20,7 @@ import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2i;
 import org.joml.Vector3f;
 
 /** The Ripperdoc Chair screen: an x-ray of you in the middle, wired up to the implant slots on both sides. */
@@ -119,6 +121,20 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     }
 
     private record Panel(int x, int y, int width, int height, List<FormattedCharSequence> note) {}
+
+    /** Keeps descriptions next to the box, or above it in a small window, so they never cover the choices. */
+    private ClientTooltipPositioner besidePanel() {
+        Panel box = panel;
+        boolean left = groups.get(chosen).left;
+        return (screenWide, screenTall, mouseX, mouseY, wide, tall) -> {
+            int x = left ? box.x + box.width + 7 : box.x - 7 - wide, y = Math.clamp(box.y + 4, 6, Math.max(6, screenTall - tall - 6));
+            if (x < 5 || x + wide > screenWide - 5) {
+                x = Math.clamp(box.x + 4, 5, Math.max(5, screenWide - wide - 5));
+                y = Math.max(5, box.y - 7 - tall);
+            }
+            return new Vector2i(x, y);
+        };
+    }
 
     private int fingerprint() {
         int sum = mine().limit();
@@ -384,7 +400,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
                 return;
             }
             Neon.shape(g, ICONS[system.ordinal()], x + 3, y + 3, 13.5F, 13.5F, Neon.mix(focus == null ? 0xA0FF6A64 : 0x58FF6A64, 0xFFFFD8C0, lit));
-            if (pointedAt()) g.setComponentTooltipForNextFrame(font, List.of(system.title(), system.about().copy().withColor(0xA8B4C8)), g.mouseX(), g.mouseY());
+            if (pointedAt()) Neon.tip(g, system.title(), system.about().copy().withColor(0xA8B4C8));
         }
     }
 
@@ -421,7 +437,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
             Neon.fitted(g, Type.BODY, stack.getHoverName().getString(), x + 24, y + 1.5F, width - 28, allowed ? colour : 0xFF8A6A70, false);
             Component below = remove ? Component.translatable("gui.chromeneon.chair.remove") : allowed ? Component.translatable("implant.chromeneon.strain", implant.strain()) : Component.translatable("gui.chromeneon.chair.too_much");
             Neon.fitted(g, Type.SMALL, below.getString(), x + 24, y + 11, width - 28, remove ? 0xFFFF9A8C : allowed ? 0xFFB88A92 : RED, false);
-            if (isHighlighted() && !remove) g.setTooltipForNextFrame(font, stack, g.mouseX(), g.mouseY());
+            if (isHighlighted() && !remove) g.setTooltipForNextFrame(font, stack, besidePanel(), g.mouseX(), g.mouseY());
         }
     }
 }

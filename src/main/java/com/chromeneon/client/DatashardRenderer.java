@@ -17,7 +17,7 @@ public class DatashardRenderer extends GeoItemRenderer<DatashardItem> {
         withRenderLayer(new AutoGlowingGeoLayer<>(this) {
             @Override
             protected RenderType getRenderType(GeoRenderState state) {
-                return RenderTypes.entityTranslucentEmissive(getTextureResource(state));
+                return RenderTypes.eyes(getTextureResource(state)) /* never shaded, so it stays bright from every side */;
             }
         });
     }

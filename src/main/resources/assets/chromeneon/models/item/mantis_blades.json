@@ -1,7 +1,7 @@
 {
  "gui_light": "front",
  "textures": {
-  "particle": "chromeneon:item/datashard"
+  "particle": "chromeneon:item/chrome_ingot"
  },
  "display": {
   "gui": {

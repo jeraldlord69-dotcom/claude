@@ -12,8 +12,16 @@ def about(p, r):
     m = np.eye(4); m[:3, :3] = r; m[:3, 3] = p - r @ p; return m
 
 
+SMOOTH = True
+KIND = lambda model: "block" if model in ("tech_bench", "ripperdoc_chair") else "item"
+def soft(tex, x, y):
+    """The colour between four neighbouring pixels, as the game shows it."""
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - x0)[..., None], (y - y0)[..., None]; n = len(tex) - 1; at = lambda a, b: tex[np.clip(b, 0, n), np.clip(a, 0, n)]
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy
+
+
 def quads(model):
-    geo = json.load(open(f"{A}/geckolib/models/item/{model}.geo.json"))["minecraft:geometry"][0]; size = geo["description"]["texture_width"]; bones = {b["name"]: b for b in geo["bones"]}; done = {}
+    geo = json.load(open(f"{A}/geckolib/models/{KIND(model)}/{model}.geo.json"))["minecraft:geometry"][0]; size = geo["description"]["texture_width"]; bones = {b["name"]: b for b in geo["bones"]}; done = {}
     def matrix(n):
         if n not in done:
             b = bones[n]; r = b.get("rotation", [0, 0, 0]); m = about(np.array(b["pivot"], float) * [-1, 1, 1], rot(-r[0], -r[1], r[2])); done[n] = matrix(b["parent"]) @ m if "parent" in b else m
@@ -30,7 +38,7 @@ def quads(model):
 
 
 def draw(model, texture, view, n=420, zoom=None):
-    qs, size = quads(model); base = np.asarray(Image.open(f"{A}/textures/item/{texture}.png")).astype(float); glow = np.asarray(Image.open(f"{A}/textures/item/{texture}_glowmask.png")).astype(float)
+    qs, size = quads(model); base = np.asarray(Image.open(f"{A}/textures/{KIND(model)}/{texture}.png")).astype(float); glow = np.asarray(Image.open(f"{A}/textures/{KIND(model)}/{texture}_glowmask.png")).astype(float)
     r = rot(*view["rotation"]); k = view["scale"][0] * n / 18; off = np.array(view.get("translation", [0, 0, 0]), float) * n / 18; img = np.zeros((n, n, 3)) + (26, 28, 38); depth = np.full((n, n), -1e9)
     light = np.array([.35, .85, .55]); light /= np.linalg.norm(light)
     for solid in (True, False):
@@ -45,7 +53,7 @@ def draw(model, texture, view, n=420, zoom=None):
             pts = np.array([a, b, c, b + v]); x0, y0 = np.floor(pts[:, :2].min(0)).astype(int); x1, y1 = np.ceil(pts[:, :2].max(0)).astype(int); x0, y0, x1, y1 = max(x0, -n // 2), max(y0, -n // 2), min(x1, n // 2 - 1), min(y1, n // 2 - 1)
             if x0 > x1 or y0 > y1: continue
             gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5); dx, dy = gx - a[0], gy - a[1]; s = (dx * v[1] - dy * v[0]) / det; t = (dy * u[0] - dx * u[1]) / det; inside = (s >= 0) & (s < 1) & (t >= 0) & (t < 1)
-            z = a[2] + s * u[2] + t * v[2]; px, py = np.floor(gx).astype(int) + n // 2, n // 2 - 1 - np.floor(gy).astype(int); tx = np.clip((uv[0] + s * sz[0]).astype(int), 0, size - 1); ty = np.clip((uv[1] + t * sz[1]).astype(int), 0, size - 1); col = tex[ty, tx]
+            z = a[2] + s * u[2] + t * v[2]; px, py = np.floor(gx).astype(int) + n // 2, n // 2 - 1 - np.floor(gy).astype(int); tx = np.clip((uv[0] + s * sz[0]).astype(int), 0, size - 1); ty = np.clip((uv[1] + t * sz[1]).astype(int), 0, size - 1); col = tex[ty, tx] if not SMOOTH else soft(tex, uv[0] + s * sz[0] - .5, uv[1] + t * sz[1] - .5)
             ok = inside & (z > depth[py, px] - (0 if solid else .6)) & (col[..., 3] > 20); al = col[..., 3:][ok] / 255; shade = (.55 + .5 * max(0, normal @ light)) if solid else 1
             img[py[ok], px[ok]] = img[py[ok], px[ok]] * (1 - al) + col[..., :3][ok] * shade * al
             if solid: depth[py[ok], px[ok]] = z[ok]
@@ -55,7 +63,7 @@ def draw(model, texture, view, n=420, zoom=None):
 if __name__ == "__main__":
     shots = []
     for a in sys.argv[2:]:
-        model, texture = a.split(":")[:2]; gui = json.load(open(f"{A}/models/item/{model}.json"))["display"]["gui"]; big = draw(model, texture, gui); icon = draw(model, texture, gui, 48).resize((192, 192), Image.NEAREST); side = draw(model, texture, {"rotation": [10, 100, 0], "scale": [.62] * 3}, 228)
+        model, texture = a.split(":")[:2]; gui = json.load(open(f"{A}/models/item/{model}.json"))["display"]["gui"]; big = draw(model, texture, gui); icon = draw(model, texture, gui, 64).resize((192, 192), Image.NEAREST); side = draw(model, texture, {"rotation": [10, 100, 0], "scale": [.62] * 3}, 228)
         tile = Image.new("RGB", (660, 420)); tile.paste(big, (0, 0)); tile.paste(icon, (424, 0)); tile.paste(side, (424, 192)); shots.append(tile)
     w = 2; sheet = Image.new("RGB", (660 * w, 424 * math.ceil(len(shots) / w)))
     for i, s in enumerate(shots): sheet.paste(s, (660 * (i % w), 424 * (i // w)))

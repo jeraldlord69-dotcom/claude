@@ -4,19 +4,31 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src/main/resources/assets/chromeneon")
-DARK, MID, EDGE = (24, 24, 36), (42, 43, 62), (84, 88, 120)
+DARK, MID, EDGE = (32, 35, 47), (54, 60, 78), (112, 121, 146)
 CYAN, MAGENTA, YELLOW, GOLD, WHITE = (24, 240, 224), (255, 46, 136), (248, 238, 42), (226, 168, 62), (214, 255, 255)
 
 
 def tint(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
+def lift(c, k):
+    """Like tint, but light also bleaches a colour a little, the way it does on real metal."""
+    return tint(c, k) if k <= 1 else tuple(min(255, int(v * k + (k - 1) * 58)) for v in c)
+def blend(a, b, t): t = max(0, min(1, t)); return tuple(int(p + (q - p) * t) for p, q in zip(a, b))
+def band(v, at, wide): return math.exp(-((v - at) / wide) ** 2)
+
+
+NORMALS = dict(north=(0, 0, -1), south=(0, 0, 1), east=(1, 0, 0), west=(-1, 0, 0), up=(0, 1, 0), down=(0, -1, 0))
+def turned(rotation):
+    """How a rotation written in a model file really turns things."""
+    x, y, z = math.radians(-rotation[0]), math.radians(-rotation[1]), math.radians(rotation[2]); cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
 
 
 class GeoModel:
-    """Builds a GeckoLib model. Boxes are given in block pixels, 0 to 16. Each face gets its own patch of texture."""
-    def __init__(self, name, size=256, density=4, seed=7, kind="item"):
-        self.name, self.size, self.density, self.kind = name, size, density, kind
+    """Builds a GeckoLib model. Boxes are given in block pixels, 0 to 16. Each face gets its own patch of texture.
+    Textures are shown smoothed, so every patch gets a border of its own colours around it."""
+    def __init__(self, name, density=8, seed=7, kind="item"):
+        self.name, self.size, self.density, self.kind = name, 256, density, kind
         self.floor = 8 if kind == "item" else 0  # items turn around their middle, blocks stand on the ground
-        self.base, self.glow = Image.new("RGBA", (size, size)), Image.new("RGBA", (size, size))
         self.faces = []; self.rng = random.Random(seed); self.bones = {}
 
     def bone(self, name, parent=None, pivot=(8, 8, 8), rotation=None):
@@ -31,19 +43,28 @@ class GeoModel:
         for y in range(h):
             for x in range(w):
                 c = paint(x, y, w, h, self.rng); px[x, y] = c if len(c) == 4 else c + (255,)
+        if img.getextrema()[3][0] == 0:                    # clear pixels take on the colour of the rest, so smoothing leaves no dark fringe
+            a = np.asarray(img).copy(); seen = a[..., 3] > 0; a[~seen, :3] = a[seen][:, :3].mean(0) if seen.any() else 0; img = Image.fromarray(a)
         uv = {"uv": [0, 0], "uv_size": [w, h]}
         self.faces.append((img, uv, glow, solid))
         return uv
 
     def pack(self):
-        """Tallest faces first, in rows, which wastes very little space."""
-        x = y = row = 0
-        for img, uv, glow, solid in sorted(self.faces, key=lambda f: (-f[0].height, -f[0].width)):
-            if x + img.width > self.size: x, y, row = 0, y + row, 0
-            assert y + img.height <= self.size, f"{self.name}: texture sheet full"
-            if solid: self.base.paste(img, (x, y))
-            if glow: self.glow.paste(img, (x, y))
-            uv["uv"] = [x, y]; x += img.width; row = max(row, img.height)
+        """Tallest faces first, in rows, which wastes very little space. The layout only depends on sizes, so every colour of a model shares it."""
+        order = sorted(self.faces, key=lambda f: (-f[0].height, -f[0].width))
+        for self.size in (128, 256, 512, 1024):
+            x = y = row = 0; spots = []
+            for img, *_ in order:
+                w, h = img.width + 2, img.height + 2
+                if x + w > self.size: x, y, row = 0, y + row, 0
+                spots.append((x, y)); x += w; row = max(row, h)
+            if y + row <= self.size: break
+        self.base, self.glow = Image.new("RGBA", (self.size, self.size)), Image.new("RGBA", (self.size, self.size))
+        for (img, uv, glow, solid), (x, y) in zip(order, spots):
+            wide = Image.fromarray(np.pad(np.asarray(img), ((1, 1), (1, 1), (0, 0)), "edge"))
+            if solid: self.base.paste(wide, (x, y))
+            if glow: self.glow.paste(wide, (x, y))
+            uv["uv"] = [x + 1, y + 1]
 
     def box(self, bone, a, b, paint, glow=False, solid=True, density=None, faces="north south east west up down", front=None, only=None, turn=None):
         dx, dy, dz = (b[i] - a[i] for i in range(3)); uv = {}
@@ -53,19 +74,46 @@ class GeoModel:
             uv[f] = self.patch(*sizes[f], p, glow, solid, density or self.density)
         cube = {"origin": [round(8 - b[0], 4), round(a[1] - self.floor, 4), round(a[2] - 8, 4)],
                 "size": [round(v, 4) for v in (dx, dy, dz)], "uv": uv}
-        if turn: cube["pivot"] = [8 - turn[0][0], turn[0][1] - self.floor, turn[0][2] - 8]; cube["rotation"] = turn[1]
+        if turn: cube["pivot"] = [round(8 - turn[0][0], 4), round(turn[0][1] - self.floor, 4), round(turn[0][2] - 8, 4)]; cube["rotation"] = list(turn[1])
         self.bones[bone]["cubes"].append(cube)
+
+    def pictures(self, folder, texture):
+        os.makedirs(f"{ROOT}/textures/{folder}", exist_ok=True)
+        for part, img in (("", self.base), ("_glowmask", self.glow)):
+            img.save(f"{ROOT}/textures/{folder}/{texture}{part}.png"); dump({"texture": {"blur": True, "clamp": True}}, f"textures/{folder}/{texture}{part}.png.mcmeta")
+
+    def shape(self):
+        return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+            "identifier": f"geometry.{self.name}", "texture_width": self.size, "texture_height": self.size,
+            "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0, 0]}, "bones": list(self.bones.values())}]}
 
     def save(self, animations, display, texture=None):
         """texture gives the picture its own name, so one model can come in several colours."""
-        self.pack(); texture = texture or self.name
-        geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
-            "identifier": f"geometry.{self.name}", "texture_width": self.size, "texture_height": self.size,
-            "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0, 0]}, "bones": list(self.bones.values())}]}
-        dump(geo, f"geckolib/models/{self.kind}/{self.name}.geo.json")
+        self.pack(); dump(self.shape(), f"geckolib/models/{self.kind}/{self.name}.geo.json")
         dump({"format_version": "1.8.0", "animations": animations}, f"geckolib/animations/{self.kind}/{self.name}.animation.json")
-        dump({"gui_light": "front", "textures": {"particle": "chromeneon:item/datashard" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
-        self.base.save(f"{ROOT}/textures/{self.kind}/{texture}.png"); self.glow.save(f"{ROOT}/textures/{self.kind}/{texture}_glowmask.png")
+        dump({"gui_light": "front", "textures": {"particle": "chromeneon:item/chrome_ingot" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
+        self.pictures(self.kind, texture or self.name)
+
+
+def bevelled(box, bone, a, b, paint, c=.3, axis="y", glow=False, edge=None, ends=True, skip="", **o):
+    """A box whose four edges along one direction are cut off at an angle, so they catch the light. Made of two crossed boxes and four thin turned ones."""
+    i = "xyz".index(axis); p, q = (j for j in range(3) if j != i); side = {0: "west east", 1: "down up", 2: "north south"}; cap = " " + side[i] if ends else ""; middle = [(a[j] + b[j]) / 2 for j in range(3)]
+    keep = lambda f: " ".join(n for n in f.split() if n not in skip.split())
+    def inner(j, small): lo, hi = list(a), list(b); lo[j] += c; hi[j] -= c; lo[i] += small; hi[i] -= small; return lo, hi
+    box(bone, *inner(p, 0), paint, glow, faces=keep(side[q] + cap), **o); box(bone, *inner(q, .012), paint, glow, faces=keep(side[p] + cap), **o)
+    edge = edge or (lambda x, y, w, h, r: lift(paint(max(4, w // 2), y, max(w, 9), h, r)[:3], 1.16) if axis != "x" else lift(paint(x, max(4, h // 2), w, max(h, 9), r)[:3], 1.16)); s = c / math.sqrt(2)
+    for sp in (-1, 1):
+        for sq in (-1, 1):
+            m = list(middle); m[p] = b[p] - c if sp > 0 else a[p] + c; m[q] = b[q] - c if sq > 0 else a[q] + c; lo, hi = [v - s for v in m], [v + s for v in m]; lo[i], hi[i] = a[i] + .02, b[i] - .02
+            turn = [0, 0, 0]; turn[i] = 45; out = np.zeros(3); out[p], out[q] = sp, sq; mat = turned(turn); face = max((side[p] + " " + side[q]).split(), key=lambda f: float(mat @ np.array(NORMALS[f]) @ out)); box(bone, lo, hi, edge, glow, faces=keep(face + cap) or face, turn=(m, turn))
+def rounded(box, bone, middle, radius, lo, hi, paint, axis="y", n=4, glow=False, ends=True, start=0, **o):
+    """A smooth pillar along one direction with 2 times n sides. middle is its place in the other two directions, in x, y, z order."""
+    i = "xyz".index(axis); p, q = (j for j in range(3) if j != i); half = radius * math.tan(math.pi / 2 / n); side = {0: "west east", 1: "down up", 2: "north south"}; m = [0, 0, 0]; m[p], m[q] = middle; m[i] = (lo + hi) / 2
+    flat_end = lambda x, y, w, h, r: paint(16, 12, 32, 32, r)
+    if ends: o.setdefault("only", {f: flat_end for f in side[i].split()})
+    for k in range(n):
+        a, b = list(m), list(m); a[p] -= half; b[p] += half; a[q] -= radius; b[q] += radius; a[i], b[i] = lo - .01 * k * ends, hi + .01 * k * ends; turn = [0, 0, 0]; turn[i] = start + k * 180 / n
+        box(bone, a, b, paint, glow, faces=side[q] + (" " + side[i] if ends else ""), **({"turn": (m, turn)} if turn[i] else {}), **o)
 
 
 def dump(data, path):
@@ -73,17 +121,45 @@ def dump(data, path):
     with open(f"{ROOT}/{path}", "w") as f: json.dump(data, f, indent=1)
 
 
+def rim(x, y, w, h, light=1.42, dark=.66):
+    """One thin lit line along the top and left, and a shaded one along the bottom and right."""
+    if w < 5 or h < 5: return 1
+    return light if y == 0 else dark if y == h - 1 else 1 + (light - 1) * .55 if x == 0 else 1 - (1 - dark) * .6 if x == w - 1 else 1
 def metal(base):
+    """Satin metal: lighter at the top, with one soft reflection running across it."""
     def paint(x, y, w, h, r):
-        k = r.uniform(.9, 1.07) * (1.08 - .16 * y / max(1, h - 1))
-        if x == 0 or y == 0: k *= 1.5                      # worn, lighter top-left edge
-        elif x == w - 1 or y == h - 1: k *= .55
-        elif r.random() < .04: k *= 1.4                    # scratches
-        elif w > 14 and h > 14 and (x in (3, w - 4)) and (y in (3, h - 4)): k *= 2.1   # rivets
-        return tint(base, k)
+        u, v = (x + .5) / w, (y + .5) / h; return lift(base, (1.10 - .36 * v + .15 * band(v + .3 * (u - .5), .26, .14)) * rim(x, y, w, h))
     return paint
-def flat(c): return lambda x, y, w, h, r: tint(c, .9 + .2 * (x / max(1, w - 1)))
-def hazard(x, y, w, h, r): return tint(YELLOW, r.uniform(.82, 1)) if ((x + y) // 4) % 2 else DARK
+def panelled(base, seam=6):
+    """Satin metal with a thin seam a little way in from the edge, as if a plate were set into it."""
+    m = metal(base)
+    def paint(x, y, w, h, r):
+        c = m(x, y, w, h, r); dx, dy = min(x, w - 1 - x), min(y, h - 1 - y)
+        if w < seam * 4 or h < seam * 3 or dx < seam or dy < seam: return c
+        return tint(c, .52) if dx == seam or dy == seam else lift(c, 1.14) if y == seam + 1 or x == seam + 1 else c
+    return paint
+def polished(base):
+    """Mirror-bright metal: a pale sky, a dark horizon and a lit floor."""
+    def paint(x, y, w, h, r):
+        v = (y + .5) / h; k = 1.24 - .55 * v / .46 if v < .46 else .36 + 3.2 * (v - .46) if v < .62 else .87 + .38 * (v - .62) / .38; return lift(base, k * (1.08 if x == 0 and w > 4 else .9 if x == w - 1 and w > 4 else 1))
+    return paint
+def flat(c):
+    """A light: hottest along its middle, pure colour at its edges."""
+    def paint(x, y, w, h, r):
+        u, v = abs((x + .5) / w * 2 - 1), abs((y + .5) / h * 2 - 1); return blend(c, (255, 255, 255), .55 * (1 - (v if h <= w else u) ** 2) - .08) if min(w, h) > 2 else blend(c, (255, 255, 255), .22)
+    return paint
+def matte(c): return lambda x, y, w, h, r: lift(c, (1.06 - .22 * (y + .5) / h) * rim(x, y, w, h, 1.2, .8))
+def vents(base):
+    """Slats: thin dark gaps, each with a lit lip under it."""
+    m = metal(base)
+    def paint(x, y, w, h, r):
+        c = m(x, y, w, h, r)
+        if not (3 <= x < w - 3 and 3 <= y < h - 3): return c
+        q = (y - 3) % 5; return tint(base, .22) if q < 2 else lift(c, 1.18) if q == 2 else c
+    return paint
+def hazard(x, y, w, h, r):
+    """Clean diagonal stripes."""
+    k = ((x + y) % 16) / 16; edge = min(abs(k - .5), k, 1 - k) * 16; on = k < .5; c, d = ((250, 212, 40), (30, 32, 42)) if on else ((30, 32, 42), (250, 212, 40)); return tint(blend(d, c, .5 + edge / 1.6), 1.04 - .2 * y / max(1, h - 1))
 
 
 def circuit_painter(n, seed):
@@ -133,7 +209,7 @@ def datashard():
     m.box("body", (11.5, 3.7, 7.55), (11.9, 12.4, 8.45), flat(CYAN), True)
     m.box("body", (4.6, 11.7, 7.05), (11.4, 12.7, 8.95), hazard)
     m.box("body", (5.25, 5.4, 6.95), (10.75, 10.9, 9.05), metal(MID))
-    m.box("body", (5.75, 5.9, 6.85), (10.25, 10.4, 9.15), flat(tint(CYAN, .35)), True, density=8, front=circuit_painter(36, 21))
+    m.box("body", (5.75, 5.9, 6.85), (10.25, 10.4, 9.15), flat(tint(CYAN, .35)), True, density=12, front=circuit_painter(54, 21))
     m.box("body", (5.3, 3.5, 6.95), (7.3, 4.2, 9.05), flat(MAGENTA), True)
     m.box("body", (7.8, 3.5, 6.95), (8.5, 4.2, 9.05), flat(YELLOW), True)
     m.box("body", (9, 3.4, 7), (10.7, 4.3, 9), metal(MID))
@@ -149,9 +225,9 @@ def datashard():
     m.bone("scanline", "root"); m.box("scanline", (5.75, 5.95, 6.8), (10.25, 6.25, 9.2), flat(WHITE), True)
     m.bone("holo_tilt", "root", (8, 18.5, 8)); m.bones["holo_tilt"]["rotation"] = TILT  # leans toward your face
     m.bone("holo", "holo_tilt", (8, 18.5, 8))
-    m.box("holo", (2, 18.5, 2), (14, 18.5, 14), hologram_disc, True, False, density=5, faces="up down")
+    m.box("holo", (2, 18.5, 2), (14, 18.5, 14), hologram_disc, True, False, density=10, faces="up down")
     m.bone("holo_ring", "holo_tilt", (8, 18.5, 8))
-    m.box("holo_ring", (.5, 18.5, .5), (15.5, 18.5, 15.5), hologram_ring, True, False, density=4, faces="up down")
+    m.box("holo_ring", (.5, 18.5, .5), (15.5, 18.5, 15.5), hologram_ring, True, False, density=8, faces="up down")
     m.bone("holo_beam", "root", (8, 14, 8))
     beam = lambda x, y, w, h, r: CYAN + (int(150 * (y / h) ** 1.3 * (1 - abs(x / w * 2 - 1) * .7)),)
     m.box("holo_beam", (6, 14, 8), (10, 18.4, 8), beam, True, False, faces="north south")
