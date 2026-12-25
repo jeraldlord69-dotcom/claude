@@ -8,6 +8,9 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src/ma
 def rot(x, y, z):
     x, y, z = (math.radians(v) for v in (x, y, z)); cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
     return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+def seen(x, y, z):
+    """The game turns an item for its picture in the other order."""
+    return rot(x, 0, 0) @ rot(0, y, 0) @ rot(0, 0, z)
 def about(p, r):
     m = np.eye(4); m[:3, :3] = r; m[:3, 3] = p - r @ p; return m
 
@@ -39,7 +42,7 @@ def quads(model):
 
 def draw(model, texture, view, n=420, zoom=None):
     qs, size = quads(model); base = np.asarray(Image.open(f"{A}/textures/{KIND(model)}/{texture}.png")).astype(float); glow = np.asarray(Image.open(f"{A}/textures/{KIND(model)}/{texture}_glowmask.png")).astype(float)
-    r = rot(*view["rotation"]); k = view["scale"][0] * n / 18; off = np.array(view.get("translation", [0, 0, 0]), float) * n / 18; img = np.zeros((n, n, 3)) + (26, 28, 38); depth = np.full((n, n), -1e9)
+    r = seen(*view["rotation"]); k = view["scale"][0] * n / 18; off = np.array(view.get("translation", [0, 0, 0]), float) * n / 18; img = np.zeros((n, n, 3)) + (26, 28, 38); depth = np.full((n, n), -1e9)
     light = np.array([.35, .85, .55]); light /= np.linalg.norm(light)
     for solid in (True, False):
         tex = base if solid else glow

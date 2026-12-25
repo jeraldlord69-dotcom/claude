@@ -2,6 +2,7 @@ package com.chromeneon.client.body;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Quaternionf;
 
 /** Draws fitted implants on a player: arms, legs and the Sandevistan along the spine. */
 public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -34,6 +36,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 (right ? model.rightArm : model.leftArm).translateAndRotate(pose);
                 arm(shown, pose, out, light, overlay, right, swing);
                 pose.popPose();
+                if (look.mantis() > 0) trail(shown, state, right ? model.rightArm : model.leftArm, right, pose, out);
             }
             if (look.legs() > 0) {
                 pose.pushPose();
@@ -68,17 +71,27 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 else if (part.equals("fist")) p.translate(0, hit * 0.7F / 16, 0);
             });
         } else {
-            float open = shown.out(), first = ease(open * 1.6F), second = ease(open * 1.6F - 0.6F);
+            float open = shown.out(), age = shown.cut(right), force = BladeMoves.force(age), flex = BladeMoves.flex(shown.kind, age);
             BodyMesh.get("body/mantis_arm").draw(pose, out, light, overlay, "body/mantis_arm_" + shown.look.mantis(), (part, p) -> {
-                if (part.equals("flap")) p.rotateDegrees(Axis.ZP, 16 * first);
-                else if (part.equals("blade")) p.rotateDegrees(Axis.XP, -176 * (1 - first));
-                else if (part.equals("tip")) p.rotateDegrees(Axis.XP, 178 * (1 - second));
+                switch (part) {
+                    case "flap" -> p.rotateDegrees(Axis.ZP, BladeMoves.cover(open));
+                    case "blade" -> p.rotateDegrees(Axis.XP, -BladeMoves.spar(open) + flex * 0.35F);
+                    case "tip" -> p.rotateDegrees(Axis.XP, BladeMoves.tip(open) + flex);
+                    case "point" -> p.translate(0, (-4.9F * BladeMoves.hidden(open) + 0.9F * force) / 16, 0); // reaches a little further in a cut
+                    default -> {}
+                }
             });
         }
     }
 
-    private static float ease(float t) {
-        t = Math.clamp(t, 0, 1);
-        return 1 - (1 - t) * (1 - t) * (1 - t);
+    /** The light behind a cutting blade: the arm is put back where it was a moment ago, again and again. */
+    private static void trail(Looks.Shown shown, AvatarRenderState state, ModelPart arm, boolean right, PoseStack pose, SubmitNodeCollector out) {
+        int side = right ? 1 : -1;
+        Trail.draw(pose, out, shown, right, (p, then) -> {
+            float[] angles = Looks.angles(shown, state, right, then);
+            float chest = BladeMoves.chest(shown.kind, then) * (shown.rightCuts ? 1 : -1) * Mth.DEG_TO_RAD;
+            p.translate(-side * Mth.cos(chest) * 5 / 16, arm.y / 16, side * Mth.sin(chest) * 5 / 16);
+            p.rotate(new Quaternionf().rotationZYX(angles[2] * side * Mth.DEG_TO_RAD, angles[1] * side * Mth.DEG_TO_RAD + chest, angles[0] * Mth.DEG_TO_RAD));
+        });
     }
 }

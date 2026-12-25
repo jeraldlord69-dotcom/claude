@@ -70,12 +70,38 @@ public class CnClient {
             case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(w[1]));
             case "stand" -> mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().stopRiding());
             case "screen" -> System.out.println("[CNCLIENT] screen " + mc.gui.screen() + " size " + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
+            case "moves" -> { try { for (var e : ((Map<?, ?>) field(null, Class.forName("com.chromeneon.client.body.Looks"), "PLAYERS")).entrySet()) { var o = e.getValue(); System.out.println("[CNCLIENT] moves " + (w.length > 1 ? w[1] : "") + " player " + e.getKey() + (((Integer) e.getKey()) == mc.player.getId() ? " me" : "") + " " + Arrays.toString((float[]) field(o, o.getClass(), "now")) + " kind " + field(o, o.getClass(), "kind") + " right " + field(o, o.getClass(), "rightCuts")); } } catch (Exception x) { System.out.println("[CNCLIENT] " + x); } }
+            case "tune" -> tune(w); // tune OWN_HOLD 0 10 -5 ...  or  tune OWN 2 through 30 ...
+            case "freeze" -> frozen = w.length < 2 ? null : new float[] {Float.parseFloat(w[1]), Float.parseFloat(w[2]), w[3].equals("right") ? 1 : 0, w.length > 4 ? Float.parseFloat(w[4]) : 1, w.length > 5 ? Float.parseFloat(w[5]) : 0, w.length > 6 ? Float.parseFloat(w[6]) : 0}; // cut clock, kind, side, folded out, running, leaping
             case "stop" -> { System.out.println("[CNCLIENT] done"); mc.stop(); }
             default -> run(a);
         }
     }
 
+    static float[] frozen;
+    static Object field(Object of, Class<?> in, String name) throws Exception { var f = in.getDeclaredField(name); f.setAccessible(true); return f.get(of); }
+    static void tune(String[] w) {
+        try {
+            var moves = Class.forName("com.chromeneon.client.body.BladeMoves"); var f = moves.getDeclaredField(w[1]); f.setAccessible(true);
+            if (f.getType() == float.class) { f.setFloat(null, Float.parseFloat(w[2])); return; }
+            Object v = f.get(null); int at = 2; if (v instanceof Object[] all) { v = all[Integer.parseInt(w[2])]; v = field(v, v.getClass(), w[3]); at = 4; }
+            for (int i = 0; at + i < w.length; i++) ((float[]) v)[i] = Float.parseFloat(w[at + i]);
+        } catch (Exception e) { System.out.println("[CNCLIENT] " + e); }
+    }
+    /** Holds every blade still at one moment of a movement, to look at it. */
+    static void freeze() {
+        if (frozen == null) return;
+        try {
+            for (Object shown : ((Map<?, ?>) field(null, Class.forName("com.chromeneon.client.body.Looks"), "PLAYERS")).values()) {
+                var c = shown.getClass(); float[] now = (float[]) field(shown, c, "now"), before = (float[]) field(shown, c, "before");
+                now[0] = before[0] = frozen[3]; now[1] = before[1] = frozen[0]; now[2] = before[2] = frozen[4]; now[3] = before[3] = frozen[5];
+                var k = c.getDeclaredField("kind"); k.setAccessible(true); k.setInt(shown, (int) frozen[1]); k = c.getDeclaredField("rightCuts"); k.setAccessible(true); k.setBoolean(shown, frozen[2] == 1);
+            }
+        } catch (Exception e) { System.out.println("[CNCLIENT] " + e); }
+    }
+
     static void init() {
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> freeze());
         try { var f = java.nio.file.Path.of("script.txt"); if (java.nio.file.Files.exists(f)) { script(f); return; } } catch (java.io.IOException e) { throw new RuntimeException(e); }
         try { SETUP = java.nio.file.Files.readString(java.nio.file.Path.of("setup.txt")).split("\n"); } catch (java.io.IOException e) {}
         for (String s : System.getProperty("cn.shots", "2,6,10,16,26,48").split(",")) SHOTS.add(Integer.parseInt(s.trim()));

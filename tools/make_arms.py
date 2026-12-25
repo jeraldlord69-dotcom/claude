@@ -46,24 +46,46 @@ def gorilla(m, tier, dx=0, dy=0, k=1):
     cut("fist", (6.1, 8.8, 5.0), (7.1, 11.0, 7.0), metal(tint(base, .85)), .3)
 
 
+def edged(steel):
+    """Blade steel: dark along the middle, with a bright ground edge on both sides. The same at every height, so it runs on over many pieces."""
+    def paint(x, y, w, h, r): u = abs((x + .5) / w * 2 - 1); return lift(steel, .58 + .34 * u + .62 * band(u, .93, .09) - .22 * band(u, 0, .16))
+    return paint
+
+
+BLADE = dict(hinge=12.9, joint=5.6, tip=-4.6, end=-9.6)                 # heights of the hinge, the fold, the end of the tip, and the end of the part that slides out
 def mantis(m, tier, dx=0, dy=0, k=1, item=False):
-    """A forearm sleeve with a folding blade: two smooth cuffs, a glowing gap, and a long curved edge of light."""
-    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); cut, rod = tools(m, b); armour, lit, dark, steel = plated(base, trim), flat(light), metal(GRAPHITE), polished(STEEL); bright = blend(base, (226, 232, 244), .62)
-    def blade(x, y, w, h, r): u = (x + .5) / w; u = u if u < .5 else 1 - u; return lift(bright, .62 + .5 * u + .5 * band(u, .33, .05))                               # a ground edge on both sides, running on over every slice
+    """A slim frame of dark steel around the forearm, with a long thin blade folded along it. Tiers only show in a few fine lines.
+    The blade has three parts: a spar on a hinge, a curved tip that folds back along it, and a point that slides out of the tip."""
+    base, light, trim = TIERS[tier]; b, bone = placed(m, dx, dy, k); cut, rod = tools(m, b); lit, dark, gun, tint_metal = flat(light), metal((36, 39, 51)), metal((70, 76, 93)), metal(blend(base, (112, 118, 134), .30)); steel = edged(blend((164, 172, 190), base, .10)); fine, stout = (.3, 1.7) if item else (.11, 1)   # icons need a wider line to show it at all
+    half = 1.62 if item else 2.38; x0, x1, z0, z1 = 9 - half, 9 + half, 8 - half, 8 + half; H, J, T, E = BLADE["hinge"], BLADE["joint"], BLADE["tip"], BLADE["end"]
     bone("arm", None, (9, 20, 8))
-    if item: rod("arm", (9, 8), 2.05, 11.4, 18.6, fibre, ends=False); rod("arm", (9, 8), 2.2, 18.4, 19.2, metal(trim)); rod("arm", (9, 8), 2.15, 11.2, 11.7, dark)
-    cut("arm", (6.6, 12.3, 5.6), (11.4, 14.4, 10.4), armour, .7); cut("arm", (6.6, 15.0, 5.6), (11.4, 17.9, 10.4), armour, .7); cut("arm", (6.75, 14.3, 5.75), (11.25, 15.1, 10.25), dark, .7); cut("arm", (6.68, 14.58, 5.68), (11.32, 14.82, 10.32), lit, .7, glow=True, edge=lit)
-    cut("arm", (8.0, 15.5, 5.25), (10.0, 17.4, 5.75), dark, .3, "z"); b("arm", (8.7, 15.9, 5.15), (9.3, 17.0, 5.28), lit, True); cut("arm", (11.3, 12.5, 6.7), (11.75, 17.5, 9.3), dark, .25, "x"); cut("arm", (8.2, 12.7, 10.3), (9.8, 17.3, 10.85), vents(GRAPHITE), .25, "z")
-    bone("flap", "arm", (11.6, 17.6, 8)); cut("flap", (11.6, 13.9, 5.9), (12.0, 17.7, 6.7), metal(base), .15, "x"); cut("flap", (11.6, 13.9, 9.3), (12.0, 17.7, 10.1), metal(base), .15, "x")
-    bone("blade", "arm", (12.2, 12.8, 8)); rod("blade", (12.8, 8), .82, 11.75, 12.72, dark, axis="x"); rod("blade", (12.8, 8), .42, 12.6, 12.86, lit, axis="x", n=3, glow=True)
-    b("blade", (12.0, 6.0, 7.15), (12.4, 12.2, 8.75), blade); b("blade", (12.1, 6.0, 6.75), (12.3, 12.0, 7.17), lit, True); b("blade", (11.94, 6.8, 8.65), (12.46, 11.8, 8.98), dark); b("blade", (11.96, 7.4, 7.85), (12.44, 11.2, 8.05), matte(tint(GRAPHITE, .8)))
-    bone("tip", "blade", (12.2, 6.2, 8)); rod("tip", (6.2, 8), .74, 11.86, 12.98, dark, axis="x"); rod("tip", (6.2, 8), .34, 12.9, 13.06, lit, axis="x", n=3, glow=True); n = 12
-    at = lambda i: (6.2 - 9.2 * i / n, 8.05 - .055 * (i * 7 / n) ** 1.9)
-    for i in range(n):                                                                                                                                                # a curved point: short pieces, each turned to follow the bend
-        (y1, z1), (y0, z0) = at(i), at(i + 1); w = 1.72 * (1 - (i + .5) / n) ** .75 + .06; mid = (12.66, (y0 + y1) / 2, (z0 + z1) / 2); long = math.hypot(y1 - y0, z1 - z0) / 2 + .06; bend = ((mid[0], mid[1], mid[2]), [-math.degrees(math.atan2(z1 - z0, y1 - y0)), 0, 0])
-        part = lambda x0, x1, z0, z1, paint, **o: b("tip", (x0, mid[1] - long, mid[2] + z0), (x1, mid[1] + long, mid[2] + z1), paint, turn=bend, **o)
-        part(12.5, 12.82, -w / 2, w / 2, blade); part(12.57, 12.75, -w / 2 - .3, -w / 2 + .03, lit, glow=True)
-        if i < 7: part(12.45, 12.87, w / 2 - .08, w / 2 + .12, dark)
+    if item: rod("arm", (9, 8), 1.32, 10.9, 19.3, fibre, ends=False); rod("arm", (9, 8), 1.5, 19.1, 19.7, gun); rod("arm", (9, 8), 1.46, 10.6, 11.2, dark)
+    for y, tall in ((11.7, .62), (14.75, .34), (17.75, .62)): cut("arm", (x0, y, z0), (x1, y + tall, z1), gun if tall > .5 else dark, .62)                               # three thin bands hold the frame
+    cut("arm", (x0 - .04, 18.0, z0 - .04), (x1 + .04, 18.12, z1 + .04), tint_metal, .62, edge=tint_metal)
+    cut("arm", (8.35, 11.95, z0 - .2), (9.65, 18.1, z0 + .25), gun, .22, "z"); b("arm", (8.94, 13.0, z0 - .26), (9.06, 14.6, z0 - .18), lit, True)                       # a rail along the top of the arm
+    cut("arm", (8.45, 12.1, z1 - .25), (9.55, 18.0, z1 + .16), vents((44, 48, 60)), .2, "z")
+    # The channel on the outside that the blade folds into, between two rails
+    b("arm", (x1 - .12, 12.0, 7.25), (x1 + .1, 18.3, 8.75), dark)
+    for z in (6.98, 8.74): cut("arm", (x1 - .15, 11.8, z), (x1 + .52, 18.4, z + .28), gun, .1, "z")
+    bone("flap", "arm", (x1 + .78, 18.4, 8)); cut("flap", (x1 + .7, 14.2, 7.05), (x1 + .88, 18.4, 8.95), metal((46, 50, 63)), .3, "x"); b("flap", (x1 + .86, 14.8, 7.94), (x1 + .92, 17.2, 8.06), lit, True)     # its cover
+    # The spar, from the hinge to the fold
+    bone("blade", "arm", (x1 + .3, H, 8)); rod("blade", (H, 8), .62, x1 - .02, x1 + .74, gun, axis="x"); rod("blade", (H, 8), .36, x1 + .7, x1 + .84, tint_metal, axis="x"); rod("blade", (H, 8), .15, x1 + .82, x1 + .9, lit, axis="x", n=3, glow=True)
+    parts = 5
+    for i in range(parts):
+        y1, y0 = H - .3 - (H - .3 - J) * i / parts, H - .3 - (H - .3 - J) * (i + 1) / parts; w = (1.04 - .16 * (i + .5) / parts) * stout ** .6
+        b("blade", (x1 + .1, y0, 8 - w / 2), (x1 + .32, y1 + .02, 8 + w / 2), steel)
+    b("blade", (x1 + .05, J + .9, 7.86), (x1 + .37, H - 1.1, 8.14), dark)
+    # The tip: many short pieces along one curve. Its point is a thinner blade inside it
+    bone("tip", "blade", (x1 + .55, J, 8)); rod("tip", (J, 8), .56, x1 + .02, x1 + .8, gun, axis="x"); rod("tip", (J, 8), .32, x1 + .76, x1 + .88, tint_metal, axis="x"); bone("point", "tip", (x1 + .55, T, 8))
+    whole = J - E; curve = lambda u: (J - whole * u, 8.0 - 2.7 * u ** 2.1); wide = lambda u: 1.06 * stout * (1 - u ** 2.3) + .05
+    def piece(name, u0, u1, thick, narrower=0, spine=True):
+        (ya, za), (yb, zb) = curve(u0), curve(u1); w = wide((u0 + u1) / 2) * (1 - narrower); mid = (x1 + .55, (ya + yb) / 2, (za + zb) / 2); long = math.hypot(ya - yb, za - zb) / 2 + .05; bend = (mid, [-math.degrees(math.atan2(zb - za, yb - ya)) + 180, 0, 0])
+        part = lambda t, lo, hi, paint, **o: b(name, (mid[0] - t / 2, mid[1] - long, mid[2] + lo), (mid[0] + t / 2, mid[1] + long, mid[2] + hi), paint, turn=bend, **o)
+        part(thick, -w / 2, w / 2, steel); part(thick * .45, -w / 2 - fine, -w / 2 + .02, lit, glow=True)
+        if spine: part(thick + .08, w / 2 - .16, w / 2 + .03, dark)
+    share = (J - T) / whole; n, more = 11, 7
+    for i in range(n): piece("tip", share * i / n, share * (i + 1) / n, .24)
+    for i in range(more): u = lambda q: share - .06 + (1 - share + .06) * q / more; piece("point", u(i), u(i + 1), .13, .10, False)
 
 
 def tendons(m, tier, dx=0, dy=0, k=1, item=False):
@@ -83,6 +105,10 @@ def tendons(m, tier, dx=0, dy=0, k=1, item=False):
         for i in range(5): y = 10.9 + i * 1.5; rod("leg", (x, 10.65), .38, y, y + .32, lit if i % 2 else metal(trim), n=3, glow=bool(i % 2))
 
 
+def facing(yaw, tilt, roll):
+    """The three angles the game wants for: turn around the model's own height, then tilt towards you, then roll like the hand of a clock."""
+    x, y, z = (math.radians(v) for v in (tilt, yaw, roll)); c, s = math.cos, math.sin; X = np.array([[1, 0, 0], [0, c(x), -s(x)], [0, s(x), c(x)]]); Y = np.array([[c(y), 0, s(y)], [0, 1, 0], [-s(y), 0, c(y)]]); Z = np.array([[c(z), -s(z), 0], [s(z), c(z), 0], [0, 0, 1]])
+    m = Z @ X @ Y; return [round(math.degrees(v), 2) for v in (math.atan2(-m[1, 2], m[2, 2]), math.asin(max(-1, min(1, m[0, 2]))), math.atan2(-m[0, 1], m[0, 0]))]
 def items(t):
     stand = lambda turn, move, size: {"gui": {"rotation": turn, "translation": move, "scale": [size] * 3}, "ground": {"translation": [0, 2, 0], "scale": [.45] * 3}, "fixed": {"rotation": [0, 180, 0], "scale": [.8] * 3}}
     ease = lambda keys: {f"{q:.2f}": key(v, *e) for q, v, *e in keys}
@@ -90,10 +116,12 @@ def items(t):
     m.save({"idle": {"loop": True, "animation_length": 4, "bones": {"ram": {"position": ease([(0, [0, 1.1, 0]), (2.2, [0, 1.6, 0], "easeInOutSine"), (2.32, [0, -2.6, 0], "easeOutExpo"), (2.9, [0, -2.6, 0]), (3.6, [0, 1.1, 0], "easeInOutSine"), (4, [0, 1.1, 0])])},
             "fist": {"position": ease([(0, [0, 0, 0]), (2.2, [0, .3, 0], "easeInOutSine"), (2.32, [0, -.8, 0], "easeOutExpo"), (3.4, [0, 0, 0], "easeInOutSine"), (4, [0, 0, 0])])}}}},
            {**stand([14, 152, -38], [0, 0, 0], .92), **hands(.4, (10, 160, -20), (-.5, 4, -2))}, f"gorilla_arms_{t + 1}")
-    m = GeoModel("mantis_blades", seed=53); mantis(m, t, -2.2, -.3, .92, True)
-    m.save({"idle": {"loop": True, "animation_length": 5, "bones": {"blade": {"rotation": ease([(0, [0, 0, 0]), (3.3, [0, 0, 0]), (3.8, [176, 0, 0], "easeInOutSine"), (4.2, [176, 0, 0]), (4.45, [0, 0, 0], "easeOutBack"), (5, [0, 0, 0])])},
-            "tip": {"rotation": ease([(0, [0, 0, 0]), (3, [0, 0, 0]), (3.5, [-178, 0, 0], "easeInOutSine"), (4.32, [-178, 0, 0]), (4.6, [0, 0, 0], "easeOutBack"), (5, [0, 0, 0])])}}}},
-           {**stand([12, 118, -45], [.4, .2, 0], .84), **hands(.36, (6, 120, -10), (-.5, 5, -2))}, f"mantis_blades_{t + 1}")
+    m = GeoModel("mantis_blades", seed=53); mantis(m, t, -1.6, 2.95, .92, True); slid = [0, 2.2, 0]
+    m.save({"idle": {"loop": True, "animation_length": 6, "bones": {                                                            # mostly still, so it stays easy to recognise in a slot: now and then the point slides in and snaps out again
+            "point": {"position": ease([(0, [0, 0, 0]), (3.6, [0, 0, 0]), (4.3, slid, "easeInOutSine"), (4.7, slid), (4.84, [0, -.35, 0], "easeOutExpo"), (5.1, [0, 0, 0], "easeInOutSine"), (6, [0, 0, 0])])},
+            "tip": {"rotation": ease([(0, [0, 0, 0]), (1.6, [-2.5, 0, 0], "easeInOutSine"), (3.2, [0, 0, 0], "easeInOutSine"), (4.3, [-12, 0, 0], "easeInOutSine"), (4.7, [-12, 0, 0]), (4.86, [4, 0, 0], "easeOutCubic"), (5.2, [0, 0, 0], "easeInOutSine"), (6, [0, 0, 0])])},
+            "blade": {"rotation": ease([(0, [0, 0, 0]), (3.6, [0, 0, 0]), (4.3, [8, 0, 0], "easeInOutSine"), (4.7, [8, 0, 0]), (4.88, [-2, 0, 0], "easeOutCubic"), (5.2, [0, 0, 0], "easeInOutSine"), (6, [0, 0, 0])])}}}},
+           {**stand(facing(-68, 14, -45), [.3, .3, 0], .74), **hands(.36, facing(-62, 8, 148), (.2, 4.2, -1.6))}, f"mantis_blades_{t + 1}")
     m = GeoModel("reinforced_tendons", seed=57); tendons(m, t, 0, -5.4, 1, True)
     m.save({"idle": {"loop": True, "animation_length": 4, "bones": {"leg": {"position": ease([(0, [0, 0, 0]), (2, [0, .5, 0], "easeInOutSine"), (4, [0, 0, 0], "easeInOutSine")])}}}},
            {**stand([14, 40, 0], [0, .4, 0], .98), **hands(.4, (6, 40, 0), (-.5, 4, -2))}, f"reinforced_tendons_{t + 1}")
@@ -115,9 +143,9 @@ def sounds():
     q = t(.7); n = len(q); x = .7 * np.exp(-q * 9) * tone(120 + 900 * (1 - np.exp(-q * 16))) + .5 * highpass(noise(n, 21)) * np.exp(-q * 13) + .35 * np.exp(-q * 7) * tone(46 + 60 * np.exp(-q * 20)); save_sound("implant/tendon_jump", x, .75)        # spring and a puff of air
     q = t(.9); n = len(q); x = 1.1 * np.exp(-q * 9) * tone(38 + 150 * np.exp(-q * 26)) + .7 * noise(n, 22) * np.exp(-q * 30) + .3 * np.sign(tone(np.full(n, 74.))) * np.exp(-q * 18) + .3 * hit(q, .1, 12) * highpass(noise(n, 23)); x = np.tanh(1.8 * x); save_sound("implant/gorilla_punch", x, .95)   # boom, crunch, hiss of the ram
     def blades(out, seed):
-        q = t(.55); n = len(q); u = q / .55; slide = tone(700 + 3400 * (u if out else 1 - u)); x = .22 * slide * np.exp(-q * 5) + .5 * highpass(noise(n, seed)) * np.exp(-((q - .09) / .06) ** 2)
-        for at, f in (((.05, 1900), (.2, 2900)) if out else ((.12, 2300), (.3, 1300))): x += .5 * hit(q, at, 26) * (tone(np.full(n, float(f))) + .7 * tone(np.full(n, f * 1.51)))
-        return x + (.3 * hit(q, .2, 7) * tone(np.full(n, 4200.)) if out else .5 * hit(q, .3, 40) * noise(n, seed + 1))
+        q = t(.7); n = len(q); u = np.minimum(1, q / .5); slide = tone(700 + 3400 * (u if out else 1 - u)); x = .22 * slide * np.exp(-q * 5) + .5 * highpass(noise(n, seed)) * np.exp(-((q - .09) / .06) ** 2)
+        for at, f in (((.06, 1500), (.27, 2300), (.40, 3300)) if out else ((.06, 3000), (.2, 2100), (.34, 1300))): x += .5 * hit(q, at, 26) * (tone(np.full(n, float(f))) + .7 * tone(np.full(n, f * 1.51)))
+        return x + (.3 * hit(q, .4, 9) * tone(np.full(n, 4200.)) if out else .5 * hit(q, .3, 40) * noise(n, seed + 1))
     save_sound("implant/mantis_out", blades(True, 24), .7); save_sound("implant/mantis_in", blades(False, 26), .6)
     q = t(.45); n = len(q); x = .8 * sweep_noise(n, 7600, 900, .5, 28) * np.exp(-((q - .07) / .07) ** 2) + .3 * hit(q, .07, 12) * (tone(np.full(n, 3300.)) + tone(np.full(n, 4970.))) + .35 * hit(q, .08, 30) * noise(n, 29); save_sound("implant/mantis_cut", x, .75)
     q = t(.8); n = len(q); u = q / .8; x = .7 * sweep_noise(n, 300, 5200, .6, 30) * np.sin(np.pi * u) ** 2 + .5 * np.exp(-q * 6) * tone(70 + 500 * u); save_sound("implant/mantis_leap", x, .75)

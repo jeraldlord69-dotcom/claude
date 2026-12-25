@@ -2,6 +2,7 @@ package com.chromeneon.entity;
 
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.registry.ModEntities;
+import java.util.function.Consumer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,6 +28,9 @@ public class Burst extends Entity {
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Burst.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(Burst.class, EntityDataSerializers.INT);
 
+    /** Set on the player's own computer: runs once when a burst appears. */
+    public static Consumer<Burst> onClientStart = burst -> {};
+
     public Burst(EntityType<?> type, Level level) {
         super(type, level);
         noPhysics = true;
@@ -43,7 +47,14 @@ public class Burst extends Entity {
     public Kind kind() { return Kind.values()[Math.clamp(entityData.get(KIND), 0, Kind.values().length - 1)]; }
     public Tier tier() { return Tier.values()[Math.clamp(entityData.get(TIER), 0, 4)]; }
 
-    @Override public void tick() { if (tickCount > kind().life && !level().isClientSide()) discard(); }
+    @Override
+    public void tick() {
+        if (!level().isClientSide()) {
+            if (tickCount > kind().life) discard();
+        } else if (tickCount <= 1) {
+            onClientStart.accept(this);
+        }
+    }
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(KIND, 0).define(TIER, 0); }
     @Override protected void readAdditionalSaveData(ValueInput in) {}
     @Override protected void addAdditionalSaveData(ValueOutput out) {}

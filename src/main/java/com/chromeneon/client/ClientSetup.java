@@ -64,6 +64,7 @@ public final class ClientSetup {
         ScanPulse.onClientStart = ScanHud::start;
         ScanPulse.onClientTick = ScanHud::tick;
         TimeField.onClientTick = TimeFieldRenderer::record;
+        Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); };
         RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(CyberHud.SCAN);
             event.register(CyberHud.NIGHT);

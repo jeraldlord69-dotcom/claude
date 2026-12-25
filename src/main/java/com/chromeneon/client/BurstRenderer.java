@@ -56,8 +56,8 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 case JUMP -> jump(s, pen);
                 case PUNCH -> punch(s, pen);
                 case CUT -> {
-                    cut(s, pen, 0, 0.62F);
-                    cut(s, pen, 0.18F, -0.75F);
+                    cut(s, pen, 0, 0.62F, 1);
+                    cut(s, pen, 0.18F, -0.75F, 0.6F);
                 }
                 case LEAP -> leap(s, pen);
             }
@@ -109,25 +109,26 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         }
     }
 
-    /** A curved cut that races along its arc and then thins out. */
-    private static void cut(State s, Pen pen, float late, float tilt) {
+    /** A thin curved line of almost white light that races along its arc and then dies away. */
+    private static void cut(State s, Pen pen, float late, float tilt, float strong) {
         float t = (s.t - late) / (1 - late);
         if (t <= 0) return;
-        float head = Math.min(1, t * 2.6F), tail = Math.max(0, t * 1.5F - 0.5F), fade = Math.min(1, (1 - t) * 1.8F) * s.strength;
+        float head = Math.min(1, t * 3), tail = Math.max(0, t * 1.5F - 0.5F), fade = Math.min(1, (1 - t) * 1.6F) * s.strength * strong;
+        int pale = Pen.mix(s.light, 0xFFFFFF, 0.65F);
         Vector3f a = new Vector3f(s.right).mul(Mth.cos(tilt)).add(new Vector3f(s.up).mul(Mth.sin(tilt))), b = new Vector3f(s.up).mul(Mth.cos(tilt)).sub(new Vector3f(s.right).mul(Mth.sin(tilt)));
         int steps = 18;
         for (int i = 0; i < steps; i++) {
             float p = Mth.lerp(i / (float) steps, tail, head), q = Mth.lerp((i + 1) / (float) steps, tail, head);
-            Vector3f p0 = arc(s, a, b, p, 0), p1 = arc(s, a, b, p, 1), q0 = arc(s, a, b, q, 0), q1 = arc(s, a, b, q, 1);
-            pen.quad(p0.x, p0.y, p0.z, s.light, 0, q0.x, q0.y, q0.z, s.light, 0, q1.x, q1.y, q1.z, 0xFFFFFF, fade, p1.x, p1.y, p1.z, 0xFFFFFF, fade);
-            Vector3f p2 = arc(s, a, b, p, 1.35F), q2 = arc(s, a, b, q, 1.35F);
-            pen.quad(p1.x, p1.y, p1.z, s.light, fade, q1.x, q1.y, q1.z, s.light, fade, q2.x, q2.y, q2.z, s.light, 0, p2.x, p2.y, p2.z, s.light, 0);
+            Vector3f p0 = arc(s, a, b, p, 0), p1 = arc(s, a, b, p, 1), q0 = arc(s, a, b, q, 0), q1 = arc(s, a, b, q, 1), p2 = arc(s, a, b, p, 2), q2 = arc(s, a, b, q, 2);
+            pen.quad(p0.x, p0.y, p0.z, pale, 0, q0.x, q0.y, q0.z, pale, 0, q1.x, q1.y, q1.z, 0xFFFFFF, fade * 0.8F, p1.x, p1.y, p1.z, 0xFFFFFF, fade * 0.8F);
+            pen.quad(p1.x, p1.y, p1.z, 0xFFFFFF, fade * 0.8F, q1.x, q1.y, q1.z, 0xFFFFFF, fade * 0.8F, q2.x, q2.y, q2.z, pale, 0, p2.x, p2.y, p2.z, pale, 0);
         }
     }
 
+    /** Edge runs across the line: 0 is its inside, 1 its bright middle, 2 its outside. */
     private static Vector3f arc(State s, Vector3f a, Vector3f b, float along, float edge) {
-        float angle = (along - 0.5F) * 2.5F, thick = Mth.sin(along * Mth.PI) * 0.34F, r = 1.15F - thick + thick * edge;
-        return new Vector3f(a).mul(Mth.sin(angle) * r).add(new Vector3f(b).mul(Mth.cos(angle) * r - 0.75F)).add(new Vector3f(s.ahead).mul(-0.25F));
+        float angle = (along - 0.5F) * 2.2F, thick = Mth.sin(along * Mth.PI) * (edge < 1 ? 0.13F : 0.05F), r = 1.2F + thick * (edge - 1);
+        return new Vector3f(a).mul(Mth.sin(angle) * r).add(new Vector3f(b).mul(Mth.cos(angle) * r - 0.95F)).add(new Vector3f(s.ahead).mul(-0.25F));
     }
 
     private static void leap(State s, Pen pen) {

@@ -29,7 +29,7 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 - `tools/checks/preview.py` draws an item model to a picture without starting the game
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
-- `tools/make_arms.py` makes the arms and legs, as items and as parts of the body
+- `tools/make_arms.py` makes the arms and legs, as items and as parts of the body. How Mantis Blades move is in `client/body/BladeMoves.java`
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 
 ## Credits
