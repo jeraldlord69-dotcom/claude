@@ -45,7 +45,7 @@ public class MachineRenderer<T extends BlockEntity & GeoAnimatable, R extends Bl
     @Override
     public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
         super.adjustModelBonesForRender(pass, bones);
-        if (ClientConfig.REDUCE_FLASHING.get()) bones.ifPresent("flash", bone -> bone.setScale(0, 0, 0));
+        if (ClientConfig.calm()) bones.ifPresent("flash", bone -> bone.setScale(0, 0, 0));
     }
 
     /** GeckoLib adds its own data to the game's render state while the game runs, which the compiler can't see. */

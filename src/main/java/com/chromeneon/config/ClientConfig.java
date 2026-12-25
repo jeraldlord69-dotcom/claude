@@ -15,10 +15,15 @@ public final class ClientConfig {
             .comment("Removes flicker, glitch bars and zoom kicks. Turn on if flashing bothers you.")
             .define("reduceFlashing", false);
     public static final ForgeConfigSpec.BooleanValue SCREEN_EFFECTS = B
-            .comment("Shows the scanner readout on screen. When off, you get a short text message instead.")
+            .comment("Colour, blur and glitch effects over the whole screen, and the scanner readout. When off, scans show a short text message instead.")
             .define("screenEffects", true);
 
     public static final ForgeConfigSpec SPEC = B.build();
+
+    /** True when flashing should be kept away: set here, or with the game's own "Hide Lightning Flashes" option. */
+    public static boolean calm() {
+        return REDUCE_FLASHING.get() || net.minecraft.client.Minecraft.getInstance().options.hideLightningFlash().get();
+    }
 
     private ClientConfig() {}
 }

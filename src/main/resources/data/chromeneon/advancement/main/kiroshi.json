@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:kiroshi_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.kiroshi.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.kiroshi.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chromeneon:kiroshi_1",
+              "chromeneon:kiroshi_2",
+              "chromeneon:kiroshi_3",
+              "chromeneon:kiroshi_4",
+              "chromeneon:kiroshi_5"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

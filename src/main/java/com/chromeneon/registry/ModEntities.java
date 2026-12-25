@@ -3,6 +3,7 @@ package com.chromeneon.registry;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
+import com.chromeneon.entity.TimeField;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -19,6 +20,12 @@ public final class ModEntities {
                     .sized(0.1F, 0.1F).noSave().noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(4).updateInterval(20)
                     .build(ENTITIES.key("scan_pulse")));
+
+    public static final RegistryObject<EntityType<TimeField>> TIME_FIELD = ENTITIES.register("time_field",
+            () -> EntityType.Builder.<TimeField>of(TimeField::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(6).updateInterval(10)
+                    .build(ENTITIES.key("time_field")));
 
     public static final RegistryObject<EntityType<ChairSeat>> CHAIR_SEAT = ENTITIES.register("chair_seat",
             () -> EntityType.Builder.<ChairSeat>of(ChairSeat::new, MobCategory.MISC)

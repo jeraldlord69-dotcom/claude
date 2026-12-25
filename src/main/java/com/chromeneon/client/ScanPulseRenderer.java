@@ -25,7 +25,7 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
         List<ScanPulse.Tile> tiles = List.of();
         final List<Mark> marks = new ArrayList<>();
         final float[] edgeHeights = new float[SEGMENTS + 1];
-        float age;
+        float age, radius, range;
         Effects detail = Effects.FULL;
         boolean calm;
     }
@@ -46,22 +46,24 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
         super.extractRenderState(pulse, state, partial);
         state.tiles = pulse.tiles;
         state.age = pulse.tickCount + partial;
+        state.radius = pulse.radius(state.age);
+        state.range = pulse.range();
         state.detail = ClientConfig.EFFECTS.get();
-        state.calm = ClientConfig.REDUCE_FLASHING.get();
+        state.calm = ClientConfig.calm();
         state.marks.clear();
         for (var target : pulse.targets) {
-            float age = state.age - ScanPulse.arrival(target.distance());
+            float age = state.age - pulse.arrival(target.distance());
             if (age < 0 || !target.mob().isAlive()) continue;
             var at = target.mob().getPosition(partial).subtract(pulse.position());
             state.marks.add(new Mark((float) at.x, (float) at.y, (float) at.z, target.mob().getBbWidth() / 2,
-                    target.mob().getBbHeight(), age, Math.clamp((ScanPulse.LIFE - state.age) / 10, 0, 1)));
+                    target.mob().getBbHeight(), age, Math.clamp((pulse.life() - state.age) / 10, 0, 1)));
         }
         measureEdge(state);
     }
 
     /** Works out how high the ground is under each part of the wave's edge. */
     private static void measureEdge(State state) {
-        float radius = ScanPulse.radius(state.age);
+        float radius = state.radius;
         for (int i = 0; i <= SEGMENTS; i++) {
             float angle = Mth.TWO_PI * i / SEGMENTS, x = Mth.cos(angle) * radius, z = Mth.sin(angle) * radius;
             float best = 9, height = 0;
@@ -98,11 +100,15 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
         }
     }
 
+    private static float arrival(State s, float distance) {
+        return ScanPulse.CHARGE + ScanPulse.TRAVEL * (1 - Mth.sqrt(Math.clamp(1 - distance / s.range, 0, 1)));
+    }
+
     /** Lights each block as the wave passes: white-cyan at the front, fading through teal to magenta. */
     private static void ground(State s, Pen pen) {
         if (s.age < ScanPulse.CHARGE) return;
         for (var tile : s.tiles) {
-            float since = s.age - ScanPulse.arrival(tile.distance());
+            float since = s.age - arrival(s, tile.distance());
             if (since < 0) continue;
             float hold = 20 + tile.seed() * 14;
             float glow = 1 - since / hold;
@@ -138,9 +144,9 @@ public class ScanPulseRenderer extends EntityRenderer<ScanPulse, ScanPulseRender
 
     /** The wall of light at the front of the wave. */
     private static void edge(State s, Pen pen) {
-        float radius = ScanPulse.radius(s.age);
-        if (radius <= 0.05F || radius >= ScanPulse.RANGE) return;
-        float alpha = Math.clamp((ScanPulse.RANGE - radius) / 3, 0, 1);
+        float radius = s.radius;
+        if (radius <= 0.05F || radius >= s.range) return;
+        float alpha = Math.clamp((s.range - radius) / 3, 0, 1);
         for (int i = 0; i < SEGMENTS; i++) {
             float a = Mth.TWO_PI * i / SEGMENTS, b = Mth.TWO_PI * (i + 1) / SEGMENTS;
             float ax = Mth.cos(a) * radius, az = Mth.sin(a) * radius, bx = Mth.cos(b) * radius, bz = Mth.sin(b) * radius;

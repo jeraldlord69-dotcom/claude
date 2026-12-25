@@ -2,11 +2,13 @@
 
 A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, cyberware, and the price of too much chrome.
 
-![A scan at night](docs/scan-night.png)
+![A Sandevistan leaving a trail of afterimages](docs/sandevistan.png)
 
-| The workshop | The Tech Bench | The Ripperdoc Chair |
+| Scanning | Fitting implants | Too much chrome |
 |---|---|---|
-| ![Workshop](docs/workshop.png) | ![Tech Bench screen](docs/tech-bench.png) | ![Body scan](docs/ripperdoc-chair.png) |
+| ![Kiroshi scan](docs/kiroshi-scan.png) | ![Fitting implants](docs/fitting.png) | ![Cyberpsychosis](docs/cyberpsychosis.png) |
+
+**Contains flashing effects.** Press K in the game to turn them down.
 
 The full design is in [PLAN.md](PLAN.md). Finished versions are in [releases](releases).
 

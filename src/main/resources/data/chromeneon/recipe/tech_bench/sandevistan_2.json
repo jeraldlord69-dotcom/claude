@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 90,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:sandevistan_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 24
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:sandevistan_2",
+    "count": 1
+  }
+}

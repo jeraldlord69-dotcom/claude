@@ -1,6 +1,9 @@
 package com.chromeneon;
 
 import com.chromeneon.client.ClientSetup;
+import com.chromeneon.cyberware.CyberCommand;
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModBlocks;
 import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModItems;
@@ -34,6 +37,9 @@ public final class ChromeNeon {
         ModRecipes.SERIALIZERS.register(modBus);
         ModLoot.MODIFIERS.register(modBus);
         ModTabs.TABS.register(modBus);
+        Network.init();
+        Cyberware.listen();
+        CyberCommand.listen();
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");
     }

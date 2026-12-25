@@ -1,0 +1,405 @@
+package com.chromeneon.cyberware;
+
+import com.chromeneon.ChromeNeon;
+import com.chromeneon.entity.ScanPulse;
+import com.chromeneon.entity.TimeField;
+import com.chromeneon.item.ImplantItem;
+import com.chromeneon.network.Network;
+import com.chromeneon.registry.ModSounds;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
+
+/**
+ * One player's implants, Humanity and timers. The server owns the real copy and saves it with the player;
+ * each player's own game gets a copy to draw the HUD and the Ripperdoc screen from.
+ */
+public final class Cyberware {
+    /** What a player can switch on with a key. */
+    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN }
+
+    private static final String SAVE_KEY = "chromeneon_cyberware";
+    private static final Identifier RUN_BONUS = ChromeNeon.id("sandevistan");
+    private static final ResourceKey<DamageType> PSYCHOSIS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("cyberpsychosis"));
+    private static final ResourceKey<DamageType> SURGERY_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("surgery"));
+    private static final int NIGHT_EFFECT_TICKS = 260; // kept above 10 seconds, because the game makes shorter night vision flicker
+
+    private record Loaded(ServerPlayer player, Cyberware data) {}
+    private static final Map<UUID, Loaded> LOADED = new HashMap<>();
+    /** The copy shown to the player at this computer. */
+    public static Cyberware shown = new Cyberware();
+
+    private final Map<BodySystem, ItemStack[]> implants = new EnumMap<>(BodySystem.class);
+    public float humanity = Stats.FULL_HUMANITY;
+    public boolean psychosis;
+    public boolean nightVision;
+    public float nightCharge; // seconds left
+    public int scanWait, slowWait, slowWaitFull; // ticks until the implant is ready again
+    public int slowLeft, slowLeftFull;           // ticks of slowed time left
+    private int age, sentHumanity = -1;
+    private boolean changed = true;
+
+    public Cyberware() {
+        for (BodySystem system : BodySystem.values()) {
+            ItemStack[] slots = new ItemStack[system.slots];
+            Arrays.fill(slots, ItemStack.EMPTY);
+            implants.put(system, slots);
+        }
+    }
+
+    // ---- Reading -----------------------------------------------------------------------------------------------------
+
+    public static Cyberware of(ServerPlayer player) {
+        Loaded known = LOADED.get(player.getUUID());
+        if (known == null || known.player != player) { // someone new, or a fresh body after dying
+            known = new Loaded(player, new Cyberware());
+            known.data.read(player.getPersistentData().getCompoundOrEmpty(SAVE_KEY), player.registryAccess());
+            LOADED.put(player.getUUID(), known);
+        }
+        return known.data;
+    }
+
+    public ItemStack get(BodySystem system, int slot) { return implants.get(system)[slot]; }
+
+    /** The tier of this implant if it is fitted, or null. */
+    public Tier tier(ImplantType type) {
+        for (ItemStack stack : implants.get(type.system)) {
+            if (stack.getItem() instanceof ImplantItem implant && implant.type == type) return implant.tier;
+        }
+        return null;
+    }
+
+    public boolean hasAny() {
+        return implants.values().stream().flatMap(Arrays::stream).anyMatch(s -> !s.isEmpty());
+    }
+
+    private static int strain(ItemStack stack) { return stack.getItem() instanceof ImplantItem implant ? implant.strain() : 0; }
+
+    /** The most Humanity you can have with these implants. */
+    public int limit() {
+        int strain = implants.values().stream().flatMap(Arrays::stream).mapToInt(Cyberware::strain).sum();
+        return Math.max(0, Stats.FULL_HUMANITY - strain);
+    }
+
+    /** What your limit would become with this implant in this slot. */
+    public int limitWith(BodySystem system, int slot, ItemStack stack) {
+        return limit() + strain(get(system, slot)) - strain(stack);
+    }
+
+    /** Whether this implant may go in this slot. */
+    public boolean fits(BodySystem system, int slot, ItemStack stack) {
+        if (slot < 0 || slot >= system.slots || !(stack.getItem() instanceof ImplantItem implant) || implant.type.system != system) return false;
+        ItemStack[] slots = implants.get(system);
+        for (int i = 0; i < slots.length; i++) if (i != slot && slots[i].getItem() instanceof ImplantItem other && other.type == implant.type) return false;
+        return limitWith(system, slot, stack) >= Stats.LOWEST_LIMIT;
+    }
+
+    // ---- Saving and sending ------------------------------------------------------------------------------------------
+
+    public CompoundTag write(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        implants.forEach((system, slots) -> {
+            for (int i = 0; i < slots.length; i++) {
+                String key = system.name() + i;
+                if (!slots[i].isEmpty()) ItemStack.CODEC.encodeStart(ops, slots[i]).ifSuccess(saved -> tag.put(key, saved));
+            }
+        });
+        tag.putFloat("humanity", humanity);
+        tag.putBoolean("psychosis", psychosis);
+        tag.putBoolean("night", nightVision);
+        tag.putFloat("charge", nightCharge);
+        tag.putIntArray("timers", new int[] {scanWait, slowWait, slowWaitFull, slowLeft, slowLeftFull});
+        return tag;
+    }
+
+    public void read(CompoundTag tag, HolderLookup.Provider registries) {
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        implants.forEach((system, slots) -> {
+            for (int i = 0; i < slots.length; i++) {
+                var saved = tag.get(system.name() + i);
+                slots[i] = saved == null ? ItemStack.EMPTY : ItemStack.CODEC.parse(ops, saved).result().orElse(ItemStack.EMPTY);
+            }
+        });
+        humanity = tag.getFloatOr("humanity", Stats.FULL_HUMANITY);
+        psychosis = tag.getBooleanOr("psychosis", false);
+        nightVision = tag.getBooleanOr("night", false);
+        nightCharge = tag.getFloatOr("charge", 0);
+        int[] timers = tag.getIntArray("timers").orElse(new int[0]);
+        if (timers.length == 5) {
+            scanWait = timers[0];
+            slowWait = timers[1];
+            slowWaitFull = timers[2];
+            slowLeft = timers[3];
+            slowLeftFull = timers[4];
+        }
+    }
+
+    private void save(ServerPlayer player) {
+        CompoundTag tag = write(player.registryAccess());
+        player.getPersistentData().put(SAVE_KEY, tag);
+        if (player.connection != null) Network.show(player, tag);
+        sentHumanity = (int) humanity;
+        changed = false;
+    }
+
+    // ---- The Ripperdoc Chair -----------------------------------------------------------------------------------------
+
+    /** Fits an implant from the player's inventory. Whatever was in the slot goes back to them. */
+    public boolean fit(ServerPlayer player, BodySystem system, int slot, int inventoryIndex) {
+        var inventory = player.getInventory();
+        if (inventoryIndex < 0 || inventoryIndex >= inventory.getContainerSize()) return false;
+        ItemStack stack = inventory.getItem(inventoryIndex);
+        if (!fits(system, slot, stack)) return false;
+        ItemStack old = get(system, slot);
+        implants.get(system)[slot] = stack.split(1);
+        giveBack(player, old);
+        if (tier(ImplantType.KIROSHI) != null) nightCharge = Math.min(Stats.nightVision(tier(ImplantType.KIROSHI)), Math.max(nightCharge, 10));
+        operated(player, ModSounds.IMPLANT_FIT.get());
+        return true;
+    }
+
+    public boolean remove(ServerPlayer player, BodySystem system, int slot) {
+        if (slot < 0 || slot >= system.slots || get(system, slot).isEmpty()) return false;
+        giveBack(player, get(system, slot));
+        implants.get(system)[slot] = ItemStack.EMPTY;
+        operated(player, ModSounds.IMPLANT_REMOVE.get());
+        return true;
+    }
+
+    private static void giveBack(ServerPlayer player, ItemStack stack) {
+        if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false, Prediction.SERVER_ONLY);
+    }
+
+    /** Surgery hurts, but it never kills. */
+    private void operated(ServerPlayer player, SoundEvent sound) {
+        if (tier(ImplantType.KIROSHI) == null) setNightVision(player, false);
+        if (tier(ImplantType.SANDEVISTAN) == null) stopSlow(player);
+        humanity = Math.min(humanity, limit());
+        play(player, sound, 0.9F);
+        float hurt = Math.min(Stats.SURGERY_DAMAGE, player.getHealth() - 1);
+        if (hurt > 0) player.hurtServer(player.level(), source(player, SURGERY_DAMAGE), hurt);
+        save(player);
+    }
+
+    private static DamageSource source(ServerPlayer player, ResourceKey<DamageType> type) {
+        return new DamageSource(player.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type));
+    }
+
+    // ---- Using implants ----------------------------------------------------------------------------------------------
+
+    public void use(ServerPlayer player, Action action) {
+        if (!player.isAlive() || player.isSpectator()) return;
+        switch (action) {
+            case SCAN -> {
+                Tier tier = tier(ImplantType.KIROSHI);
+                if (tier == null || scanWait > 0) return;
+                ScanPulse.spawn(player.level(), player, tier);
+                play(player, ModSounds.DATASHARD_SCAN.get(), 0.9F);
+                scanWait = Stats.scanCooldown(tier);
+            }
+            case NIGHT_VISION -> {
+                if (tier(ImplantType.KIROSHI) == null || !nightVision && nightCharge < 1) return;
+                setNightVision(player, !nightVision);
+                play(player, nightVision ? ModSounds.OPTICS_ON.get() : ModSounds.OPTICS_OFF.get(), 0.6F);
+            }
+            case SANDEVISTAN -> {
+                Tier tier = tier(ImplantType.SANDEVISTAN);
+                if (slowLeft > 0) stopSlow(player); // pressing it again stops early, which also shortens the wait
+                else if (tier != null && slowWait == 0 && !psychosis) {
+                    slowLeft = slowLeftFull = Stats.slowTime(tier);
+                    changeHumanity(player, -Stats.slowCost(tier));
+                    keepSlow(player);
+                    play(player, ModSounds.SANDEVISTAN_START.get(), 1);
+                } else return;
+            }
+        }
+        save(player);
+    }
+
+    private void setNightVision(ServerPlayer player, boolean on) {
+        nightVision = on;
+        if (on) return;
+        var effect = player.getEffect(MobEffects.NIGHT_VISION);
+        if (effect != null && isOurs(effect)) player.removeEffect(MobEffects.NIGHT_VISION);
+    }
+
+    /** Ours has no icon and is short. A potion's is left alone. */
+    private static boolean isOurs(MobEffectInstance effect) {
+        return !effect.showIcon() && effect.getDuration() <= NIGHT_EFFECT_TICKS;
+    }
+
+    /** Makes sure the slowed time and the speed boost are there, also after changing world or rejoining. */
+    private void keepSlow(ServerPlayer player) {
+        Tier tier = tier(ImplantType.SANDEVISTAN);
+        if (tier == null) return;
+        TimeField.keep(player, tier, slowLeft);
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(RUN_BONUS, Stats.runBonus(tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    private void stopSlow(ServerPlayer player) {
+        if (slowLeft == 0 && slowWait == 0 && slowLeftFull == 0) return;
+        if (slowLeftFull > 0) {
+            Tier tier = tier(ImplantType.SANDEVISTAN);
+            float used = 1 - slowLeft / (float) slowLeftFull;
+            slowWait = slowWaitFull = Math.round(Stats.slowCooldown(tier == null ? Tier.COPPER : tier) * Math.max(0.4F, used));
+            play(player, ModSounds.SANDEVISTAN_END.get(), 0.8F);
+        }
+        slowLeft = slowLeftFull = 0;
+        TimeField.stop(player);
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.removeModifier(RUN_BONUS);
+        changed = true;
+    }
+
+    // ---- Humanity ----------------------------------------------------------------------------------------------------
+
+    public void changeHumanity(ServerPlayer player, float amount) {
+        humanity = Math.clamp(humanity + amount, 0, limit());
+        if (humanity <= 0 && !psychosis) {
+            psychosis = true;
+            stopSlow(player);
+            play(player, ModSounds.PSYCHOSIS.get(), 1);
+        } else if (psychosis && humanity >= Math.min(Stats.CURED_AT, limit())) {
+            psychosis = false;
+        }
+        changed = true;
+    }
+
+    /** Like hunger: Easy stops at half health, Normal leaves half a heart, Hard can kill you. */
+    private static float healthFloor(Difficulty difficulty) {
+        return switch (difficulty) {
+            case PEACEFUL -> Float.MAX_VALUE;
+            case EASY -> 10;
+            case NORMAL -> 1;
+            case HARD -> 0;
+        };
+    }
+
+    private void tick(ServerPlayer player) {
+        age++;
+        if (scanWait > 0) scanWait--;
+        if (slowWait > 0 && --slowWait == 0) changed = true;
+        if (slowLeft > 0) {
+            if (--slowLeft == 0) stopSlow(player);
+            else if (age % 10 == 0) keepSlow(player);
+        }
+
+        Tier eyes = tier(ImplantType.KIROSHI);
+        if (eyes != null) {
+            float full = Stats.nightVision(eyes);
+            if (Float.isInfinite(full)) nightCharge = 60;
+            else if (nightVision) nightCharge = Math.max(0, nightCharge - 0.05F);
+            else nightCharge = Math.min(full, nightCharge + 0.025F);
+            if (nightVision && nightCharge == 0) {
+                setNightVision(player, false);
+                play(player, ModSounds.OPTICS_OFF.get(), 0.6F);
+                changed = true;
+            }
+            var effect = player.getEffect(MobEffects.NIGHT_VISION);
+            if (nightVision && (effect == null || isOurs(effect) && effect.getDuration() < 220)) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_EFFECT_TICKS, 0, true, false, false));
+            }
+        }
+
+        if (psychosis) {
+            if (!player.isCreative() && !player.isSpectator() && age % 60 == 0) {
+                play(player, ModSounds.GLITCH.get(), 0.7F);
+                if (player.getHealth() > healthFloor(player.level().getDifficulty())) player.hurtServer(player.level(), source(player, PSYCHOSIS_DAMAGE), 2);
+            }
+        } else if (humanity < limit()) {
+            humanity = Math.min(limit(), humanity + Stats.REST_PER_SECOND / 20);
+        }
+        if (changed || (int) humanity != sentHumanity || age % 200 == 0) save(player);
+    }
+
+    /** Runs the same countdowns on the player's own screen, so the HUD moves smoothly between messages from the server. */
+    public void tickShown() {
+        if (scanWait > 0) scanWait--;
+        if (slowWait > 0) slowWait--;
+        if (slowLeft > 0) slowLeft--;
+        Tier eyes = tier(ImplantType.KIROSHI);
+        if (eyes == null) return;
+        if (nightVision) nightCharge = Math.max(0, nightCharge - 0.05F);
+        else nightCharge = Math.min(Stats.nightVision(eyes), nightCharge + 0.025F);
+    }
+
+    private static void play(ServerPlayer player, SoundEvent sound, float volume) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, 1);
+    }
+
+    /** For the test command: everything ready again. */
+    public void refresh(ServerPlayer player) {
+        stopSlow(player);
+        scanWait = slowWait = 0;
+        nightCharge = 9999;
+        psychosis = false;
+        humanity = limit();
+        Tier eyes = tier(ImplantType.KIROSHI);
+        if (eyes != null) nightCharge = Math.min(nightCharge, Stats.nightVision(eyes));
+        save(player);
+    }
+
+    public static void listen() {
+        TickEvent.PlayerTickEvent.Post.BUS.addListener((TickEvent.PlayerTickEvent.Post event) -> {
+            if (event.player() instanceof ServerPlayer player) of(player).tick(player);
+        });
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> refreshView(event.getEntity()));
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                of(player).save(player);
+                TimeField.stop(player);
+                LOADED.remove(player.getUUID());
+            }
+        });
+        PlayerEvent.PlayerRespawnEvent.BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> refreshView(event.getEntity()));
+        PlayerEvent.PlayerChangedDimensionEvent.BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> refreshView(event.getEntity()));
+        PlayerEvent.Clone.BUS.addListener((PlayerEvent.Clone event) -> {
+            // Implants are part of your body, so you keep them when you die. Your mind gets a fresh start.
+            if (!(event.getOriginal() instanceof ServerPlayer before) || !(event.getEntity() instanceof ServerPlayer after)) return;
+            Cyberware copy = new Cyberware();
+            copy.read(of(before).write(before.registryAccess()), after.registryAccess());
+            if (event.isWasDeath()) {
+                copy.humanity = copy.limit();
+                copy.psychosis = copy.nightVision = false;
+                copy.slowLeft = copy.slowLeftFull = copy.slowWait = copy.scanWait = 0;
+            }
+            LOADED.put(after.getUUID(), new Loaded(after, copy));
+            after.getPersistentData().put(SAVE_KEY, copy.write(after.registryAccess()));
+        });
+        PlayerWakeUpEvent.BUS.addListener((PlayerWakeUpEvent event) -> {
+            boolean wholeNight = !event.wakeImmediately() && !event.updateLevel();
+            if (wholeNight && event.getEntity() instanceof ServerPlayer player && !of(player).psychosis) of(player).changeHumanity(player, Stats.SLEEP);
+        });
+    }
+
+    private static void refreshView(Player player) {
+        if (player instanceof ServerPlayer server) of(server).save(server);
+    }
+}

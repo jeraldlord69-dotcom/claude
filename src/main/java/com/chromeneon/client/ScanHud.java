@@ -2,6 +2,7 @@ package com.chromeneon.client;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Stats;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.registry.ModSounds;
 import net.minecraft.client.DeltaTracker;
@@ -39,9 +40,9 @@ public final class ScanHud {
         if (ticking != pulse || mc.player == null || mc.level == null) return;
         int blips = 0;
         for (var target : pulse.targets) {
-            if (Mth.ceil(ScanPulse.arrival(target.distance())) == pulse.tickCount && blips++ == 0) {
+            if (Mth.ceil(pulse.arrival(target.distance())) == pulse.tickCount && blips++ == 0) {
                 mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), ModSounds.DATASHARD_LOCK.get(),
-                        SoundSource.PLAYERS, 0.6F, 0.9F + 0.3F * (1 - target.distance() / ScanPulse.RANGE), false);
+                        SoundSource.PLAYERS, 0.6F, 0.9F + 0.3F * (1 - target.distance() / pulse.range()), false);
             }
         }
         if (pulse.targets.isEmpty() && pulse.tickCount == ScanPulse.CHARGE + ScanPulse.TRAVEL) {
@@ -57,7 +58,7 @@ public final class ScanHud {
     /** A short zoom kick as the wave leaves. */
     static float zoom(float partial) {
         float t = age(partial) - ScanPulse.CHARGE;
-        if (t < 0 || t > 9 || ClientConfig.REDUCE_FLASHING.get() || !ClientConfig.SCREEN_EFFECTS.get()) return 0;
+        if (t < 0 || t > 9 || ClientConfig.calm() || !ClientConfig.SCREEN_EFFECTS.get()) return 0;
         return 6 * Mth.sin(Mth.PI * Mth.sqrt(t / 9));
     }
 
@@ -65,8 +66,8 @@ public final class ScanHud {
         Minecraft mc = Minecraft.getInstance();
         float partial = delta.getGameTimeDeltaPartialTick(false), age = age(partial);
         if (age < 0 || mc.player == null || !ClientConfig.SCREEN_EFFECTS.get()) return;
-        boolean calm = ClientConfig.REDUCE_FLASHING.get();
-        float open = ease(age / 6), close = Math.clamp((ScanPulse.LIFE - age) / 8, 0, 1), alpha = Math.min(open, close);
+        boolean calm = ClientConfig.calm();
+        float open = ease(age / 6), close = Math.clamp((pulse.life() - age) / 8, 0, 1), alpha = Math.min(open, close);
         if (alpha <= 0.02F) return;
         int w = g.guiWidth(), h = g.guiHeight();
 
@@ -92,7 +93,7 @@ public final class ScanHud {
         int in = 8 + (int) ((1 - open) * 40), len = 26, c = argb(CYAN, alpha * 0.85F);
         for (int side = 0; side < 4; side++) {
             boolean right = (side & 1) == 1, low = side > 1;
-            int x = right ? w - in : in, y = low ? h - in : in;
+            int x = right ? w - in : in, y = low ? h - in - 40 : in; // the lower ones stay above the hotbar and the implant readout
             g.fill(right ? x - len : x, low ? y - 2 : y, right ? x : x + len, low ? y : y + 2, c);
             g.fill(right ? x - 2 : x, low ? y - len : y, right ? x : x + 2, low ? y : y + len, c);
         }
@@ -110,7 +111,7 @@ public final class ScanHud {
     /** The round radar. Up is the way you are looking. */
     private static void radar(GuiGraphicsExtractor g, Minecraft mc, int cx, int cy, int size, float age, float partial, float alpha) {
         g.blit(GuiPipeline.TEXTURED, RADAR, cx - size, cy - size, 0, 0, size * 2, size * 2, 128, 128, 128, 128, argb(0xFFFFFF, alpha));
-        float reach = ScanPulse.radius(age) / ScanPulse.RANGE;
+        float reach = pulse.radius(age) / pulse.range();
         g.pose().pushMatrix();
         g.pose().translate(cx, cy);
         for (int i = 0; i < 9; i++) { // sweeping hand with a fading tail
@@ -122,12 +123,12 @@ public final class ScanHud {
         g.pose().popMatrix();
         float yaw = mc.player.getViewYRot(partial) * Mth.DEG_TO_RAD, cos = Mth.cos(yaw), sin = Mth.sin(yaw);
         for (var target : pulse.targets) {
-            if (target.distance() / ScanPulse.RANGE > reach || !target.mob().isAlive()) continue;
+            if (target.distance() / pulse.range() > reach || !target.mob().isAlive()) continue;
             var to = target.mob().getPosition(partial).subtract(mc.player.getPosition(partial));
             float x = (float) -(to.x * cos + to.z * sin), y = (float) (to.x * sin - to.z * cos), far = Mth.sqrt(x * x + y * y);
-            float k = size * 0.88F / Math.max(ScanPulse.RANGE, far);
+            float k = size * 0.88F / Math.max(pulse.range(), far);
             int bx = cx + Math.round(x * k), by = cy + Math.round(y * k);
-            float hit = age - ScanPulse.arrival(target.distance()), ping = Math.clamp(hit / 8, 0, 1);
+            float hit = age - pulse.arrival(target.distance()), ping = Math.clamp(hit / 8, 0, 1);
             int r = 2 + (int) (ping * 5);
             if (ping < 1) g.outline(bx - r, by - r, r * 2 + 1, r * 2 + 1, argb(RED, alpha * (1 - ping)));
             g.fill(bx - 1, by - 1, bx + 2, by + 2, argb(RED, alpha));
@@ -137,7 +138,7 @@ public final class ScanHud {
 
     private static void list(GuiGraphicsExtractor g, Minecraft mc, int x, int y, float age, float alpha) {
         int found = 0;
-        for (var t : pulse.targets) if (age >= ScanPulse.arrival(t.distance())) found++;
+        for (var t : pulse.targets) if (age >= pulse.arrival(t.distance())) found++;
         boolean done = age >= ScanPulse.CHARGE + ScanPulse.TRAVEL;
         Component title = found > 0 ? Component.translatable("hud.chromeneon.scan.hostiles", found)
                 : Component.translatable(done ? "hud.chromeneon.scan.clear" : "hud.chromeneon.scan.running");
@@ -148,7 +149,7 @@ public final class ScanHud {
         g.text(mc.font, title, x + 7, y + 3, argb(colour, alpha), false);
         int row = 0;
         for (var t : pulse.targets) {
-            float shown = Math.clamp((age - ScanPulse.arrival(t.distance())) / 4, 0, 1);
+            float shown = Math.clamp((age - pulse.arrival(t.distance())) / 4, 0, 1);
             if (shown <= 0) continue;
             if (row == LIST_ROWS) {
                 g.text(mc.font, Component.translatable("hud.chromeneon.scan.more", found - LIST_ROWS), x + 7, y + 17 + row * 12, argb(0xB8C4D8, alpha), false);
@@ -163,6 +164,10 @@ public final class ScanHud {
             g.fill(x - slide, top, x + width - slide, top + 11, argb(DARK, a * 0.6F));
             g.text(mc.font, name, x + 7 - slide, top + 2, argb(0xE8F4FF, a), false);
             g.text(mc.font, far, x + width - 5 - mc.font.width(far) - slide, top + 2, argb(CYAN, a), false);
+            if (pulse.tier().number() >= Stats.HEALTH_TIER) { // better eyes also read how much health is left
+                float health = dead ? 0 : Math.clamp(t.mob().getHealth() / t.mob().getMaxHealth(), 0, 1);
+                g.fill(x - slide, top + 11, x + (int) (width * health) - slide, top + 12, argb(RED, a));
+            }
             row++;
         }
     }

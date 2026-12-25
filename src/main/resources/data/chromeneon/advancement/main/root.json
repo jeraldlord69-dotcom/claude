@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "chromeneon:scrap"
+      "id": "chromeneon:sandevistan_5"
     },
     "title": {
       "translate": "advancements.chromeneon.root.title"
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "chromeneon:scrap"
+            "items": [
+              "minecraft:redstone"
+            ]
           }
         ]
       }

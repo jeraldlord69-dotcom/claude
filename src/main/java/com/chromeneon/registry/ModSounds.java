@@ -20,6 +20,17 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> CHAIR_SIT = sound("block.ripperdoc_chair.sit");
     public static final RegistryObject<SoundEvent> UI_CLICK = sound("ui.click");
 
+    public static final RegistryObject<SoundEvent> SANDEVISTAN_START = sound("implant.sandevistan.start");
+    public static final RegistryObject<SoundEvent> SANDEVISTAN_END = sound("implant.sandevistan.end");
+    public static final RegistryObject<SoundEvent> IMPLANT_READY = sound("implant.ready");
+    public static final RegistryObject<SoundEvent> OPTICS_ON = sound("implant.optics.on");
+    public static final RegistryObject<SoundEvent> OPTICS_OFF = sound("implant.optics.off");
+    public static final RegistryObject<SoundEvent> IMPLANT_FIT = sound("implant.fit");
+    public static final RegistryObject<SoundEvent> IMPLANT_REMOVE = sound("implant.remove");
+    public static final RegistryObject<SoundEvent> NEUROBLOCKER = sound("item.neuroblocker.use");
+    public static final RegistryObject<SoundEvent> PSYCHOSIS = sound("humanity.psychosis");
+    public static final RegistryObject<SoundEvent> GLITCH = sound("humanity.glitch");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }

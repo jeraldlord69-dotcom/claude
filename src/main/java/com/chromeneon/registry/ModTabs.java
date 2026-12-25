@@ -1,6 +1,7 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.ImplantType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -16,9 +17,9 @@ public final class ModTabs {
     public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.chromeneon.main"))
-                    .icon(() -> new ItemStack(ModItems.DATASHARD.get()))
+                    .icon(() -> new ItemStack(ModItems.IMPLANTS.get(ImplantType.SANDEVISTAN).getLast().get()))
                     .displayItems((params, output) ->
-                            ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+                            ModItems.ITEMS.getEntries().stream().filter(item -> item != ModItems.DATASHARD).forEach(item -> output.accept(item.get())))
                     .build());
 
     private ModTabs() {}

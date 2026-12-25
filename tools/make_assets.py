@@ -56,15 +56,16 @@ class GeoModel:
         if turn: cube["pivot"] = [8 - turn[0][0], turn[0][1] - self.floor, turn[0][2] - 8]; cube["rotation"] = turn[1]
         self.bones[bone]["cubes"].append(cube)
 
-    def save(self, animations, display):
-        self.pack()
+    def save(self, animations, display, texture=None):
+        """texture gives the picture its own name, so one model can come in several colours."""
+        self.pack(); texture = texture or self.name
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
             "identifier": f"geometry.{self.name}", "texture_width": self.size, "texture_height": self.size,
             "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0, 0]}, "bones": list(self.bones.values())}]}
         dump(geo, f"geckolib/models/{self.kind}/{self.name}.geo.json")
         dump({"format_version": "1.8.0", "animations": animations}, f"geckolib/animations/{self.kind}/{self.name}.animation.json")
         dump({"gui_light": "front", "textures": {"particle": "chromeneon:item/datashard" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
-        self.base.save(f"{ROOT}/textures/{self.kind}/{self.name}.png"); self.glow.save(f"{ROOT}/textures/{self.kind}/{self.name}_glowmask.png")
+        self.base.save(f"{ROOT}/textures/{self.kind}/{texture}.png"); self.glow.save(f"{ROOT}/textures/{self.kind}/{texture}_glowmask.png")
 
 
 def dump(data, path):
@@ -237,7 +238,7 @@ def sounds():
 
 
 if __name__ == "__main__":
-    for d in ("textures/gui", "textures/item", "textures/block", "sounds/item", "sounds/block"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
+    for d in ("textures/gui", "textures/item", "textures/block", "textures/entity", "sounds/item", "sounds/block", "sounds/implant"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
     datashard(); radar_texture(); sounds()
-    import make_machines, make_materials, make_screens  # the other art files
-    make_machines.main(); make_materials.main(); make_screens.main(); print("assets made")
+    import make_machines, make_materials, make_implants, make_screens  # the other art files
+    make_machines.main(); make_materials.main(); make_implants.main(); make_screens.main(); print("assets made")

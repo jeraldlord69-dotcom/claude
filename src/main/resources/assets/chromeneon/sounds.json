@@ -39,5 +39,65 @@
     "sounds": [
       "chromeneon:ui_click"
     ]
+  },
+  "implant.sandevistan.start": {
+    "subtitle": "subtitles.chromeneon.sandevistan.start",
+    "sounds": [
+      "chromeneon:implant/sandevistan_start"
+    ]
+  },
+  "implant.sandevistan.end": {
+    "subtitle": "subtitles.chromeneon.sandevistan.end",
+    "sounds": [
+      "chromeneon:implant/sandevistan_end"
+    ]
+  },
+  "implant.ready": {
+    "subtitle": "subtitles.chromeneon.ready",
+    "sounds": [
+      "chromeneon:implant/ready"
+    ]
+  },
+  "implant.optics.on": {
+    "subtitle": "subtitles.chromeneon.optics",
+    "sounds": [
+      "chromeneon:implant/optics_on"
+    ]
+  },
+  "implant.optics.off": {
+    "subtitle": "subtitles.chromeneon.optics",
+    "sounds": [
+      "chromeneon:implant/optics_off"
+    ]
+  },
+  "implant.fit": {
+    "subtitle": "subtitles.chromeneon.surgery",
+    "sounds": [
+      "chromeneon:implant/fit"
+    ]
+  },
+  "implant.remove": {
+    "subtitle": "subtitles.chromeneon.surgery",
+    "sounds": [
+      "chromeneon:implant/remove"
+    ]
+  },
+  "item.neuroblocker.use": {
+    "subtitle": "subtitles.chromeneon.neuroblocker",
+    "sounds": [
+      "chromeneon:item/neuroblocker_use"
+    ]
+  },
+  "humanity.psychosis": {
+    "subtitle": "subtitles.chromeneon.psychosis",
+    "sounds": [
+      "chromeneon:implant/psychosis"
+    ]
+  },
+  "humanity.glitch": {
+    "subtitle": "subtitles.chromeneon.glitch",
+    "sounds": [
+      "chromeneon:implant/glitch"
+    ]
   }
 }

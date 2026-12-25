@@ -1,8 +1,12 @@
 package com.chromeneon.client.screen;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.item.ImplantItem;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.recipe.StationRecipe;
+import com.chromeneon.registry.ModItems;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -20,7 +24,12 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     private static final int ROWS = 5, ROW_HEIGHT = 20, LIST_X = 10, LIST_Y = 23, LIST_WIDTH = 112;
     private static final int COST_X = 136, COST_Y = 62;
 
-    private int selected;
+    /** The pages, with the item shown on each tab. */
+    private static final String[] TABS = {"implants", "gear", "recycle"};
+    private static String tab = TABS[0]; // remembered until you close the game
+
+    private final List<Integer> shown = new ArrayList<>(); // which blueprints are on this page
+    private int selected; // a place in the full list, not on the page
     private int scroll;
     private Neon.Button make;
 
@@ -43,9 +52,25 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     @Override
     protected void init() {
         super.init();
+        for (int i = 0; i < TABS.length; i++) addRenderableWidget(new Tab(i));
+        open(tab);
         for (int i = 0; i < ROWS; i++) addRenderableWidget(new Row(i));
         make = addRenderableWidget(new MakeButton());
         containerTick();
+    }
+
+    private void open(String page) {
+        tab = page;
+        shown.clear();
+        for (int i = 0; i < menu.blueprints.size(); i++) if (menu.blueprints.get(i).tab().equals(page)) shown.add(i);
+        scroll = 0;
+        if (!shown.contains(selected)) selected = shown.isEmpty() ? 0 : best();
+    }
+
+    /** Starts on the first thing you can pay for. */
+    private int best() {
+        for (int i : shown) if (canPay(menu.blueprints.get(i))) return i;
+        return shown.getFirst();
     }
 
     @Override
@@ -62,7 +87,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
 
     @Override
     public boolean mouseScrolled(double x, double y, double sideways, double amount) {
-        int hidden = menu.blueprints.size() - ROWS;
+        int hidden = shown.size() - ROWS;
         if (hidden > 0 && x < leftPos + LIST_X + LIST_WIDTH + 6) {
             scroll = Math.clamp(scroll - (int) Math.signum(amount), 0, hidden);
             return true;
@@ -81,9 +106,9 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     protected void extractLabels(GuiGraphicsExtractor g) {
         g.text(font, title, titleLabelX, titleLabelY, Neon.CYAN, false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, Neon.DIM, false);
-        int hidden = menu.blueprints.size() - ROWS;
+        int hidden = shown.size() - ROWS;
         if (hidden > 0) {
-            int track = ROWS * ROW_HEIGHT, thumb = Math.max(12, track * ROWS / menu.blueprints.size());
+            int track = ROWS * ROW_HEIGHT, thumb = Math.max(12, track * ROWS / shown.size());
             g.fill(LIST_X + LIST_WIDTH + 1, LIST_Y + (track - thumb) * scroll / hidden, LIST_X + LIST_WIDTH + 3, LIST_Y + (track - thumb) * scroll / hidden + thumb, Neon.CYAN);
         }
         StationRecipe recipe = blueprint();
@@ -98,27 +123,67 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
         g.pose().popMatrix();
         if (inside(mouseX, mouseY, 136, 24, 34, 34)) g.setTooltipForNextFrame(font, result, g.mouseX(), g.mouseY());
         var name = font.split(result.getHoverName(), 72);
-        for (int i = 0; i < Math.min(2, name.size()); i++) g.text(font, name.get(i), 176, 26 + i * 10, Neon.TEXT, false);
+        for (int i = 0; i < Math.min(2, name.size()); i++) g.text(font, name.get(i), 176, 26 + i * 10, colour(result), false);
         g.text(font, Component.translatable("gui.chromeneon.tech_bench.makes", recipe.result().count(), String.format("%.0f", recipe.ticks() / 20F)),
                 176, 28 + Math.min(2, name.size()) * 10, Neon.YELLOW, false);
 
         for (int i = 0; i < recipe.costs().size(); i++) {
             var cost = recipe.costs().get(i);
-            int x = COST_X + i % 2 * 56, y = COST_Y + i / 2 * 19, have = menu.carried(cost);
+            // Five or six ingredients need three smaller columns
+            int columns = recipe.costs().size() > 4 ? 3 : 2, step = columns == 3 ? 37 : 56, wide = step - 2;
+            int x = COST_X + i % columns * step, y = COST_Y + i / columns * 19, have = menu.carried(cost);
             var options = cost.ingredient().items().toList();
             if (options.isEmpty()) continue;
             ItemStack shown = new ItemStack(options.get((int) (Util.getMillis() / 1200 % options.size())));
             boolean enough = have >= cost.count() || minecraft.player.hasInfiniteMaterials();
-            g.fill(x, y, x + 54, y + 18, enough ? 0x3018F0E0 : 0x30FF4058);
+            g.fill(x, y, x + wide, y + 18, enough ? 0x3018F0E0 : 0x30FF4058);
             g.fill(x, y, x + 1, y + 18, enough ? Neon.CYAN : Neon.RED);
             g.item(shown, x + 2, y + 1);
-            Neon.label(g, Math.min(have, 999) + "/" + cost.count(), x + 21, y + 5, 33, enough ? Neon.TEXT : Neon.RED);
-            if (inside(mouseX, mouseY, x, y, 54, 18)) g.setTooltipForNextFrame(font, shown, g.mouseX(), g.mouseY());
+            Neon.label(g, columns == 3 ? String.valueOf(cost.count()) : Math.min(have, 999) + "/" + cost.count(), x + (columns == 3 ? 18 : 21), y + 5, columns == 3 ? 17 : 33, enough ? Neon.TEXT : Neon.RED);
+            if (inside(mouseX, mouseY, x, y, wide, 18)) g.setComponentTooltipForNextFrame(font, List.of(shown.getHoverName(), Component.translatable("gui.chromeneon.tech_bench.have", have, cost.count()).withColor(enough ? 0x18F0E0 : 0xFF4058)), g.mouseX(), g.mouseY());
         }
+    }
+
+    /** Implants show their tier's colour. */
+    private static int colour(ItemStack stack) {
+        return stack.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : Neon.TEXT;
     }
 
     private static boolean inside(int mx, int my, int x, int y, int w, int h) {
         return mx >= x && my >= y && mx < x + w && my < y + h;
+    }
+
+    /** A tab sticking out on the left. */
+    private class Tab extends Neon.Button {
+        private final String page;
+        private final ItemStack icon;
+
+        Tab(int place) {
+            super(leftPos - 21, topPos + 21 + place * 25, 22, 23, Component.translatable("gui.chromeneon.tech_bench.tab." + TABS[place]));
+            page = TABS[place];
+            icon = new ItemStack(switch (place) {
+                case 0 -> ModItems.IMPLANTS.get(ImplantType.KIROSHI).get(2).get();
+                case 1 -> ModItems.RIPPERDOC_CHAIR.get();
+                default -> ModItems.SCRAP.get();
+            });
+        }
+
+        @Override
+        void pressed() {
+            open(page);
+            rebuildWidgets();
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g) {
+            boolean on = tab.equals(page);
+            int x = getX(), y = getY(), edge = on ? Neon.CYAN : isHighlighted() ? Neon.MAGENTA : 0xFF283A58;
+            g.fill(x + 2, y, x + width, y + height, edge);
+            g.fill(x, y + 2, x + 2, y + height - 2, edge);
+            g.fill(x + 1, y + 1, x + width, y + height - 1, on ? 0xFF123040 : 0xFF0D111D);
+            g.item(icon, x + 4, y + 3);
+            if (isHighlighted()) g.setTooltipForNextFrame(font, getMessage(), g.mouseX(), g.mouseY());
+        }
     }
 
     /** One line in the blueprint list. */
@@ -128,27 +193,28 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
         Row(int row) {
             super(leftPos + LIST_X, topPos + LIST_Y + row * ROW_HEIGHT, LIST_WIDTH, ROW_HEIGHT - 1, Component.empty());
             this.row = row;
-            visible = row < menu.blueprints.size();
-            if (visible) setMessage(menu.blueprints.get(row).result().create().getHoverName());
+            visible = row < shown.size();
+            if (visible) setMessage(menu.blueprints.get(shown.get(row)).result().create().getHoverName());
         }
 
         @Override
         void pressed() {
-            selected = row + scroll;
+            if (row + scroll < shown.size()) selected = shown.get(row + scroll);
             containerTick();
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor g) {
-            StationRecipe recipe = menu.blueprints.get(row + scroll);
+            if (row + scroll >= shown.size()) return;
+            StationRecipe recipe = menu.blueprints.get(shown.get(row + scroll));
             ItemStack result = recipe.result().create();
-            boolean on = row + scroll == selected, ready = canPay(recipe);
+            boolean on = shown.get(row + scroll) == selected, ready = canPay(recipe);
             setMessage(result.getHoverName());
             int x = getX(), y = getY();
             g.fill(x, y, x + width, y + height, on ? 0x5018F0E0 : isHighlighted() ? 0x40FF2E88 : 0x28405878);
             g.fill(x, y, x + 2, y + height, on ? Neon.CYAN : isHighlighted() ? Neon.MAGENTA : 0xFF2A3850);
             g.item(result, x + 4, y + 1);
-            Neon.label(g, result.getHoverName().getString(), x + 23, y + 6, width - 30, ready || on ? Neon.TEXT : Neon.DIM);
+            Neon.label(g, result.getHoverName().getString(), x + 23, y + 6, width - 30, ready || on ? colour(result) : Neon.DIM);
             g.fill(x + width - 4, y + 8, x + width - 2, y + 11, ready ? Neon.CYAN : 0xFF4A2230); // a light: can you afford it?
         }
     }

@@ -28,9 +28,9 @@ import net.minecraft.world.level.Level;
 /**
  * A blueprint: pay these items at a station, wait, and get the result.
  * They live in data/chromeneon/recipe as "chromeneon:station" files, so they are easy to change.
- * "station" is the id of the block that makes it, and "order" decides its place in the list.
+ * "station" is the id of the block that makes it, "tab" the page it is on, and "order" its place in the list.
  */
-public record StationRecipe(Identifier station, int order, List<Cost> costs, ItemStackTemplate result, int ticks)
+public record StationRecipe(Identifier station, String tab, int order, List<Cost> costs, ItemStackTemplate result, int ticks)
         implements Recipe<RecipeInput> {
 
     /** One line of the price: an item, or a group of items, and how many. */
@@ -44,13 +44,14 @@ public record StationRecipe(Identifier station, int order, List<Cost> costs, Ite
 
     public static final MapCodec<StationRecipe> CODEC = RecordCodecBuilder.mapCodec(b -> b.group(
             Identifier.CODEC.fieldOf("station").forGetter(StationRecipe::station),
+            Codec.STRING.optionalFieldOf("tab", "gear").forGetter(StationRecipe::tab),
             Codec.INT.optionalFieldOf("order", 100).forGetter(StationRecipe::order),
             Cost.CODEC.listOf(1, 6).fieldOf("costs").forGetter(StationRecipe::costs),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(StationRecipe::result),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("ticks", 60).forGetter(StationRecipe::ticks)).apply(b, StationRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StationRecipe> STREAM = StreamCodec.composite(
-            Identifier.STREAM_CODEC, StationRecipe::station, ByteBufCodecs.VAR_INT, StationRecipe::order,
+            Identifier.STREAM_CODEC, StationRecipe::station, ByteBufCodecs.STRING_UTF8, StationRecipe::tab, ByteBufCodecs.VAR_INT, StationRecipe::order,
             Cost.STREAM.apply(ByteBufCodecs.list()), StationRecipe::costs,
             ItemStackTemplate.STREAM_CODEC, StationRecipe::result, ByteBufCodecs.VAR_INT, StationRecipe::ticks, StationRecipe::new);
 

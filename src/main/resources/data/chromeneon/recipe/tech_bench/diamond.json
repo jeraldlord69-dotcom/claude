@@ -1,0 +1,17 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "recycle",
+  "order": 160,
+  "ticks": 100,
+  "costs": [
+    {
+      "item": "chromeneon:chrome_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1
+  }
+}

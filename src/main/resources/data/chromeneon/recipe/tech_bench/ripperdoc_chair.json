@@ -1,20 +1,21 @@
 {
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
-  "order": 40,
+  "tab": "gear",
+  "order": 10,
   "ticks": 240,
   "costs": [
     {
-      "item": "chromeneon:scrap",
-      "count": 12
-    },
-    {
-      "item": "chromeneon:circuit",
-      "count": 4
-    },
-    {
       "item": "minecraft:iron_ingot",
-      "count": 6
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
     },
     {
       "item": "minecraft:leather",

@@ -1,0 +1,17 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "recycle",
+  "order": 170,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:chrome_alloy",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:netherite_scrap",
+    "count": 1
+  }
+}

@@ -1,8 +1,16 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Tier;
 import com.chromeneon.item.DatashardItem;
+import com.chromeneon.item.ImplantItem;
 import com.chromeneon.item.MachineItem;
+import com.chromeneon.item.NeuroblockerItem;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -37,6 +45,26 @@ public final class ModItems {
 
     public static final RegistryObject<Item> TECH_BENCH = machine("tech_bench", ModBlocks.TECH_BENCH);
     public static final RegistryObject<Item> RIPPERDOC_CHAIR = machine("ripperdoc_chair", ModBlocks.RIPPERDOC_CHAIR);
+
+    public static final RegistryObject<Item> NEUROBLOCKER = ITEMS.register("neuroblocker",
+            () -> new NeuroblockerItem(new Item.Properties().setId(ITEMS.key("neuroblocker")).stacksTo(16)));
+
+    /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
+    public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
+
+    static {
+        for (ImplantType type : ImplantType.values()) {
+            List<RegistryObject<Item>> tiers = new ArrayList<>();
+            for (Tier tier : Tier.values()) {
+                String name = type.id() + "_" + tier.number();
+                tiers.add(ITEMS.register(name, () -> {
+                    var properties = new Item.Properties().setId(ITEMS.key(name)).stacksTo(1);
+                    return new ImplantItem(type, tier, tier == Tier.NETHERITE ? properties.fireResistant() : properties);
+                }));
+            }
+            IMPLANTS.put(type, List.copyOf(tiers));
+        }
+    }
 
     private static RegistryObject<Item> item(String name, Item.Properties properties) {
         return ITEMS.register(name, () -> new Item(properties.setId(ITEMS.key(name))));

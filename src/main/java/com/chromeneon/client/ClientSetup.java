@@ -4,21 +4,27 @@ import com.chromeneon.ChromeNeon;
 import com.chromeneon.block.RipperdocChairEntity;
 import com.chromeneon.block.TechBenchEntity;
 import com.chromeneon.client.screen.ChairScreen;
+import com.chromeneon.client.screen.SettingsScreen;
 import com.chromeneon.client.screen.TechBenchScreen;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
+import com.chromeneon.entity.TimeField;
 import com.chromeneon.menu.ChairMenu;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.registry.ModBlocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -34,8 +40,10 @@ public final class ClientSetup {
             DeferredRegister.create(ClientRegistries.MENU_SCREEN, ChromeNeon.MOD_ID);
 
     public static void init(FMLJavaModLoadingContext context) {
+        ConfigScreenHandler.ConfigScreenFactory.register(context, back -> new SettingsScreen(back));
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         RENDERERS.register("scan_pulse", () -> (EntityRendererProvider<ScanPulse>) ScanPulseRenderer::new);
+        RENDERERS.register("time_field", () -> (EntityRendererProvider<TimeField>) TimeFieldRenderer::new);
         RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
         RENDERERS.register(context.getModBusGroup());
         BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)
@@ -48,10 +56,24 @@ public final class ClientSetup {
         SCREENS.register(context.getModBusGroup());
         ScanPulse.onClientStart = ScanHud::start;
         ScanPulse.onClientTick = ScanHud::tick;
-        AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) ->
-                event.getLayeredDraw().add(ChromeNeon.id("scan_hud"), ScanHud::draw));
+        TimeField.onClientTick = TimeFieldRenderer::record;
+        RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent event) -> {
+            event.register(CyberHud.SCAN);
+            event.register(CyberHud.NIGHT);
+            event.register(CyberHud.SANDEVISTAN);
+            event.register(CyberHud.SETTINGS);
+        });
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
+            if (Minecraft.getInstance().isPaused()) return;
+            CyberHud.tick();
+            ScreenEffects.tick();
+        });
+        AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
+            event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);
+            event.getLayeredDraw().add(ChromeNeon.id("scan_hud"), ScanHud::draw);
+        });
         ViewportEvent.ComputeFov.BUS.addListener((ViewportEvent.ComputeFov event) ->
-                event.setFOV(event.getFOV() + ScanHud.zoom(event.getPartialTick())));
+                event.setFOV(event.getFOV() + ScanHud.zoom(event.getPartialTick()) + ScreenEffects.zoom((float) event.getPartialTick())));
     }
 
     private ClientSetup() {}

@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:kiroshi_5"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.best_implant.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.best_implant.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chromeneon:kiroshi_5",
+              "chromeneon:sandevistan_5"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/sandevistan"
+}

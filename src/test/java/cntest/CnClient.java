@@ -43,6 +43,17 @@ public class CnClient {
             case "press" -> { mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, Integer.parseInt(w[1])); }
             case "mouse" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(1, 0)), false); }
             case "drag" -> mc.gui.screen().mouseDragged(new net.minecraft.client.input.MouseButtonEvent(Double.parseDouble(w[1]), Double.parseDouble(w[2]), new net.minecraft.client.input.MouseButtonInfo(1, 0)), Double.parseDouble(w[3]), 0);
+            case "key" -> { var k = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; net.minecraft.client.KeyMapping.click(k.getKey()); }
+            case "walk" -> { mc.options.keyUp.setDown(w[1].equals("on")); mc.options.keySprint.setDown(w[1].equals("on")); }
+            case "strafe" -> mc.options.keyLeft.setDown(w[1].equals("on"));
+            case "jump" -> mc.options.keyJump.setDown(w[1].equals("on"));
+            case "attack" -> net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+            case "useitem" -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            case "holduse" -> mc.options.keyUse.setDown(w[1].equals("on"));
+            case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(w[1]));
+            case "calmoff" -> com.chromeneon.config.ClientConfig.REDUCE_FLASHING.set(false);
+            case "body" -> System.out.println("[CNCLIENT] body humanity " + com.chromeneon.cyberware.Cyberware.shown.humanity + "/" + com.chromeneon.cyberware.Cyberware.shown.limit() + " slow " + com.chromeneon.cyberware.Cyberware.shown.slowLeft + " wait " + com.chromeneon.cyberware.Cyberware.shown.slowWait + " fps " + mc.getFps());
+            case "settings" -> mc.gui.setScreen(new com.chromeneon.client.screen.SettingsScreen(null));
             case "point" -> { double f = mc.getWindow().getGuiScale(); var h = mc.mouseHandler; try { for (var n : new String[] {"xpos", "ypos"}) { var fl = net.minecraft.client.MouseHandler.class.getDeclaredField(n); fl.setAccessible(true); fl.setDouble(h, Double.parseDouble(w[n.equals("xpos") ? 1 : 2]) * f); } } catch (ReflectiveOperationException e) { System.out.println("[CNCLIENT] " + e); } }
             case "guiscale" -> { mc.options.guiScale().set(Integer.parseInt(w[1])); mc.resizeGui(); }
             case "close" -> mc.player.closeContainer();

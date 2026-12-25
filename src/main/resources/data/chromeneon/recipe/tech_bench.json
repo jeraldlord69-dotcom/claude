@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "CIC",
-    "SWS",
-    "SSS"
+    "CRC",
+    "IWI",
+    "III"
   ],
   "key": {
-    "C": "chromeneon:circuit",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
     "I": "minecraft:iron_ingot",
-    "S": "chromeneon:scrap",
     "W": "minecraft:crafting_table"
   },
   "result": {

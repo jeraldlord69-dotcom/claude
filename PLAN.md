@@ -7,35 +7,26 @@ All art, models, sounds and names of gangs and characters are original. Nothing 
 
 ## How you progress
 
-1. **Early (stone and iron):** find scrap, make circuits, build the Tech Bench. First gun and Reinforced Tendons.
-2. **Middle (diamond):** build the Ripperdoc Chair. Kiroshi Optics, Gorilla Arms, Mantis Blades, shotgun, katana.
-3. **Late (Nether and after):** chrome alloy for the Sandevistan and smart rifle. Hunt the cyberpsycho boss.
+1. **Early (iron):** build the Tech Bench, make tier 1 implants from copper.
+2. **Middle (a few diamonds):** build the Ripperdoc Chair and get your first implants fitted. Upgrade to iron and gold.
+3. **Late (Nether, ancient cities):** diamond and netherite tiers. Hunt the cyberpsycho boss.
 
 ## Materials
 
-| Material | Where it comes from |
-|---|---|
-| Scrap | Scrap ore (y -16 to 80, stone pickaxe, 1 to 3 each), many chests (60%), 15% of monsters you kill |
-| Circuit | Crafted from scrap, redstone, copper and gold; some chests (30%); 6% of pillagers, vindicators, evokers and witches |
-| Raw chrome | Chrome ore near the bottom of the world, diamond pickaxe, about 4 times rarer than diamond; rich chests (20%) |
-| Chrome ingot | Smelted raw chrome |
-| Chrome alloy | 2 chrome ingots + netherite scrap + circuit at the Tech Bench; later the boss drops some |
+**Everything you need is made from vanilla materials.** An upgrade also uses up the tier below it.
+The mod's own finds are bonus loot, never required. The Tech Bench recycles them:
 
-Later stages add gangs, drones and structures as sources.
+| Find | Where | Recycles into |
+|---|---|---|
+| Scrap | Scrap ore, chests, some monsters | 5 make 1 iron, 3 make 1 copper |
+| Circuit | Some chests, illagers and witches | 2 make 1 gold |
+| Raw chrome | Chrome ore near the bottom of the world, about 4 times rarer than diamond | Smelt it, then 1 makes 1 diamond |
 
 ## Workstations
 
-**Tech Bench:** 5 scrap, 2 circuits, 1 iron ingot and a crafting table. It takes the exact price from your inventory, works for a few seconds, and gives everything back if it is broken halfway.
+**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has three pages: implants, gear and recycling. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
 
-| Blueprint | Price | Time |
-|---|---|---|
-| 2 circuits | 3 scrap, 1 redstone, 1 copper, 1 gold (a crafting table makes only 1, for more scrap) | 3 s |
-| Iron ingot | 5 scrap | 2 s |
-| Copper ingot | 3 scrap | 2 s |
-| Ripperdoc Chair | 12 scrap, 4 circuits, 6 iron, 4 leather, 2 diamonds | 12 s |
-| Chrome alloy | 2 chrome ingots, 1 netherite scrap, 1 circuit | 10 s |
-
-**Ripperdoc Chair:** two blocks long. Sit down and the cyberware screen opens: an x-ray of your own character, wired to 20 implant slots in 11 body systems. Implants can be fitted from stage 3.
+**Ripperdoc Chair** (Tech Bench): 8 iron, 8 copper, 8 redstone, 4 leather, 2 diamonds. Sit down to fit, swap or remove implants. Each operation costs 2 hearts but never kills.
 
 | Slots | Systems |
 |---|---|
@@ -43,30 +34,49 @@ Later stages add gangs, drones and structures as sources.
 | 2 | Immune System, Nervous System, Skeleton |
 | 1 | Eyes, Operating System, Hands, Arms, Legs |
 
-The five planned implants use Eyes (Kiroshi), Operating System (Sandevistan), Arms (Mantis Blades or Gorilla Arms) and Legs (Tendons). The other systems have room for more implants later.
+## Implants: five tiers
 
-## Cyberware
+Copper, Iron, Gold, Diamond, Netherite. Every number gets better with each tier. All of them are in `Stats.java`, and all prices in `tools/make_data.py`.
 
-Implants are fitted and removed at the Ripperdoc Chair. Humanity runs from 100 to 0, and each implant lowers your maximum.
+**Kiroshi Optics** (eyes)
 
-| Implant | Effect | Limits | Humanity cost |
-|---|---|---|---|
-| Reinforced Tendons | Double jump | Uses extra hunger, does not cancel fall damage | 10 |
-| Kiroshi Optics | Eye implant. Night vision, plus the scan wave, radar and lock-on reticles from the Datashard, used with a key and no item in hand | Scan 12 blocks, 4 s cooldown; night vision switches on and off | 10 |
-| Gorilla Arms | 7 damage punches, strong knockback | Slow swings, empty hand only | 20 |
-| Mantis Blades | 8 damage retractable blades, short lunge | Lunge has a 6 s cooldown | 25 |
-| Sandevistan | Mobs and projectiles within 16 blocks run at about 25% speed for 6 s, coloured afterimages | 45 s cooldown, costs 8 Humanity per use | 35 |
+| Tier | Added cost | Scan range | Marks last | Scan again after | Night vision | Humanity |
+|---|---|---|---|---|---|---|
+| I | 8 copper, 4 redstone, 2 glass, 2 amethyst | 12 | 3.2 s | 6 s | 20 s | -12 |
+| II | 8 iron, 8 redstone, 4 glass, 2 ender pearls | 16 | 4.5 s | 5 s | 45 s | -11 |
+| III | 10 gold, 12 redstone, 8 quartz, 1 spyglass | 20 | 6 s | 4 s | 90 s | -10 |
+| IV | 6 diamonds, 4 eyes of ender, 4 glowstone, 4 gold | 26 | 8 s | 3.5 s | 240 s | -9 |
+| V | 1 netherite, 8 diamonds, 6 eyes of ender, 1 echo shard | 32 | 10 s | 3 s | never runs out | -8 |
 
-**The scanner becomes an eye implant.** The handheld Datashard is the test version of the scan. When the Ripperdoc Chair can fit implants (stage 3), the scan moves into the Kiroshi Optics and the Datashard becomes a part used to craft them.
+From tier III, scans also show health.
 
-All five cost 100, so a full set leaves you at zero. You choose a build rather than taking everything.
+**Sandevistan** (operating system)
 
-- **Below 40:** light screen glitches and whispers.
-- **Below 20:** stronger glitches, short slowness.
-- **At 0:** cyberpsychosis. Damage over time and heavy glitches until treated.
-- **Neuroblocker (medicine):** crafted from a golden carrot, glowstone, a circuit and a bottle. Restores 30 temporarily. Sleeping restores a little.
+| Tier | Added cost | World speed | You run | Lasts | Reach | Ready after | Per use | Humanity |
+|---|---|---|---|---|---|---|---|---|
+| I | 16 copper, 16 redstone, 2 clocks, 2 ender pearls, 8 sugar | 60% | +10% | 3 s | 10 | 60 s | -10 | -40 |
+| II | 16 iron, 24 redstone, 2 clocks, 4 ender pearls | 50% | +15% | 4 s | 12 | 55 s | -9 | -37 |
+| III | 20 gold, 16 quartz, 4 clocks, 4 blaze rods | 40% | +20% | 5 s | 14 | 50 s | -8 | -34 |
+| IV | 10 diamonds, 6 blaze rods, 6 eyes of ender, 2 ghast tears | 30% | +25% | 6.5 s | 17 | 45 s | -7 | -31 |
+| V | 2 netherite, 12 diamonds, 8 eyes of ender, 4 echo shards | 20% | +30% | 8 s | 20 | 40 s | -6 | -28 |
 
-In multiplayer, the Sandevistan slows mobs and projectiles, not other players.
+It slows mobs, projectiles, falling blocks and dropped items, but not players or your own arrows. Bosses never drop below 70%. Pressing the key again stops it early and shortens the wait.
+
+**Still to come (stage 4), also in five tiers:** Reinforced Tendons (legs, double jump), Mantis Blades and Gorilla Arms (arms).
+
+## Humanity
+
+Starts at 100. Each implant lowers your limit while it is fitted, and the Sandevistan costs some on every use. It comes back slowly by itself (1 every 20 seconds), and a full night's sleep restores 30.
+
+- **Below 40:** light glitches. **Below 20:** heavy ones.
+- **At 0, cyberpsychosis:** heavy glitches, no Sandevistan, and 1 heart of damage every 3 seconds. Like hunger, it stops at half health on Easy, at half a heart on Normal, and can kill on Hard. It does not heal by itself.
+- **Neuroblocker:** 1 amethyst, 1 golden carrot, 2 redstone and a glass bottle. Restores 40 and ends cyberpsychosis. The Tech Bench makes 3 at a time for less.
+- Implants survive death. Humanity starts fresh.
+
+## Keys
+
+V scans, N is night vision, Z is the Sandevistan, K opens the effect settings. All can be changed under Controls.
+For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
 
@@ -77,14 +87,14 @@ In multiplayer, the Sandevistan slows mobs and projectiles, not other players.
 | Smart rifle | 4 per round | 24 | Rounds curve to a target within a 20 degree cone |
 | Katana | 8, fast | none | Blocks some projectiles; between diamond and netherite |
 
-Ammunition is crafted from scrap, gunpowder and copper. Reload with a key. For comparison, a full bow shot does 6 to 10.
+Weapons and ammunition are made from vanilla materials (gunpowder, copper, iron). Reload with a key. For comparison, a full bow shot does 6 to 10.
 
 ## Mobs
 
 - **Gangers** (melee and gunner): night spawns and structures. 24 health.
 - **Security drone:** flies and guards structures. 16 health, weak to melee.
 - **Cyberpsycho (boss):** 220 health, three phases, uses a Sandevistan dash. Rare, in one structure type only.
-- **Fixer:** trades emeralds and scrap for circuits, ammunition and jobs.
+- **Fixer:** trades emeralds and scrap for materials, ammunition and jobs.
 
 ## World
 
@@ -92,14 +102,14 @@ Small natural structures: noodle stand, back-alley clinic, drone relay, gang hid
 
 ## Settings
 
-Already in, in `config/chromeneon-client.toml`: effect detail (full, reduced, minimal), reduce flashing, and screen readout on or off.
-Still to come: afterimages, HUD position and size, and a settings screen in the game.
+Press K, or open Mods, Chrome & Neon, Config: reduce flashing, effect detail (full, reduced, minimal), and screen effects on or off. The game's own "Hide Lightning Flashes" option also turns on reduced flashing.
+Still to come: HUD position and size.
 
 ## Stages
 
 - [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, radar, reticles, settings)
 - [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0; new cyberware screen in 0.3.1)
-- [ ] 3. Implant system, Sandevistan, Kiroshi Optics (takes over the scan), Humanity, medicine, first HUD
+- [x] 3. Implant system with five tiers, Sandevistan, Kiroshi Optics (took over the scan), Humanity, medicine, HUD, settings screen (0.4.0)
 - [ ] 4. Other cyberware
 - [ ] 5. Weapons
 - [ ] 6. Mobs, boss, fixer

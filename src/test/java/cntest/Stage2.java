@@ -39,22 +39,24 @@ class Stage2 {
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) level.setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
         p.teleportTo(base.getX() + 0.5, 200, base.getZ() + 0.5); bench = base.offset(2, 0, 2); chair = base.offset(-3, 0, 2);
         steps.put(1, this::recipes); steps.put(2, this::ores); steps.put(3, this::drops); steps.put(4, this::loot); steps.put(10, this::benchStart);
-        steps.put(40, this::benchSave); steps.put(80, this::benchDone); steps.put(95, this::benchBreak); steps.put(100, this::chairPlace); steps.put(104, this::chairSit);
-        steps.put(150, this::chairScreen); steps.put(160, this::chairLeft); steps.put(170, this::chairBreak); steps.put(171, () -> { placeChair(); ChairSeat.setOccupied(level, chair, true); }); steps.put(215, () -> { check("a stuck chair frees itself", !level.getBlockState(chair).getValue(RipperdocChairBlock.OCCUPIED)); finished = true; });
+        steps.put(40, this::benchSave); steps.put(140, this::benchDone); steps.put(145, this::benchBreak); steps.put(150, this::chairPlace); steps.put(154, this::chairSit);
+        steps.put(200, this::chairScreen); steps.put(210, this::chairLeft); steps.put(220, this::chairBreak); steps.put(221, () -> { placeChair(); ChairSeat.setOccupied(level, chair, true); }); steps.put(265, () -> { check("a stuck chair frees itself", !level.getBlockState(chair).getValue(RipperdocChairBlock.OCCUPIED)); finished = true; });
     }
     void tick() { now++; if (steps.containsKey(now)) try { steps.get(now).run(); } catch (Throwable t) { t.printStackTrace(); check("no crash in step " + now + ": " + t, false); } }
 
     ItemStack craft(String... ids) { var grid = new ArrayList<ItemStack>(); for (String s : ids) grid.add(new ItemStack(item(s))); var in = CraftingInput.of(3, 3, grid);
         return level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level).map(r -> r.value().assemble(in)).orElse(ItemStack.EMPTY); }
     void recipes() {
-        String S = "chromeneon:scrap", C = "chromeneon:circuit";
-        check("circuit crafts at a table", craft(S, "redstone", S, "copper_ingot", "gold_ingot", "copper_ingot", S, "redstone", S).is(ModItems.CIRCUIT.get()));
-        check("tech bench crafts at a table", craft(C, "iron_ingot", C, S, "crafting_table", S, S, S, S).is(ModItems.TECH_BENCH.get()));
+        String I = "iron_ingot", R = "redstone";
+        check("tech bench crafts from vanilla items", craft("copper_ingot", R, "copper_ingot", I, "crafting_table", I, I, I, I).is(ModItems.TECH_BENCH.get()));
+        check("neuroblocker crafts from vanilla items", craft("air", "amethyst_shard", "air", R, "golden_carrot", R, "air", "glass_bottle", "air").is(ModItems.NEUROBLOCKER.get()));
         var in = new SingleRecipeInput(new ItemStack(ModItems.RAW_CHROME.get()));
         check("raw chrome smelts", level.getServer().getRecipeManager().getRecipeFor(RecipeType.SMELTING, in, level).map(r -> r.value().assemble(in).is(ModItems.CHROME_INGOT.get())).orElse(false));
         var list = StationRecipe.forStation(level, TechBenchEntity.STATION);
-        check("5 blueprints in order " + list.stream().map(h -> h.id().identifier().getPath()).toList(), list.size() == 5 && list.getFirst().value().result().item().value() == ModItems.CIRCUIT.get());
-        for (String g : List.of("root", "circuit", "tech_bench", "raw_chrome", "ripperdoc_chair", "chrome_alloy")) check("goal " + g, level.getServer().getAdvancements().get(Identifier.parse("chromeneon:main/" + g)) != null);
+        check("17 blueprints in order " + list.stream().map(h -> h.id().identifier().getPath().replace("tech_bench/", "")).toList(), list.size() == 17 && list.getFirst().value().result().item().value() == ModItems.RIPPERDOC_CHAIR.get());
+        List<String> odd = new ArrayList<>(); for (var h : list) for (var cost : h.value().costs()) cost.ingredient().items().forEach(i -> { var id = i.unwrapKey().orElseThrow().identifier(); if (!id.getNamespace().equals("minecraft") && !h.value().tab().equals("recycle") && !(i.value() instanceof com.chromeneon.item.ImplantItem)) odd.add(id + " in " + h.id().identifier()); });
+        check("only vanilla materials in what you build " + odd, odd.isEmpty());
+        for (String g : List.of("root", "tech_bench", "kiroshi", "ripperdoc_chair", "sandevistan", "neuroblocker", "best_implant", "raw_chrome")) check("goal " + g, level.getServer().getAdvancements().get(Identifier.parse("chromeneon:main/" + g)) != null);
     }
     void ores() {
         Map<String, int[]> found = new TreeMap<>(); int chunks = 0; int cx = player.chunkPosition().x() + 12, cz = player.chunkPosition().z() + 12;
@@ -90,23 +92,23 @@ class Stage2 {
     TechBenchEntity be() { return (TechBenchEntity) level.getBlockEntity(bench); }
     void benchStart() {
         level.setBlockAndUpdate(bench, ModBlocks.TECH_BENCH.get().defaultBlockState().setValue(TechBenchBlock.FACING, Direction.SOUTH)); player.getInventory().clearContent(); be().open(player);
-        var menu = (TechBenchMenu) player.containerMenu; check("bench screen opens with 5 blueprints", menu.blueprints.size() == 5 && menu.stillValid(player));
-        check("can't make anything with nothing", !menu.clickMenuButton(player, 0)); give(ModItems.SCRAP.get(), 3); give(item("redstone"), 1); give(item("copper_ingot"), 1);
-        check("one ingredient short takes nothing", !menu.clickMenuButton(player, 0) && carried(ModItems.SCRAP.get()) == 3 && carried(item("redstone")) == 1); give(item("gold_ingot"), 1); give(ModItems.SCRAP.get(), 2);
+        var menu = (TechBenchMenu) player.containerMenu; check("bench screen opens with every blueprint", menu.blueprints.size() == 17 && menu.stillValid(player)); Item red = item("redstone"), carrot = item("golden_carrot");
+        check("can't make anything with nothing", !menu.clickMenuButton(player, 1)); give(item("glass_bottle"), 3); give(carrot, 2); give(red, 9);
+        check("one ingredient short takes nothing", !menu.clickMenuButton(player, 1) && carried(red) == 9 && carried(carrot) == 2); give(item("amethyst_shard"), 2); give(ModItems.SCRAP.get(), 12);
         check("bad button numbers are ignored", !menu.clickMenuButton(player, 99) && !menu.clickMenuButton(player, -1));
-        check("job starts and takes the exact price", menu.clickMenuButton(player, 0) && carried(ModItems.SCRAP.get()) == 2 && carried(item("gold_ingot")) == 0 && carried(item("redstone")) == 0);
-        give(ModItems.SCRAP.get(), 10); check("busy bench refuses a second job", !menu.clickMenuButton(player, 1) && carried(ModItems.SCRAP.get()) == 12); check("bench shows it is working", level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
+        check("job starts and takes the exact price", menu.clickMenuButton(player, 1) && carried(red) == 5 && carried(carrot) == 0 && carried(item("glass_bottle")) == 0);
+        check("busy bench refuses a second job", !menu.clickMenuButton(player, 12) && carried(ModItems.SCRAP.get()) == 12); check("bench shows it is working", level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
     }
     void benchSave() {
         var tag = be().saveWithFullMetadata(level.registryAccess()); var copy = (TechBenchEntity) BlockEntity.loadStatic(bench, level.getBlockState(bench), tag, level.registryAccess());
-        check("half-done work survives saving (" + copy.data.get(0) + "/" + copy.data.get(1) + ")", copy.data.get(0) > 5 && copy.data.get(1) == 60 && copy.making().is(ModItems.CIRCUIT.get()));
+        check("half-done work survives saving (" + copy.data.get(0) + "/" + copy.data.get(1) + ")", copy.data.get(0) > 5 && copy.data.get(1) == 120 && copy.making().is(ModItems.NEUROBLOCKER.get()));
         check("nothing in the output early", be().output.getItem(0).isEmpty());
     }
     void benchDone() {
-        var menu = (TechBenchMenu) player.containerMenu; check("2 circuits after 3 seconds", be().output.getItem(0).is(ModItems.CIRCUIT.get()) && be().output.getItem(0).getCount() == 2 && !level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
-        check("a different item can't start while the output is full", !menu.clickMenuButton(player, 1) && carried(ModItems.SCRAP.get()) == 12);
-        menu.quickMoveStack(player, 0); check("shift-click takes them once", carried(ModItems.CIRCUIT.get()) == 2 && be().output.getItem(0).isEmpty());
-        check("scrap recycles into iron", menu.clickMenuButton(player, 1) && carried(ModItems.SCRAP.get()) == 7);
+        var menu = (TechBenchMenu) player.containerMenu; check("3 neuroblockers after 6 seconds", be().output.getItem(0).is(ModItems.NEUROBLOCKER.get()) && be().output.getItem(0).getCount() == 3 && !level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
+        check("a different item can't start while the output is full", !menu.clickMenuButton(player, 12) && carried(ModItems.SCRAP.get()) == 12);
+        menu.quickMoveStack(player, 0); check("shift-click takes them once", carried(ModItems.NEUROBLOCKER.get()) == 3 && be().output.getItem(0).isEmpty());
+        check("scrap recycles into iron", menu.clickMenuButton(player, 12) && carried(ModItems.SCRAP.get()) == 7);
     }
     List<ItemStack> ground() { var l = new ArrayList<ItemStack>(); for (var e : level.getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(9))) { l.add(e.getItem().copy()); e.discard(); } return l; }
     void benchBreak() {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "RCR",
+    " B "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "R": "minecraft:redstone",
+    "C": "minecraft:golden_carrot",
+    "B": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "chromeneon:neuroblocker",
+    "count": 1
+  }
+}

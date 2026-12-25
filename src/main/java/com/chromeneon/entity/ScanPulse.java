@@ -1,5 +1,7 @@
 package com.chromeneon.entity;
 
+import com.chromeneon.cyberware.Stats;
+import com.chromeneon.cyberware.Tier;
 import com.chromeneon.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,12 +27,13 @@ import net.minecraft.world.level.storage.ValueOutput;
  * and ScanPulseRenderer draws the light. It removes itself after LIFE ticks.
  */
 public class ScanPulse extends Entity {
-    public static final int RANGE = 12;
+    private static final int GROUND_RANGE = 15; // the light on the ground stops here, to keep the game fast. Mobs are found further out
     public static final int CHARGE = 4;   // ticks before the wave leaves the player
-    public static final int TRAVEL = 20;  // ticks the wave takes to reach RANGE
-    public static final int LIFE = 64;
+    public static final int TRAVEL = 20;  // ticks the wave takes to reach its full range
     private static final int MAX_TARGETS = 24;
     private static final EntityDataAccessor<Integer> OWNER =
+            SynchedEntityData.defineId(ScanPulse.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TIER =
             SynchedEntityData.defineId(ScanPulse.class, EntityDataSerializers.INT);
 
     /** Set by the client when the game starts. Stays empty on a dedicated server. */
@@ -50,10 +53,11 @@ public class ScanPulse extends Entity {
         noPhysics = true;
     }
 
-    public static void spawn(ServerLevel level, Entity owner) {
+    public static void spawn(ServerLevel level, Entity owner, Tier tier) {
         ScanPulse pulse = new ScanPulse(ModEntities.SCAN_PULSE.get(), level);
         pulse.setPos(owner.getX(), owner.getY(), owner.getZ());
         pulse.entityData.set(OWNER, owner.getId());
+        pulse.entityData.set(TIER, tier.ordinal());
         level.addFreshEntity(pulse);
     }
 
@@ -61,15 +65,21 @@ public class ScanPulse extends Entity {
         return entityData.get(OWNER);
     }
 
+    public Tier tier() { return Tier.values()[Math.clamp(entityData.get(TIER), 0, 4)]; }
+    /** How far it finds mobs. */
+    public int range() { return Stats.scanRange(tier()); }
+    /** How long the marks stay, in ticks. */
+    public int life() { return Stats.scanTime(tier()); }
+
     /** How far the wave has travelled after this many ticks. Starts fast and eases to a stop. */
-    public static float radius(float age) {
+    public float radius(float age) {
         float t = Math.clamp((age - CHARGE) / TRAVEL, 0, 1);
-        return RANGE * (1 - (1 - t) * (1 - t));
+        return range() * (1 - (1 - t) * (1 - t));
     }
 
     /** The tick at which the wave reaches this distance. */
-    public static float arrival(float distance) {
-        float left = Math.clamp(1 - distance / RANGE, 0, 1);
+    public float arrival(float distance) {
+        float left = Math.clamp(1 - distance / range(), 0, 1);
         return CHARGE + TRAVEL * (1 - Mth.sqrt(left));
     }
 
@@ -83,13 +93,13 @@ public class ScanPulse extends Entity {
             }
             onClientTick.accept(this);
         }
-        if (tickCount >= LIFE) discard();
+        if (tickCount >= life()) discard();
     }
 
     private void findTargets() {
-        for (LivingEntity mob : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RANGE),
-                e -> e instanceof Enemy && e.isAlive())) {
-            targets.add(new Target(mob, (float) Math.min(RANGE, mob.position().distanceTo(position()))));
+        for (LivingEntity mob : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range()),
+                e -> e instanceof Enemy && e.isAlive() && e.distanceTo(this) <= range())) {
+            targets.add(new Target(mob, (float) Math.min(range(), mob.position().distanceTo(position()))));
         }
         targets.sort(Comparator.comparingDouble(Target::distance));
         if (targets.size() > MAX_TARGETS) targets.subList(MAX_TARGETS, targets.size()).clear();
@@ -98,12 +108,13 @@ public class ScanPulse extends Entity {
     /** Finds the floor in each column around the player, so the light follows hills, stairs and caves. */
     private void findGround() {
         BlockPos centre = blockPosition();
-        for (int dx = -RANGE; dx <= RANGE; dx++) {
-            for (int dz = -RANGE; dz <= RANGE; dz++) {
+        int reach = Math.min(range(), GROUND_RANGE);
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
                 double x = centre.getX() + dx + 0.5 - getX();
                 double z = centre.getZ() + dz + 0.5 - getZ();
                 double distance = Math.sqrt(x * x + z * z);
-                if (distance > RANGE) continue;
+                if (distance > reach) continue;
                 Double top = groundHeight(centre.offset(dx, 0, dz));
                 if (top == null) continue;
                 float seed = Mth.frac(Mth.sin(dx * 12.9898F + dz * 78.233F) * 43758.547F);
@@ -139,7 +150,7 @@ public class ScanPulse extends Entity {
         return pos.getY() + (shape.isEmpty() ? 0.9 : shape.max(net.minecraft.core.Direction.Axis.Y));
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(OWNER, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(OWNER, -1).define(TIER, 0); }
     @Override protected void readAdditionalSaveData(ValueInput in) {}
     @Override protected void addAdditionalSaveData(ValueOutput out) {}
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }

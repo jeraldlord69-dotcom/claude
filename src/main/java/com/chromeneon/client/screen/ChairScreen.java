@@ -4,8 +4,14 @@ import static com.chromeneon.cyberware.BodySystem.*;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.client.CyberHud;
 import com.chromeneon.cyberware.BodySystem;
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.item.ImplantItem;
 import com.chromeneon.menu.ChairMenu;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +21,11 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 
 /** The Ripperdoc Chair screen: an x-ray of you in the middle, wired up to the implant slots on both sides. */
@@ -39,6 +47,10 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     private boolean labelsBeside;
     private int gap;
     private BodySystem chosen, pointedAt;
+    private int chosenSlot;
+    private int seen; // changes whenever your inventory or body does, so the list of choices stays right
+    private int preview = -1; // your Humanity limit if you take the choice you are pointing at
+    private Panel panel;
     private float turn, turnGoal;
 
     public ChairScreen(ChairMenu menu, Inventory inventory, Component title) {
@@ -60,12 +72,67 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
                 if (system == null) continue;
                 int x = side == 0 ? middle - gap - system.slots * STEP : middle + gap, y = first + row * pitch;
                 groups.put(system, new Group(system, side == 0, row, x, y));
-                for (int i = 0; i < system.slots; i++) addRenderableWidget(new Slot(system, x + i * STEP, y));
+                for (int i = 0; i < system.slots; i++) addRenderableWidget(new Slot(system, i, x + i * STEP, y));
             }
         }
         body.centreX = middle;
-        body.scale = Math.min((areaHeight - 66) / 35F, gap / 13.5F);
-        body.centreY = top + 28 + (areaHeight - 56) / 2F;
+        body.scale = Math.min((areaHeight - 82) / 35F, gap / 13.5F); // leaves room for the Humanity bar above the head
+        body.centreY = top + 43 + (areaHeight - 74) / 2F;
+        openPanel();
+    }
+
+    private static Cyberware mine() { return Cyberware.shown; }
+
+    /** Every item you carry that goes into this part of the body. */
+    private List<Integer> carried(BodySystem system) {
+        List<Integer> found = new ArrayList<>();
+        var inventory = minecraft.player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i).getItem() instanceof ImplantItem implant && implant.type.system == system) found.add(i);
+        found.sort((a, b) -> ((ImplantItem) inventory.getItem(b).getItem()).tier.compareTo(((ImplantItem) inventory.getItem(a).getItem()).tier));
+        return found;
+    }
+
+    /** The box next to the chosen slot, with what you can do there. */
+    private void openPanel() {
+        panel = null;
+        if (chosen == null) return;
+        Group group = groups.get(chosen);
+        ItemStack fitted = mine().get(chosen, chosenSlot);
+        List<Integer> choices = carried(chosen);
+        int rows = Math.min(4, choices.size()) + (fitted.isEmpty() ? 0 : 1), wide = Math.min(148, width / 2 - 8);
+        List<FormattedCharSequence> note = new ArrayList<>();
+        if (rows == 0) {
+            boolean exists = Arrays.stream(ImplantType.values()).anyMatch(type -> type.system == chosen);
+            note.addAll(font.split(Component.translatable(exists ? "gui.chromeneon.chair.none" : "gui.chromeneon.chair.soon"), wide - 12));
+            if (exists) note.addAll(font.split(Component.translatable("gui.chromeneon.chair.make"), wide - 12));
+        }
+        int tall = 17 + rows * 21 + note.size() * 10 + (rows == 0 ? 3 : 0), x = group.left ? group.inner() + 4 : group.inner() - 4 - wide;
+        int y = Math.clamp(group.y - 4, 24, height - 24 - tall);
+        panel = new Panel(x, y, wide, tall, note);
+        int row = 0;
+        if (!fitted.isEmpty()) addRenderableWidget(new Choice(x + 4, y + 15 + row++ * 21, wide - 8, fitted, -1));
+        for (int i = 0; i < Math.min(4, choices.size()); i++) addRenderableWidget(new Choice(x + 4, y + 15 + row++ * 21, wide - 8, minecraft.player.getInventory().getItem(choices.get(i)), choices.get(i)));
+    }
+
+    private record Panel(int x, int y, int width, int height, List<FormattedCharSequence> note) {}
+
+    private int fingerprint() {
+        int sum = mine().limit();
+        for (BodySystem system : BodySystem.values()) {
+            for (int i = 0; i < system.slots; i++) sum = sum * 31 + ItemStack.hashItemAndComponents(mine().get(system, i));
+            for (int i : carried(system)) sum = sum * 31 + i * 7 + ItemStack.hashItemAndComponents(minecraft.player.getInventory().getItem(i));
+        }
+        return sum;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        int now = fingerprint();
+        if (now != seen) {
+            seen = now;
+            rebuildWidgets();
+        }
     }
 
     private float seconds() { return (Util.getMillis() - opened) / 1000F; }
@@ -89,8 +156,10 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
         super.extractBackground(g);
         float seconds = seconds(), step = Math.min(0.1F, (Util.getMillis() - lastFrame) / 1000F);
         lastFrame = Util.getMillis();
-        boolean calm = ClientConfig.REDUCE_FLASHING.get();
+        boolean calm = ClientConfig.calm();
         pointedAt = null;
+        preview = -1;
+        for (var child : children()) if (child instanceof Choice choice && choice.isHighlighted()) preview = choice.limitAfter();
         for (var child : children()) if (child instanceof Slot slot && slot.pointedAt()) pointedAt = slot.system;
 
         // Enlarged in whole steps only, so its pixels stay even
@@ -126,6 +195,31 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
 
         for (Group group : groups.values()) if (arrived(group.row)) label(g, group, focus);
         vitals(g);
+        humanity(g);
+        if (panel != null) {
+            g.fill(panel.x + 1, panel.y, panel.x + panel.width - 1, panel.y + panel.height, RED);
+            g.fill(panel.x, panel.y + 1, panel.x + panel.width, panel.y + panel.height - 1, RED);
+            g.fill(panel.x + 1, panel.y + 1, panel.x + panel.width - 1, panel.y + panel.height - 1, 0xF8160810);
+            g.fill(panel.x + 1, panel.y + 1, panel.x + panel.width - 1, panel.y + 13, 0xFF4A101A);
+            Neon.label(g, chosen.title().getString(), panel.x + 5, panel.y + 3, panel.width - 10, 0xFFFFD0C0);
+            for (int i = 0; i < panel.note.size(); i++) g.text(font, panel.note.get(i), panel.x + 6, panel.y + 17 + i * 10, 0xFFD0B0B4, false);
+        }
+    }
+
+    /** Your Humanity and its limit. Shows what would change while you point at a choice. */
+    private void humanity(GuiGraphicsExtractor g) {
+        int wide = 120, x = width / 2 - wide / 2, y = 24, limit = mine().limit(), have = (int) mine().humanity;
+        Component word = Component.translatable("gui.chromeneon.chair.humanity");
+        String numbers = have + " / " + limit + (preview >= 0 && preview != limit ? " > " + preview : "");
+        g.text(font, word, x, y, 0xFFB04440, false);
+        g.text(font, numbers, x + wide - font.width(numbers), y, preview >= 0 && preview < limit ? 0xFFFFB060 : 0xFFFFE0C0, false);
+        g.fill(x, y + 10, x + wide, y + 15, 0xFF2A0C14);
+        int end = wide * limit / 100, now = wide * have / 100;
+        g.fill(x, y + 10, x + end, y + 15, 0xFF5A2A30);
+        g.fill(x, y + 10, x + now, y + 15, CyberHud.colour(mine()));
+        if (preview >= 0 && preview < limit) g.fill(x + wide * preview / 100, y + 10, x + end, y + 15, 0xFFFF8A3A);
+        if (preview > limit) g.fill(x + end, y + 10, x + wide * preview / 100, y + 15, 0xFF4AD08A);
+        for (int i = end + 1; i < wide; i += 3) if (preview <= limit || i > wide * preview / 100) g.fill(x + i, y + 11, x + i + 1, y + 14, 0xFF6A2030);
     }
 
     /** Title and the corner pieces around the edge of the screen. */
@@ -149,17 +243,22 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
 
     private void label(GuiGraphicsExtractor g, Group group, BodySystem focus) {
         boolean on = focus == group.system;
-        String name = group.system.title().getString(), empty = Component.translatable("gui.chromeneon.chair.empty").getString();
+        ItemStack fitted = ItemStack.EMPTY;
+        for (int i = 0; i < group.system.slots && fitted.isEmpty(); i++) fitted = mine().get(group.system, i);
+        String name = group.system.title().getString(), empty = fitted.isEmpty() ? Component.translatable("gui.chromeneon.chair.empty").getString() : fitted.getHoverName().getString();
+        int second = fitted.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : on(focus, group) ? 0xFFA8E8E0 : TEAL;
         int colour = on ? 0xFFFFE0C0 : focus == null ? RED : 0xFFB04440;
         if (labelsBeside) {
             int x = group.left ? group.x - 4 : group.x + group.system.slots * STEP + 3, room = group.left ? x - (width - Math.min(width, 520)) / 2 - 5 : 92;
             Neon.label(g, name, group.left ? x - Neon.labelWidth(name, room) : x, group.y + 1, room, colour);
-            Neon.label(g, empty, group.left ? x - font.width(empty) : x, group.y + 11, room, on ? 0xFFA8E8E0 : TEAL);
+            Neon.label(g, empty, group.left ? x - Neon.labelWidth(empty, room) : x, group.y + 11, room, second);
         } else {
             int room = 3 * STEP + 6, end = group.x + group.system.slots * STEP - 1;
             Neon.label(g, name, group.left ? end - Neon.labelWidth(name, room) : group.x, group.y - 9, room, colour);
         }
     }
+
+    private static boolean on(BodySystem focus, Group group) { return focus == group.system; }
 
     /** Hearts, food and armour, using the game's own pictures. */
     private void vitals(GuiGraphicsExtractor g) {
@@ -247,10 +346,12 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     /** One implant slot. Pointing at it lights up its cable and body part; clicking keeps it lit and turns the body to show it. */
     private class Slot extends Neon.Button {
         private final BodySystem system;
+        private final int slot;
 
-        Slot(BodySystem system, int x, int y) {
+        Slot(BodySystem system, int slot, int x, int y) {
             super(x, y, SLOT, SLOT, Component.empty().append(system.title()).append(", ").append(Component.translatable("gui.chromeneon.chair.empty")));
             this.system = system;
+            this.slot = slot;
         }
 
         /** With the mouse, or by moving to it with the Tab and arrow keys. */
@@ -260,10 +361,12 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
 
         @Override
         void pressed() {
-            chosen = chosen == system ? null : system;
+            chosen = chosen == system && chosenSlot == slot ? null : system;
+            chosenSlot = slot;
             // Go to the nearest full turn, so the body never spins the long way round
             float goal = chosen == null ? 0 : bestTurn(chosen);
             turnGoal = goal + Mth.TWO_PI * Math.round((turn - goal) / Mth.TWO_PI);
+            rebuildWidgets();
         }
 
         @Override
@@ -273,8 +376,51 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
             boolean on = focus == system;
             int x = getX(), y = getY();
             g.blit(GuiPipeline.TEXTURED, SHEET, x, y, on ? 20 : 0, 0, SLOT, SLOT, 256, 64);
+            ItemStack fitted = mine().get(system, slot);
+            if (fitted.getItem() instanceof ImplantItem implant) {
+                g.outline(x + 1, y + 1, SLOT - 2, SLOT - 2, 0xFF000000 | implant.tier.colour);
+                g.item(fitted, x + 2, y + 2);
+                if (pointedAt()) g.setTooltipForNextFrame(font, fitted, g.mouseX(), g.mouseY());
+                return;
+            }
             g.blit(GuiPipeline.TEXTURED, SHEET, x + 2, y + 2, system.ordinal() * 16, 24, 16, 16, 256, 64, on ? 0xE0FFD8B0 : focus == null ? 0x70FF5A50 : 0x40FF5A50);
             if (pointedAt()) g.setComponentTooltipForNextFrame(font, List.of(system.title(), system.about().copy().withColor(0xA8B4C8)), g.mouseX(), g.mouseY());
+        }
+    }
+
+    /** One line in the box: an implant you can fit, or the one you can take out. */
+    private class Choice extends Neon.Button {
+        private final ItemStack stack;
+        private final int inventoryIndex; // -1 is the one already fitted
+        private final boolean allowed;
+
+        Choice(int x, int y, int width, ItemStack stack, int inventoryIndex) {
+            super(x, y, width, 20, stack.getHoverName());
+            this.stack = stack;
+            this.inventoryIndex = inventoryIndex;
+            allowed = inventoryIndex < 0 || mine().fits(chosen, chosenSlot, stack);
+        }
+
+        int limitAfter() { return mine().limitWith(chosen, chosenSlot, inventoryIndex < 0 ? ItemStack.EMPTY : stack); }
+
+        @Override
+        void pressed() {
+            if (!allowed) return;
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, inventoryIndex < 0 ? ChairMenu.removeButton(chosen, chosenSlot) : ChairMenu.fitButton(chosen, chosenSlot, inventoryIndex));
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g) {
+            if (!(stack.getItem() instanceof ImplantItem implant)) return;
+            int x = getX(), y = getY(), colour = 0xFF000000 | implant.tier.colour;
+            boolean remove = inventoryIndex < 0;
+            g.fill(x, y, x + width, y + height, isHighlighted() && allowed ? 0xFF5A1822 : 0xFF260C14);
+            g.fill(x, y, x + 1, y + height, allowed ? colour : 0xFF5A3A40);
+            g.item(stack, x + 3, y + 2);
+            Neon.label(g, stack.getHoverName().getString(), x + 22, y + 2, width - 25, allowed ? colour : 0xFF8A6A70);
+            Component below = remove ? Component.translatable("gui.chromeneon.chair.remove") : allowed ? Component.translatable("implant.chromeneon.strain", implant.strain()) : Component.translatable("gui.chromeneon.chair.too_much");
+            Neon.label(g, below.getString(), x + 22, y + 11, width - 25, remove ? 0xFFFF8A78 : allowed ? 0xFFB08088 : RED);
+            if (isHighlighted() && !remove) g.setTooltipForNextFrame(font, stack, g.mouseX(), g.mouseY());
         }
     }
 }

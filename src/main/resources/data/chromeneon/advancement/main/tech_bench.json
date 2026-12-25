@@ -28,5 +28,5 @@
       "got"
     ]
   ],
-  "parent": "chromeneon:main/circuit"
+  "parent": "chromeneon:main/root"
 }

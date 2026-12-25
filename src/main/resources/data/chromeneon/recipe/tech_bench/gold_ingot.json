@@ -1,0 +1,17 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "recycle",
+  "order": 150,
+  "ticks": 60,
+  "costs": [
+    {
+      "item": "chromeneon:circuit",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  }
+}

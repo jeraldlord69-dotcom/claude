@@ -21,21 +21,44 @@ def smelt(name, ingredient, result, xp, time):
     for kind, t in (("smelting", time), ("blasting", time // 2)):
         cn(f"recipe/{name}_from_{kind}", {"type": MC + kind, "category": "misc", "group": result, "ingredient": CN + ingredient, "result": {"id": CN + result}, "experience": xp, "cookingtime": t})
         unlocks(f"{name}_from_{kind}", CN + ingredient)
-def blueprint(name, order, seconds, costs, result, count=1, station="tech_bench"):
-    """Made at the Tech Bench. costs is {item: how many}, at most 6 kinds."""
-    cn(f"recipe/{station}/{name}", {"type": "chromeneon:station", "station": CN + station, "order": order, "ticks": seconds * 20,
+def blueprint(name, tab, seconds, costs, result, count=1, station="tech_bench", order=[0]):
+    """Blueprints are listed in the order they are written here."""
+    assert 1 <= len(costs) <= 6, name; order[0] += 10
+    cn(f"recipe/{station}/{name}", {"type": "chromeneon:station", "station": CN + station, "tab": tab, "order": order[0], "ticks": seconds * 20,
         "costs": [{"item": mc(i), "count": n} for i, n in costs.items()], "result": {"id": mc(result), "count": count}})
 
 SCRAP, CIRCUIT, INGOT, ALLOY = CN + "scrap", CN + "circuit", CN + "chrome_ingot", CN + "chrome_alloy"
-shaped("circuit", ["SRS", "CGC", "SRS"], {"S": SCRAP, "R": "redstone", "C": "copper_ingot", "G": "gold_ingot"}, unlock=SCRAP)
-shaped("tech_bench", ["CIC", "SWS", "SSS"], {"C": CIRCUIT, "I": "iron_ingot", "S": SCRAP, "W": "crafting_table"}, unlock=CIRCUIT)
+# Everything you need is made from vanilla materials
+shaped("tech_bench", ["CRC", "IWI", "III"], {"C": "copper_ingot", "R": "redstone", "I": "iron_ingot", "W": "crafting_table"})
+shaped("neuroblocker", [" A ", "RCR", " B "], {"A": "amethyst_shard", "R": "redstone", "C": "golden_carrot", "B": "glass_bottle"}, unlock="amethyst_shard")
 smelt("chrome_ingot", "raw_chrome", "chrome_ingot", 1.2, 200)
 for o in ("chrome_ore", "deepslate_chrome_ore"): smelt(f"chrome_ingot_{o}", o, "chrome_ingot", 1.2, 200)
-blueprint("circuit", 10, 3, {SCRAP: 3, "redstone": 1, "copper_ingot": 1, "gold_ingot": 1}, CIRCUIT, 2)      # twice the output of the crafting table
-blueprint("iron_ingot", 20, 2, {SCRAP: 5}, "iron_ingot")
-blueprint("copper_ingot", 30, 2, {SCRAP: 3}, "copper_ingot")
-blueprint("ripperdoc_chair", 40, 12, {SCRAP: 12, CIRCUIT: 4, "iron_ingot": 6, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
-blueprint("chrome_alloy", 50, 10, {INGOT: 2, "netherite_scrap": 1, CIRCUIT: 1}, ALLOY)
+
+blueprint("ripperdoc_chair", "gear", 12, {"iron_ingot": 8, "copper_ingot": 8, "redstone": 8, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
+blueprint("neuroblocker", "gear", 6, {"glass_bottle": 3, "golden_carrot": 2, "amethyst_shard": 2, "redstone": 4}, CN + "neuroblocker", 3)
+
+# Each tier is an upgrade: it uses up the tier below it
+def tiers(name, prices, seconds):
+    for t, price in enumerate(prices): blueprint(f"{name}_{t + 1}", "implants", seconds[t], {**({CN + f"{name}_{t}": 1} if t else {}), **price}, CN + f"{name}_{t + 1}")
+tiers("kiroshi", [
+    {"copper_ingot": 8, "redstone": 4, "glass": 2, "amethyst_shard": 2},
+    {"iron_ingot": 8, "redstone": 8, "glass": 4, "ender_pearl": 2},
+    {"gold_ingot": 10, "redstone": 12, "quartz": 8, "spyglass": 1},
+    {"diamond": 6, "ender_eye": 4, "glowstone": 4, "gold_ingot": 4},
+    {"netherite_ingot": 1, "diamond": 8, "ender_eye": 6, "echo_shard": 1}], [6, 8, 10, 14, 20])
+tiers("sandevistan", [
+    {"copper_ingot": 16, "redstone": 16, "clock": 2, "ender_pearl": 2, "sugar": 8},
+    {"iron_ingot": 16, "redstone": 24, "clock": 2, "ender_pearl": 4},
+    {"gold_ingot": 20, "quartz": 16, "clock": 4, "blaze_rod": 4},
+    {"diamond": 10, "blaze_rod": 6, "ender_eye": 6, "ghast_tear": 2},
+    {"netherite_ingot": 2, "diamond": 12, "ender_eye": 8, "echo_shard": 4}], [10, 12, 15, 20, 30])
+
+# Scrap, circuits and chrome are bonus loot: they turn into vanilla materials
+blueprint("iron_ingot", "recycle", 2, {SCRAP: 5}, "iron_ingot")
+blueprint("copper_ingot", "recycle", 2, {SCRAP: 3}, "copper_ingot")
+blueprint("gold_ingot", "recycle", 3, {CIRCUIT: 2}, "gold_ingot")
+blueprint("diamond", "recycle", 5, {INGOT: 1}, "diamond")
+blueprint("netherite_scrap", "recycle", 8, {ALLOY: 1}, "netherite_scrap")
 
 # ---- What blocks drop ----------------------------------------------------------------------------------------------
 def drops_self(name, condition=None):
@@ -64,6 +87,10 @@ for kind in ("block", "item"):
     tag("c", kind, "ores/scrap", [CN + b for b in ORES[:2]]); tag("c", kind, "ores/chrome", [CN + b for b in ORES[2:]])
 tag("c", "item", "ingots", ["#c:ingots/chrome"]); tag("c", "item", "ingots/chrome", [INGOT])
 tag("c", "item", "raw_materials", ["#c:raw_materials/chrome"]); tag("c", "item", "raw_materials/chrome", [CN + "raw_chrome"])
+
+for kind in ("bypasses_armor", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + "cyberpsychosis", CN + "surgery"])
+for kind in ("cyberpsychosis", "surgery"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
+tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")])
 
 # ---- Ore generation (only in newly explored land) -------------------------------------------------------------------
 def vein(name, size, per_chunk, height, hide):
@@ -99,28 +126,56 @@ def goal(name, icon, parent, title, text, item=None, frame="task", when=None):
     if parent: data["parent"] = f"chromeneon:main/{parent}"
     else: data["display"].update(background="minecraft:gui/advancements/backgrounds/stone", announce_to_chat=False)
     cn(f"advancement/main/{name}", data); LANG[f"advancements.chromeneon.{name}.title"] = title; LANG[f"advancements.chromeneon.{name}.text"] = text
-goal("root", "scrap", None, "Chrome & Neon", "Find scrap: mine it, loot it, or take it off someone")
-goal("circuit", "circuit", "root", "Wired", "Turn scrap, copper, redstone and gold into a circuit")
-goal("tech_bench", "tech_bench", "circuit", "Open for Business", "Build a Tech Bench")
-goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world with a diamond pickaxe")
+any_of = lambda *items: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": [mc(i) for i in items]}]}}
+goal("root", "sandevistan_5", None, "Chrome & Neon", "Dig up some redstone. Every edgerunner starts small", when=any_of("redstone"))
+goal("tech_bench", "tech_bench", "root", "Open for Business", "Build a Tech Bench")
+goal("kiroshi", "kiroshi_1", "tech_bench", "Second Sight", "Make a pair of Kiroshi Optics", when=any_of(*[CN + f"kiroshi_{t}" for t in range(1, 6)]))
 goal("ripperdoc_chair", "ripperdoc_chair", "tech_bench", "bout time i chromed the f*** up", "Sit in a Ripperdoc Chair",
      when={"trigger": "minecraft:started_riding", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:vehicle": {"minecraft:entity_type": CN + "chair_seat"}}}}})
-goal("chrome_alloy", "chrome_alloy", "raw_chrome", "More Metal Than Most", "Forge chrome alloy from chrome, netherite scrap and a circuit", frame="goal")
+goal("sandevistan", "sandevistan_1", "ripperdoc_chair", "Faster Than the World", "Make a Sandevistan", when=any_of(*[CN + f"sandevistan_{t}" for t in range(1, 6)]))
+goal("neuroblocker", "neuroblocker", "ripperdoc_chair", "Stay Human", "Make a Neuroblocker before you need one")
+goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan")]))
+goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
            "nerves": ("Nervous System", "Reflexes"), "skin": ("Skin", "Armour under the armour"), "operating_system": ("Operating System", "One big power, like a Sandevistan"), "skeleton": ("Skeleton", "Tougher bones"),
            "hands": ("Hands", "Grip and aim"), "arms": ("Arms", "Built-in weapons"), "legs": ("Legs", "Jumping and running")}
 
 # ---- Text -----------------------------------------------------------------------------------------------------------
-path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith("gui.chromeneon.chair")}; text.update(LANG); text.update({
+path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing"))}; text.update(LANG); text.update({
     "item.chromeneon.scrap": "Scrap", "item.chromeneon.circuit": "Circuit Board", "item.chromeneon.raw_chrome": "Raw Chrome", "item.chromeneon.chrome_ingot": "Chrome Ingot", "item.chromeneon.chrome_alloy": "Chrome Alloy",
     "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
     "gui.chromeneon.tech_bench.make": "FABRICATE", "gui.chromeneon.tech_bench.working": "WORKING", "gui.chromeneon.tech_bench.full": "OUTPUT FULL", "gui.chromeneon.tech_bench.makes": "x%s  %ss",
+    "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.gear": "Gear", "gui.chromeneon.tech_bench.tab.recycle": "Recycle scrap and chrome",
+    "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
+    "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
+    **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan")) for t in range(5)},
+    **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
+    "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "Each use costs %s Humanity",
+    "implant.chromeneon.scan_range": "Finds mobs within %s blocks", "implant.chromeneon.scan_time": "Marks them for %s s", "implant.chromeneon.recharge": "Ready again after %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
+    "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Shows their health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
+    "implant.chromeneon.lasts": "Lasts %s s", "implant.chromeneon.reach": "Reaches %s blocks",
+    "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
+    "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
+    "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many afterimages, sparks and lights to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
+    "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the scanner readout",
+    "hud.chromeneon.missing.kiroshi": "You need Kiroshi Optics for that", "hud.chromeneon.missing.sandevistan": "You need a Sandevistan for that",
+    "hud.chromeneon.psychosis": "CYBERPSYCHOSIS", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
+    "death.attack.chromeneon.cyberpsychosis": "%1$s lost their mind to the chrome", "death.attack.chromeneon.cyberpsychosis.player": "%1$s lost their mind to the chrome while fighting %2$s",
+    "death.attack.chromeneon.surgery": "%1$s didn't survive the ripperdoc", "death.attack.chromeneon.surgery.player": "%1$s didn't survive the ripperdoc while fighting %2$s",
+    "commands.chromeneon.humanity": "Humanity is now %s (your limit is %s)", "commands.chromeneon.refresh": "All implants are ready and your Humanity is full", "entity.chromeneon.time_field": "Slowed Time",
+    "gui.chromeneon.chair.remove": "Remove", "gui.chromeneon.chair.none": "You are not carrying an implant for this", "gui.chromeneon.chair.make": "Make one at a Tech Bench", "gui.chromeneon.chair.soon": "No implants for this yet",
+    "gui.chromeneon.chair.too_much": "Your mind can't take that much", "gui.chromeneon.chair.humanity": "HUMANITY",
+    "subtitles.chromeneon.sandevistan.start": "Time slows down", "subtitles.chromeneon.sandevistan.end": "Time speeds up", "subtitles.chromeneon.ready": "Implant ready", "subtitles.chromeneon.optics": "Optics switch", "subtitles.chromeneon.surgery": "Surgery",
+    "subtitles.chromeneon.neuroblocker": "Neuroblocker hisses", "subtitles.chromeneon.psychosis": "A mind breaks", "subtitles.chromeneon.glitch": "Static crackles",
     "gui.chromeneon.chair.title": "CYBERWARE", "gui.chromeneon.chair.empty": "Empty", "gui.chromeneon.chair.hint": "Drag to turn", **{k: v for name, (title, about) in SYSTEMS.items() for k, v in ((f"cyberware.chromeneon.{name}", title), (f"cyberware.chromeneon.{name}.about", about))},
     "entity.chromeneon.chair_seat": "Ripperdoc Chair",
     "subtitles.chromeneon.bench.work": "Tech Bench welds", "subtitles.chromeneon.bench.done": "Tech Bench finishes", "subtitles.chromeneon.chair.sit": "Ripperdoc Chair lowers"})
 json.dump(text, open(path, "w"), indent=2)
 path = f"{ROOT}/assets/chromeneon/sounds.json"; s = json.load(open(path)); one = lambda f, sub=None: {**({"subtitle": f"subtitles.chromeneon.{sub}"} if sub else {}), "sounds": [CN + f]}
-s.update({"block.tech_bench.work": one("block/bench_work", "bench.work"), "block.tech_bench.done": one("block/bench_done", "bench.done"), "block.ripperdoc_chair.sit": one("block/chair_sit", "chair.sit"), "ui.click": one("ui_click")})
+s.update({"block.tech_bench.work": one("block/bench_work", "bench.work"), "block.tech_bench.done": one("block/bench_done", "bench.done"), "block.ripperdoc_chair.sit": one("block/chair_sit", "chair.sit"), "ui.click": one("ui_click"),
+    "implant.sandevistan.start": one("implant/sandevistan_start", "sandevistan.start"), "implant.sandevistan.end": one("implant/sandevistan_end", "sandevistan.end"), "implant.ready": one("implant/ready", "ready"),
+    "implant.optics.on": one("implant/optics_on", "optics"), "implant.optics.off": one("implant/optics_off", "optics"), "implant.fit": one("implant/fit", "surgery"), "implant.remove": one("implant/remove", "surgery"),
+    "item.neuroblocker.use": one("item/neuroblocker_use", "neuroblocker"), "humanity.psychosis": one("implant/psychosis", "psychosis"), "humanity.glitch": one("implant/glitch", "glitch")})
 json.dump(s, open(path, "w"), indent=2); print("data made")
