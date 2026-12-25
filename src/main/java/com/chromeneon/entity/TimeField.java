@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class TimeField extends Entity {
     private static final int FADE = 6;   // ticks to ease in and out
-    public static final int TRAIL = 26;  // ticks the last afterimages stay after time runs normally again
+    public static final int TRAIL = 26;  // ticks the afterimages take to vanish once time runs normally again
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
     /** The world time at which it ends. */

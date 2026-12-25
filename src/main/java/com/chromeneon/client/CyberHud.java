@@ -62,14 +62,13 @@ public final class CyberHud {
             return;
         }
         Cyberware body = Cyberware.shown;
-        Tier nerves = body.tier(ImplantType.SANDEVISTAN);
-        boolean charging = nerves != null && body.slowCharge < Stats.slowTime(nerves);
+        boolean waiting = body.slowWait > 0;
         body.tickShown();
-        if (charging && body.slowCharge >= Stats.slowTime(nerves)) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.IMPLANT_READY.getHolder().orElseThrow(), 1, 0.35F));
+        if (waiting && body.slowWait == 0) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.IMPLANT_READY.getHolder().orElseThrow(), 1, 0.35F));
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
-        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, !body.slowOn && (body.slowCharge < Stats.SLOW_START || body.psychosis));
+        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, body.slowLeft == 0 && (body.slowWait > 0 || body.psychosis));
     }
 
     /**
@@ -118,10 +117,8 @@ public final class CyberHud {
             x += SLOT + 3;
         }
         if (nerves != null) {
-            float full = Stats.slowTime(nerves), charge = Math.min(1, body.slowCharge / full), missing = body.slowOn ? 0 : Math.max(0, Stats.SLOW_START - body.slowCharge);
-            int ticks = (int) (body.slowOn ? body.slowCharge : missing / Stats.slowRecharge(nerves));
-            box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, missing / Stats.SLOW_START, body.slowOn ? charge : 0, ticks, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
-            if (body.slowOn || charge < 1) battery(g, x, bottom - 37, charge, body.slowOn ? charge < 0.25F ? RED : 0xFF18F0E0 : missing > 0 ? 0xFF7A2A3A : 0xFF1C8C86);
+            float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) Stats.slowTime(nerves);
+            box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
         }
         if (body.psychosis) warning(g, mc);
     }

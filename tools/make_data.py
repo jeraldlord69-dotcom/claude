@@ -120,9 +120,9 @@ dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, 
 
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
 LANG = {}
-def goal(name, icon, parent, title, text, item=None, frame="task", when=None):
+def goal(name, icon, parent, title, text, item=None, frame="task", when=None, got="got"):
     data = {"display": {"icon": {"id": CN + icon}, "title": {"translate": f"advancements.chromeneon.{name}.title"}, "description": {"translate": f"advancements.chromeneon.{name}.text"}, "frame": frame},
-            "criteria": {"got": when or {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": CN + (item or icon)}]}}}, "requirements": [["got"]]}
+            "criteria": {got: when or {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": CN + (item or icon)}]}}}, "requirements": [[got]]}
     if parent: data["parent"] = f"chromeneon:main/{parent}"
     else: data["display"].update(background="minecraft:gui/advancements/backgrounds/stone", announce_to_chat=False)
     cn(f"advancement/main/{name}", data); LANG[f"advancements.chromeneon.{name}.title"] = title; LANG[f"advancements.chromeneon.{name}.text"] = text
@@ -132,7 +132,7 @@ goal("tech_bench", "tech_bench", "root", "Open for Business", "Build a Tech Benc
 goal("kiroshi", "kiroshi_1", "tech_bench", "Second Sight", "Make a pair of Kiroshi Optics", when=any_of(*[CN + f"kiroshi_{t}" for t in range(1, 6)]))
 goal("ripperdoc_chair", "ripperdoc_chair", "tech_bench", "bout time i chromed the f*** up", "Sit in a Ripperdoc Chair",
      when={"trigger": "minecraft:started_riding", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:vehicle": {"minecraft:entity_type": CN + "chair_seat"}}}}})
-goal("sandevistan", "sandevistan_1", "ripperdoc_chair", "Faster Than the World", "Make a Sandevistan", when=any_of(*[CN + f"sandevistan_{t}" for t in range(1, 6)]))
+goal("sandevistan", "sandevistan_1", "ripperdoc_chair", "A rudimentary implant", "Get a Sandevistan fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")  # given by Cyberware.java
 goal("neuroblocker", "neuroblocker", "ripperdoc_chair", "Stay Human", "Make a Neuroblocker before you need one")
 goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan")]))
 goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
@@ -152,11 +152,11 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
     **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan")) for t in range(5)},
     **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
-    "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "A full charge costs %s Humanity",
+    "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "Each use costs up to %s Humanity",
     "implant.chromeneon.scan_range": "Outlines enemies within %s blocks, even through walls", "implant.chromeneon.scan_time": "%s: scan to see names for %s s", "implant.chromeneon.scan_wait": "Scan again after %s s",
-    "implant.chromeneon.toggle": "%s: switches it on and off", "implant.chromeneon.recharge": "Recharges in %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
+    "implant.chromeneon.toggle": "%s: switches it on and off", "implant.chromeneon.cooldown": "Cooldown: %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
     "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Scans also show health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
-    "implant.chromeneon.lasts": "Runs for %s s on a full charge", "implant.chromeneon.reach": "Reaches %s blocks",
+    "implant.chromeneon.lasts": "Lasts up to %s s", "implant.chromeneon.reach": "Reaches %s blocks",
     "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
     "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many afterimages, sparks and lights to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",

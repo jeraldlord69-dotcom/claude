@@ -54,7 +54,7 @@ Enemies in range are always outlined in red, also through walls. It costs nothin
 
 **Sandevistan** (operating system)
 
-| Tier | Added cost | World speed | You run | Full charge | Reach | Recharges in | Full charge costs | Humanity |
+| Tier | Added cost | World speed | You run | Lasts | Reach | Cooldown | Per use | Humanity |
 |---|---|---|---|---|---|---|---|---|
 | I | 16 copper, 16 redstone, 2 clocks, 2 ender pearls, 8 sugar | 60% | +10% | 3 s | 10 | 60 s | -10 | -40 |
 | II | 16 iron, 24 redstone, 2 clocks, 4 ender pearls | 50% | +15% | 4 s | 12 | 55 s | -9 | -37 |
@@ -64,7 +64,9 @@ Enemies in range are always outlined in red, also through walls. It costs nothin
 
 It slows mobs, projectiles, falling blocks and dropped items, but not players or your own arrows. Bosses never drop below 70%.
 
-It is a switch with a battery: press the key to turn it on, press again to turn it off. What is left in the battery stays there, and it recharges while it is off. You need 1 second of charge to switch it on. Humanity is paid bit by bit, only for the time it runs.
+Press the key to switch it on, press again to switch it off. It stops by itself when its time is up, and then has to cool down. Switching it off early shortens the cooldown to match, but never below 40% of it. Humanity is paid bit by bit, only for the time it runs.
+
+Afterimages stay where they are for as long as it is on. When it stops they vanish one after the other, oldest first.
 
 **Still to come (stage 4), also in five tiers:** Reinforced Tendons (legs, double jump), Mantis Blades and Gorilla Arms (arms).
 
@@ -113,7 +115,7 @@ Still to come: HUD position and size.
 
 - [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, reticles, settings)
 - [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0; new cyberware screen in 0.3.1)
-- [x] 3. Implant system with five tiers, Sandevistan, Kiroshi Optics (took over the scan), Humanity, medicine, HUD, settings screen (0.4.0; on/off Sandevistan, outlines through walls and new implant models in 0.4.1)
+- [x] 3. Implant system with five tiers, Sandevistan, Kiroshi Optics (took over the scan), Humanity, medicine, HUD, settings screen (0.4.0; on/off Sandevistan, outlines through walls and new implant models in 0.4.1; plain cooldown and lasting afterimages in 0.4.2)
 - [ ] 4. Other cyberware
 - [ ] 5. Weapons
 - [ ] 6. Mobs, boss, fixer

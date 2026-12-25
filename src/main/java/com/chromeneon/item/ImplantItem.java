@@ -59,7 +59,7 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "run", Math.round(Stats.runBonus(tier) * 100));
                 stat(lines, "lasts", seconds(Stats.slowTime(tier)));
                 stat(lines, "reach", Stats.slowReach(tier));
-                stat(lines, "recharge", seconds(Stats.slowCooldown(tier)));
+                stat(lines, "cooldown", seconds(Stats.slowCooldown(tier)));
                 lines.accept(Component.translatable("implant.chromeneon.cost", Stats.slowCost(tier)).withColor(0xFF7A86));
             }
         }

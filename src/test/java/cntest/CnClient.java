@@ -53,7 +53,7 @@ public class CnClient {
             case "holduse" -> mc.options.keyUse.setDown(w[1].equals("on"));
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(w[1]));
             case "calmoff" -> com.chromeneon.config.ClientConfig.REDUCE_FLASHING.set(false);
-            case "body" -> System.out.println("[CNCLIENT] body humanity " + com.chromeneon.cyberware.Cyberware.shown.humanity + "/" + com.chromeneon.cyberware.Cyberware.shown.limit() + " slow " + com.chromeneon.cyberware.Cyberware.shown.slowOn + " charge " + com.chromeneon.cyberware.Cyberware.shown.slowCharge + " fps " + mc.getFps());
+            case "body" -> System.out.println("[CNCLIENT] body humanity " + com.chromeneon.cyberware.Cyberware.shown.humanity + "/" + com.chromeneon.cyberware.Cyberware.shown.limit() + " slow " + com.chromeneon.cyberware.Cyberware.shown.slowLeft + " wait " + com.chromeneon.cyberware.Cyberware.shown.slowWait + " fps " + mc.getFps());
             case "settings" -> mc.gui.setScreen(new com.chromeneon.client.screen.SettingsScreen(null));
             case "point" -> { double f = mc.getWindow().getGuiScale(); var h = mc.mouseHandler; try { for (var n : new String[] {"xpos", "ypos"}) { var fl = net.minecraft.client.MouseHandler.class.getDeclaredField(n); fl.setAccessible(true); fl.setDouble(h, Double.parseDouble(w[n.equals("xpos") ? 1 : 2]) * f); } } catch (ReflectiveOperationException e) { System.out.println("[CNCLIENT] " + e); } }
             case "guiscale" -> { mc.options.guiScale().set(Integer.parseInt(w[1])); mc.resizeGui(); }

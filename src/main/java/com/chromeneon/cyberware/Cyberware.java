@@ -47,7 +47,6 @@ public final class Cyberware {
     private static final Identifier RUN_BONUS = ChromeNeon.id("sandevistan");
     private static final ResourceKey<DamageType> PSYCHOSIS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("cyberpsychosis"));
     private static final ResourceKey<DamageType> SURGERY_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("surgery"));
-    private static final float FULL = 9999; // more than any battery holds, so it means "full"
     private static final int NIGHT_EFFECT_TICKS = 260; // kept above 10 seconds, because the game makes shorter night vision flicker
 
     private record Loaded(ServerPlayer player, Cyberware data) {}
@@ -60,9 +59,9 @@ public final class Cyberware {
     public boolean psychosis;
     public boolean nightVision;
     public float nightCharge; // seconds left
-    public int scanWait; // ticks until the next scan
-    public boolean slowOn;
-    public float slowCharge = FULL; // ticks of slowed time left in the Sandevistan's battery
+    public int scanWait, slowWait, slowWaitFull; // ticks until the implant is ready again
+    public int slowLeft;                         // ticks of slowed time left, 0 while the Sandevistan is off
+    private boolean running; // the Sandevistan, until stopSlow has tidied up after it
     private int age, sentHumanity = -1;
     private boolean changed = true;
 
@@ -137,8 +136,9 @@ public final class Cyberware {
         tag.putBoolean("night", nightVision);
         tag.putFloat("charge", nightCharge);
         tag.putInt("scan_wait", scanWait);
-        tag.putBoolean("slow", slowOn);
-        tag.putFloat("slow_charge", slowCharge);
+        tag.putInt("slow_left", slowLeft);
+        tag.putInt("slow_wait", slowWait);
+        tag.putInt("slow_wait_full", slowWaitFull);
         return tag;
     }
 
@@ -155,8 +155,10 @@ public final class Cyberware {
         nightVision = tag.getBooleanOr("night", false);
         nightCharge = tag.getFloatOr("charge", 0);
         scanWait = tag.getIntOr("scan_wait", 0);
-        slowOn = tag.getBooleanOr("slow", false);
-        slowCharge = tag.getFloatOr("slow_charge", FULL);
+        slowLeft = tag.getIntOr("slow_left", 0);
+        running = slowLeft > 0;
+        slowWait = tag.getIntOr("slow_wait", 0);
+        slowWaitFull = tag.getIntOr("slow_wait_full", 0);
     }
 
     private void save(ServerPlayer player) {
@@ -180,6 +182,7 @@ public final class Cyberware {
         giveBack(player, old);
         if (tier(ImplantType.KIROSHI) != null) nightCharge = Math.min(Stats.nightVision(tier(ImplantType.KIROSHI)), Math.max(nightCharge, 10));
         operated(player, ModSounds.IMPLANT_FIT.get());
+        giveGoals(player);
         return true;
     }
 
@@ -189,6 +192,13 @@ public final class Cyberware {
         implants.get(system)[slot] = ItemStack.EMPTY;
         operated(player, ModSounds.IMPLANT_REMOVE.get());
         return true;
+    }
+
+    /** The goal for a fitted Sandevistan. Does nothing if you already have it. */
+    private void giveGoals(ServerPlayer player) {
+        if (tier(ImplantType.SANDEVISTAN) == null) return;
+        var goal = player.level().getServer().getAdvancements().get(ChromeNeon.id("main/sandevistan"));
+        if (goal != null) player.getAdvancements().award(goal, "fitted");
     }
 
     private static void giveBack(ServerPlayer player, ItemStack stack) {
@@ -229,10 +239,10 @@ public final class Cyberware {
             }
             case SANDEVISTAN -> {
                 Tier tier = tier(ImplantType.SANDEVISTAN);
-                if (slowOn) stopSlow(player); // what is left in the battery stays there
-                else if (tier != null && slowCharge >= Stats.SLOW_START && !psychosis) {
-                    slowOn = true;
-                    slowCharge = Math.min(slowCharge, Stats.slowTime(tier));
+                if (slowLeft > 0) stopSlow(player);
+                else if (tier != null && slowWait == 0 && !psychosis) {
+                    slowLeft = Stats.slowTime(tier);
+                    running = true;
                     keepSlow(player);
                     play(player, ModSounds.SANDEVISTAN_START.get(), 1);
                 } else return;
@@ -257,20 +267,21 @@ public final class Cyberware {
     private void keepSlow(ServerPlayer player) {
         Tier tier = tier(ImplantType.SANDEVISTAN);
         if (tier == null) return;
-        TimeField.keep(player, tier, (int) slowCharge);
+        TimeField.keep(player, tier, slowLeft);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(RUN_BONUS, Stats.runBonus(tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
-    /** One tick of draining or recharging. */
-    private void runBattery(Tier tier) {
-        float full = Stats.slowTime(tier);
-        slowCharge = Math.clamp(slowOn ? Math.min(full, slowCharge) - 1 : slowCharge + Stats.slowRecharge(tier), 0, full);
-    }
-
     private void stopSlow(ServerPlayer player) {
-        if (slowOn) play(player, ModSounds.SANDEVISTAN_END.get(), 0.8F);
-        slowOn = false;
+        if (running) {
+            Tier tier = tier(ImplantType.SANDEVISTAN);
+            if (tier == null) tier = Tier.COPPER; // it was just taken out
+            float used = 1 - slowLeft / (float) Stats.slowTime(tier);
+            slowWait = slowWaitFull = Math.round(Stats.slowCooldown(tier) * Math.clamp(used, Stats.SLOW_LEAST_WAIT, 1));
+            play(player, ModSounds.SANDEVISTAN_END.get(), 0.8F);
+        }
+        slowLeft = 0;
+        running = false;
         TimeField.stop(player);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.removeModifier(RUN_BONUS);
@@ -309,14 +320,13 @@ public final class Cyberware {
     private void tick(ServerPlayer player) {
         age++;
         if (scanWait > 0) scanWait--;
+        if (slowWait > 0 && --slowWait == 0) changed = true;
         Tier nerves = tier(ImplantType.SANDEVISTAN);
-        if (nerves != null) {
-            runBattery(nerves);
-            if (slowOn) {
-                adjustHumanity(player, -Stats.slowCost(nerves) / (float) Stats.slowTime(nerves));
-                if (slowCharge <= 0) stopSlow(player);
-                else if (slowOn && age % 10 == 0) keepSlow(player);
-            }
+        if (slowLeft > 0 && nerves != null) {
+            slowLeft--;
+            adjustHumanity(player, -Stats.slowCost(nerves) / (float) Stats.slowTime(nerves));
+            if (slowLeft == 0) stopSlow(player);
+            else if (age % 10 == 0) keepSlow(player);
         }
 
         Tier eyes = tier(ImplantType.KIROSHI);
@@ -341,7 +351,7 @@ public final class Cyberware {
                 play(player, ModSounds.GLITCH.get(), 0.7F);
                 if (player.getHealth() > healthFloor(player.level().getDifficulty())) player.hurtServer(player.level(), source(player, PSYCHOSIS_DAMAGE), 2);
             }
-        } else if (humanity < limit() && !slowOn) {
+        } else if (humanity < limit() && slowLeft == 0) {
             humanity = Math.min(limit(), humanity + Stats.REST_PER_SECOND / 20);
         }
         if (changed || (int) humanity != sentHumanity || age % 200 == 0) save(player);
@@ -350,8 +360,8 @@ public final class Cyberware {
     /** Runs the same countdowns on the player's own screen, so the HUD moves smoothly between messages from the server. */
     public void tickShown() {
         if (scanWait > 0) scanWait--;
-        Tier nerves = tier(ImplantType.SANDEVISTAN);
-        if (nerves != null) runBattery(nerves);
+        if (slowWait > 0) slowWait--;
+        if (slowLeft > 0) slowLeft--;
         Tier eyes = tier(ImplantType.KIROSHI);
         if (eyes == null) return;
         if (nightVision) nightCharge = Math.max(0, nightCharge - 0.05F);
@@ -365,8 +375,7 @@ public final class Cyberware {
     /** For the test command: everything ready again. */
     public void refresh(ServerPlayer player) {
         stopSlow(player);
-        scanWait = 0;
-        slowCharge = FULL;
+        scanWait = slowWait = 0;
         nightCharge = 9999;
         psychosis = false;
         humanity = limit();
@@ -379,7 +388,10 @@ public final class Cyberware {
         TickEvent.PlayerTickEvent.Post.BUS.addListener((TickEvent.PlayerTickEvent.Post event) -> {
             if (event.player() instanceof ServerPlayer player) of(player).tick(player);
         });
-        PlayerEvent.PlayerLoggedInEvent.BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> refreshView(event.getEntity()));
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            refreshView(event.getEntity());
+            if (event.getEntity() instanceof ServerPlayer player) of(player).giveGoals(player); // for a Sandevistan fitted in an older version
+        });
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 of(player).save(player);
@@ -396,9 +408,8 @@ public final class Cyberware {
             copy.read(of(before).write(before.registryAccess()), after.registryAccess());
             if (event.isWasDeath()) {
                 copy.humanity = copy.limit();
-                copy.psychosis = copy.nightVision = copy.slowOn = false;
-                copy.scanWait = 0;
-                copy.slowCharge = FULL;
+                copy.psychosis = copy.nightVision = false;
+                copy.slowLeft = copy.slowWait = copy.scanWait = 0;
             }
             LOADED.put(after.getUUID(), new Loaded(after, copy));
             after.getPersistentData().put(SAVE_KEY, copy.write(after.registryAccess()));

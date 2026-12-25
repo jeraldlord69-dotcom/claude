@@ -12,26 +12,13 @@
     "frame": "task"
   },
   "criteria": {
-    "got": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "chromeneon:sandevistan_1",
-              "chromeneon:sandevistan_2",
-              "chromeneon:sandevistan_3",
-              "chromeneon:sandevistan_4",
-              "chromeneon:sandevistan_5"
-            ]
-          }
-        ]
-      }
+    "fitted": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "got"
+      "fitted"
     ]
   ],
   "parent": "chromeneon:main/ripperdoc_chair"

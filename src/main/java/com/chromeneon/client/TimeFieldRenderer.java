@@ -6,7 +6,6 @@ import com.chromeneon.config.ClientConfig.Effects;
 import com.chromeneon.entity.TimeField;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +22,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Draws the trail of coloured copies a Sandevistan user leaves behind. */
@@ -32,13 +31,16 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
     private static final Identifier GHOST = ChromeNeon.id("textures/entity/afterimage.png");
     private static final int[] COLOURS = {0x18F0E0, 0x2CFF9A, 0xF8EE2A, 0xFF8A2E, 0xFF2E88, 0xA040FF, 0x3A6CFF};
     private static final Map<TimeField, Trail> TRAILS = new WeakHashMap<>();
+    private static final int VANISH = 12; // ticks one copy takes to fade once time runs normally again
+    private Frustum view;
 
     /** One frozen moment of the owner: how they stood, where, and when. */
     private record Ghost(LivingEntityRenderState pose, Vec3 at, int born, int colour) {}
 
     private static class Trail {
-        final ArrayDeque<Ghost> ghosts = new ArrayDeque<>();
+        final List<Ghost> ghosts = new ArrayList<>();
         int count;
+        boolean over;
     }
 
     record Shown(LivingEntityRenderState pose, float x, float y, float z, int colour) {}
@@ -51,24 +53,39 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
         super(context);
     }
 
-    /** Keeps a new copy every time the owner has moved far enough. */
+    /**
+     * Leaves a copy behind every time the owner has moved far enough. Copies stay for as long as time is slowed.
+     * There is at most one a tick, so even the longest use leaves no more than 160.
+     */
     static void record(TimeField field) {
         Trail trail = TRAILS.computeIfAbsent(field, f -> new Trail());
-        Effects detail = ClientConfig.EFFECTS.get();
-        int life = detail == Effects.FULL ? TimeField.TRAIL : detail == Effects.REDUCED ? 16 : 10;
-        while (!trail.ghosts.isEmpty() && field.tickCount - trail.ghosts.peekFirst().born > life) trail.ghosts.removeFirst();
         var owner = field.owner();
-        if (!field.isRunning() || owner == null || owner.isInvisible()) return;
-        double gap = detail == Effects.FULL ? 0.35 : detail == Effects.REDUCED ? 0.8 : 1.6;
+        if (!field.isRunning() || owner == null) {
+            trail.over = true;
+            return;
+        }
+        if (trail.over) { // switched on again before the last trail was gone
+            trail.ghosts.clear();
+            trail.over = false;
+        }
+        if (owner.isInvisible()) return;
+        Effects detail = ClientConfig.EFFECTS.get();
+        double gap = detail == Effects.FULL ? 0.6 : detail == Effects.REDUCED ? 1.2 : 2.4;
+        int wait = detail == Effects.FULL ? 1 : detail == Effects.REDUCED ? 2 : 4;
         Vec3 at = owner.position();
-        if (!trail.ghosts.isEmpty() && trail.ghosts.peekLast().at.distanceTo(at) < gap) return;
+        if (!trail.ghosts.isEmpty() && (trail.ghosts.getLast().at.distanceTo(at) < gap || field.tickCount - trail.ghosts.getLast().born < wait)) return;
         if (Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(owner, 1) instanceof LivingEntityRenderState pose) {
-            trail.ghosts.addLast(new Ghost(pose, at, field.tickCount, COLOURS[trail.count++ % COLOURS.length]));
+            trail.ghosts.add(new Ghost(pose, at, field.tickCount, COLOURS[trail.count++ % COLOURS.length]));
         }
     }
 
     @Override public State createRenderState() { return new State(); }
-    @Override public boolean shouldRender(TimeField field, Frustum frustum, double x, double y, double z, float partial) { return true; }
+
+    @Override
+    public boolean shouldRender(TimeField field, Frustum frustum, double x, double y, double z, float partial) {
+        view = frustum; // the trail can be long, so each copy is checked by itself
+        return true;
+    }
 
     @Override
     public void extractRenderState(TimeField field, State state, float partial) {
@@ -77,12 +94,16 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
         Trail trail = TRAILS.get(field);
         if (trail == null) return;
         Vec3 here = new Vec3(state.x, state.y, state.z), eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
-        int life = ClientConfig.EFFECTS.get() == Effects.FULL ? TimeField.TRAIL : ClientConfig.EFFECTS.get() == Effects.REDUCED ? 16 : 10;
-        for (Ghost ghost : trail.ghosts) {
-            float age = field.tickCount + partial - ghost.born, fade = 1 - age / life;
+        float over = field.isRunning() ? 0 : partial - field.ticksLeft();
+        for (int i = 0; i < trail.ghosts.size(); i++) {
+            Ghost ghost = trail.ghosts.get(i);
+            if (view != null && !view.isVisible(AABB.ofSize(ghost.at.add(0, 1, 0), 2, 2.6, 2))) continue;
+            // Bright when new, then steady. At the end they go out one after the other, oldest first
+            float fresh = Math.max(0, 1 - (field.tickCount + partial - ghost.born) / 10);
+            float fade = Math.clamp(1 - (over - (TimeField.TRAIL - VANISH) * i / (float) trail.ghosts.size()) / VANISH, 0, 1);
             // Copies right in front of your face would block the view
             float near = Math.clamp(((float) eye.distanceTo(ghost.at.add(0, 1, 0)) - 1.1F) / 1.2F, 0, 1);
-            float alpha = 0.88F * fade * Mth.sqrt(Math.max(0, fade)) * near;
+            float alpha = (0.72F + 0.16F * fresh) * fade * near;
             if (alpha < 0.02F) continue;
             Vec3 to = ghost.at.subtract(here);
             state.ghosts.add(new Shown(ghost.pose, (float) to.x, (float) to.y, (float) to.z, (int) (alpha * 255) << 24 | ghost.colour));
