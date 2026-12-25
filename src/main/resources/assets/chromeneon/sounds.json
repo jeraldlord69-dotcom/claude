@@ -99,5 +99,41 @@
     "sounds": [
       "chromeneon:implant/glitch"
     ]
+  },
+  "implant.tendons.jump": {
+    "subtitle": "subtitles.chromeneon.tendons",
+    "sounds": [
+      "chromeneon:implant/tendon_jump"
+    ]
+  },
+  "implant.gorilla.punch": {
+    "subtitle": "subtitles.chromeneon.gorilla",
+    "sounds": [
+      "chromeneon:implant/gorilla_punch"
+    ]
+  },
+  "implant.mantis.out": {
+    "subtitle": "subtitles.chromeneon.blades",
+    "sounds": [
+      "chromeneon:implant/mantis_out"
+    ]
+  },
+  "implant.mantis.in": {
+    "subtitle": "subtitles.chromeneon.blades.in",
+    "sounds": [
+      "chromeneon:implant/mantis_in"
+    ]
+  },
+  "implant.mantis.cut": {
+    "subtitle": "subtitles.chromeneon.cut",
+    "sounds": [
+      "chromeneon:implant/mantis_cut"
+    ]
+  },
+  "implant.mantis.leap": {
+    "subtitle": "subtitles.chromeneon.leap",
+    "sounds": [
+      "chromeneon:implant/mantis_leap"
+    ]
   }
 }

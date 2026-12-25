@@ -4,7 +4,8 @@ import java.util.Locale;
 
 /** Each kind of implant, and the part of the body it goes into. */
 public enum ImplantType {
-    KIROSHI(BodySystem.EYES), SANDEVISTAN(BodySystem.OPERATING_SYSTEM);
+    KIROSHI(BodySystem.EYES), SANDEVISTAN(BodySystem.OPERATING_SYSTEM),
+    REINFORCED_TENDONS(BodySystem.LEGS), GORILLA_ARMS(BodySystem.ARMS), MANTIS_BLADES(BodySystem.ARMS);
 
     public final BodySystem system;
 

@@ -1,6 +1,7 @@
 package com.chromeneon.cyberware;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
 import com.chromeneon.item.ImplantItem;
@@ -41,7 +42,7 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
  */
 public final class Cyberware {
     /** What a player can switch on with a key. */
-    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN }
+    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN, BLADES, AIR_JUMP, LEFT_PUNCH }
 
     private static final String SAVE_KEY = "chromeneon_cyberware";
     private static final Identifier RUN_BONUS = ChromeNeon.id("sandevistan");
@@ -54,6 +55,9 @@ public final class Cyberware {
     /** The copy shown to the player at this computer. */
     public static Cyberware shown = new Cyberware();
 
+    /** On this computer: the jump key is still down from a jump in mid-air. */
+    public static boolean jumpedInAir;
+
     private final Map<BodySystem, ItemStack[]> implants = new EnumMap<>(BodySystem.class);
     public float humanity = Stats.FULL_HUMANITY;
     public boolean psychosis;
@@ -61,6 +65,11 @@ public final class Cyberware {
     public float nightCharge; // seconds left
     public int scanWait, slowWait, slowWaitFull; // ticks until the implant is ready again
     public int slowLeft;                         // ticks of slowed time left, 0 while the Sandevistan is off
+    public boolean bladesOut;
+    public int leapWait;
+    int airJumps;                                // since the last time on the ground
+    final Combat combat = new Combat(this);
+    private Look sentLook;
     private boolean running; // the Sandevistan, until stopSlow has tidied up after it
     private int age, sentHumanity = -1;
     private boolean changed = true;
@@ -139,6 +148,8 @@ public final class Cyberware {
         tag.putInt("slow_left", slowLeft);
         tag.putInt("slow_wait", slowWait);
         tag.putInt("slow_wait_full", slowWaitFull);
+        tag.putBoolean("blades", bladesOut);
+        tag.putInt("leap_wait", leapWait);
         return tag;
     }
 
@@ -159,12 +170,16 @@ public final class Cyberware {
         running = slowLeft > 0;
         slowWait = tag.getIntOr("slow_wait", 0);
         slowWaitFull = tag.getIntOr("slow_wait_full", 0);
+        bladesOut = tag.getBooleanOr("blades", false);
+        leapWait = tag.getIntOr("leap_wait", 0);
     }
 
     private void save(ServerPlayer player) {
         CompoundTag tag = write(player.registryAccess());
         player.getPersistentData().put(SAVE_KEY, tag);
         if (player.connection != null) Network.show(player, tag);
+        Look look = Look.of(this);
+        if (!look.equals(sentLook)) Network.look(player, sentLook = look);
         sentHumanity = (int) humanity;
         changed = false;
     }
@@ -194,11 +209,12 @@ public final class Cyberware {
         return true;
     }
 
-    /** The goal for a fitted Sandevistan. Does nothing if you already have it. */
+    /** The goals for having an implant fitted. Does nothing for the ones you already have. */
     private void giveGoals(ServerPlayer player) {
-        if (tier(ImplantType.SANDEVISTAN) == null) return;
-        var goal = player.level().getServer().getAdvancements().get(ChromeNeon.id("main/sandevistan"));
-        if (goal != null) player.getAdvancements().award(goal, "fitted");
+        for (ImplantType type : ImplantType.values()) {
+            var goal = tier(type) == null ? null : player.level().getServer().getAdvancements().get(ChromeNeon.id("main/" + type.id()));
+            if (goal != null) player.getAdvancements().award(goal, "fitted");
+        }
     }
 
     private static void giveBack(ServerPlayer player, ItemStack stack) {
@@ -208,6 +224,7 @@ public final class Cyberware {
     /** Surgery hurts, but it never kills. */
     private void operated(ServerPlayer player, SoundEvent sound) {
         if (tier(ImplantType.KIROSHI) == null) setNightVision(player, false);
+        if (tier(ImplantType.MANTIS_BLADES) == null) bladesOut = false;
         stopSlow(player);
         humanity = Math.min(humanity, limit());
         play(player, sound, 0.9F);
@@ -247,8 +264,32 @@ public final class Cyberware {
                     play(player, ModSounds.SANDEVISTAN_START.get(), 1);
                 } else return;
             }
+            case BLADES -> {
+                if (tier(ImplantType.MANTIS_BLADES) == null) return;
+                bladesOut = !bladesOut;
+                play(player, bladesOut ? ModSounds.BLADES_OUT.get() : ModSounds.BLADES_IN.get(), 0.8F);
+            }
+            case AIR_JUMP -> {
+                airJump(player);
+                return;
+            }
+            case LEFT_PUNCH -> {
+                combat.leftPunch(player);
+                return;
+            }
         }
         save(player);
+    }
+
+    /** The jump itself happens on the player's own computer. This checks it and shows it to everyone. */
+    private void airJump(ServerPlayer player) {
+        Tier legs = tier(ImplantType.REINFORCED_TENDONS);
+        if (legs == null || airJumps >= Stats.airJumps(legs) || player.fallDistance > Stats.fallLimit(legs) + 2) return;
+        airJumps++;
+        player.resetFallDistance();
+        player.causeFoodExhaustion(Stats.jumpHunger(legs));
+        play(player, ModSounds.TENDON_JUMP.get(), 0.7F);
+        Burst.spawn(player.level(), Burst.Kind.JUMP, legs, player.position(), player.getYRot(), 0);
     }
 
     private void setNightVision(ServerPlayer player, boolean on) {
@@ -320,6 +361,9 @@ public final class Cyberware {
     private void tick(ServerPlayer player) {
         age++;
         if (scanWait > 0) scanWait--;
+        if (leapWait > 0) leapWait--;
+        if (player.onGround() || player.isInWater() || player.onClimbable()) airJumps = 0;
+        combat.tick(player);
         if (slowWait > 0 && --slowWait == 0) changed = true;
         Tier nerves = tier(ImplantType.SANDEVISTAN);
         if (slowLeft > 0 && nerves != null) {
@@ -360,6 +404,7 @@ public final class Cyberware {
     /** Runs the same countdowns on the player's own screen, so the HUD moves smoothly between messages from the server. */
     public void tickShown() {
         if (scanWait > 0) scanWait--;
+        if (leapWait > 0) leapWait--;
         if (slowWait > 0) slowWait--;
         if (slowLeft > 0) slowLeft--;
         Tier eyes = tier(ImplantType.KIROSHI);
@@ -368,14 +413,14 @@ public final class Cyberware {
         else nightCharge = Math.min(Stats.nightVision(eyes), nightCharge + 0.025F);
     }
 
-    private static void play(ServerPlayer player, SoundEvent sound, float volume) {
+    static void play(ServerPlayer player, SoundEvent sound, float volume) {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, 1);
     }
 
     /** For the test command: everything ready again. */
     public void refresh(ServerPlayer player) {
         stopSlow(player);
-        scanWait = slowWait = 0;
+        scanWait = slowWait = leapWait = 0;
         nightCharge = 9999;
         psychosis = false;
         humanity = limit();
@@ -384,9 +429,18 @@ public final class Cyberware {
         save(player);
     }
 
+    public static void tickPlayer(ServerPlayer player) { of(player).tick(player); }
+
+    public void leap(ServerPlayer player, int target) {
+        if (combat.leap(player, target)) save(player);
+    }
+
     public static void listen() {
         TickEvent.PlayerTickEvent.Post.BUS.addListener((TickEvent.PlayerTickEvent.Post event) -> {
-            if (event.player() instanceof ServerPlayer player) of(player).tick(player);
+            if (event.player() instanceof ServerPlayer player) tickPlayer(player);
+        });
+        PlayerEvent.StartTracking.BUS.addListener((PlayerEvent.StartTracking event) -> {
+            if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer seen) Network.look(viewer, seen, Look.of(of(seen)));
         });
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             refreshView(event.getEntity());
@@ -409,7 +463,7 @@ public final class Cyberware {
             if (event.isWasDeath()) {
                 copy.humanity = copy.limit();
                 copy.psychosis = copy.nightVision = false;
-                copy.slowLeft = copy.slowWait = copy.scanWait = 0;
+                copy.slowLeft = copy.slowWait = copy.scanWait = copy.leapWait = 0;
             }
             LOADED.put(after.getUUID(), new Loaded(after, copy));
             after.getPersistentData().put(SAVE_KEY, copy.write(after.registryAccess()));
@@ -421,6 +475,8 @@ public final class Cyberware {
     }
 
     private static void refreshView(Player player) {
-        if (player instanceof ServerPlayer server) of(server).save(server);
+        if (!(player instanceof ServerPlayer server)) return;
+        of(server).sentLook = null;
+        of(server).save(server);
     }
 }

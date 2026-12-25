@@ -8,7 +8,11 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![Kiroshi scan](docs/kiroshi-scan.png) | ![Fitting implants](docs/fitting.png) | ![Cyberpsychosis](docs/cyberpsychosis.png) |
 
-![The Kiroshi Optics and the Sandevistan in all five tiers](docs/implants.png)
+![Every implant in all five tiers](docs/implants.png)
+
+| Another player's Sandevistan | Gorilla Arms | Mantis Blades |
+|---|---|---|
+| ![Slowed by another player](docs/two-players.png) | ![A punch and its shockwave](docs/gorilla-arms.png) | ![A cut](docs/mantis-blades.png) |
 
 **Contains flashing effects.** Press K in the game to turn them down.
 
@@ -24,4 +28,5 @@ Because the mod adds ores, Minecraft asks once per world whether to make a backu
 - `tools/checks/preview.py` draws an item model to a picture without starting the game
 - `tools/make_data.py` makes the recipes, drops, ore generation and text. Change balance numbers here
 - `build.sh` builds the jar. Set `CP` to the Minecraft, Forge and GeckoLib jars from your own install; they are not included here
+- `tools/make_arms.py` makes the arms and legs, as items and as parts of the body
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client

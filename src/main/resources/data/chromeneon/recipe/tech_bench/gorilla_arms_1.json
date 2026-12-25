@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 180,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 20
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:gorilla_arms_1",
+    "count": 1
+  }
+}

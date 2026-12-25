@@ -1,0 +1,100 @@
+package com.chromeneon.client;
+
+import com.chromeneon.client.body.FirstPersonArms;
+import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Stats;
+import com.chromeneon.cyberware.Tier;
+import com.chromeneon.network.Network;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.InputEvent;
+
+/** What the normal keys do with implants: jumping again in mid-air, punching with both arms, and leaping with blades. */
+final class ImplantMoves {
+    private static boolean jumpWasDown, left, sendLeft;
+    private static int jumps;
+
+    private ImplantMoves() {}
+
+    static void listen() {
+        InputEvent.InteractionKeyMappingTriggered.Attack.BUS.addListener((InputEvent.InteractionKeyMappingTriggered.Attack event) -> alternate(event));
+        InputEvent.InteractionKeyMappingTriggered.UseItem.BUS.addListener(ImplantMoves::leap);
+    }
+
+    /** Runs just before the player moves, so the jump off the ground is never mistaken for one in mid-air. */
+    static void before() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        boolean down = mc.options.keyJump.isDown() && mc.gui.screen() == null, pressed = down && !jumpWasDown;
+        jumpWasDown = down;
+        if (!down) Cyberware.jumpedInAir = false;
+        if (player == null) return;
+        boolean grounded = player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger();
+        if (grounded) jumps = 0;
+        Tier legs = Cyberware.shown.tier(ImplantType.REINFORCED_TENDONS);
+        if (!pressed || grounded || legs == null || jumps >= Stats.airJumps(legs) || player.fallDistance > Stats.fallLimit(legs)) return;
+        if (player.getAbilities().mayfly || player.isFallFlying() || player.isSpectator()) return;
+        jumps++;
+        Cyberware.jumpedInAir = true;
+        Vec3 way = player.getDeltaMovement(), ahead = Vec3.directionFromRotation(0, player.getYRot()).scale(player.isSprinting() ? 0.1 : 0);
+        player.setDeltaMovement(way.x + ahead.x, Stats.jumpPower(legs), way.z + ahead.z);
+        player.resetFallDistance();
+        Network.use(Cyberware.Action.AIR_JUMP);
+    }
+
+    static void after() {
+        if (sendLeft && Minecraft.getInstance().player != null) Network.use(Cyberware.Action.LEFT_PUNCH);
+        sendLeft = false;
+    }
+
+    /** Every other attack comes from the left arm. */
+    private static void alternate(InputEvent.InteractionKeyMappingTriggered.Attack event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!FirstPersonArms.ready(mc.player) || !mc.player.getOffhandItem().isEmpty() || mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.BLOCK) return;
+        left = !left;
+        if (!left) return;
+        event.setSwingHand(false);
+        mc.player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+        sendLeft = true; // after the attack itself, because a swing starts the recharge
+    }
+
+    /** The use key with blades out: leap at whoever you look at, as long as nothing closer wants that click. */
+    private static boolean leap(InputEvent.InteractionKeyMappingTriggered.UseItem event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        Tier blades = Cyberware.shown.tier(ImplantType.MANTIS_BLADES);
+        if (blades == null || !Cyberware.shown.bladesOut || event.getHand() != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) return false;
+        if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) return false;
+        LivingEntity target = aim(player, Stats.leapRange(blades));
+        if (target == null) return false;
+        event.setSwingHand(false);
+        if (Cyberware.shown.leapWait > 0) CyberHud.deny(ImplantType.MANTIS_BLADES);
+        else Network.leap(target.getId());
+        return true;
+    }
+
+    private static LivingEntity aim(LocalPlayer player, float range) {
+        Vec3 from = player.getEyePosition(), to = from.add(player.getLookAngle().scale(range));
+        to = player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+        LivingEntity best = null;
+        double nearest = Double.MAX_VALUE;
+        for (LivingEntity mob : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range))) {
+            if (mob == player || !mob.isAlive() || mob.isSpectator() || !mob.isPickable() || mob instanceof OwnableEntity pet && pet.getOwner() == player) continue;
+            var spot = mob.getBoundingBox().inflate(0.45).clip(from, to); // a little forgiving
+            double away = spot.map(from::distanceToSqr).orElse(Double.MAX_VALUE);
+            if (away < nearest) {
+                nearest = away;
+                best = mob;
+            }
+        }
+        return best;
+    }
+}

@@ -62,6 +62,26 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "cooldown", seconds(Stats.slowCooldown(tier)));
                 lines.accept(Component.translatable("implant.chromeneon.cost", Stats.slowCost(tier)).withColor(0xFF7A86));
             }
+            case REINFORCED_TENDONS -> {
+                lines.accept(Component.translatable(Stats.airJumps(tier) > 1 ? "implant.chromeneon.air_jumps" : "implant.chromeneon.air_jump", Component.keybind("key.jump")).withColor(0xE8F4FF));
+                stat(lines, "jump_height", Stats.jumpHeight(tier));
+                stat(lines, "soft_landing", Stats.softLanding(tier));
+                stat(lines, "fall_limit", Stats.fallLimit(tier));
+            }
+            case GORILLA_ARMS -> {
+                lines.accept(Component.translatable("implant.chromeneon.empty_hand").withColor(0xE8F4FF));
+                stat(lines, "damage", number(Stats.punchDamage(tier)));
+                stat(lines, "speed", number(Stats.punchSpeed(tier)));
+                stat(lines, "knockback", number(Stats.punchKnockback(tier)));
+                stat(lines, "wave", number(Stats.waveReach(tier)));
+            }
+            case MANTIS_BLADES -> {
+                lines.accept(Component.translatable("implant.chromeneon.blades", Component.keybind("key.chromeneon.blades")).withColor(0xE8F4FF));
+                stat(lines, "damage", number(Stats.bladeDamage(tier)));
+                stat(lines, "speed", number(Stats.bladeSpeed(tier)));
+                stat(lines, "bleed", seconds(Stats.bleedTime(tier)));
+                lines.accept(Component.translatable("implant.chromeneon.leap", Component.keybind("key.use"), number(Stats.leapRange(tier)), seconds(Stats.leapCooldown(tier))).withColor(0x7FD8D2));
+            }
         }
         lines.accept(Component.translatable("implant.chromeneon.strain", strain()).withColor(0xFF7A86));
     }
@@ -69,6 +89,8 @@ public class ImplantItem extends Item implements GeoItem {
     private static void stat(Consumer<Component> lines, String key, Object value) {
         lines.accept(Component.translatable("implant.chromeneon." + key, value).withColor(0x7FD8D2));
     }
+
+    private static String number(float value) { return value == (int) value ? String.valueOf((int) value) : String.valueOf(value); }
 
     /** Turns ticks into seconds without a needless ".0". */
     private static String seconds(int ticks) {

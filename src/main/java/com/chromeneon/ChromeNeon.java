@@ -2,9 +2,11 @@ package com.chromeneon;
 
 import com.chromeneon.client.ClientSetup;
 import com.chromeneon.cyberware.CyberCommand;
+import com.chromeneon.cyberware.Combat;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModBlocks;
+import com.chromeneon.registry.ModEffects;
 import com.chromeneon.registry.ModEntities;
 import com.chromeneon.registry.ModItems;
 import com.chromeneon.registry.ModLoot;
@@ -29,6 +31,7 @@ public final class ChromeNeon {
         var modBus = context.getModBusGroup();
         ModSounds.SOUNDS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -39,6 +42,7 @@ public final class ChromeNeon {
         ModTabs.TABS.register(modBus);
         Network.init();
         Cyberware.listen();
+        Combat.listen();
         CyberCommand.listen();
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");

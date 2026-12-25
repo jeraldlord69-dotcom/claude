@@ -52,6 +52,24 @@ tiers("sandevistan", [
     {"gold_ingot": 20, "quartz": 16, "clock": 4, "blaze_rod": 4},
     {"diamond": 10, "blaze_rod": 6, "ender_eye": 6, "ghast_tear": 2},
     {"netherite_ingot": 2, "diamond": 12, "ender_eye": 8, "echo_shard": 4}], [10, 12, 15, 20, 30])
+tiers("reinforced_tendons", [
+    {"copper_ingot": 8, "redstone": 4, "string": 6, "slime_ball": 2},
+    {"iron_ingot": 10, "redstone": 8, "slime_ball": 4, "feather": 6},
+    {"gold_ingot": 12, "quartz": 8, "piston": 2, "slime_ball": 6},
+    {"diamond": 6, "gold_ingot": 6, "blaze_rod": 3, "phantom_membrane": 3},
+    {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 4, "echo_shard": 1}], [6, 8, 10, 14, 20])
+tiers("gorilla_arms", [
+    {"copper_ingot": 20, "redstone": 12, "piston": 2, "leather": 4},
+    {"iron_ingot": 24, "redstone": 16, "piston": 4},
+    {"gold_ingot": 20, "quartz": 12, "piston": 6, "magma_cream": 4},
+    {"diamond": 12, "obsidian": 8, "blaze_rod": 5, "piston": 8},
+    {"netherite_ingot": 2, "diamond": 12, "crying_obsidian": 8, "echo_shard": 2}], [10, 12, 15, 20, 30])
+tiers("mantis_blades", [
+    {"copper_ingot": 16, "redstone": 12, "flint": 8, "spider_eye": 4},
+    {"iron_ingot": 20, "redstone": 16, "spider_eye": 6, "ender_pearl": 2},
+    {"gold_ingot": 18, "quartz": 16, "blaze_rod": 3, "ender_pearl": 4},
+    {"diamond": 12, "blaze_rod": 5, "ender_eye": 4, "ghast_tear": 1},
+    {"netherite_ingot": 2, "diamond": 12, "ender_eye": 6, "echo_shard": 3}], [10, 12, 15, 20, 30])
 
 # Scrap, circuits and chrome are bonus loot: they turn into vanilla materials
 blueprint("iron_ingot", "recycle", 2, {SCRAP: 5}, "iron_ingot")
@@ -88,8 +106,8 @@ for kind in ("block", "item"):
 tag("c", "item", "ingots", ["#c:ingots/chrome"]); tag("c", "item", "ingots/chrome", [INGOT])
 tag("c", "item", "raw_materials", ["#c:raw_materials/chrome"]); tag("c", "item", "raw_materials/chrome", [CN + "raw_chrome"])
 
-for kind in ("bypasses_armor", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + "cyberpsychosis", CN + "surgery"])
-for kind in ("cyberpsychosis", "surgery"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
+tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")]); tag("minecraft", "damage_type", "no_knockback", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")])
+for kind in ("cyberpsychosis", "surgery", "bleeding"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
 tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")])
 
 # ---- Ore generation (only in newly explored land) -------------------------------------------------------------------
@@ -133,8 +151,11 @@ goal("kiroshi", "kiroshi_1", "tech_bench", "Second Sight", "Make a pair of Kiros
 goal("ripperdoc_chair", "ripperdoc_chair", "tech_bench", "bout time i chromed the f*** up", "Sit in a Ripperdoc Chair",
      when={"trigger": "minecraft:started_riding", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:vehicle": {"minecraft:entity_type": CN + "chair_seat"}}}}})
 goal("sandevistan", "sandevistan_1", "ripperdoc_chair", "A rudimentary implant", "Get a Sandevistan fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")  # given by Cyberware.java
+goal("reinforced_tendons", "reinforced_tendons_1", "ripperdoc_chair", "Spring in Your Step", "Get Reinforced Tendons fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
+goal("gorilla_arms", "gorilla_arms_1", "ripperdoc_chair", "Firm Handshake", "Get Gorilla Arms fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
+goal("mantis_blades", "mantis_blades_1", "ripperdoc_chair", "Something Up Your Sleeve", "Get Mantis Blades fitted in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="fitted")
 goal("neuroblocker", "neuroblocker", "ripperdoc_chair", "Stay Human", "Make a Neuroblocker before you need one")
-goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan")]))
+goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any implant at tier 5", frame="challenge", when=any_of(*[CN + f"{n}_5" for n in ("kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades")]))
 goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
@@ -150,13 +171,19 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.gear": "Gear", "gui.chromeneon.tech_bench.tab.recycle": "Recycle scrap and chrome",
     "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
     "item.chromeneon.neuroblocker": "Neuroblocker", "item.chromeneon.neuroblocker.restores": "Restores %s Humanity", "item.chromeneon.neuroblocker.cures": "Ends cyberpsychosis",
-    **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan")) for t in range(5)},
+    **{f"item.chromeneon.{n}_{t + 1}": f"{title} {'I II III IV V'.split()[t]}" for n, title in (("kiroshi", "Kiroshi Optics"), ("sandevistan", "Sandevistan"), ("reinforced_tendons", "Reinforced Tendons"), ("gorilla_arms", "Gorilla Arms"), ("mantis_blades", "Mantis Blades")) for t in range(5)},
     **{f"tier.chromeneon.{n}": n.capitalize() for n in ("copper", "iron", "gold", "diamond", "netherite")},
     "implant.chromeneon.tier": "Tier %s of 5 (%s), goes in: %s", "implant.chromeneon.strain": "Takes %s Humanity while fitted", "implant.chromeneon.cost": "Each use costs up to %s Humanity",
     "implant.chromeneon.scan_range": "Outlines enemies within %s blocks, even through walls", "implant.chromeneon.scan_time": "%s: scan to see names for %s s", "implant.chromeneon.scan_wait": "Scan again after %s s",
     "implant.chromeneon.toggle": "%s: switches it on and off", "implant.chromeneon.cooldown": "Cooldown: %s s", "implant.chromeneon.night": "Night vision for %s s per charge",
     "implant.chromeneon.night_always": "Night vision never runs out", "implant.chromeneon.shows_health": "Scans also show health", "implant.chromeneon.world_speed": "The world runs at %s%% speed", "implant.chromeneon.run": "You run %s%% faster",
     "implant.chromeneon.lasts": "Lasts up to %s s", "implant.chromeneon.reach": "Reaches %s blocks",
+    "implant.chromeneon.air_jump": "%s in mid-air: jump once more", "implant.chromeneon.air_jumps": "%s in mid-air: jump twice more", "implant.chromeneon.jump_height": "Lifts you another %s blocks", "implant.chromeneon.soft_landing": "You can fall %s blocks further unhurt",
+    "implant.chromeneon.fall_limit": "Won't work after falling more than %s blocks", "implant.chromeneon.empty_hand": "Punch with an empty hand", "implant.chromeneon.damage": "%s attack damage", "implant.chromeneon.speed": "%s attack speed", "implant.chromeneon.knockback": "%s knockback",
+    "implant.chromeneon.wave": "Full punches also hit everything within %s blocks", "implant.chromeneon.blades": "%s: blades out or in. They need an empty hand", "implant.chromeneon.bleed": "Full hits cause bleeding for %s s", "implant.chromeneon.leap": "%s: leap at an enemy up to %s blocks away, every %s s",
+    "effect.chromeneon.bleeding": "Bleeding", "death.attack.chromeneon.bleeding": "%1$s bled out", "death.attack.chromeneon.bleeding.player": "%1$s bled out while fighting %2$s", "key.chromeneon.blades": "Mantis Blades", "hud.chromeneon.slowed_by": "%s is using a Sandevistan",
+    "hud.chromeneon.missing.reinforced_tendons": "You need Reinforced Tendons for that", "hud.chromeneon.missing.gorilla_arms": "You need Gorilla Arms for that", "hud.chromeneon.missing.mantis_blades": "You need Mantis Blades for that",
+    "subtitles.chromeneon.tendons": "Tendons snap", "subtitles.chromeneon.gorilla": "Steel fist slams", "subtitles.chromeneon.blades": "Blades unfold", "subtitles.chromeneon.blades.in": "Blades fold away", "subtitles.chromeneon.cut": "Blades cut", "subtitles.chromeneon.leap": "Someone leaps",
     "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
     "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many afterimages, sparks and lights to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
@@ -177,6 +204,7 @@ json.dump(text, open(path, "w"), indent=2)
 path = f"{ROOT}/assets/chromeneon/sounds.json"; s = json.load(open(path)); one = lambda f, sub=None: {**({"subtitle": f"subtitles.chromeneon.{sub}"} if sub else {}), "sounds": [CN + f]}
 s.update({"block.tech_bench.work": one("block/bench_work", "bench.work"), "block.tech_bench.done": one("block/bench_done", "bench.done"), "block.ripperdoc_chair.sit": one("block/chair_sit", "chair.sit"), "ui.click": one("ui_click"),
     "implant.sandevistan.start": one("implant/sandevistan_start", "sandevistan.start"), "implant.sandevistan.end": one("implant/sandevistan_end", "sandevistan.end"), "implant.ready": one("implant/ready", "ready"),
+    "implant.tendons.jump": one("implant/tendon_jump", "tendons"), "implant.gorilla.punch": one("implant/gorilla_punch", "gorilla"), "implant.mantis.out": one("implant/mantis_out", "blades"), "implant.mantis.in": one("implant/mantis_in", "blades.in"), "implant.mantis.cut": one("implant/mantis_cut", "cut"), "implant.mantis.leap": one("implant/mantis_leap", "leap"),
     "implant.optics.on": one("implant/optics_on", "optics"), "implant.optics.off": one("implant/optics_off", "optics"), "implant.fit": one("implant/fit", "surgery"), "implant.remove": one("implant/remove", "surgery"),
     "item.neuroblocker.use": one("item/neuroblocker_use", "neuroblocker"), "humanity.psychosis": one("implant/psychosis", "psychosis"), "humanity.glitch": one("implant/glitch", "glitch")})
 json.dump(s, open(path, "w"), indent=2); print("data made")

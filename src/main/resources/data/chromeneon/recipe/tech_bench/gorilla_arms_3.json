@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 200,
+  "ticks": 300,
+  "costs": [
+    {
+      "item": "chromeneon:gorilla_arms_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 20
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 12
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 6
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:gorilla_arms_3",
+    "count": 1
+  }
+}

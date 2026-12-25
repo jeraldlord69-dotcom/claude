@@ -33,6 +33,7 @@ public final class CyberHud {
     public static final KeyMapping NIGHT = new KeyMapping("key.chromeneon.night_vision", InputConstants.KEY_N, KEYS);
     public static final KeyMapping SANDEVISTAN = new KeyMapping("key.chromeneon.sandevistan", InputConstants.KEY_Z, KEYS);
 
+    public static final KeyMapping BLADES = new KeyMapping("key.chromeneon.blades", InputConstants.KEY_B, KEYS);
     public static final KeyMapping SETTINGS = new KeyMapping("key.chromeneon.settings", InputConstants.KEY_K, KEYS);
 
     private static final Identifier SHEET = ChromeNeon.id("textures/gui/cyberware.png");
@@ -69,6 +70,7 @@ public final class CyberHud {
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
         if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, ImplantType.SANDEVISTAN, body.slowLeft == 0 && (body.slowWait > 0 || body.psychosis));
+        if (pressed(BLADES)) press(mc, body, Cyberware.Action.BLADES, ImplantType.MANTIS_BLADES, false);
     }
 
     /**
@@ -89,11 +91,16 @@ public final class CyberHud {
         if (body.tier(type) == null) {
             mc.player.sendOverlayMessage(Component.translatable("hud.chromeneon.missing." + type.id()));
         } else if (notReady) {
-            denied = type.system;
-            deniedAt = Util.getMillis();
+            deny(type);
         } else {
             Network.use(action);
         }
+    }
+
+    /** Makes an implant's box flash red: not ready yet. */
+    static void deny(ImplantType type) {
+        denied = type.system;
+        deniedAt = Util.getMillis();
     }
 
     static void draw(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -119,7 +126,11 @@ public final class CyberHud {
         if (nerves != null) {
             float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) Stats.slowTime(nerves);
             box(g, mc, x, bottom - 34, body.get(BodySystem.OPERATING_SYSTEM, 0), nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN, BodySystem.OPERATING_SYSTEM);
+            x += SLOT + 3;
         }
+        Tier fists = body.tier(ImplantType.GORILLA_ARMS), blades = body.tier(ImplantType.MANTIS_BLADES);
+        if (fists != null) box(g, mc, x, bottom - 34, body.get(BodySystem.ARMS, 0), fists, 0, 0, 0, null, BodySystem.ARMS);
+        if (blades != null) box(g, mc, x, bottom - 34, body.get(BodySystem.ARMS, 0), blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES, BodySystem.ARMS);
         if (body.psychosis) warning(g, mc);
     }
 
@@ -148,7 +159,7 @@ public final class CyberHud {
         if (ticks > 0) {
             String time = String.valueOf((ticks + 19) / 20);
             g.text(mc.font, time, x + SLOT / 2 - mc.font.width(time) / 2 + 1, y + 6, running > 0 ? 0xFF9CFFF4 : TEXT, true);
-        } else {
+        } else if (key != null) {
             String name = key.getTranslatedKeyMessage().getString();
             if (name.length() > 3) name = name.substring(0, 3);
             g.pose().pushMatrix();

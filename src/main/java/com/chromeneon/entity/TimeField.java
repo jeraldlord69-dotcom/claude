@@ -52,7 +52,7 @@ public class TimeField extends Entity {
             field.left = ticks;
             TimeSlow.add(field);
             ((ServerLevel) owner.level()).addFreshEntity(field);
-        } else if (Math.abs(field.left - ticks) > 2) {
+        } else if (Math.abs(field.left - ticks) > 2 || field.tickCount % 20 < 10) { // also tells players who came closer later on
             field.entityData.set(LEFT, ticks);
             field.left = ticks;
         }

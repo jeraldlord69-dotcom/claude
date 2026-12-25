@@ -62,26 +62,58 @@ Enemies in range are always outlined in red, also through walls. It costs nothin
 | IV | 10 diamonds, 6 blaze rods, 6 eyes of ender, 2 ghast tears | 30% | +25% | 6.5 s | 17 | 45 s | -7 | -31 |
 | V | 2 netherite, 12 diamonds, 8 eyes of ender, 4 echo shards | 20% | +30% | 8 s | 20 | 40 s | -6 | -28 |
 
-It slows mobs, projectiles, falling blocks and dropped items, but not players or your own arrows. Bosses never drop below 70%.
+It slows mobs, projectiles, falling blocks and dropped items, but not your own arrows. Bosses never drop below 70%.
 
 Press the key to switch it on, press again to switch it off. It stops by itself when its time is up, and then has to cool down. Switching it off early shortens the cooldown to match, but never below 40% of it. Humanity is paid bit by bit, only for the time it runs.
 
 Afterimages stay where they are for as long as it is on. When it stops they vanish one after the other, oldest first.
 
-**Still to come (stage 4), also in five tiers:** Reinforced Tendons (legs, double jump), Mantis Blades and Gorilla Arms (arms).
+**With other players:** everyone nearby lives in slowed time too: walking, jumping, eating, digging and attacking. The only protection is your own Sandevistan, of any tier, while it is running. Everyone sees the same afterimages, scans, shockwaves and cuts, and the implants on each other's bodies. All players need the same version of the mod.
+
+**Reinforced Tendons** (legs). Press jump again in mid-air.
+
+| Tier | Added cost | Extra height | Jumps in mid-air | Falls you survive unhurt | Stops working after a fall of | Humanity |
+|---|---|---|---|---|---|---|
+| I | 8 copper, 4 redstone, 6 string, 2 slimeballs | 1.3 | 1 | +1 | 4 | -10 |
+| II | 10 iron, 8 redstone, 4 slimeballs, 6 feathers | 1.5 | 1 | +2 | 5 | -9 |
+| III | 12 gold, 8 quartz, 2 pistons, 6 slimeballs | 1.7 | 1 | +3 | 6 | -8 |
+| IV | 6 diamonds, 6 gold, 3 blaze rods, 3 phantom membranes | 2.0 | 1 | +4 | 8 | -7 |
+| V | 1 netherite, 8 diamonds, 4 breeze rods, 1 echo shard | 2.4 each | 2 | +6 | 10 | -6 |
+
+**Gorilla Arms** (arms). Punch with an empty hand. A full punch also hits everything close to the target for 35%.
+
+| Tier | Added cost | Damage | Punches a second | Knockback | Shockwave | Humanity |
+|---|---|---|---|---|---|---|
+| I | 20 copper, 12 redstone, 2 pistons, 4 leather | 6 | 1 | 1 | 1.5 | -26 |
+| II | 24 iron, 16 redstone, 4 pistons | 7.5 | 1.05 | 1.5 | 1.8 | -24 |
+| III | 20 gold, 12 quartz, 6 pistons, 4 magma cream | 9 | 1.1 | 2 | 2.2 | -22 |
+| IV | 12 diamonds, 8 obsidian, 5 blaze rods, 8 pistons | 10.5 | 1.15 | 2.5 | 2.6 | -20 |
+| V | 2 netherite, 12 diamonds, 8 crying obsidian, 2 echo shards | 12 | 1.2 | 3 | 3 | -18 |
+
+**Mantis Blades** (arms). B folds them out, and they need an empty hand. Full hits cause bleeding, 1 damage a second through armour. The use key leaps at an enemy out of reach and hits for 130%.
+
+| Tier | Added cost | Damage | Cuts a second | Bleeding | Leap | Leap again after | Humanity |
+|---|---|---|---|---|---|---|---|
+| I | 16 copper, 12 redstone, 8 flint, 4 spider eyes | 4.5 | 1.6 | 2 s | 5 | 10 s | -26 |
+| II | 20 iron, 16 redstone, 6 spider eyes, 2 ender pearls | 5.5 | 1.7 | 3 s | 6 | 9 s | -24 |
+| III | 18 gold, 16 quartz, 3 blaze rods, 4 ender pearls | 6.5 | 1.8 | 4 s | 7 | 8 s | -22 |
+| IV | 12 diamonds, 5 blaze rods, 4 eyes of ender, 1 ghast tear | 7.5 | 1.9 | 5 s | 8.5 | 7 s | -20 |
+| V | 2 netherite, 12 diamonds, 6 eyes of ender, 3 echo shards | 8.5 | 2 | 6 s | 10 | 6 s | -18 |
+
+There is one slot for arms, so you choose one of the two. For comparison, a netherite sword does 8 damage 1.6 times a second and can still be enchanted.
 
 ## Humanity
 
 Starts at 100. Each implant lowers your limit while it is fitted, and the Sandevistan costs some while it runs. It comes back slowly by itself (1 every 20 seconds), and a full night's sleep restores 30.
 
-- **Below 40:** light glitches. **Below 20:** heavy ones.
+- **Below 30:** light glitches. **Below 15:** heavy ones. A full set of tier 5 implants leaves you at 40.
 - **At 0, cyberpsychosis:** heavy glitches, no Sandevistan, and 1 heart of damage every 3 seconds. Like hunger, it stops at half health on Easy, at half a heart on Normal, and can kill on Hard. It does not heal by itself.
 - **Neuroblocker:** 1 amethyst, 1 golden carrot, 2 redstone and a glass bottle. Restores 40 and ends cyberpsychosis. The Tech Bench makes 3 at a time for less.
 - Implants survive death. Humanity starts fresh.
 
 ## Keys
 
-V scans, N is night vision, Z is the Sandevistan, K opens the effect settings. All can be changed under Controls.
+V scans, N is night vision, Z is the Sandevistan, B the Mantis Blades, K opens the effect settings. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -116,7 +148,7 @@ Still to come: HUD position and size.
 - [x] 1. Setup and one test item: **Datashard** (0.2.0: animated device, scan wave, reticles, settings)
 - [x] 2. Materials, ores, Tech Bench, Ripperdoc Chair (0.3.0; new cyberware screen in 0.3.1)
 - [x] 3. Implant system with five tiers, Sandevistan, Kiroshi Optics (took over the scan), Humanity, medicine, HUD, settings screen (0.4.0; on/off Sandevistan, outlines through walls and new implant models in 0.4.1; plain cooldown and lasting afterimages in 0.4.2)
-- [ ] 4. Other cyberware
+- [x] 4. Reinforced Tendons, Gorilla Arms, Mantis Blades, implants visible on the body, and Sandevistans that slow other players (0.5.0)
 - [ ] 5. Weapons
 - [ ] 6. Mobs, boss, fixer
 - [ ] 7. World generation, neon signs, city blocks

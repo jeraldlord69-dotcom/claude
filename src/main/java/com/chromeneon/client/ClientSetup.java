@@ -6,7 +6,10 @@ import com.chromeneon.block.TechBenchEntity;
 import com.chromeneon.client.screen.ChairScreen;
 import com.chromeneon.client.screen.SettingsScreen;
 import com.chromeneon.client.screen.TechBenchScreen;
+import com.chromeneon.client.body.FirstPersonArms;
+import com.chromeneon.client.body.Looks;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
@@ -44,6 +47,7 @@ public final class ClientSetup {
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         RENDERERS.register("scan_pulse", () -> (EntityRendererProvider<ScanPulse>) ScanPulseRenderer::new);
         RENDERERS.register("time_field", () -> (EntityRendererProvider<TimeField>) TimeFieldRenderer::new);
+        RENDERERS.register("burst", () -> (EntityRendererProvider<Burst>) BurstRenderer::new);
         RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
         RENDERERS.register(context.getModBusGroup());
         BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)
@@ -61,13 +65,21 @@ public final class ClientSetup {
             event.register(CyberHud.SCAN);
             event.register(CyberHud.NIGHT);
             event.register(CyberHud.SANDEVISTAN);
+            event.register(CyberHud.BLADES);
             event.register(CyberHud.SETTINGS);
+        });
+        ImplantMoves.listen();
+        FirstPersonArms.listen();
+        TickEvent.ClientTickEvent.Pre.BUS.addListener((TickEvent.ClientTickEvent.Pre event) -> {
+            if (!Minecraft.getInstance().isPaused()) ImplantMoves.before();
         });
         TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
             if (Minecraft.getInstance().isPaused()) return;
             CyberHud.tick();
             Optics.tick();
             ScreenEffects.tick();
+            ImplantMoves.after();
+            Looks.tick();
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);

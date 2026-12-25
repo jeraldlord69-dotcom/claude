@@ -1,0 +1,117 @@
+{
+ "gui_light": "front",
+ "textures": {
+  "particle": "chromeneon:item/datashard"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    14,
+    40,
+    0
+   ],
+   "translation": [
+    0,
+    0.4,
+    0
+   ],
+   "scale": [
+    0.98,
+    0.98,
+    0.98
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    6,
+    40,
+    0
+   ],
+   "translation": [
+    -0.5,
+    4,
+    -2
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    6,
+    40,
+    0
+   ],
+   "translation": [
+    -0.5,
+    4,
+    -2
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

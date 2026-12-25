@@ -1,6 +1,7 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
@@ -24,7 +25,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<TimeField>> TIME_FIELD = ENTITIES.register("time_field",
             () -> EntityType.Builder.<TimeField>of(TimeField::new, MobCategory.MISC)
                     .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune()
-                    .clientTrackingRange(6).updateInterval(10)
+                    .clientTrackingRange(8).updateInterval(10)
                     .build(ENTITIES.key("time_field")));
 
     public static final RegistryObject<EntityType<ChairSeat>> CHAIR_SEAT = ENTITIES.register("chair_seat",
@@ -32,6 +33,12 @@ public final class ModEntities {
                     .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune().passengerAttachments(0F)
                     .clientTrackingRange(6).updateInterval(20)
                     .build(ENTITIES.key("chair_seat")));
+
+    public static final RegistryObject<EntityType<Burst>> BURST = ENTITIES.register("burst",
+            () -> EntityType.Builder.<Burst>of(Burst::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(6).updateInterval(20)
+                    .build(ENTITIES.key("burst")));
 
     private ModEntities() {}
 }

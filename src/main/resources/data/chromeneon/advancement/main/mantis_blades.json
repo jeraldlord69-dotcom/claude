@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:mantis_blades_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.mantis_blades.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.mantis_blades.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/ripperdoc_chair"
+}

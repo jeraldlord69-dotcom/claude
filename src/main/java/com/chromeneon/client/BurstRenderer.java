@@ -1,0 +1,143 @@
+package com.chromeneon.client;
+
+import com.chromeneon.config.ClientConfig;
+import com.chromeneon.config.ClientConfig.Effects;
+import com.chromeneon.cyberware.Stats;
+import com.chromeneon.entity.Burst;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/** Draws the rings, shards and cuts of light that implants leave in the air. */
+public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
+    private static final int[] LIGHTS = {0xFF9E54, 0x8CD6FF, 0xFFEC60, 0x5CFFEC, 0xDE60FF};
+    private static final Vector3f FLAT_X = new Vector3f(1, 0, 0), FLAT_Z = new Vector3f(0, 0, 1);
+
+    public static class State extends EntityRenderState {
+        Burst.Kind kind = Burst.Kind.JUMP;
+        float t, size, strength; // t runs from 0 to 1
+        int light, seed, pieces;
+        final Vector3f ahead = new Vector3f(), right = new Vector3f(), up = new Vector3f();
+    }
+
+    public BurstRenderer(EntityRendererProvider.Context context) { super(context); }
+
+    @Override public State createRenderState() { return new State(); }
+
+    @Override
+    public void extractRenderState(Burst burst, State state, float partial) {
+        super.extractRenderState(burst, state, partial);
+        state.kind = burst.kind();
+        state.t = Math.clamp((burst.tickCount + partial) / state.kind.life, 0, 1);
+        state.light = LIGHTS[burst.tier().ordinal()];
+        state.size = state.kind == Burst.Kind.PUNCH ? Stats.waveReach(burst.tier()) : 1;
+        state.seed = burst.getId();
+        state.strength = ClientConfig.calm() ? 0.45F : 1;
+        state.pieces = ClientConfig.EFFECTS.get() == Effects.FULL ? 16 : ClientConfig.EFFECTS.get() == Effects.REDUCED ? 9 : 5;
+        Vec3 ahead = Vec3.directionFromRotation(burst.getXRot(), burst.getYRot()), right = Vec3.directionFromRotation(0, burst.getYRot() + 90);
+        state.ahead.set((float) ahead.x, (float) ahead.y, (float) ahead.z);
+        state.right.set((float) right.x, (float) right.y, (float) right.z);
+        state.right.cross(state.ahead, state.up);
+    }
+
+    @Override
+    public void submit(State s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+        if (s.t >= 1) return;
+        out.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+            Pen pen = new Pen(p, buffer);
+            switch (s.kind) {
+                case JUMP -> jump(s, pen);
+                case PUNCH -> punch(s, pen);
+                case CUT -> {
+                    cut(s, pen, 0, 0.62F);
+                    cut(s, pen, 0.18F, -0.75F);
+                }
+                case LEAP -> leap(s, pen);
+            }
+        });
+    }
+
+    /** A ring in the plane of two directions, brightest at its outer edge. */
+    private static void ring(Pen pen, Vector3f mid, Vector3f a, Vector3f b, float radius, float width, int colour, float alpha) {
+        if (alpha <= 0) return;
+        float inner = Math.max(0, radius - width);
+        for (int i = 0; i < 28; i++) {
+            float p = Mth.TWO_PI * i / 28, q = Mth.TWO_PI * (i + 1) / 28, pc = Mth.cos(p), ps = Mth.sin(p), qc = Mth.cos(q), qs = Mth.sin(q);
+            pen.quad(mid.x + (a.x * pc + b.x * ps) * inner, mid.y + (a.y * pc + b.y * ps) * inner, mid.z + (a.z * pc + b.z * ps) * inner, colour, 0,
+                    mid.x + (a.x * qc + b.x * qs) * inner, mid.y + (a.y * qc + b.y * qs) * inner, mid.z + (a.z * qc + b.z * qs) * inner, colour, 0,
+                    mid.x + (a.x * qc + b.x * qs) * radius, mid.y + (a.y * qc + b.y * qs) * radius, mid.z + (a.z * qc + b.z * qs) * radius, colour, alpha,
+                    mid.x + (a.x * pc + b.x * ps) * radius, mid.y + (a.y * pc + b.y * ps) * radius, mid.z + (a.z * pc + b.z * ps) * radius, colour, alpha);
+        }
+    }
+
+    /** A thin sliver of light from one point to another, widest near its start. */
+    private static void shard(Pen pen, Vector3f from, Vector3f to, Vector3f side, float width, int colour, float alpha) {
+        pen.quad(from.x - side.x * width, from.y - side.y * width, from.z - side.z * width, 0xFFFFFF, alpha, from.x + side.x * width, from.y + side.y * width, from.z + side.z * width, 0xFFFFFF, alpha,
+                to.x, to.y, to.z, colour, 0, to.x, to.y, to.z, colour, 0);
+    }
+
+    private static float random(State s, int i) { return Mth.frac(Mth.sin(s.seed * 12.9898F + i * 78.233F) * 43758.547F); }
+
+    private static void jump(State s, Pen pen) {
+        float grow = 1 - (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength;
+        ring(pen, new Vector3f(0, 0.05F, 0), FLAT_X, FLAT_Z, 0.35F + grow * 1.5F, 0.5F, s.light, fade);
+        ring(pen, new Vector3f(0, -0.25F - grow * 0.35F, 0), FLAT_X, FLAT_Z, 0.2F + grow * 0.9F, 0.3F, 0xFFFFFF, fade * 0.7F);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, r = 0.25F + random(s, i + 40) * 0.35F, x = Mth.cos(a) * r, z = Mth.sin(a) * r, top = -0.05F - grow * 0.7F;
+            pen.upright(x, z, top, top - 0.5F - random(s, i + 80) * 0.5F, 0.02F, s.light, fade, 0);
+        }
+    }
+
+    private static void punch(State s, Pen pen) {
+        float grow = 1 - (1 - s.t) * (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength;
+        Vector3f mid = new Vector3f(s.ahead).mul(0.3F + grow * 0.5F), mid2 = new Vector3f(s.ahead).mul(-0.1F);
+        ring(pen, mid, s.right, s.up, 0.2F + grow * s.size, 0.55F, s.light, fade);
+        ring(pen, mid2, s.right, s.up, 0.1F + grow * s.size * 0.6F, 0.35F, 0xFFFFFF, fade * 0.8F);
+        ring(pen, new Vector3f(0, -0.5F, 0), FLAT_X, FLAT_Z, 0.3F + grow * s.size, 0.25F, s.light, fade * 0.5F);
+        if (s.t < 0.3F) ring(pen, mid2, s.right, s.up, 0.7F, 0.7F, 0xFFFFFF, (1 - s.t / 0.3F) * s.strength * 0.8F);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, near = 0.25F + grow * 0.7F, far = near + 0.4F + random(s, i + 30) * s.size * 0.6F * grow;
+            Vector3f out = new Vector3f(s.right).mul(Mth.cos(a)).add(new Vector3f(s.up).mul(Mth.sin(a))).add(new Vector3f(s.ahead).mul(0.5F)), side = new Vector3f(out).cross(s.ahead).normalize();
+            shard(pen, new Vector3f(out).mul(near), new Vector3f(out).mul(far), side, 0.045F, s.light, fade);
+        }
+    }
+
+    /** A curved cut that races along its arc and then thins out. */
+    private static void cut(State s, Pen pen, float late, float tilt) {
+        float t = (s.t - late) / (1 - late);
+        if (t <= 0) return;
+        float head = Math.min(1, t * 2.6F), tail = Math.max(0, t * 1.5F - 0.5F), fade = Math.min(1, (1 - t) * 1.8F) * s.strength;
+        Vector3f a = new Vector3f(s.right).mul(Mth.cos(tilt)).add(new Vector3f(s.up).mul(Mth.sin(tilt))), b = new Vector3f(s.up).mul(Mth.cos(tilt)).sub(new Vector3f(s.right).mul(Mth.sin(tilt)));
+        int steps = 18;
+        for (int i = 0; i < steps; i++) {
+            float p = Mth.lerp(i / (float) steps, tail, head), q = Mth.lerp((i + 1) / (float) steps, tail, head);
+            Vector3f p0 = arc(s, a, b, p, 0), p1 = arc(s, a, b, p, 1), q0 = arc(s, a, b, q, 0), q1 = arc(s, a, b, q, 1);
+            pen.quad(p0.x, p0.y, p0.z, s.light, 0, q0.x, q0.y, q0.z, s.light, 0, q1.x, q1.y, q1.z, 0xFFFFFF, fade, p1.x, p1.y, p1.z, 0xFFFFFF, fade);
+            Vector3f p2 = arc(s, a, b, p, 1.35F), q2 = arc(s, a, b, q, 1.35F);
+            pen.quad(p1.x, p1.y, p1.z, s.light, fade, q1.x, q1.y, q1.z, s.light, fade, q2.x, q2.y, q2.z, s.light, 0, p2.x, p2.y, p2.z, s.light, 0);
+        }
+    }
+
+    private static Vector3f arc(State s, Vector3f a, Vector3f b, float along, float edge) {
+        float angle = (along - 0.5F) * 2.5F, thick = Mth.sin(along * Mth.PI) * 0.34F, r = 1.15F - thick + thick * edge;
+        return new Vector3f(a).mul(Mth.sin(angle) * r).add(new Vector3f(b).mul(Mth.cos(angle) * r - 0.75F)).add(new Vector3f(s.ahead).mul(-0.25F));
+    }
+
+    private static void leap(State s, Pen pen) {
+        float grow = 1 - (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength;
+        ring(pen, new Vector3f(), s.right, s.up, 0.4F + grow * 0.9F, 0.45F, s.light, fade);
+        ring(pen, new Vector3f(s.ahead).mul(1.2F), s.right, s.up, 0.3F + grow * 0.55F, 0.3F, 0xFFFFFF, fade * 0.7F);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * random(s, i), r = 0.3F + random(s, i + 20) * 0.6F;
+            Vector3f from = new Vector3f(s.right).mul(Mth.cos(a) * r).add(new Vector3f(s.up).mul(Mth.sin(a) * r)).add(new Vector3f(s.ahead).mul(grow * 2.6F * random(s, i + 60)));
+            shard(pen, from, new Vector3f(s.ahead).mul(1.1F + random(s, i + 90)).negate().add(from), s.right, 0.03F, s.light, fade);
+        }
+    }
+}

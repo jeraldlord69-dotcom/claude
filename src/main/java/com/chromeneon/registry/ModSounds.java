@@ -31,6 +31,13 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PSYCHOSIS = sound("humanity.psychosis");
     public static final RegistryObject<SoundEvent> GLITCH = sound("humanity.glitch");
 
+    public static final RegistryObject<SoundEvent> TENDON_JUMP = sound("implant.tendons.jump");
+    public static final RegistryObject<SoundEvent> GORILLA_PUNCH = sound("implant.gorilla.punch");
+    public static final RegistryObject<SoundEvent> BLADES_OUT = sound("implant.mantis.out");
+    public static final RegistryObject<SoundEvent> BLADES_IN = sound("implant.mantis.in");
+    public static final RegistryObject<SoundEvent> MANTIS_CUT = sound("implant.mantis.cut");
+    public static final RegistryObject<SoundEvent> MANTIS_LEAP = sound("implant.mantis.leap");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }

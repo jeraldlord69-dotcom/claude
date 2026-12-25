@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/gorilla_arms",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

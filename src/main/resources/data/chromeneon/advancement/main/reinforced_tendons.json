@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:reinforced_tendons_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.reinforced_tendons.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.reinforced_tendons.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/ripperdoc_chair"
+}

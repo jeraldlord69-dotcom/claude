@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:gorilla_arms_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.gorilla_arms.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.gorilla_arms.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/ripperdoc_chair"
+}

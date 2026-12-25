@@ -22,18 +22,25 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only mod. It never ships: it plays through the stage on a real server and prints PASS or FAIL. */
 @Mod("cntest")
 public class CnTest {
-    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three;
+    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three; static Stage4 four;
     static void check(String what, boolean ok) { if (!ok) fails++; System.out.println("[CNTEST] " + (ok ? "PASS " : "FAIL ") + what); }
 
     public CnTest() {
+        // /cnfit <type> <tier>: fits an implant without a chair, so pictures and two-player tests can start quickly
+        net.minecraftforge.event.RegisterCommandsEvent.BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) -> { var root = net.minecraft.commands.Commands.literal("cnfit");
+            for (var type : com.chromeneon.cyberware.ImplantType.values()) root.then(net.minecraft.commands.Commands.literal(type.id()).then(net.minecraft.commands.Commands.argument("tier", net.minecraft.commands.arguments.IntegerArgument.integer(0, 5)).executes(c -> {
+                var p = c.getSource().getPlayerOrException(); int tier = net.minecraft.commands.arguments.IntegerArgument.getInteger(c, "tier"); var body = com.chromeneon.cyberware.Cyberware.of(p);
+                if (tier == 0) body.remove(p, type.system, 0); else { p.getInventory().setItem(30, new ItemStack(ModItems.IMPLANTS.get(type).get(tier - 1).get())); System.out.println("[CNCLIENT] fit " + type + " " + body.fit(p, type.system, 0, 30)); p.getInventory().setItem(30, ItemStack.EMPTY); } p.setHealth(20); return 1; })));
+            e.getDispatcher().register(root); });
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) { CnClient.init(); return; }
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("play.txt"))) return; // a server to play on, without the tests
         ServerStartedEvent.BUS.addListener((ServerStartedEvent e) -> { try { run(e.getServer()); ticks = 0; } catch (Throwable t) { t.printStackTrace(); check("no crash: " + t, false); end(e.getServer()); } });
         TickEvent.ServerTickEvent.Post.BUS.addListener((TickEvent.ServerTickEvent.Post e) -> { if (ticks < 0) return;
             player.getCooldowns().tick();
             int t = ++ticks - 80; // give the world time to load first
             if (t == 0) two = new Stage2(player);
             if (two != null && two.finished && three == null) three = new Stage3(player);
-            if (three != null) { three.tick(); if (three.finished) end(e.server()); }
+            if (three != null && four == null) { three.tick(); if (three.finished) four = new Stage4(three.player); } else if (four != null) { four.tick(); if (four.finished) end(e.server()); }
             else if (two != null) two.tick(); });
     }
     static void end(MinecraftServer s) { ticks = -1; System.out.println("[CNTEST] DONE fails=" + fails); s.halt(false); }

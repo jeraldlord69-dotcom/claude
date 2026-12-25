@@ -7,8 +7,10 @@ import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.TimeSlow;
 import java.util.ArrayList;
 import java.util.List;
+import com.chromeneon.entity.TimeField;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -17,16 +19,24 @@ public final class ScreenEffects {
     private static final Identifier[] SLOW = {ChromeNeon.id("sandevistan_1"), ChromeNeon.id("sandevistan_2"), ChromeNeon.id("sandevistan_3")};
     private static final Identifier SLOW_CALM = ChromeNeon.id("sandevistan_calm"), GLITCH_CALM = ChromeNeon.id("glitch_calm");
     private static final Identifier[] GLITCH = {ChromeNeon.id("glitch_1"), ChromeNeon.id("glitch_2"), ChromeNeon.id("glitch_3")};
-    private static float slow, slowBefore; // 0 to 1, eased so the effect grows and fades
+    private static float slow, wide, wideBefore; // 0 to 1, eased so the effects grow and fade
+    private static TimeField lastHeld;
 
     private ScreenEffects() {}
 
     static void tick() {
         var player = Minecraft.getInstance().player;
         boolean running = player != null && TimeSlow.find(player) != null;
-        slowBefore = slow;
-        slow = Math.clamp(slow + (running ? 0.2F : -0.1F), 0, 1);
+        // Caught in someone else's slowed time: the same picture, but gentler
+        TimeField held = player == null || running ? null : TimeSlow.heldBy(player);
+        if (held != null && held != lastHeld && held.owner() != null) player.sendOverlayMessage(Component.translatable("hud.chromeneon.slowed_by", held.owner().getDisplayName()).withColor(0x18F0E0));
+        if (held != null) lastHeld = held;
+        slow = ease(slow, running ? 1 : held != null ? 0.6F : 0);
+        wideBefore = wide;
+        wide = ease(wide, running ? 1 : 0);
     }
+
+    private static float ease(float now, float goal) { return now < goal ? Math.min(goal, now + 0.2F) : Math.max(goal, now - 0.1F); }
 
     /** Whether the slowed-time picture is on screen right now. */
     static boolean isSlowed() { return slow > 0.3F && ClientConfig.SCREEN_EFFECTS.get(); }
@@ -53,7 +63,7 @@ public final class ScreenEffects {
     /** Your view widens a little while time is slowed. */
     static float zoom(float partial) {
         if (!ClientConfig.SCREEN_EFFECTS.get() || ClientConfig.calm()) return 0;
-        float t = Mth.lerp(partial, slowBefore, slow);
+        float t = Mth.lerp(partial, wideBefore, wide);
         return 12 * t * t * (3 - 2 * t);
     }
 

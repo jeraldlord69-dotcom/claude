@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 160,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:reinforced_tendons_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:reinforced_tendons_4",
+    "count": 1
+  }
+}
