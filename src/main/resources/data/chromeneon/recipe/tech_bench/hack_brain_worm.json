@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2570,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_brain_worm",
+    "count": 1
+  }
+}

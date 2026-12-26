@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2640,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:tnt",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_detonate_grenade",
+    "count": 1
+  }
+}

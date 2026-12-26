@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2760,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:note_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_whistle",
+    "count": 1
+  }
+}

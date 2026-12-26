@@ -75,7 +75,7 @@ public final class Cyberware {
     public int rageLeft;                         // ticks of Berserk left. It rests with slowWait, like a Sandevistan
     /** Ticks until each of the other implants is ready again, and ticks left of what is running now. */
     public final Map<ImplantType, Integer> waits = new EnumMap<>(ImplantType.class), running = new EnumMap<>(ImplantType.class);
-    /** What a Cyberdeck has left to work with, and the number of the hack it is set to. */
+    /** What a Cyberdeck has left to work with, and which of its slotted quickhacks it is set to. */
     public float ram;
     public int hack;
     int airJumps;                                // since the last time on the ground
@@ -155,6 +155,8 @@ public final class Cyberware {
     public int slowTime() { return tier(ImplantType.SANDEVISTAN) == null ? 1 : Math.round(Stats.slowTime(tier(ImplantType.SANDEVISTAN)) * lasting(ImplantType.SANDEVISTAN)); }
     public int rageTime() { return tier(ImplantType.BERSERK) == null ? 1 : Math.round(Stats.rageTime(tier(ImplantType.BERSERK)) * lasting(ImplantType.BERSERK)); }
     public int camoTime() { return tier(ImplantType.OPTICAL_CAMO) == null ? 1 : Math.round(Stats.camoTime(tier(ImplantType.OPTICAL_CAMO)) * lasting(ImplantType.OPTICAL_CAMO)); }
+    /** With an Endless Loop: ticks of normal time left, before it starts to cost you health. */
+    public int freeTime() { return Math.max(0, slowTime() - slowUsed); }
     public boolean endless() { return has(ImplantType.SANDEVISTAN, Augment.ENDLESS_LOOP); }
 
     /** The price of an augment, straight from your health. Armour doesn't help, and it never takes the last half heart. Says whether you could pay all of it. */
@@ -218,6 +220,7 @@ public final class Cyberware {
         tag.putInt("rage_left", rageLeft);
         tag.putFloat("ram", ram);
         tag.putInt("hack", hack);
+        tag.putBoolean("slotted_hacks", true);
         waits.forEach((type, ticks) -> tag.putInt("wait_" + type.id(), ticks));
         running.forEach((type, ticks) -> tag.putInt("left_" + type.id(), ticks));
         return tag;
@@ -246,6 +249,11 @@ public final class Cyberware {
         rageLeft = tag.getIntOr("rage_left", 0);
         ram = tag.getFloatOr("ram", 0);
         hack = tag.getIntOr("hack", 0);
+        ItemStack deck = fitted(ImplantType.CYBERDECK);
+        if (!deck.isEmpty() && !tag.getBooleanOr("slotted_hacks", false) && !deck.has(com.chromeneon.registry.ModData.HACKS.get())) { // a deck from before 0.13.0 keeps the hacks it had
+            int tier = ((ImplantItem) deck.getItem()).tier.number();
+            Hack.put(deck, java.util.stream.Stream.of(Hack.OVERHEAT, Hack.SHORT_CIRCUIT, Hack.REBOOT_OPTICS, Hack.CONTAGION, Hack.CYBERPSYCHOSIS).filter(known -> known.from <= tier).toList());
+        }
         for (ImplantType type : ImplantType.values()) {
             put(waits, type, tag.getIntOr("wait_" + type.id(), 0));
             put(running, type, tag.getIntOr("left_" + type.id(), 0));
@@ -447,7 +455,8 @@ public final class Cyberware {
             case CAMO -> quiet.camo(player);
             case NEXT_HACK -> {
                 if (tier(ImplantType.CYBERDECK) == null) return;
-                hack = Hack.next(hack, tier(ImplantType.CYBERDECK));
+                if (hacks().size() < 2) return;
+                hack = (hack + 1) % hacks().size();
             }
             case ROCKET -> combat.rocket(player);
             case HIGH_JUMP -> {
@@ -574,11 +583,10 @@ public final class Cyberware {
         if (slowLeft > 0 && nerves != null) {
             slowUsed++;
             boolean stop;
-            if (endless()) stop = slowUsed % 20 == 0 && !pay(player, Augment.ENDLESS_PRICE); // paid in health, not in Humanity
-            else {
-                stop = --slowLeft == 0;
-                adjustHumanity(player, -Stats.slowCost(nerves) / (float) slowTime());
-            }
+            int over = slowUsed - slowTime(); // how far past its normal time
+            if (over <= 0) adjustHumanity(player, -Stats.slowCost(nerves) / (float) slowTime());
+            if (endless()) stop = over > 0 && over % 20 == 0 && !pay(player, Augment.ENDLESS_PRICE); // the normal time works as always, and only what comes after it is paid in health
+            else stop = --slowLeft == 0;
             if (stop || slowLeft == 0) stopSlow(player);
             else if (age % 10 == 0) keepSlow(player);
         }
@@ -617,6 +625,7 @@ public final class Cyberware {
         if (leapWait > 0) leapWait--;
         if (slowWait > 0) slowWait--;
         if (slowLeft > 0 && !endless()) slowLeft--;
+        if (slowLeft > 0) slowUsed++;
         if (rageLeft > 0) rageLeft--;
         countDown(waits);
         countDown(running);
@@ -625,6 +634,58 @@ public final class Cyberware {
         if (eyes == null) return;
         if (nightVision) nightCharge = Math.max(0, nightCharge - 0.05F);
         else nightCharge = Math.min(Stats.nightVision(eyes), nightCharge + 0.025F);
+    }
+
+    // ---- Quickhacks --------------------------------------------------------------------------------------------------
+
+    /** What your deck can use right now: everything slotted in, as far as its tier has places and power for it. */
+    public List<Hack> hacks() {
+        Tier deck = tier(ImplantType.CYBERDECK);
+        return deck == null ? List.of() : Hack.in(fitted(ImplantType.CYBERDECK)).stream().limit(Hack.slots(deck)).filter(known -> known.from <= deck.number()).toList();
+    }
+
+    /** The one it is set to, or null. */
+    public Hack chosen() {
+        List<Hack> known = hacks();
+        return known.isEmpty() ? null : known.get(Math.floorMod(hack, known.size()));
+    }
+
+    /** Slots a quickhack from your bag into a place of your deck. What was there comes back to you. */
+    public boolean hackIn(ServerPlayer player, int inventoryIndex, int place) {
+        var inventory = player.getInventory();
+        ItemStack deck = fitted(ImplantType.CYBERDECK);
+        if (deck.isEmpty() || inventoryIndex < 0 || inventoryIndex >= inventory.getContainerSize() || !(inventory.getItem(inventoryIndex).getItem() instanceof com.chromeneon.item.QuickhackItem item)) return false;
+        Tier tier = tier(ImplantType.CYBERDECK);
+        List<Hack> inside = new ArrayList<>(Hack.in(deck));
+        if (item.hack.from > tier.number() || inside.contains(item.hack) || place < 0 || place >= Hack.slots(tier)) return false;
+        inventory.getItem(inventoryIndex).shrink(1);
+        Hack old = place < inside.size() ? inside.set(place, item.hack) : null;
+        if (old == null) inside.add(item.hack);
+        Hack.put(deck, inside);
+        if (old != null) giveBack(player, com.chromeneon.item.QuickhackItem.of(old));
+        play(player, ModSounds.HACK_IN.get(), 0.8F);
+        giveGoal(player, "quickhack", "slotted");
+        if (inside.size() >= Hack.MOST_SLOTS) giveGoal(player, "netrunner", "slotted");
+        save(player);
+        return true;
+    }
+
+    public boolean hackOut(ServerPlayer player, int place) {
+        ItemStack deck = fitted(ImplantType.CYBERDECK);
+        List<Hack> inside = new ArrayList<>(Hack.in(deck));
+        if (place < 0 || place >= inside.size()) return false;
+        giveBack(player, com.chromeneon.item.QuickhackItem.of(inside.remove(place)));
+        Hack.put(deck, inside);
+        if (hack > place) hack--;
+        play(player, ModSounds.HACK_OUT.get(), 0.8F);
+        save(player);
+        return true;
+    }
+
+    public void pick(ServerPlayer player, int place) {
+        if (place < 0 || place >= hacks().size()) return;
+        hack = place;
+        save(player);
     }
 
     /** The most RAM you can have. */

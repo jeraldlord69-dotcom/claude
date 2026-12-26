@@ -2,12 +2,14 @@ package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.cyberware.Augment;
+import com.chromeneon.cyberware.Hack;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.item.AugmentItem;
 import com.chromeneon.item.ContractItem;
 import com.chromeneon.item.DatashardItem;
 import com.chromeneon.item.PhoneItem;
+import com.chromeneon.item.QuickhackItem;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.item.MachineItem;
 import com.chromeneon.item.NeuroblockerItem;
@@ -64,6 +66,8 @@ public final class ModItems {
 
     public static final Map<Augment, RegistryObject<Item>> AUGMENTS = new EnumMap<>(Augment.class);
 
+    public static final Map<Hack, RegistryObject<Item>> HACKS = new EnumMap<>(Hack.class);
+
     static {
         for (ImplantType type : ImplantType.values()) {
             List<RegistryObject<Item>> tiers = new ArrayList<>();
@@ -82,6 +86,7 @@ public final class ModItems {
             IMPLANTS.put(type, List.copyOf(tiers));
         }
         for (Augment augment : Augment.values()) AUGMENTS.put(augment, ITEMS.register(augment.id(), () -> new AugmentItem(augment, properties(augment.id()).stacksTo(16).rarity(augment.priced ? Rarity.RARE : Rarity.UNCOMMON))));
+        for (Hack hack : Hack.values()) HACKS.put(hack, ITEMS.register("hack_" + hack.id(), () -> new QuickhackItem(hack, properties("hack_" + hack.id()).stacksTo(16).rarity(hack.group == Hack.Group.ULTIMATE ? Rarity.EPIC : hack.from > 2 ? Rarity.RARE : Rarity.UNCOMMON))));
         egg("ganger", ModEntities.GANGER);
         egg("security_drone", ModEntities.SECURITY_DRONE);
         egg("cyberpsycho", ModEntities.CYBERPSYCHO);

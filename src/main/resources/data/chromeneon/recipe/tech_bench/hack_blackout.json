@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2880,
+  "ticks": 440,
+  "costs": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_blackout",
+    "count": 1
+  }
+}

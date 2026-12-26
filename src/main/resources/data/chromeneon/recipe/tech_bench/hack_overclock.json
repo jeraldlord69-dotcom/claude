@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2830,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:redstone_block",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_overclock",
+    "count": 1
+  }
+}

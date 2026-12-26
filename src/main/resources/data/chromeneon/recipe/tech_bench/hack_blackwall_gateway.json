@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2890,
+  "ticks": 600,
+  "costs": [
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 6
+    },
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_blackwall_gateway",
+    "count": 1
+  }
+}

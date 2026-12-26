@@ -2,6 +2,7 @@ package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.cyberware.Augment;
+import com.chromeneon.cyberware.Hack;
 import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,10 @@ public final class ModData {
     /** What is slotted into an implant. */
     public static final RegistryObject<DataComponentType<List<Augment>>> AUGMENTS = TYPES.register("augments",
             () -> DataComponentType.<List<Augment>>builder().persistent(Augment.CODEC.listOf()).networkSynchronized(Augment.STREAM.apply(ByteBufCodecs.list())).build());
+
+    /** The quickhacks in a Cyberdeck. */
+    public static final RegistryObject<DataComponentType<List<Hack>>> HACKS = TYPES.register("hacks",
+            () -> DataComponentType.<List<Hack>>builder().persistent(Hack.CODEC.listOf()).networkSynchronized(Hack.STREAM.apply(ByteBufCodecs.list())).build());
 
     private ModData() {}
 }

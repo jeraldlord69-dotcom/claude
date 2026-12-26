@@ -171,7 +171,7 @@ public class Cyberpsycho extends Fighter {
             power(raging > 0 ? 1 : 0);
             sound(ModSounds.CAMO_OFF.get(), 1, 1);
         }
-        if (has(ImplantType.OPTICAL_CAMO) && camoRest == 0 && hidden == 0 && !busy() && getTarget() != null && distanceTo(getTarget()) > 2.5) {
+        if (has(ImplantType.OPTICAL_CAMO) && !com.chromeneon.cyberware.Deck.broken(this) && camoRest == 0 && hidden == 0 && !busy() && getTarget() != null && distanceTo(getTarget()) > 2.5) {
             camoRest = 300;
             hidden = CAMO;
             setInvisible(true);
@@ -221,11 +221,12 @@ public class Cyberpsycho extends Fighter {
 
         private void choose(LivingEntity target, double far, boolean sees) {
             int phase = phase();
-            if ((phase >= 2 || early()) && slowRest == 0 && raging == 0 && sees && far < 14) {
+            boolean works = !com.chromeneon.cyberware.Deck.broken(Cyberpsycho.this); // a quickhack can take its implants away for a while
+            if (works && (phase >= 2 || early()) && slowRest == 0 && raging == 0 && sees && far < 14) {
                 begin(Move.CHARGE);
                 return;
             }
-            if (has(ImplantType.CYBERDECK) && phase >= 2 && pulseRest == 0 && far < PULSE_REACH - 1) {
+            if (works && has(ImplantType.CYBERDECK) && phase >= 2 && pulseRest == 0 && far < PULSE_REACH - 1) {
                 begin(Move.PULSE);
                 pulseRest = 420;
                 return;

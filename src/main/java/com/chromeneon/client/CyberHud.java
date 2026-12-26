@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
 public final class CyberHud {
     private static final KeyMapping.Category KEYS = KeyMapping.Category.register(ChromeNeon.id("implants"));
     public static final KeyMapping SCAN = new KeyMapping("key.chromeneon.scan", InputConstants.KEY_V, KEYS);
-    public static final KeyMapping NIGHT = new KeyMapping("key.chromeneon.night_vision", InputConstants.KEY_N, KEYS);
+    public static final KeyMapping NIGHT = new KeyMapping("key.chromeneon.see_in_the_dark", InputConstants.KEY_J, KEYS); // was N, and a new name means your old setting doesn't bring that back
     public static final KeyMapping SANDEVISTAN = new KeyMapping("key.chromeneon.sandevistan", InputConstants.KEY_Z, KEYS);
 
     public static final KeyMapping BLADES = new KeyMapping("key.chromeneon.blades", InputConstants.KEY_B, KEYS);
@@ -40,6 +40,9 @@ public final class CyberHud {
     public static final KeyMapping DODGE = new KeyMapping("key.chromeneon.kerenzikov", InputConstants.KEY_C, KEYS);
     public static final KeyMapping CAMO = new KeyMapping("key.chromeneon.optical_camo", InputConstants.KEY_X, KEYS);
     public static final KeyMapping RELOAD = new KeyMapping("key.chromeneon.reload", InputConstants.KEY_R, KEYS);
+
+    public static final KeyMapping HACKS = new KeyMapping("key.chromeneon.quickhacks", InputConstants.KEY_N, KEYS);
+    public static final KeyMapping HACK_WHEEL = new KeyMapping("key.chromeneon.hack_wheel", InputConstants.KEY_LALT, KEYS);
 
     private static final int SLOT = 22;
     private static final Set<KeyMapping> HELD = new HashSet<>();
@@ -76,6 +79,10 @@ public final class CyberHud {
         boolean waiting = body.slowWait > 0;
         body.tickShown();
         if (waiting && body.slowWait == 0) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.IMPLANT_READY.getHolder().orElseThrow(), 1, 0.35F));
+        if (pressed(HACKS)) {
+            if (body.tier(ImplantType.CYBERDECK) == null) mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.missing.cyberdeck")));
+            else mc.gui.setScreen(new com.chromeneon.client.screen.QuickhackScreen());
+        }
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
@@ -151,8 +158,9 @@ public final class CyberHud {
         if (nerves != null) {
             float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) body.slowTime();
             float x = boxX, y = boxY;
-            boolean endless = running > 0 && body.endless();
-            box(g, ImplantType.SANDEVISTAN, nerves, wait, running, endless ? 0 : running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
+            boolean loop = running > 0 && body.endless(), endless = loop && body.freeTime() == 0; // past its normal time, where it costs health
+            if (loop) running = Math.max(0.001F, body.freeTime() / (float) body.slowTime());
+            box(g, ImplantType.SANDEVISTAN, nerves, wait, running, endless ? 0 : loop ? body.freeTime() : running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
             if (endless) { // no number to count down, so a red pulse for every second it costs you
                 float beat = 1 - (Util.getMillis() % 1000) / 1000F;
                 Neon.box(g, x + 4, y + SLOT - 2.5F, SLOT - 6, 1.25F, Neon.mix(0xFF5A2030, Neon.RED, beat));
@@ -182,16 +190,66 @@ public final class CyberHud {
         if (body.psychosis) warning(g);
     }
 
+    /** Turning the wheel with the key for it held down goes through your quickhacks. Says whether it used the turn. */
+    static boolean wheel(double turn) {
+        Minecraft mc = Minecraft.getInstance();
+        int most = Cyberware.shown.hacks().size();
+        if (turn == 0 || most == 0 || mc.player == null || mc.gui.screen() != null || !HACK_WHEEL.isDown()) return false;
+        Cyberware.shown.hack = Math.floorMod(Math.floorMod(Cyberware.shown.hack, most) - (int) Math.signum(turn), most);
+        Network.deck(Network.PICK, Cyberware.shown.hack, 0);
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HACK_PICK.getHolder().orElseThrow(), 1, 0.3F));
+        return true;
+    }
+
+    private static int lastHack;
+    private static long hackChanged = -10000;
+
+    /** All slotted quickhacks beside the crosshair, while you hold the key or just after you changed. */
+    private static void list(GuiGraphicsExtractor g, Cyberware body) {
+        var hacks = body.hacks();
+        int now = Math.floorMod(body.hack, hacks.size());
+        if (now != lastHack) {
+            lastHack = now;
+            hackChanged = Util.getMillis();
+        }
+        float show = HACK_WHEEL.isDown() ? 1 : Math.clamp((1400 - (Util.getMillis() - hackChanged)) / 300F, 0, 1);
+        if (show <= 0) return;
+        float x = g.guiWidth() / 2F + 78, y = g.guiHeight() / 2F - hacks.size() * 7.5F;
+        for (int i = 0; i < hacks.size(); i++, y += 15) {
+            var hack = hacks.get(i);
+            boolean on = i == now, enough = body.ram >= hack.ram;
+            int colour = 0xFF000000 | hack.group.colour;
+            float in = on ? 5 : 0;
+            Neon.fadeRight(g, x + in - 3, y, 112, 13, Neon.fade(on ? Neon.mix(0xFF0B0F19, colour, 0.35F) : 0xFF0B0F19, show));
+            if (on) Neon.box(g, x + in - 3, y, 1.25F, 13, Neon.fade(colour, show));
+            Neon.shape(g, HackMarks.sign(hack), x + in + 1, y + 1, 11, 11, Neon.fade(colour, show * (enough ? 1 : 0.45F)));
+            Neon.shadowed(g, on ? Neon.Type.BODY : Neon.Type.SMALL, hack.title(), x + in + 15, y + (on ? 2.5F : 3.5F), Neon.fade(on ? Neon.TEXT : Neon.DIM, show));
+            Component price = Component.literal(String.valueOf(hack.ram));
+            Neon.shadowed(g, Neon.Type.SMALL, price, x + 104 - Neon.width(Neon.Type.SMALL, price), y + 3.5F, Neon.fade(enough ? Neon.CYAN : Neon.RED, show));
+        }
+    }
+
     /** The hack it is set to, its RAM as a row of small lights, and brackets around whoever it would hit. */
     private static void deck(GuiGraphicsExtractor g, Minecraft mc, Cyberware body, Tier deck) {
         box(g, ImplantType.CYBERDECK, deck, 0, 0, 0, SANDEVISTAN);
         if (!mc.options.getCameraType().isFirstPerson()) return;
-        com.chromeneon.cyberware.Hack hack = com.chromeneon.cyberware.Hack.of(body.hack, deck);
-        boolean enough = body.ram >= hack.ram;
+        com.chromeneon.cyberware.Hack hack = body.chosen();
+        if (hack == null) return; // an empty deck
+        list(g, body);
+        float over = HackMarks.mine(com.chromeneon.cyberware.Hack.OVERCLOCK, 0);
+        boolean enough = body.ram >= hack.ram || over > 0;
         int most = body.ramLimit();
         float w = most * 4 - 1, x = g.guiWidth() / 2F - w / 2, y = g.guiHeight() / 2F + 24;
-        for (int i = 0; i < most; i++) Neon.box(g, x + i * 4, y, 3, 2, i < (int) body.ram ? i < hack.ram ? Neon.CYAN : 0xFF1F8F8A : 0x90101826);
-        Neon.shadowed(g, Neon.Type.SMALL, hack.title(), g.guiWidth() / 2F - Neon.width(Neon.Type.SMALL, hack.title()) / 2F, y + 5, enough ? Neon.TEXT : Neon.RED);
+        float title = Neon.width(Neon.Type.SMALL, hack.title()) + 11, start = g.guiWidth() / 2F - title / 2, shade = Math.max(w, title) / 2 + 14;
+        for (int side = 0; side < 2; side++) { // dark behind it, so it can be read over anything
+            if (side == 0) Neon.fadeLeft(g, g.guiWidth() / 2F - shade, y - 3, shade, 18, 0xB0060910);
+            else Neon.fadeRight(g, g.guiWidth() / 2F, y - 3, shade, 18, 0xB0060910);
+        }
+        for (int i = 0; i < most; i++) Neon.box(g, x + i * 4, y, 3, 2, i < (int) body.ram ? i < hack.ram ? Neon.CYAN : 0xFF1F8F8A : over > 0 && i < hack.ram ? Neon.RED : 0x90101826);
+        if (over > 0) Neon.box(g, x, y - 2.5F, w * over, 1, 0xFFC86BFF); // Overclock runs out
+        Neon.shape(g, HackMarks.sign(hack), start, y + 4, 9, 9, enough ? 0xFF000000 | hack.group.colour : Neon.RED);
+        Neon.shadowed(g, Neon.Type.SMALL, hack.title(), start + 11, y + 5, enough ? Neon.TEXT : Neon.RED);
+        if (hack.alone()) return;
         var target = com.chromeneon.cyberware.Deck.target(mc.player, deck);
         if (target == null) return;
         Component name = target.getDisplayName();
@@ -202,6 +260,8 @@ public final class CyberHud {
             Neon.box(g, g.guiWidth() / 2F + side * 14 - (side > 0 ? 3.5F : 0), g.guiHeight() / 2F - 8, 4, 1, colour);
             Neon.box(g, g.guiWidth() / 2F + side * 14 - (side > 0 ? 3.5F : 0), g.guiHeight() / 2F + 7, 4, 1, colour);
         }
+        Neon.fadeLeft(g, g.guiWidth() / 2F - wide / 2 - 10, g.guiHeight() / 2F - 22, wide / 2 + 10, 11, 0xA0060910);
+        Neon.fadeRight(g, g.guiWidth() / 2F, g.guiHeight() / 2F - 22, wide / 2 + 10, 11, 0xA0060910);
         Neon.shadowed(g, Neon.Type.SMALL, name, g.guiWidth() / 2F - wide / 2, g.guiHeight() / 2F - 20, colour);
     }
 

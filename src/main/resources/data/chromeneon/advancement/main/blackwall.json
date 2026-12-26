@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:hack_blackwall_gateway"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.blackwall.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.blackwall.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "opened": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ],
+  "parent": "chromeneon:main/netrunner"
+}

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2740,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:comparator",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_shutdown",
+    "count": 1
+  }
+}

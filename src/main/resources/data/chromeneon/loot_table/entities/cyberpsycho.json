@@ -201,6 +201,67 @@
           "name": "chromeneon:heavy_plate"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_contagion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_deadfall"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_leech"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_synapse_burnout"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_chain_lightning"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_detonate_grenade"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cyberware_malfunction"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_shutdown"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_memory_tap"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_request_backup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_white_flag"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_overclock"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_system_collapse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_meltdown"
+        }
+      ]
     }
   ]
 }

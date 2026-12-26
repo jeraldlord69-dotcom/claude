@@ -5,10 +5,12 @@ import com.chromeneon.client.screen.Neon.Type;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.cyberware.Augment;
 import com.chromeneon.cyberware.Cyberware;
+import com.chromeneon.cyberware.Hack;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.item.AugmentItem;
 import com.chromeneon.item.ImplantItem;
+import com.chromeneon.item.QuickhackItem;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.recipe.StationRecipe;
 import java.util.ArrayList;
@@ -31,8 +33,8 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     private static final int COST_X = 137, COST_Y = 77, MAKE_X = 137, MAKE_Y = 117, MAKE_WIDTH = 74;
 
     /** The pages, with the picture shown on each tab. */
-    private static final String[] TABS = {"implants", "augments", "weapons", "gear"};
-    private static final Shape[] TAB_ICONS = {Shape.ICON_IMPLANTS, Shape.ICON_AUGMENTS, Shape.ICON_WEAPONS, Shape.ICON_GEAR};
+    private static final String[] TABS = {"implants", "augments", "quickhacks", "weapons", "gear"};
+    private static final Shape[] TAB_ICONS = {Shape.ICON_IMPLANTS, Shape.ICON_AUGMENTS, Shape.ICON_QUICKHACKS, Shape.ICON_WEAPONS, Shape.ICON_GEAR};
     private static String tab = TABS[0]; // remembered until you close the game
 
     private final List<Integer> shown = new ArrayList<>(); // which blueprints are on this page
@@ -189,9 +191,11 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
             below += 8.5F;
         }
         Augment augment = result.getItem() instanceof AugmentItem part ? part.augment : null;
+        Hack hack = result.getItem() instanceof QuickhackItem part ? part.hack : null;
+        boolean noted = augment != null || hack != null;
         Neon.shape(g, Shape.ICON_TIME, 178.5F, below, 7, 7, Neon.DIM);
         String seconds = String.format("%.0f", recipe.ticks() / 20F);
-        Neon.text(g, Type.SMALL, body || augment != null ? Component.translatable("gui.chromeneon.tech_bench.takes", seconds) : Component.translatable("gui.chromeneon.tech_bench.makes", seconds, recipe.result().count()), 187.5F, below, Neon.DIM);
+        Neon.text(g, Type.SMALL, body || noted ? Component.translatable("gui.chromeneon.tech_bench.takes", seconds) : Component.translatable("gui.chromeneon.tech_bench.makes", seconds, recipe.result().count()), 187.5F, below, Neon.DIM);
 
         if (augment != null) { // what it does and what that costs you, right on the page
             float y = 63;
@@ -199,11 +203,17 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
             for (var line : Neon.split(Type.SMALL, augment.price(), 112).stream().limit(2).toList()) { Neon.text(g, line, COST_X, y, augment.priced ? 0xFFFF7A86 : 0xFF9CE8A8); y += 8; }
         }
 
+        if (hack != null) {
+            float y = 63;
+            for (var line : Neon.split(Type.SMALL, hack.about(), 112).stream().limit(3).toList()) { Neon.text(g, line, COST_X, y, Neon.TEXT); y += 8; }
+            Neon.text(g, Type.SMALL, Component.translatable("gui.chromeneon.tech_bench.hack", hack.ram, Tier.values()[hack.from - 1].numeral), COST_X, 87, 0xFF000000 | hack.group.colour);
+        }
+
         for (int i = 0; i < recipe.costs().size(); i++) {
             var cost = recipe.costs().get(i);
             // Five or six ingredients need three smaller columns
-            int columns = augment != null || recipe.costs().size() > 4 ? 3 : 2, step = columns == 3 ? 37 : 55, wide = step - 2;
-            int x = COST_X + i % columns * step, y = augment != null ? 96 : COST_Y - (body ? 0 : 7) + i / columns * 19, have = menu.carried(cost);
+            int columns = noted || recipe.costs().size() > 4 ? 3 : 2, step = columns == 3 ? 37 : 55, wide = step - 2;
+            int x = COST_X + i % columns * step, y = noted ? 96 : COST_Y - (body ? 0 : 7) + i / columns * 19, have = menu.carried(cost);
             var options = cost.ingredient().items().toList();
             if (options.isEmpty()) continue;
             ItemStack shown = new ItemStack(options.get((int) (Util.getMillis() / 1200 % options.size())));
@@ -218,7 +228,7 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
 
     /** Implants show their tier's colour. */
     private static int colour(ItemStack stack) {
-        return stack.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : stack.getItem() instanceof AugmentItem part ? 0xFF000000 | part.augment.colour() : Neon.TEXT;
+        return stack.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : stack.getItem() instanceof AugmentItem part ? 0xFF000000 | part.augment.colour() : stack.getItem() instanceof QuickhackItem part ? 0xFF000000 | part.hack.group.colour : Neon.TEXT;
     }
 
     private static boolean inside(int mx, int my, int x, int y, int w, int h) {

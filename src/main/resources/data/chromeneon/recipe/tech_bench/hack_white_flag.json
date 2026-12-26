@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2820,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_white_flag",
+    "count": 1
+  }
+}

@@ -18,12 +18,13 @@ import org.joml.Vector3f;
 /** Draws the rings, shards and cuts of light that implants leave in the air. */
 public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
     private static final int[] LIGHTS = {0xFF9E54, 0x8CD6FF, 0xFFEC60, 0x5CFFEC, 0xDE60FF};
+    private static final int[] GROUPS = {0xFF4D5E, 0xFFC23A, 0x3FE0D4, 0xC86BFF, 0xFF1030}; // the four kinds of quickhacks, and the Blackwall
     private static final Vector3f FLAT_X = new Vector3f(1, 0, 0), FLAT_Z = new Vector3f(0, 0, 1);
 
     public static class State extends EntityRenderState {
         Burst.Kind kind = Burst.Kind.JUMP;
         float t, size, strength; // t runs from 0 to 1
-        int light, seed, pieces;
+        int light, seed, pieces, group;
         final Vector3f ahead = new Vector3f(), right = new Vector3f(), up = new Vector3f();
     }
 
@@ -37,6 +38,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         state.kind = burst.kind();
         state.t = Math.clamp((burst.tickCount + partial) / state.kind.life, 0, 1);
         state.light = LIGHTS[burst.tier().ordinal()];
+        state.group = burst.tier().ordinal();
         state.size = state.kind == Burst.Kind.PUNCH ? Stats.waveReach(burst.tier()) : state.kind == Burst.Kind.SHOCK ? Stats.shockReach(burst.tier()) : 1;
         state.seed = burst.getId();
         state.strength = ClientConfig.calm() ? 0.45F : 1;
@@ -72,6 +74,16 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 case BLAST -> blast(s, pen, 2.4F, 0xFFA040);
                 case FURNACE -> { blast(s, pen, 6, 0xFF7A20); slam(s, pen, 1.35F, 0xFF8A2C, 0xFFE0A0); }
                 case GLINT -> glint(s, pen);
+                case HACK -> hack(s, pen, GROUPS[s.group]);
+                case HACK_WAVE -> {
+                    blast(s, pen, 4, GROUPS[s.group]);
+                    dashes(pen, 0.4F + 4.6F * s.t, 0, s.t * 2, 30, 0.18F, GROUPS[s.group], (1 - s.t) * s.strength);
+                }
+                case HACK_BLAST -> {
+                    blast(s, pen, 7, GROUPS[s.group]);
+                    shock(s, pen);
+                    dashes(pen, 0.5F + 8 * s.t, 0, s.t * 2, 44, 0.3F, GROUPS[s.group], (1 - s.t) * s.strength);
+                }
             }
         });
     }
@@ -190,6 +202,28 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, 0.35F * size, colour, fade);
         ring(pen, new Vector3f(), s.right, s.up, r * 0.7F, 0.25F * size, colour, fade * 0.8F);
         ring(pen, new Vector3f(), s.ahead, s.up, r * 0.7F, 0.25F * size, 0xFFF0C8, fade * 0.6F);
+    }
+
+    /** Code taking hold of a body: rings of short dashes that turn against each other and close in, small squares rising, and one bright line that scans it from top to bottom. */
+    private static void hack(State s, Pen pen, int colour) {
+        float fade = Math.min(1, (1 - s.t) * 2.2F) * s.strength, close = 1 - (1 - s.t) * (1 - s.t);
+        for (int i = 0; i < 3; i++) dashes(pen, 1.25F - 0.5F * close, -0.75F + i * 0.7F, (i % 2 == 0 ? 1 : -1) * s.t * 3 + i, 14, 0.05F, i == 1 ? Pen.mix(colour, 0xFFFFFF, 0.5F) : colour, fade);
+        float scan = 1.1F - 2.1F * Math.min(1, s.t * 1.6F);
+        if (s.t < 0.62F) ring(pen, new Vector3f(0, scan, 0), FLAT_X, FLAT_Z, 0.8F, 0.8F, colour, fade * 0.5F);
+        for (int i = 0; i < s.pieces * 2; i++) {
+            float a = Mth.TWO_PI * random(s, i), r = 0.45F + random(s, i + 50) * 0.5F, y = -0.9F + random(s, i + 100) * 1.4F + s.t * 0.9F, w = 0.02F + random(s, i + 150) * 0.03F;
+            if (((int) (s.t * 12) + i) % 3 == 0) continue; // they flicker like characters on a screen
+            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, y, y + w * 2, w, i % 4 == 0 ? 0xFFFFFF : colour, fade, fade);
+        }
+    }
+
+    /** A flat ring made of short dashes. */
+    private static void dashes(Pen pen, float radius, float y, float turn, int count, float width, int colour, float alpha) {
+        for (int i = 0; i < count; i++) {
+            float p = turn + Mth.TWO_PI * i / count, q = p + Mth.TWO_PI / count * (i % 3 == 0 ? 0.75F : 0.4F), pc = Mth.cos(p), ps = Mth.sin(p), qc = Mth.cos(q), qs = Mth.sin(q), in = radius - width;
+            pen.quad(pc * in, y, ps * in, colour, alpha, qc * in, y, qs * in, colour, alpha, qc * radius, y, qs * radius, colour, alpha, pc * radius, y, ps * radius, colour, alpha);
+            pen.quad(pc * radius, y - width * 0.6F, ps * radius, colour, alpha, qc * radius, y - width * 0.6F, qs * radius, colour, alpha, qc * radius, y + width * 0.6F, qs * radius, colour, alpha, pc * radius, y + width * 0.6F, ps * radius, colour, alpha);
+        }
     }
 
     /** A hit that never arrived: a quick shield of light in front of the body. */

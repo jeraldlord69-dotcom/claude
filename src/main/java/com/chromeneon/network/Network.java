@@ -25,11 +25,17 @@ public final class Network {
     private record Hit(int kind) {}
     private record Work(CompoundTag jobs) {}
     private record Damage(int target, float amount, int kind) {}
+    private record Deck(int what, int a, int b) {}
+    private record Hacked(int target, int hack, int time) {}
+    private record Pinged(int[] who, int time) {}
+
+    /** For the Deck message: slot a quickhack in from your bag, take one out, or choose the one to use. */
+    public static final int SLOT_IN = 0, SLOT_OUT = 1, PICK = 2;
 
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(6).simpleChannel()
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(7).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -79,6 +85,22 @@ public final class Network {
             .messageBuilder(Damage.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Damage message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeFloat(message.amount).writeVarInt(message.kind)).decoder(in -> new Damage(in.readVarInt(), in.readFloat(), in.readVarInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.DamageHud.receive(message.target, message.amount, message.kind)).add()
+            .messageBuilder(Deck.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Deck message, FriendlyByteBuf out) -> out.writeVarInt(message.what).writeVarInt(message.a).writeVarInt(message.b)).decoder(in -> new Deck(in.readVarInt(), in.readVarInt(), in.readVarInt()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                if (player == null || !player.isAlive() || player.isSpectator()) return;
+                Cyberware body = Cyberware.of(player);
+                if (message.what == SLOT_IN) body.hackIn(player, message.a, message.b);
+                else if (message.what == SLOT_OUT) body.hackOut(player, message.a);
+                else body.pick(player, message.a);
+            }).add()
+            .messageBuilder(Hacked.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Hacked message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeVarInt(message.hack).writeVarInt(message.time)).decoder(in -> new Hacked(in.readVarInt(), in.readVarInt(), in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.receive(message.target, message.hack, message.time)).add()
+            .messageBuilder(Pinged.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Pinged message, FriendlyByteBuf out) -> out.writeVarIntArray(message.who).writeVarInt(message.time)).decoder(in -> new Pinged(in.readVarIntArray(128), in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.pinged(message.who, message.time)).add()
             .build();
 
     /** Called once at start, so the channel exists before anyone joins. */
@@ -101,6 +123,14 @@ public final class Network {
 
     /** Tells a player how much damage one of their hits did. */
     static void damage(ServerPlayer player, Entity target, float amount, int kind) { if (player.connection != null) CHANNEL.send(new Damage(target.getId(), amount, kind), PacketDistributor.PLAYER.with(player)); }
+
+    public static void deck(int what, int a, int b) { CHANNEL.send(new Deck(what, a, b), PacketDistributor.SERVER.noArg()); }
+
+    /** Shows everyone nearby that a quickhack works on someone, or with a time of 0 that it stopped. */
+    public static void hacked(Entity target, com.chromeneon.cyberware.Hack hack, int time) { CHANNEL.send(new Hacked(target.getId(), hack.ordinal(), time), PacketDistributor.TRACKING_ENTITY_AND_SELF.with(target)); }
+
+    /** Tells a player where the enemies around them are. */
+    public static void pinged(ServerPlayer player, int[] who, int time) { if (player.connection != null) CHANNEL.send(new Pinged(who, time), PacketDistributor.PLAYER.with(player)); }
 
     public static void leap(int target) { CHANNEL.send(new Leap(target), PacketDistributor.SERVER.noArg()); }
 

@@ -20,6 +20,10 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![Slotting augments into an implant](docs/augmenting.png)
 
+![All 36 quickhacks](docs/quickhacks.png)
+
+![Slotting quickhacks into a Cyberdeck](docs/quickhack-screen.png)
+
 | Damage counter | Monowire | Berserk |
 |---|---|---|
 | ![Damage next to an enemy](docs/damage-counter.png) | ![A wire cutting three enemies](docs/monowire.png) | ![Rage](docs/berserk.png) |
@@ -67,6 +71,7 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_cyber.py` makes the implants of 0.8.0 and their sounds. How strong they are is in `cyberware/Stats.java`, and what they do is in `cyberware/Quiet.java`
 - `tools/make_weapons.py` makes the weapons, rounds and gun sounds. How strong they are is in `weapon/Gun.java`, and how they move in your hands is in `client/weapon/Moves.java`
 - `tools/make_npcs.py` makes the characters: their boxes, skins and visible implants. `tools/make_people.py` makes their voices, sounds and spawn eggs. How they move is in `client/mob`, how they fight is in `mob`, and the jobs are in `mob/Jobs.java`
+- `tools/make_quickhacks.py` makes the quickhacks' files and sounds, `tools/hack_icons.py` holds their little pictures, and `tools/blender/quickhacks.py` puts those on the chips (run it after `paint.py`)
 - `tools/make_more.py` and `tools/make_extra.py` make the item files and sounds of the implants from 0.11.0 and 0.12.0, and of the augments
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 

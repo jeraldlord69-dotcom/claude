@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:cyberdeck_5"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.netrunner.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.netrunner.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "slotted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "slotted"
+    ]
+  ],
+  "parent": "chromeneon:main/quickhack"
+}

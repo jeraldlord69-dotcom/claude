@@ -1,5 +1,5 @@
 """Recipes, drops, world generation, loot and goals. This is the file to edit for balance. Run: python3 tools/make_data.py"""
-import json, os
+import json, os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src/main/resources")
 CN, MC = "chromeneon:", "minecraft:"
 def dump(path, data):
@@ -320,7 +320,7 @@ tiers("ligament_system", [
 
 # Augments: name, price at the bench, what it does, what that costs you (None is free), where it fits. What they do is in Augment.java
 AUGMENTS = {
-    "endless_loop": ("Endless Loop", 24, {"netherite_scrap": 2, "clock": 4, "echo_shard": 2}, "Your Sandevistan lasts until you switch it off", "It costs half a heart every second", "Sandevistan"),
+    "endless_loop": ("Endless Loop", 24, {"netherite_scrap": 2, "clock": 4, "echo_shard": 2}, "Your Sandevistan lasts until you switch it off", "Past its normal time it costs half a heart every second", "Sandevistan"),
     "overclock": ("Overclock", 16, {"redstone_block": 4, "blaze_powder": 6, "diamond": 3}, "Ready again 40% sooner", "Every use costs a whole heart", "implants you use with a key"),
     "blood_edge": ("Blood Edge", 16, {"diamond": 3, "ghast_tear": 1, "fermented_spider_eye": 3}, "Your implanted arms hit 30% harder", "Every full hit costs a quarter of a heart", "arms, but not the Projectile Launcher"),
     "light_frame": ("Hollow Frame", 14, {"phantom_membrane": 3, "feather": 16, "diamond": 2}, "You run 14% faster", "You have two hearts less", "legs"),
@@ -341,6 +341,47 @@ AUGMENTS = {
     "wide_lens": ("Wide Lens", 8, {"spyglass": 1, "amethyst_shard": 6, "glass": 6}, "Outlines enemies 5 blocks further away", None, "Kiroshi Optics"),
     "steady_grip": ("Steady Grip", 8, {"iron_ingot": 8, "slime_ball": 4, "leather": 4}, "10% less recoil and spread", None, "hands")}
 for name, (_, seconds, price, *_) in AUGMENTS.items(): blueprint(name, "augments", seconds, price, CN + name)
+
+# Quickhacks: name, seconds at the bench, price, what it does. Their group, RAM and numbers are in Hack.java
+HACKS = {
+    "overheat": ("Overheat", 6, {"redstone": 8, "copper_ingot": 6, "blaze_powder": 1}, "Sets someone's implants on fire. Burns for 5 seconds"),
+    "short_circuit": ("Short Circuit", 6, {"redstone": 10, "copper_ingot": 8, "lightning_rod": 1}, "A hard shock that also slows and weakens for a moment. Twice as strong on drones"),
+    "cryo_flush": ("Cryo Flush", 8, {"redstone": 10, "gold_ingot": 3, "snow_block": 8}, "Freezes someone from the inside. They are very slow and take cold damage for 6 seconds"),
+    "brain_worm": ("Brain Worm", 8, {"redstone": 10, "gold_ingot": 3, "fermented_spider_eye": 2}, "Eats away at someone for 12 seconds. Slow, but it adds up"),
+    "feedback_loop": ("Feedback Loop", 8, {"comparator": 2, "gold_ingot": 4, "cactus": 8}, "For 10 seconds, every hit someone lands hurts them too"),
+    "contagion": ("Contagion", 10, {"comparator": 2, "slime_ball": 6, "spider_eye": 8}, "Poison that hurts for 5 seconds and jumps to others nearby"),
+    "deadfall": ("Deadfall", 10, {"comparator": 2, "phantom_membrane": 2, "obsidian": 4}, "Lifts someone into the air and slams them down"),
+    "leech": ("Leech", 10, {"comparator": 2, "ghast_tear": 1, "diamond": 1}, "Drains someone for 5 seconds. Half of it heals you"),
+    "synapse_burnout": ("Synapse Burnout", 12, {"comparator": 2, "blaze_rod": 3, "diamond": 2}, "Fries someone's brain. The more they are hurt already, the harder it hits"),
+    "chain_lightning": ("Chain Lightning", 12, {"copper_block": 3, "lightning_rod": 4, "diamond": 2}, "A shock that jumps on to as many as four others"),
+    "detonate_grenade": ("Detonate Grenade", 14, {"tnt": 4, "ender_eye": 2, "diamond": 3}, "Something they carry blows up and hurts everyone around them, but never you"),
+    "cripple_movement": ("Cripple Movement", 6, {"redstone": 8, "iron_ingot": 6, "cobweb": 1}, "Locks someone's legs for 8 seconds. They can still attack"),
+    "weapon_glitch": ("Weapon Glitch", 6, {"redstone": 8, "iron_ingot": 6, "gunpowder": 4}, "For 6 seconds nothing they do can hurt anyone"),
+    "repulse": ("Repulse", 6, {"redstone": 8, "slime_ball": 3, "piston": 1}, "Throws someone, and everyone beside them, away from you"),
+    "sonic_shock": ("Sonic Shock", 6, {"redstone": 10, "note_block": 2, "amethyst_shard": 4}, "Stuns someone and everyone beside them for 2 seconds"),
+    "reboot_optics": ("Reboot Optics", 8, {"redstone": 10, "gold_ingot": 3, "ink_sac": 6}, "Switches someone's eyes off. They lose you and can't find anyone"),
+    "magnet": ("Magnet Pull", 8, {"redstone": 8, "iron_block": 1, "ender_pearl": 1}, "Pulls someone right to you"),
+    "lag_spike": ("Lag Spike", 8, {"redstone": 10, "clock": 2, "soul_sand": 4}, "Someone moves at less than half speed and hits half as hard for 8 seconds"),
+    "soft_target": ("Soft Target", 8, {"redstone": 10, "gold_ingot": 4, "spectral_arrow": 8}, "They and everyone near them take 25% more damage from everything for 10 seconds"),
+    "cyberware_malfunction": ("Cyberware Malfunction", 10, {"comparator": 3, "ender_eye": 1, "diamond": 1}, "Switches off someone's implants for 10 seconds: no big powers, and 25% more damage taken"),
+    "shutdown": ("System Shutdown", 14, {"comparator": 4, "ender_eye": 2, "diamond": 3}, "Knocks someone out for 8 seconds. Any hit wakes them, but the first one hits 50% harder"),
+    "ping": ("Ping", 6, {"redstone": 8, "amethyst_shard": 3, "compass": 1}, "Shows you every enemy within 40 blocks through walls, for 15 seconds. Needs no target"),
+    "whistle": ("Whistle", 6, {"redstone": 6, "note_block": 1, "copper_ingot": 6}, "Someone forgets what they were doing and walks to where you stood"),
+    "distract_enemies": ("Distract Enemies", 6, {"redstone": 8, "firework_rocket": 3, "copper_ingot": 6}, "Everyone near your target walks off to look at a noise further away"),
+    "memory_wipe": ("Memory Wipe", 8, {"redstone": 10, "gold_ingot": 4, "ender_pearl": 2}, "Someone forgets you and won't notice you for 15 seconds, unless you hurt them"),
+    "datamine": ("Datamine", 8, {"lapis_lazuli": 12, "gold_ingot": 4, "book": 2}, "Take them down within 15 seconds for twice the experience"),
+    "memory_tap": ("Memory Tap", 10, {"comparator": 2, "lapis_lazuli": 12, "diamond": 1}, "Take them down within 10 seconds and you get 5 RAM back"),
+    "request_backup": ("Request Backup", 10, {"comparator": 2, "goat_horn": 1, "diamond": 1}, "Everyone within 20 blocks runs to your target and forgets you. Good before an explosion"),
+    "white_flag": ("White Flag", 10, {"comparator": 2, "golden_carrot": 6, "diamond": 2}, "Someone won't attack any player for 12 seconds, whatever you do to them"),
+    "overclock": ("Overclock", 14, {"redstone_block": 6, "blaze_rod": 4, "diamond": 3}, "For 10 seconds you can hack without enough RAM. Every missing RAM costs half a heart"),
+    "system_collapse": ("System Collapse", 18, {"wither_skeleton_skull": 1, "ender_eye": 3, "diamond": 4}, "Ends anyone below 40% health. Anyone else, and any boss, is knocked out"),
+    "meltdown": ("Meltdown", 18, {"magma_cream": 8, "tnt": 6, "diamond": 4}, "Someone overheats for 4 seconds and then blows up. It goes off early if they fall before that"),
+    "cyberpsychosis": ("Cyberpsychosis", 20, {"wither_skeleton_skull": 1, "echo_shard": 2, "diamond": 5}, "Someone attacks their own side for 12 seconds"),
+    "take_control": ("Take Control", 22, {"ender_eye": 6, "echo_shard": 3, "diamond": 6}, "Someone fights for you for 20 seconds and stays by your side"),
+    "blackout": ("Blackout", 22, {"netherite_scrap": 1, "echo_shard": 2, "diamond": 5}, "Knocks out your target and everyone within 8 blocks for 4 seconds"),
+    "blackwall_gateway": ("Blackwall Gateway", 30, {"netherite_ingot": 1, "echo_shard": 6, "nether_star": 1}, "Something tears at your target and everyone near them. It costs you two hearts")}
+for name, (_, seconds, price, _) in HACKS.items(): assert len(price) == 3; blueprint("hack_" + name, "quickhacks", seconds, price, CN + "hack_" + name)
+HACK_FROM = dict((n.lower(), int(t)) for n, t in re.findall(r"([A-Z_]+)\(Group\.[A-Z]+, (\d)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/java/com/chromeneon/cyberware/Hack.java")).read())); assert set(HACK_FROM) == set(HACKS)
 
 blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redstone": 4, "flint": 2}, CN + "pistol")
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
@@ -385,10 +426,11 @@ def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
     when = ([{"type": "minecraft:killed_by_player"}] if killed else []) + ([{"type": "minecraft:random_chance_with_enchanted_bonus", "unenchanted_chance": chance, "enchanted_chance": {"type": "minecraft:linear", "base": chance + extra, "per_level_above_first": extra}, "enchantment": "minecraft:looting"}] if chance < 1 else [])
     return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **({"conditions": when} if when else {})}
 carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01),
-    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}]})
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t <= 2], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .04}]})
 carries("security_drone", drop("redstone", 1, 3, killed=False), drop("iron_nugget", 2, 5), drop("copper_ingot", 1, 3), drop("quartz", 1, 2, .4, looting=False, extra=.1))
 # It also drops one of the implants it was wearing: see Cyberpsycho.java
-carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]})
+carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]}, {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if 3 <= t <= 4]})
 # The parts of his frame are in Kiln.java
 carries("kiln", drop("netherite_ingot", 1, 1, looting=False), drop("netherite_scrap", 2, 3), drop("diamond", 6, 10), drop("emerald", 20, 32), drop("magma_cream", 4, 8))
 
@@ -442,6 +484,9 @@ goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bull
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
 fitted("projectile_launcher", "gorilla_arms", "Handheld Problem Solver", "Get a Projectile Launcher fitted in a Ripperdoc Chair")
 goal("augment", "quick_relay", "ripperdoc_chair", "Aftermarket Parts", "Slot an augment into one of your implants, in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="slotted")  # given by Cyberware.java
+goal("quickhack", "hack_ping", "cyberdeck", "Script Kiddie", "Slot a quickhack of your own into your Cyberdeck", when={"trigger": "minecraft:impossible"}, got="slotted")
+goal("netrunner", "cyberdeck_5", "quickhack", "Netrunner", "Fill all eight slots of a Cyberdeck V", frame="goal", when={"trigger": "minecraft:impossible"}, got="slotted")
+goal("blackwall", "hack_blackwall_gateway", "netrunner", "Something Looked Back", "Open the Blackwall Gateway", frame="challenge", when={"trigger": "minecraft:impossible"}, got="opened")
 goal("endless_loop", "endless_loop", "augment", "Time Is Expensive", "Slot an Endless Loop into your Sandevistan", frame="goal", when={"trigger": "minecraft:impossible"}, got="slotted")
 
 slain = lambda who: {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": CN + who}}}}
@@ -488,7 +533,13 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "gui.chromeneon.fixer.mood.deal": "Pleasure", "gui.chromeneon.fixer.mood.ready": "Nice work", "gui.chromeneon.fixer.mood.busy": "Finish something first", "gui.chromeneon.fixer.mood.hello": "Looking for work?",
     "hud.chromeneon.job": "%s: %s / %s", "hud.chromeneon.job.done": "%s: done. Get paid at the fixer",
     **{f"job.chromeneon.{k}": t for k, (t, _) in JOBS.items()}, **{f"job.chromeneon.{k}.text": x for k, (_, x) in JOBS.items()},
-    **{f"hack.chromeneon.{k}": v for k, v in (("overheat", "Overheat"), ("short_circuit", "Short Circuit"), ("reboot_optics", "Reboot Optics"), ("contagion", "Contagion"), ("cyberpsychosis", "Cyberpsychosis"))},
+    **{f"hack.chromeneon.{k}": h[0] for k, h in HACKS.items()}, **{f"item.chromeneon.hack_{k}": h[0] for k, h in HACKS.items()}, **{f"hack.chromeneon.{k}.about": h[3] for k, h in HACKS.items()}, **{f"hack.chromeneon.group.{k}": k.title() for k in ("combat", "control", "covert", "ultimate")},
+    "hack.chromeneon.facts": "%s, %s RAM", "hack.chromeneon.facts.time": "%s, %s RAM, %s s", "hack.chromeneon.needs": "Needs a Cyberdeck %s", "hack.chromeneon.any": "Fits every Cyberdeck", "hack.chromeneon.how": "Slot it into your Cyberdeck with %s",
+    "gui.chromeneon.hacks.title": "Quickhacks", "gui.chromeneon.hacks.head": "Cyberdeck %s    %s of %s slots    %s RAM", "gui.chromeneon.hacks.empty": "Free slot", "gui.chromeneon.hacks.closed": "Better decks have more slots", "gui.chromeneon.hacks.out": "Take out",
+    "gui.chromeneon.hacks.active": "In use", "gui.chromeneon.hacks.slotted": "Slotted. Click to use it, right click its slot to take it out", "gui.chromeneon.hacks.deck": "Needs a Cyberdeck %s", "gui.chromeneon.hacks.slot": "Click to slot it in", "gui.chromeneon.hacks.swap": "Your deck is full. Click to swap it with the one in use", "gui.chromeneon.hacks.make": "Make it at a Tech Bench",
+    "gui.chromeneon.tech_bench.tab.quickhacks": "Quickhacks", "gui.chromeneon.tech_bench.hack": "%s RAM, from Cyberdeck %s", "key.chromeneon.quickhacks": "Quickhacks (Cyberdeck)", "key.chromeneon.hack_wheel": "Hold and scroll: choose a quickhack", "key.chromeneon.see_in_the_dark": "Night vision (Kiroshi Optics)",
+    "hud.chromeneon.hack.none": "No quickhacks in your deck. Press %s", "hud.chromeneon.hack.you": "%s hacked you: %s", "hud.chromeneon.hack.tough": "%s doesn't work on them", "implant.chromeneon.deck_menu": "%s: slot in quickhacks", "implant.chromeneon.deck_slots": "Quickhacks: %s of %s",
+    "subtitles.chromeneon.hack.blast": "Something blows up", "subtitles.chromeneon.hack.beep": "Something beeps", "subtitles.chromeneon.hack.slot": "A chip clicks into place",
     "hud.chromeneon.hack.nobody": "Nobody to hack. Look at someone", "hud.chromeneon.hack.ram": "Not enough RAM for %s", "hud.chromeneon.ice": "Self-ICE stopped an attack", "hud.chromeneon.hacked": "Your implants overheat",
     "entity.chromeneon.kiln": "Magnus Kiln", "entity.chromeneon.rocket": "Rocket", "item.chromeneon.kiln_heart": "Kiln Heart", "item.chromeneon.kiln_fists": "Kiln Fists", "item.chromeneon.kiln_striders": "Kiln Striders",
     **{f"implant.chromeneon.name.{k}": v for k, v in (("kiln_heart", "Kiln Heart"), ("kiln_fists", "Kiln Fists"), ("kiln_striders", "Kiln Striders"))}, "implant.chromeneon.unique": "Part of the Kiln Frame, goes in: %s", "implant.chromeneon.about.kiln_heart": "%s: opens the furnace and burns everyone around you. Fire doesn't hurt you",

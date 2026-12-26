@@ -89,6 +89,7 @@ public class TechBenchEntity extends BlockEntity implements GeoBlockEntity {
         paid.clear();
         paid.addAll(price);
         Augment.keep(price, result); // an upgrade keeps its augments
+        com.chromeneon.cyberware.Hack.keep(price, result);
         for (ItemStack back : Augment.misfits(result)) {
             for (ItemStack old : price) if (!Augment.in(old).isEmpty()) Augment.put(old, Augment.in(result)); // so breaking the bench never gives it twice
             player.getInventory().placeItemBackInInventory(back, net.minecraft.util.Prediction.SERVER_ONLY);

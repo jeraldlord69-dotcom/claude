@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2710,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 2
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_lag_spike",
+    "count": 1
+  }
+}

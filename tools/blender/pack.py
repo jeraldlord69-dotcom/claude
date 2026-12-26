@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import imagequant, oxipng
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); T = f"{HERE}/../../src/main/resources/assets/chromeneon/textures"
-names = [os.path.basename(m)[:-5] for m in glob.glob(f"{T}/../mesh/*/*.mesh") if not m.endswith("_far.mesh")]
+names = [os.path.basename(m)[:-5] for m in glob.glob(f"{T}/../mesh/*/*.mesh") if not m.endswith("_far.mesh")] + ["hack_"]
 
 def pack(f):
     before = os.path.getsize(f); im = Image.open(f)

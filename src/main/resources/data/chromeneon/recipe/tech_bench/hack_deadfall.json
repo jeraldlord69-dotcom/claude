@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2600,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_deadfall",
+    "count": 1
+  }
+}

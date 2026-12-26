@@ -5,6 +5,7 @@ import cairocffi as cairo
 import numpy as np
 from PIL import Image, ImageFilter
 from make_assets import ROOT, dump
+import hack_icons
 
 K = 4; SIZE = 1024
 GUI = f"{ROOT}/textures/gui"
@@ -87,6 +88,8 @@ def icons(sheet):
     icon("recycle", *[s for i in range(3) for s in turn(i)]); icon("time", circle(8, 8, 5.8), ((8, 4.6), (8, 8), (10.6, 9.6))); icon("food", ((4.4, 1.8), (4.4, 14.2)), ((2.4, 1.8), (2.4, 5), (2.6, 7.2, 6.2, 7.2, 6.4, 5), (6.4, 1.8)), ((11, 14.2), (11, 1.8), (13.8, 3.6, 13.8, 7.4, 11, 8.6)))
 
     icon("augments", ((3.4, 1.8), (10.4, 1.8), (12.8, 4.2), (12.8, 12), (3.4, 12), (3.4, 1.8)), ((8.1, 4.6), (8.1, 9.2)), ((5.8, 6.9), (10.4, 6.9)), *[((x, 12), (x, 14.4)) for x in (5, 7.1, 9.2, 11.3)])
+    icon("lock", ((3.6, 7.4), (12.4, 7.4), (12.4, 13.8), (3.6, 13.8), (3.6, 7.4)), ((5.4, 7.4), (5.4, 1.6, 10.6, 1.6, 10.6, 7.4)), dots=((8, 10.6, 1),)); icon("quickhacks", ((2, 2.4), (14, 2.4), (14, 13.6), (2, 13.6), (2, 2.4)), ((4.4, 5.6), (7, 8), (4.4, 10.4)), ((8.4, 10.6), (11.6, 10.6)))
+    for name in hack_icons.ICONS: sheet.draw("hack_" + name, 16, 16, lambda c, n=name: hack_icons.paint(c, n))
 
 def dial():
     """The thin measuring ring behind the body and on the floor."""

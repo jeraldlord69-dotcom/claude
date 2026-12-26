@@ -54,7 +54,7 @@ public final class Quiet {
             LUNGS = ChromeNeon.id("synthetic_lungs"), JOINTS = ChromeNeon.id("spring_joints"), DIG = ChromeNeon.id("tyrosine_injector"), RUN = ChromeNeon.id("ligament_system"), AUGMENTS = ChromeNeon.id("augments");
     private static final TagKey<EntityType<?>> CHROMED = TagKey.create(Registries.ENTITY_TYPE, ChromeNeon.id("has_chrome"));
     private static final ResourceKey<DamageType> PAIN = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("painducer"));
-    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ChromeNeon.id("resists_slowed_time"));
+    static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ChromeNeon.id("resists_slowed_time"));
     private static boolean shocking; // while a shock does its damage, so two players can't shock each other forever
 
     private final Cyberware body;
@@ -525,8 +525,7 @@ public final class Quiet {
             if (paws != null) event.modifyVisibility(Stats.lynxSeen(paws));
         });
         LivingChangeTargetEvent.BUS.addListener((LivingChangeTargetEvent event) -> {
-            if (event.getNewTarget() != null && Deck.blinded(event.getEntity())) return true;
-            if (event.getNewTarget() instanceof ServerPlayer && Deck.turned(event.getEntity())) return true;
+            if (event.getNewTarget() != null && Deck.ignores(event.getEntity(), event.getNewTarget())) return true;
             Quiet quiet = of(event.getNewTarget());
             return quiet != null && quiet.hidden() && !event.getEntity().typeHolder().is(BOSSES);
         });

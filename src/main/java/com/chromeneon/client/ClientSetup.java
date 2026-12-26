@@ -92,8 +92,11 @@ public final class ClientSetup {
             event.register(CyberHud.PUMP);
             event.register(CyberHud.DODGE);
             event.register(CyberHud.CAMO);
+            event.register(CyberHud.HACKS);
+            event.register(CyberHud.HACK_WHEEL);
         });
         ImplantMoves.listen();
+        net.minecraftforge.client.event.InputEvent.MouseScrollingEvent.BUS.addListener((net.minecraftforge.client.event.InputEvent.MouseScrollingEvent event) -> CyberHud.wheel(event.getDeltaY()));
         FirstPersonArms.listen();
         FirstPersonWeapon.listen();
         Trigger.listen(CyberHud.RELOAD);
@@ -109,6 +112,7 @@ public final class ClientSetup {
             if (Minecraft.getInstance().isPaused()) return;
             CyberHud.tick();
             Optics.tick();
+            HackMarks.tick();
             ScreenEffects.tick();
             ImplantMoves.after();
             Looks.tick();
@@ -116,6 +120,7 @@ public final class ClientSetup {
             Trigger.after();
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> {
+            event.getLayeredDraw().add(ChromeNeon.id("hack_marks"), HackMarks::draw);
             event.getLayeredDraw().add(ChromeNeon.id("damage_hud"), DamageHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("gun_hud"), GunHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2590,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 6
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_contagion",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2580,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:cactus",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_feedback_loop",
+    "count": 1
+  }
+}

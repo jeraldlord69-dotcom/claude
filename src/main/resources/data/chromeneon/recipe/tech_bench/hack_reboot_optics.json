@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2690,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_reboot_optics",
+    "count": 1
+  }
+}

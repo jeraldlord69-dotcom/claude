@@ -50,6 +50,19 @@ def wanted(d, w, h, r):
     glyphs(d, r, w * .12, h * .74, h * .085, 9, p); d.rectangle([w * .12, h * .88, w * .7, h * .90], fill=c); d.rectangle([w * .74, h * .88, w * .88, h * .90], fill=p)
 MAKE = {"prices": lambda t: lettering(260, 380, prices), "call": lambda t: lettering(280, 230, call), "wanted": lambda t: lettering(300, 340, wanted), "iris": lambda t: draw(180, 180, P.iris(P.TIERS[t][1])), "reticle": lambda t: draw(150, 150, W.reticle(W.TEAL)), "waveform": lambda t: draw(244, 212, M.waveform(A.CYAN, 3, True)), "body_scan": lambda t: draw(216, 328, M.body_scan), "holo_ring": lambda t: draw(160, 160, A.hologram_ring), "holo_disc": lambda t: draw(160, 160, A.hologram_disc),
         "beam": lambda t: draw(60, 90, beam(140)), "spark": lambda t: draw(64, 64, spark), "pane": lambda t: draw(300, 300, pane(t)), "comb": lambda t: draw(220, 220, comb(t)), "circuit": lambda t: draw(126, 126, A.circuit_painter(126, 21)), "mat": lambda t: draw(200, 196, chart), "line": lambda t: draw(8, 4, lambda *q: (230, 255, 252))}
+GROUP_LIGHT = {"combat": (255, 77, 94), "control": (255, 194, 58), "covert": (63, 224, 212), "ultimate": (200, 107, 255)}
+def screen(name):
+    """The screen of a quickhack: its sign, glowing on dark glass with a fine grid."""
+    import re, cairocffi as cairo, numpy as np, hack_icons
+    from PIL import ImageFilter
+    groups = dict(re.findall(r"([A-Z_]+)\(Group\.([A-Z]+), \d", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/java/com/chromeneon/cyberware/Hack.java")).read())); light = (255, 16, 48) if name == "blackwall_gateway" else GROUP_LIGHT[groups[name.upper()].lower()] if name else (90, 110, 130); n = 220
+    def draw(*parts):
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n); c = cairo.Context(s); c.scale(n / 20, n / 20); c.translate(2, 2); [p(c) for p in parts]; return np.frombuffer(bytes(s.get_data()), np.uint8).reshape(n, n, 4)[..., 3].astype(float) / 255
+    def sign(c): c.set_source_rgba(1, 1, 1, 1); name and hack_icons.paint(c, name, 1.15)
+    mark = draw(sign); soft = np.asarray(Image.fromarray((mark * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(9))).astype(float) / 255; yy, xx = np.mgrid[0:n, 0:n]; line = ((xx % 22 == 0) | (yy % 22 == 0)) * .10 + (yy % 4 < 2) * .03; edge = np.clip(1 - np.minimum(np.minimum(xx, n - 1 - xx), np.minimum(yy, n - 1 - yy)) / 5, 0, 1)
+    a = np.array(light, float); out = np.array((9, 12, 20), float) + a * (.10 + line + .55 * soft + .7 * edge)[..., None]; out = out * (1 - mark[..., None]) + (a * .72 + 255 * .28) * mark[..., None]; return Image.fromarray(np.concatenate([np.clip(out, 0, 255), np.full((n, n, 1), 255.)], 2).astype("uint8"), "RGBA")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import hack_icons
+MAKE.update({"screen": lambda t: screen(None), **{f"hack_{k}": (lambda t, k=k: screen(k)) for k in hack_icons.ICONS}})
 tiered = lambda n: n in ("iris", "pane", "comb")
 def make(name, t):
     k = (name, t if tiered(name) else 0)

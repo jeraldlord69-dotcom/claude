@@ -62,6 +62,10 @@ public abstract class Fighter extends Monster {
     public boolean busy() { return move() != Move.NONE; }
 
     protected void begin(Move move) {
+        if (move != Move.NONE && !level().isClientSide()) { // some quickhacks take its weapon or its implants away
+            if (com.chromeneon.cyberware.Deck.glitched(this) && move != Move.RELOAD && move != Move.BREAK) return;
+            if (com.chromeneon.cyberware.Deck.broken(this) && (move == Move.CHARGE || move == Move.PULSE || move == Move.LEAP || move == Move.DASH || move == Move.LUNGE)) return;
+        }
         entityData.set(MOVE, (entityData.get(MOVE) / MOVES.length + 1) % 1000 * MOVES.length + move.ordinal());
         began = tickCount;
     }

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2780,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_memory_wipe",
+    "count": 1
+  }
+}

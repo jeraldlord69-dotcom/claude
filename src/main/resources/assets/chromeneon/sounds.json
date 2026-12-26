@@ -546,5 +546,58 @@
     "sounds": [
       "chromeneon:implant/generator"
     ]
+  },
+  "hack.combat": {
+    "subtitle": "subtitles.chromeneon.hack",
+    "sounds": [
+      "chromeneon:hack/combat"
+    ]
+  },
+  "hack.control": {
+    "subtitle": "subtitles.chromeneon.hack",
+    "sounds": [
+      "chromeneon:hack/control"
+    ]
+  },
+  "hack.covert": {
+    "subtitle": "subtitles.chromeneon.hack",
+    "sounds": [
+      "chromeneon:hack/covert"
+    ]
+  },
+  "hack.ultimate": {
+    "subtitle": "subtitles.chromeneon.hack",
+    "sounds": [
+      "chromeneon:hack/ultimate"
+    ]
+  },
+  "hack.blast": {
+    "subtitle": "subtitles.chromeneon.hack.blast",
+    "sounds": [
+      "chromeneon:hack/blast"
+    ]
+  },
+  "hack.beep": {
+    "subtitle": "subtitles.chromeneon.hack.beep",
+    "sounds": [
+      "chromeneon:hack/beep"
+    ]
+  },
+  "hack.in": {
+    "subtitle": "subtitles.chromeneon.hack.slot",
+    "sounds": [
+      "chromeneon:hack/in"
+    ]
+  },
+  "hack.out": {
+    "subtitle": "subtitles.chromeneon.hack.slot",
+    "sounds": [
+      "chromeneon:hack/out"
+    ]
+  },
+  "hack.pick": {
+    "sounds": [
+      "chromeneon:hack/pick"
+    ]
   }
 }

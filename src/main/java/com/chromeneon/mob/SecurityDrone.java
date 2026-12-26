@@ -101,6 +101,9 @@ public class SecurityDrone extends Fighter {
         rest = 38 + random.nextInt(24);
     }
 
+    /** A quickhack sends it somewhere. */
+    public void flyTo(Vec3 place) { goal = place; }
+
     private class Hover extends Goal {
         private int think;
 

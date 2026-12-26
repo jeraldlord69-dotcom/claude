@@ -183,7 +183,9 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "ram", Stats.deckRam(tier), number(Stats.deckRefill(tier)));
                 stat(lines, "reach", Stats.deckReach(tier));
                 stat(lines, "hack_power", percent(Stats.deckPower(tier)));
-                for (Hack hack : Hack.values()) if (hack.from <= tier.number()) lines.accept(Component.translatable("implant.chromeneon.has_hack", hack.title(), hack.ram).withStyle(ChatFormatting.GRAY));
+                lines.accept(Component.translatable("implant.chromeneon.deck_menu", Component.keybind("key.chromeneon.quickhacks")).withColor(0xE8F4FF));
+                lines.accept(Component.translatable("implant.chromeneon.deck_slots", Hack.in(stack).size(), Hack.slots(tier)).withColor(0x7886A2));
+                for (Hack hack : Hack.in(stack)) lines.accept(Component.literal("> ").append(hack.title()).withColor(hack.group.colour));
             }
             case PROJECTILE_LAUNCHER -> {
                 about(lines, Component.keybind("key.use"));

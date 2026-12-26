@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2550,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_short_circuit",
+    "count": 1
+  }
+}

@@ -251,6 +251,92 @@
           "chance": 0.03
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_overheat"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_short_circuit"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cryo_flush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_brain_worm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_feedback_loop"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cripple_movement"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_weapon_glitch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_repulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_sonic_shock"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_reboot_optics"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_magnet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_lag_spike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_soft_target"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_ping"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_whistle"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_distract_enemies"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_memory_wipe"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_datamine"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance",
+          "chance": 0.04
+        }
+      ]
     }
   ]
 }

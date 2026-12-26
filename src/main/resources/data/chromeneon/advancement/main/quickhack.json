@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:hack_ping"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.quickhack.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.quickhack.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "slotted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "slotted"
+    ]
+  ],
+  "parent": "chromeneon:main/cyberdeck"
+}

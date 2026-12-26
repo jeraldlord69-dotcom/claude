@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only mod. It never ships: it plays through the stage on a real server and prints PASS or FAIL. */
 @Mod("cntest")
 public class CnTest {
-    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three; static Stage4 four; static Stage5 five; static Stage6 six; static Stage7 seven; static Stage8 eight; static Stage9 nine;
+    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three; static Stage4 four; static Stage5 five; static Stage6 six; static Stage7 seven; static Stage8 eight; static Stage9 nine; static Stage10 ten;
     static void check(String what, boolean ok) { if (!ok) fails++; System.out.println("[CNTEST] " + (ok ? "PASS " : "FAIL ") + what); }
 
     public CnTest() {
@@ -39,7 +39,11 @@ public class CnTest {
                 var p = c.getSource().getPlayerOrException(); var body = com.chromeneon.cyberware.Cyberware.of(p); boolean done = false; p.getInventory().setItem(30, com.chromeneon.item.AugmentItem.of(augment));
                 for (var system : com.chromeneon.cyberware.BodySystem.values()) for (int i = 0; i < system.slots && !done; i++) done = body.slotIn(p, system, i, com.chromeneon.cyberware.Augment.in(body.get(system, i)).size(), 30);
                 p.getInventory().setItem(30, ItemStack.EMPTY); System.out.println("[CNCLIENT] augment " + augment + " " + done); return 1; }));
-            e.getDispatcher().register(more); });
+            e.getDispatcher().register(more);
+            var chips = net.minecraft.commands.Commands.literal("cnhack"); // one more quickhack in the deck, or "none" to empty it
+            chips.then(net.minecraft.commands.Commands.literal("none").executes(c -> { com.chromeneon.cyberware.Hack.put(com.chromeneon.cyberware.Cyberware.of(c.getSource().getPlayerOrException()).fitted(com.chromeneon.cyberware.ImplantType.CYBERDECK), java.util.List.of()); return 1; }));
+            for (var hack : com.chromeneon.cyberware.Hack.values()) chips.then(net.minecraft.commands.Commands.literal(hack.id()).executes(c -> { var p = c.getSource().getPlayerOrException(); var body = com.chromeneon.cyberware.Cyberware.of(p); p.getInventory().setItem(30, com.chromeneon.item.QuickhackItem.of(hack)); System.out.println("[CNCLIENT] hack " + hack + " " + body.hackIn(p, 30, com.chromeneon.cyberware.Hack.in(body.fitted(com.chromeneon.cyberware.ImplantType.CYBERDECK)).size())); p.getInventory().setItem(30, ItemStack.EMPTY); return 1; }));
+            e.getDispatcher().register(chips); });
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) { CnClient.init(); return; }
         if (java.nio.file.Files.exists(java.nio.file.Path.of("play.txt"))) return; // a server to play on, without the tests
         ServerStartedEvent.BUS.addListener((ServerStartedEvent e) -> { try { run(e.getServer()); ticks = 0; } catch (Throwable t) { t.printStackTrace(); check("no crash: " + t, false); end(e.getServer()); } });
@@ -49,7 +53,7 @@ public class CnTest {
             if (java.nio.file.Files.exists(java.nio.file.Path.of("night.txt"))) { if (t == 0) seven = new Stage7(player); if (seven != null) { seven.tick(); if (seven.finished) end(e.server()); } return; }
             if (t == 0) two = new Stage2(player);
             if (two != null && two.finished && three == null) three = new Stage3(player);
-            if (three != null && four == null) { three.tick(); if (three.finished) four = new Stage4(three.player); } else if (four != null && five == null) { four.tick(); if (four.finished) five = new Stage5(four); } else if (five != null) { if (nine != null) { nine.tick(); if (nine.finished) end(e.server()); } else if (eight != null) { eight.tick(); if (eight.finished) nine = new Stage9(eight); } else if (seven != null) { seven.tick(); if (seven.finished) eight = new Stage8(seven); } else if (six != null) { six.tick(); if (six.finished) seven = new Stage7(six); } else { five.tick(); if (five.finished) six = new Stage6(five); } }
+            if (three != null && four == null) { three.tick(); if (three.finished) four = new Stage4(three.player); } else if (four != null && five == null) { four.tick(); if (four.finished) five = new Stage5(four); } else if (five != null) { if (ten != null) { ten.tick(); if (ten.finished) end(e.server()); } else if (nine != null) { nine.tick(); if (nine.finished) ten = new Stage10(nine); } else if (eight != null) { eight.tick(); if (eight.finished) nine = new Stage9(eight); } else if (seven != null) { seven.tick(); if (seven.finished) eight = new Stage8(seven); } else if (six != null) { six.tick(); if (six.finished) seven = new Stage7(six); } else { five.tick(); if (five.finished) six = new Stage6(five); } }
             else if (two != null) two.tick(); });
     }
     static void end(MinecraftServer s) { ticks = -1; System.out.println("[CNTEST] DONE fails=" + fails); s.halt(false); }

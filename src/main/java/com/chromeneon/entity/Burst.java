@@ -18,7 +18,9 @@ import net.minecraft.world.phys.Vec3;
 /** A short flash of light in the world, such as a shockwave or a cut. The server makes it, so everyone nearby sees the same one. */
 public class Burst extends Entity {
     public enum Kind {
-        JUMP(12), PUNCH(12), CUT(9), LEAP(12), SLASH(8), SHOCK(9), REVIVE(18), RAGE(14), SLAM(14), PULSE(18), BLAST(12), FURNACE(20), GLINT(7);
+        JUMP(12), PUNCH(12), CUT(9), LEAP(12), SLASH(8), SHOCK(9), REVIVE(18), RAGE(14), SLAM(14), PULSE(18), BLAST(12), FURNACE(20), GLINT(7),
+        /** For quickhacks. Their tier says which group of hacks it is. */
+        HACK(16), HACK_WAVE(14), HACK_BLAST(16);
 
         public final int life; // in ticks
 

@@ -143,14 +143,15 @@ public final class Jobs {
             case 2 -> {
                 pay.add(implant(random, 1 + (random.nextInt(4) < 1 + trust ? 1 : 0)));
                 int extra = random.nextInt(3);
-                if (extra == 0) pay.add(augment(random, false));
+                if (extra == 0) pay.add(random.nextBoolean() ? augment(random, false) : hack(random, 1, 3));
                 else if (extra == 1) pay.add(new ItemStack(Items.DIAMOND, 1 + random.nextInt(2)));
                 else pay.add(new ItemStack(ModItems.SMART_ROUNDS.get(), 32));
             }
             default -> {
                 pay.add(implant(random, Math.min(4, 2 + random.nextInt(2) + trust / 3)));
                 pay.add(new ItemStack(Items.DIAMOND, 3 + trust));
-                pay.add(random.nextBoolean() ? augment(random, true) : new ItemStack(Items.NETHERITE_SCRAP));
+                int extra = random.nextInt(3);
+                pay.add(extra == 0 ? augment(random, true) : extra == 1 ? hack(random, 3, 5) : new ItemStack(Items.NETHERITE_SCRAP));
             }
         }
         return List.copyOf(pay);
@@ -159,6 +160,12 @@ public final class Jobs {
     private static ItemStack augment(RandomSource random, boolean priced) {
         var kinds = java.util.Arrays.stream(com.chromeneon.cyberware.Augment.values()).filter(a -> a.priced == priced).toList();
         return com.chromeneon.item.AugmentItem.of(kinds.get(random.nextInt(kinds.size())));
+    }
+
+    /** A quickhack for decks between these two tiers. The Blackwall is not for sale. */
+    private static ItemStack hack(RandomSource random, int least, int most) {
+        var kinds = java.util.Arrays.stream(com.chromeneon.cyberware.Hack.values()).filter(h -> h.from >= least && h.from <= most && h != com.chromeneon.cyberware.Hack.BLACKWALL_GATEWAY).toList();
+        return com.chromeneon.item.QuickhackItem.of(kinds.get(random.nextInt(kinds.size())));
     }
 
     private static ItemStack implant(RandomSource random, int tier) {

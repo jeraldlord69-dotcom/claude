@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2750,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 3
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_ping",
+    "count": 1
+  }
+}

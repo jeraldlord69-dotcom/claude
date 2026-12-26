@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2630,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "minecraft:copper_block",
+      "count": 3
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_chain_lightning",
+    "count": 1
+  }
+}

@@ -32,6 +32,14 @@ From [Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons):
 
 Shotguns knock people over up close. Blades are quick, blunt weapons are slow and stun.
 
+## Quickhacks (0.13.0)
+
+From [the list of quickhacks](https://cyberpunk2077.wiki.fextralife.com/Quickhack):
+
+- There are four kinds: combat, control, covert and ultimate. They cost RAM, and better cyberdecks have more RAM and more slots, up to about eight.
+- Known ones: Overheat, Short Circuit, Synapse Burnout, Contagion, Cripple Movement, Weapon Glitch, Reboot Optics, Sonic Shock, Cyberware Malfunction, Ping, Whistle, Memory Wipe, Request Backup, Cyberpsychosis, Detonate Grenade, System Collapse and the Blackwall Gateway.
+- *In the mod:* all of those, with effects made for Minecraft, and nineteen ideas of our own. The one that makes someone hurt themselves is left out on purpose.
+
 ## Gangs, for original enemies (stage 6)
 
 From [Gangs](https://cyberpunk.fandom.com/wiki/Gang) and [Maelstrom](https://cyberpunk.fandom.com/wiki/Maelstrom):

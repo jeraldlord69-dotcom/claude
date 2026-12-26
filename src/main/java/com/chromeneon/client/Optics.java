@@ -21,6 +21,8 @@ public final class Optics {
 
     /** The outline colour for this mob, or 0 for none. Runs for every mob in view, so the cheap checks come first. */
     public static int outline(Entity entity) {
+        int hacked = HackMarks.outline(entity);
+        if (hacked != 0) return hacked;
         if (range == 0 || !(entity instanceof Enemy)) return 0;
         var player = Minecraft.getInstance().player;
         if (player == null || player.distanceToSqr(entity) > range * range) return 0;

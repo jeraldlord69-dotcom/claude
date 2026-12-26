@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "quickhacks",
+  "order": 2870,
+  "ticks": 440,
+  "costs": [
+    {
+      "item": "minecraft:ender_eye",
+      "count": 6
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 3
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hack_take_control",
+    "count": 1
+  }
+}

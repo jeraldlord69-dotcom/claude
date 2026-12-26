@@ -127,7 +127,7 @@ You can wear different implants in one part of the body, but never two of the sa
 
 | Implant | Where | What it does | Tier I | Tier V, on top of tier IV |
 |---|---|---|---|---|
-| Cyberdeck | Operating system | Z hacks whoever you look at, sneak and Z picks the next hack. 6 to 12 RAM, which fills up by itself | 16 copper, 24 redstone, 1 comparator, 2 ender pearl | 2 netherite, 12 diamond, 8 ender eye, 4 echo shard |
+| Cyberdeck | Operating system | Z hacks whoever you look at, sneak and Z picks the next hack, N slots them in. 6 to 12 RAM, which fills up by itself | 16 copper, 24 redstone, 1 comparator, 2 ender pearl | 2 netherite, 12 diamond, 8 ender eye, 4 echo shard |
 | Projectile Launcher | Arms | Use key with an empty hand: a rocket for 9 to 19 damage within 2.5 to 4 blocks. Never breaks blocks. Rests 9 to 5 s | 18 copper, 12 redstone, 8 gunpowder, 1 piston | 2 netherite, 12 diamond, 3 breeze rod, 8 tnt |
 | Self-ICE | Cortex | Stops one hack, pulse or bad effect, then rests 60 to 20 s | 8 copper, 8 redstone, 8 snowball, 2 amethyst shard | 1 netherite, 7 diamond, 6 blue ice, 2 echo shard |
 | Ex-Disk | Cortex | 15 to 70% more experience, and 1 to 3 more RAM | 8 copper, 6 redstone, 8 lapis, 1 book | 1 netherite, 7 diamond, 5 lapis block, 1 sculk catalyst |
@@ -141,7 +141,7 @@ You can wear different implants in one part of the body, but never two of the sa
 | Shock Absorber | Hands | 25 to 80% less recoil and spread | 10 copper, 6 redstone, 3 slime ball, 2 leather | 1 netherite, 7 diamond, 3 slime block, 2 breeze rod |
 | Lynx Paws | Legs | Enemies notice you from 70 to 25% of the distance, and you sneak faster | 8 copper, 4 redstone, 6 white wool, 3 leather | 1 netherite, 8 diamond, 2 sculk sensor, 2 echo shard |
 
-**Hacks:** Overheat (3 RAM) burns, Short Circuit (4) hits at once and stuns, twice as hard on drones. From tier II Reboot Optics (3) makes someone lose you, from tier III Contagion (5) jumps to others, and at tier V Cyberpsychosis (8) turns someone against their own side.
+What it can do depends on the quickhacks you slot in, see below.
 
 **Kiln Frame:** three parts that only Magnus Kiln drops, 5% each. They have no tiers and no recipe.
 
@@ -175,7 +175,7 @@ Small chips that slot into an implant, on the second page of the Ripperdoc Chair
 
 | Augment | Fits | Buff | Price | Made from |
 |---|---|---|---|---|
-| Endless Loop | Sandevistan | Your Sandevistan lasts until you switch it off | It costs half a heart every second | 2 netherite scrap, 4 clock, 2 echo shard |
+| Endless Loop | Sandevistan | Your Sandevistan lasts until you switch it off | Past its normal time it costs half a heart every second | 2 netherite scrap, 4 clock, 2 echo shard |
 | Overclock | Implants you use with a key | Ready again 40% sooner | Every use costs a whole heart | 4 redstone block, 6 blaze powder, 3 diamond |
 | Blood Edge | Arms, but not the Projectile Launcher | Your implanted arms hit 30% harder | Every full hit costs a quarter of a heart | 3 diamond, 1 ghast tear, 3 fermented spider eye |
 | Hollow Frame | Legs | You run 14% faster | You have two hearts less | 3 phantom membrane, 16 feather, 2 diamond |
@@ -196,9 +196,70 @@ Small chips that slot into an implant, on the second page of the Ripperdoc Chair
 | Wide Lens | Kiroshi Optics | Outlines enemies 5 blocks further away | Free | 1 spyglass, 6 amethyst shard, 6 glass |
 | Steady Grip | Hands | 10% less recoil and spread | Free | 8 iron ingot, 4 slime ball, 4 leather |
 
-- Prices in health come straight off, past armour, but never take the last half heart. The Endless Loop switches the Sandevistan off when you can't pay any more. While it runs it costs no Humanity.
+- Prices in health come straight off, past armour, but never take the last half heart. The Endless Loop switches the Sandevistan off when you can't pay any more. It only starts to cost health after the Sandevistan's normal time (5 to 13 s), which works and costs Humanity as always.
 - Gangers sometimes drop a free one (3%), cyberpsychos always drop one with a price, and fixers pay with them now and then.
 - What they do is in `cyberware/Augment.java`.
+
+## Quickhacks (0.13.0)
+
+A Cyberdeck runs quickhacks: small chips that you make at the Tech Bench and slot in with the **N** key. Each works on whoever you look at and costs RAM.
+
+| Deck | Slots | RAM | Reach | Power |
+|---|---|---|---|---|
+| I | 2 | 6 | 14 blocks | 100% |
+| II | 3 | 7 | 17 | 125% |
+| III | 4 | 8 | 20 | 150% |
+| IV | 6 | 10 | 24 | 180% |
+| V | 8 | 12 | 28 | 220% |
+
+A new deck comes with Overheat and Short Circuit. An upgraded one keeps what is in it, and so does one that a ripperdoc takes out.
+
+| Quickhack | Group | From deck | RAM | What it does | Price |
+|---|---|---|---|---|---|
+| Overheat | Combat | I | 3 | Sets someone's implants on fire. Burns for 5 seconds | 8 redstone, 6 copper ingot, 1 blaze powder |
+| Short Circuit | Combat | I | 4 | A hard shock that also slows and weakens for a moment. Twice as strong on drones | 10 redstone, 8 copper ingot, 1 lightning rod |
+| Cryo Flush | Combat | II | 4 | Freezes someone from the inside. They are very slow and take cold damage for 6 seconds | 10 redstone, 3 gold ingot, 8 snow block |
+| Brain Worm | Combat | II | 4 | Eats away at someone for 12 seconds. Slow, but it adds up | 10 redstone, 3 gold ingot, 2 fermented spider eye |
+| Feedback Loop | Combat | II | 4 | For 10 seconds, every hit someone lands hurts them too | 2 comparator, 4 gold ingot, 8 cactus |
+| Contagion | Combat | III | 5 | Poison that hurts for 5 seconds and jumps to others nearby | 2 comparator, 6 slime ball, 8 spider eye |
+| Deadfall | Combat | III | 5 | Lifts someone into the air and slams them down | 2 comparator, 2 phantom membrane, 4 obsidian |
+| Leech | Combat | III | 5 | Drains someone for 5 seconds. Half of it heals you | 2 comparator, 1 ghast tear, 1 diamond |
+| Synapse Burnout | Combat | III | 6 | Fries someone's brain. The more they are hurt already, the harder it hits | 2 comparator, 3 blaze rod, 2 diamond |
+| Chain Lightning | Combat | III | 6 | A shock that jumps on to as many as four others | 3 copper block, 4 lightning rod, 2 diamond |
+| Detonate Grenade | Combat | IV | 7 | Something they carry blows up and hurts everyone around them, but never you | 4 tnt, 2 ender eye, 3 diamond |
+| Cripple Movement | Control | I | 3 | Locks someone's legs for 8 seconds. They can still attack | 8 redstone, 6 iron ingot, 1 cobweb |
+| Weapon Glitch | Control | I | 3 | For 6 seconds nothing they do can hurt anyone | 8 redstone, 6 iron ingot, 4 gunpowder |
+| Repulse | Control | I | 3 | Throws someone, and everyone beside them, away from you | 8 redstone, 3 slime ball, 1 piston |
+| Sonic Shock | Control | I | 4 | Stuns someone and everyone beside them for 2 seconds | 10 redstone, 2 note block, 4 amethyst shard |
+| Reboot Optics | Control | II | 3 | Switches someone's eyes off. They lose you and can't find anyone | 10 redstone, 3 gold ingot, 6 ink sac |
+| Magnet Pull | Control | II | 3 | Pulls someone right to you | 8 redstone, 1 iron block, 1 ender pearl |
+| Lag Spike | Control | II | 4 | Someone moves at less than half speed and hits half as hard for 8 seconds | 10 redstone, 2 clock, 4 soul sand |
+| Soft Target | Control | II | 4 | They and everyone near them take 25% more damage from everything for 10 seconds | 10 redstone, 4 gold ingot, 8 spectral arrow |
+| Cyberware Malfunction | Control | III | 5 | Switches off someone's implants for 10 seconds: no big powers, and 25% more damage taken | 3 comparator, 1 ender eye, 1 diamond |
+| System Shutdown | Control | IV | 6 | Knocks someone out for 8 seconds. Any hit wakes them, but the first one hits 50% harder | 4 comparator, 2 ender eye, 3 diamond |
+| Ping | Covert | I | 2 | Shows you every enemy within 40 blocks through walls, for 15 seconds. Needs no target | 8 redstone, 3 amethyst shard, 1 compass |
+| Whistle | Covert | I | 2 | Someone forgets what they were doing and walks to where you stood | 6 redstone, 1 note block, 6 copper ingot |
+| Distract Enemies | Covert | I | 3 | Everyone near your target walks off to look at a noise further away | 8 redstone, 3 firework rocket, 6 copper ingot |
+| Memory Wipe | Covert | II | 4 | Someone forgets you and won't notice you for 15 seconds, unless you hurt them | 10 redstone, 4 gold ingot, 2 ender pearl |
+| Datamine | Covert | II | 3 | Take them down within 15 seconds for twice the experience | 12 lapis lazuli, 4 gold ingot, 2 book |
+| Memory Tap | Covert | III | 2 | Take them down within 10 seconds and you get 5 RAM back | 2 comparator, 12 lapis lazuli, 1 diamond |
+| Request Backup | Covert | III | 4 | Everyone within 20 blocks runs to your target and forgets you. Good before an explosion | 2 comparator, 1 goat horn, 1 diamond |
+| White Flag | Covert | III | 5 | Someone won't attack any player for 12 seconds, whatever you do to them | 2 comparator, 6 golden carrot, 2 diamond |
+| Overclock | Ultimate | IV | 3 | For 10 seconds you can hack without enough RAM. Every missing RAM costs half a heart | 6 redstone block, 4 blaze rod, 3 diamond |
+| System Collapse | Ultimate | IV | 9 | Ends anyone below 40% health. Anyone else, and any boss, is knocked out | 1 wither skeleton skull, 3 ender eye, 4 diamond |
+| Meltdown | Ultimate | IV | 9 | Someone overheats for 4 seconds and then blows up. It goes off early if they fall before that | 8 magma cream, 6 tnt, 4 diamond |
+| Cyberpsychosis | Ultimate | V | 8 | Someone attacks their own side for 12 seconds | 1 wither skeleton skull, 2 echo shard, 5 diamond |
+| Take Control | Ultimate | V | 9 | Someone fights for you for 20 seconds and stays by your side | 6 ender eye, 3 echo shard, 6 diamond |
+| Blackout | Ultimate | V | 10 | Knocks out your target and everyone within 8 blocks for 4 seconds | 1 netherite scrap, 2 echo shard, 5 diamond |
+| Blackwall Gateway | Ultimate | V | 12 | Something tears at your target and everyone near them. It costs you two hearts | 1 netherite ingot, 6 echo shard, 1 nether star |
+
+- **Z** hacks. Sneak and Z picks the next one, and holding Left Alt while you scroll goes through all of them.
+- Damage grows with the deck's power. Covert ones don't end your Optical Camo.
+- Hacked enemies get an outline in the colour of the group, and signs above their head that run out. Everyone nearby sees that.
+- Bosses shake off anything that stops them after 40% of the time, and nobody can turn them, make them forget you or end them with a System Collapse. The same shorter time goes for other players, and Self-ICE stops one hack completely.
+- No hack ever breaks blocks.
+- Gangers sometimes drop a simple one (4%), cyberpsychos always drop a better one, and fixers pay with them now and then. The Blackwall Gateway can only be made.
+- The numbers are in `cyberware/Hack.java`, what they do is in `cyberware/Deck.java`.
 
 ## Humanity
 
@@ -211,7 +272,7 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, N is night vision, Z is the Sandevistan, Berserk or Cyberdeck, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
+V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -287,6 +348,7 @@ Still to come: HUD position and size.
 - [x] 6. Gangers, security drones, the cyberpsycho boss and the trading fixer (0.10.0). Also fixed: when many of this mod's items were on screen at once, some icons could go missing
 - [x] Blocky, human characters, cyberpsychos with random implants, jobs instead of a shop, 13 more implants, Magnus Kiln, and no more materials of our own (0.11.0)
 - [x] Augments, 11 more implants, and a longer Sandevistan (0.12.0)
+- [x] 36 quickhacks to make, slot in and swap, decks with 2 to 8 slots, and a new screen for them (0.13.0). An Endless Loop is free for the Sandevistan's normal time
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance
 
