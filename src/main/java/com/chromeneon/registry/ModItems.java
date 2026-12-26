@@ -3,7 +3,10 @@ package com.chromeneon.registry;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Tier;
+import com.chromeneon.item.ContractItem;
 import com.chromeneon.item.DatashardItem;
+import com.chromeneon.item.GadgetItem;
+import com.chromeneon.item.PhoneItem;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.item.MachineItem;
 import com.chromeneon.item.NeuroblockerItem;
@@ -21,6 +24,10 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -61,6 +68,10 @@ public final class ModItems {
     public static final RegistryObject<Item> SHOTGUN_SHELLS = item("shotgun_shells", new Item.Properties());
     public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());
 
+    public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem(properties("contract").stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GANG_TAG = ITEMS.register("gang_tag", () -> new GadgetItem("gang_tag", properties("gang_tag")));
+
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
 
@@ -76,6 +87,15 @@ public final class ModItems {
             }
             IMPLANTS.put(type, List.copyOf(tiers));
         }
+        egg("ganger", ModEntities.GANGER);
+        egg("security_drone", ModEntities.SECURITY_DRONE);
+        egg("cyberpsycho", ModEntities.CYBERPSYCHO);
+        egg("fixer", ModEntities.FIXER);
+    }
+
+    /** Eggs for creative players. */
+    private static void egg(String name, Supplier<? extends EntityType<?>> type) {
+        ITEMS.register(name + "_spawn_egg", () -> new SpawnEggItem(new Item.Properties().setId(ITEMS.key(name + "_spawn_egg")).component(DataComponents.ENTITY_DATA, TypedEntityData.of(type.get(), new CompoundTag()))));
     }
 
     /** The start of every item: its name, and the mod's own box behind its description. */

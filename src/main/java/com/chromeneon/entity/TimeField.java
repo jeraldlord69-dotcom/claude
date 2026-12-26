@@ -9,11 +9,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -42,8 +42,8 @@ public class TimeField extends Entity {
         noPhysics = true;
     }
 
-    /** Refreshes the player's field, or makes one if it is missing. */
-    public static void keep(ServerPlayer owner, Tier tier, int ticks, int kind) {
+    /** Refreshes this user's field, or makes one if it is missing. */
+    public static void keep(LivingEntity owner, Tier tier, int ticks, int kind) {
         TimeField field = TimeSlow.find(owner);
         if (field != null && field.kind() != kind) { // a Sandevistan takes over from a dodge
             stop(owner);
@@ -65,7 +65,7 @@ public class TimeField extends Entity {
         }
     }
 
-    public static void stop(ServerPlayer owner) {
+    public static void stop(LivingEntity owner) {
         TimeField field = TimeSlow.find(owner);
         if (field == null || field.left <= 0) return;
         field.entityData.set(LEFT, 0);

@@ -160,14 +160,39 @@ Made on the Weapons page of the Tech Bench. For comparison, a full bow shot does
 - Bullets are real things in the world: a Sandevistan slows them, a katana can turn them, and endermen dodge them like arrows.
 - Numbers are in `weapon/Gun.java` and `weapon/KatanaItem.java`.
 
-## Mobs
+## People (0.10.0)
 
-- **Gangers** (melee and gunner): night spawns and structures. 24 health.
-- **Security drone:** flies and guards structures. 16 health, weak to melee.
-- **Cyberpsycho (boss):** 220 health, three phases, uses a Sandevistan dash. Rare, in one structure type only.
-- **Fixer:** trades emeralds and scrap for materials, ammunition and jobs.
+Numbers are for Normal difficulty. How they behave is in `mob/`, what they drop is in `tools/make_data.py`, what the fixer trades is in `mob/Offer.java`.
+
+**Gangers** come out at night, under the open sky, in groups of 2 to 4 from one of three gangs. Never on the first day of a world, and not on mushroom islands. 24 health, 3 armour. Six in ten carry a blade (5 damage: slash, backhand, and a lunge you can step away from). The others carry a gun: short bursts, then they reload. They don't shoot each other. They drop scrap, often a Gang Tag, sometimes a circuit, an emerald or a Neuroblocker.
+
+**Security drones** also come at night, alone and rarer. 16 health. They hover above you and fire three bolts of 2.5. Hits up close do half as much again. Shot down, they crash. They drop scrap, redstone and circuits.
+
+**The cyberpsycho** only comes if you start a Cyberpsycho Contract, outside. 220 health, 8 armour. It leaves after two minutes without anyone near.
+
+| Phase | Health | What is new |
+|---|---|---|
+| 1 | above 66% | Two cuts in a row, a long stab, a leap that slams the ground, a stream of rounds |
+| 2 | above 33% | A Sandevistan: everyone nearby is slowed, unless their own is running. Three dashes, then it is worn out for a moment. Also a pulse that switches off your running implants |
+| 3 | the rest | Five dashes, less rest, and it attacks everything that moves |
+
+It drops 1 netherite scrap, 2 to 4 raw chrome, scrap, circuits, emeralds, and one implant of tier 2 to 4. Everyone in the fight gets the goal.
+
+**The fixer** comes when you call him with a **Burner Phone** (Tech Bench: 4 iron, 2 gold, 8 redstone, 2 amethyst, 1 paper; one call every five minutes), and on some mornings by himself. He stays about ten minutes. Hit him and he is gone.
+
+| He sells | Price | | He buys | Pays |
+|---|---|---|---|---|
+| Cyberpsycho Contract | 12 emeralds, 4 circuits | | 3 Gang Tags | 2 emeralds |
+| 20 pistol rounds, or 8 shells | 1 emerald | | 14 scrap | 1 emerald |
+| 20 smart rounds | 2 emeralds | | 5 circuits | 1 emerald |
+| 1 Neuroblocker | 4 emeralds | | 1 raw chrome | 1 emerald |
+| Two tier I implants, picked at random | 12 emeralds, 6 scrap | | One of copper, gunpowder or glass | 1 emerald |
+| One tier II implant, picked at random | 24 emeralds, 12 scrap | | | |
+| One of quartz, ender pearls, amethyst or redstone | 1 to 3 emeralds | | | |
 
 ## World
+
+Still to come in stage 7. Gangers, drones and a cyberpsycho will also guard some of these.
 
 Small natural structures: noodle stand, back-alley clinic, drone relay, gang hideout. Building blocks: wet asphalt, concrete panels, vents, pipes, grates, glowing neon tubes and signs in six colours. Everything is craftable.
 
@@ -186,7 +211,7 @@ Still to come: HUD position and size.
 - [x] 5. Pistol, shotgun, smart rifle and katana, with rounds, aiming, recoil, reloads, a target finder and deflected shots (0.7.0)
 - [x] Damage counter, and 17 more implants with ideas from the setting (0.8.0). Also fixed: enemies in slowed time could shrug off most hits
 - [x] Every model rebuilt in Blender (0.9.0): round and bevelled shapes instead of boxes, with light, shadow and worn edges baked in. Small icons and far away models use lighter versions to keep the game quick
-- [ ] 6. Mobs, boss, fixer
+- [x] 6. Gangers, security drones, the cyberpsycho boss and the trading fixer (0.10.0). Also fixed: when many of this mod's items were on screen at once, some icons could go missing
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance
 

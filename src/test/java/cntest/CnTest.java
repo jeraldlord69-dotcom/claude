@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only mod. It never ships: it plays through the stage on a real server and prints PASS or FAIL. */
 @Mod("cntest")
 public class CnTest {
-    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three; static Stage4 four; static Stage5 five; static Stage6 six;
+    static int fails; static int ticks = -1; static ServerPlayer player; static ItemStack shard; static Stage2 two; static Stage3 three; static Stage4 four; static Stage5 five; static Stage6 six; static Stage7 seven;
     static void check(String what, boolean ok) { if (!ok) fails++; System.out.println("[CNTEST] " + (ok ? "PASS " : "FAIL ") + what); }
 
     public CnTest() {
@@ -40,14 +40,16 @@ public class CnTest {
         TickEvent.ServerTickEvent.Post.BUS.addListener((TickEvent.ServerTickEvent.Post e) -> { if (ticks < 0) return;
             player.getCooldowns().tick();
             int t = ++ticks - 80; // give the world time to load first
+            if (java.nio.file.Files.exists(java.nio.file.Path.of("night.txt"))) { if (t == 0) seven = new Stage7(player); if (seven != null) { seven.tick(); if (seven.finished) end(e.server()); } return; }
             if (t == 0) two = new Stage2(player);
             if (two != null && two.finished && three == null) three = new Stage3(player);
-            if (three != null && four == null) { three.tick(); if (three.finished) four = new Stage4(three.player); } else if (four != null && five == null) { four.tick(); if (four.finished) five = new Stage5(four); } else if (five != null) { if (six != null) { six.tick(); if (six.finished) end(e.server()); } else { five.tick(); if (five.finished) six = new Stage6(five); } }
+            if (three != null && four == null) { three.tick(); if (three.finished) four = new Stage4(three.player); } else if (four != null && five == null) { four.tick(); if (four.finished) five = new Stage5(four); } else if (five != null) { if (seven != null) { seven.tick(); if (seven.finished) end(e.server()); } else if (six != null) { six.tick(); if (six.finished) seven = new Stage7(six); } else { five.tick(); if (five.finished) six = new Stage6(five); } }
             else if (two != null) two.tick(); });
     }
     static void end(MinecraftServer s) { ticks = -1; System.out.println("[CNTEST] DONE fails=" + fails); s.halt(false); }
 
     static void run(MinecraftServer server) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamerule minecraft:spawn_mobs false"); // monsters would walk into the tests
         ServerLevel level = server.overworld();
         Item item = ModItems.DATASHARD.get();
         shard = new ItemStack(item);

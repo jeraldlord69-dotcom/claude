@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:contract"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.cyberpsycho.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.cyberpsycho.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "parent": "chromeneon:main/fixer"
+}

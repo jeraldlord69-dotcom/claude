@@ -5,9 +5,17 @@ import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ChairSeat;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
+import com.chromeneon.mob.Cyberpsycho;
+import com.chromeneon.mob.Fixer;
+import com.chromeneon.mob.Ganger;
+import com.chromeneon.mob.SecurityDrone;
 import com.chromeneon.weapon.Bullet;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -47,6 +55,36 @@ public final class ModEntities {
                     .sized(0.1F, 0.1F).noSave().noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(8).updateInterval(20)
                     .build(ENTITIES.key("bullet")));
+
+    // The people of the city. How strong they are is in their own classes
+    public static final RegistryObject<EntityType<Ganger>> GANGER = ENTITIES.register("ganger",
+            () -> EntityType.Builder.<Ganger>of(Ganger::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build(ENTITIES.key("ganger")));
+    public static final RegistryObject<EntityType<SecurityDrone>> SECURITY_DRONE = ENTITIES.register("security_drone",
+            () -> EntityType.Builder.<SecurityDrone>of(SecurityDrone::new, MobCategory.MONSTER).sized(0.95F, 0.6F).eyeHeight(0.25F).clientTrackingRange(8).updateInterval(2).build(ENTITIES.key("security_drone")));
+    public static final RegistryObject<EntityType<Cyberpsycho>> CYBERPSYCHO = ENTITIES.register("cyberpsycho",
+            () -> EntityType.Builder.<Cyberpsycho>of(Cyberpsycho::new, MobCategory.MONSTER).sized(0.8F, 2.45F).eyeHeight(2.15F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("cyberpsycho")));
+    public static final RegistryObject<EntityType<Fixer>> FIXER = ENTITIES.register("fixer",
+            () -> EntityType.Builder.<Fixer>of(Fixer::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).build(ENTITIES.key("fixer")));
+
+    /** Tells the game how strong each of them is, and where they may appear by themselves. */
+    public static void listen() {
+        // The game ignores a right click with an item that is recharging, and that is exactly what you hold after calling the fixer
+        net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific.BUS.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific event) -> {
+            if (!(event.getTarget() instanceof com.chromeneon.mob.Fixer fixer) || !event.getEntity().getCooldowns().isOnCooldown(event.getItemStack())) return false;
+            event.setCancellationResult(fixer.interact(event.getEntity(), event.getHand(), event.getLocalPos()));
+            return true;
+        });
+        EntityAttributeCreationEvent.BUS.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(GANGER.get(), Ganger.attributes().build());
+            event.put(SECURITY_DRONE.get(), SecurityDrone.attributes().build());
+            event.put(CYBERPSYCHO.get(), Cyberpsycho.attributes().build());
+            event.put(FIXER.get(), Fixer.attributes().build());
+        });
+        SpawnPlacementRegisterEvent.BUS.addListener((SpawnPlacementRegisterEvent event) -> {
+            event.register(GANGER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Ganger::maySpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            event.register(SECURITY_DRONE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Ganger::maySpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        });
+    }
 
     private ModEntities() {}
 }

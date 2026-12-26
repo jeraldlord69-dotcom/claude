@@ -40,6 +40,7 @@ for o in ("chrome_ore", "deepslate_chrome_ore"): smelt(f"chrome_ingot_{o}", o, "
 
 blueprint("ripperdoc_chair", "gear", 12, {"iron_ingot": 8, "copper_ingot": 8, "redstone": 8, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
 blueprint("neuroblocker", "gear", 6, {"glass_bottle": 3, "golden_carrot": 2, "amethyst_shard": 2, "redstone": 4}, CN + "neuroblocker", 3)
+blueprint("burner_phone", "gear", 8, {"iron_ingot": 4, "gold_ingot": 2, "redstone": 8, "amethyst_shard": 2, "paper": 1}, CN + "burner_phone")
 
 # Each tier is an upgrade: it uses up the tier below it
 def tiers(name, prices, seconds):
@@ -229,7 +230,7 @@ for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecra
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
 tag("minecraft", "item", "swords", [CN + "katana"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
-tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")])
+tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho"])
 
 # ---- Ore generation (only in newly explored land) -------------------------------------------------------------------
 def vein(name, size, per_chunk, height, hide):
@@ -244,6 +245,22 @@ def vein(name, size, per_chunk, height, hide):
     cn(f"forge/biome_modifier/{name}", {"type": "forge:add_features", "biomes": "#minecraft:is_overworld", "features": CN + name, "step": "underground_ores"})
 vein("scrap_ore", 7, 9, {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": -16}, "max_inclusive": {"absolute": 80}}, 0)
 vein("chrome_ore", 4, 8, {"type": "minecraft:trapezoid", "min_inclusive": {"above_bottom": -56}, "max_inclusive": {"above_bottom": 56}}, .5)
+
+# ---- The people of the city: where they appear, and what they carry -------------------------------------------------
+# For comparison: a zombie or a skeleton has a weight of 90 to 100. Ganger.java adds that they need the open sky, and skips the first day
+cn("forge/biome_modifier/gangers", {"type": "forge:add_spawns", "biomes": "#minecraft:is_overworld", "spawners": [
+    {"weight": 40, "type": CN + "ganger", "count": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}}, {"weight": 12, "type": CN + "security_drone", "count": 1}]})
+def carries(name, *pools): cn(f"loot_table/entities/{name}", {"type": "minecraft:entity", "pools": [p for p in pools]})
+def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
+    """One thing it may drop. Looting adds up to one more of it for each level, and a little chance."""
+    n = {"type": "minecraft:uniform", "min": low, "max": high}; mods = [{"type": "minecraft:set_count", "count": n}] + ([{"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}] if looting else [])
+    when = ([{"type": "minecraft:killed_by_player"}] if killed else []) + ([{"type": "minecraft:random_chance_with_enchanted_bonus", "unenchanted_chance": chance, "enchanted_chance": {"type": "minecraft:linear", "base": chance + extra, "per_level_above_first": extra}, "enchantment": "minecraft:looting"}] if chance < 1 else [])
+    return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **({"conditions": when} if when else {})}
+carries("ganger", drop(SCRAP, 0, 2, killed=False), drop(CN + "gang_tag", 1, 1, .45, looting=False, extra=.1), drop(CIRCUIT, 1, 1, .12, looting=False), drop("emerald", 1, 1, .06, looting=False, extra=.02), drop(CN + "neuroblocker", 1, 1, .02, looting=False, extra=.01))
+carries("security_drone", drop(SCRAP, 1, 3, killed=False), drop("redstone", 0, 2), drop(CIRCUIT, 1, 1, .4, looting=False, extra=.1))
+KINDS = ["kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades", "berserk", "second_heart", "kerenzikov", "monowire", "optical_camo", "subdermal_armor", "titanium_bones"]
+carries("cyberpsycho", drop(SCRAP, 12, 20), drop(CIRCUIT, 4, 7), drop(CN + "raw_chrome", 2, 4), drop("netherite_scrap", 1, 1, looting=False), drop("emerald", 6, 12),
+        {"rolls": 1, "conditions": [{"type": "minecraft:killed_by_player"}], "entries": [{"type": "minecraft:item", "name": CN + f"{k}_{t}", "weight": w} for k in KINDS for t, w in ((2, 5), (3, 3), (4, 1))]})
 
 # ---- Loot added to chests and mobs ----------------------------------------------------------------------------------
 LOOT = []
@@ -295,12 +312,30 @@ goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
 
+slain = lambda who: {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": CN + who}}}}
+goal("ganger", "gang_tag", "tech_bench", "Wrong Neighbourhood", "Win a fight against a ganger", when=slain("ganger"))
+goal("security_drone", "circuit", "ganger", "Out of Signal", "Knock a security drone out of the sky", when=slain("security_drone"))
+goal("fixer", "burner_phone", "tech_bench", "I Know a Guy", "Make a deal with the fixer", when={"trigger": "minecraft:impossible"}, got="dealt")  # given by Fixer.java
+goal("cyberpsycho", "contract", "fixer", "Flatlined", "Finish the job: bring down a cyberpsycho", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Cyberpsycho.java
+
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
            "nerves": ("Nervous System", "Reflexes"), "skin": ("Skin", "Armour under the armour"), "operating_system": ("Operating System", "One big power, like a Sandevistan"), "skeleton": ("Skeleton", "Tougher bones"),
            "hands": ("Hands", "Grip and aim"), "arms": ("Arms", "Built-in weapons"), "legs": ("Legs", "Jumping and running")}
 
 # ---- Text -----------------------------------------------------------------------------------------------------------
 path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing", "hud.chromeneon.scan"))}; text.update(LANG); text.update({
+    "entity.chromeneon.ganger": "Ganger", "entity.chromeneon.security_drone": "Security Drone", "entity.chromeneon.cyberpsycho": "Cyberpsycho", "entity.chromeneon.fixer": "Fixer", "entity.chromeneon.fixer.insulted": "The fixer remembers that. He is gone",
+    **{f"item.chromeneon.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in (("ganger", "Ganger"), ("security_drone", "Security Drone"), ("cyberpsycho", "Cyberpsycho"), ("fixer", "Fixer"))},
+    "item.chromeneon.burner_phone": "Burner Phone", "item.chromeneon.burner_phone.about": "Right click to call the fixer. He picks up once every 5 minutes", "item.chromeneon.burner_phone.calling": "It rings. Someone is on their way", "item.chromeneon.burner_phone.already": "The fixer is already nearby",
+    "item.chromeneon.burner_phone.here": "The fixer is here", "item.chromeneon.burner_phone.no_room": "There is no room here for the fixer. Try somewhere more open",
+    "item.chromeneon.contract": "Cyberpsycho Contract", "item.chromeneon.contract.about": "Right click outside to start the hunt. Come prepared: it will find you", "item.chromeneon.contract.peaceful": "Nobody is hunting on Peaceful", "item.chromeneon.contract.inside": "Start this one outside, under the open sky",
+    "item.chromeneon.contract.already": "There is already a cyberpsycho around here", "item.chromeneon.contract.no_room": "There is no room for this fight here", "item.chromeneon.contract.found": "It has found you. Coming from the %s", **{f"way.chromeneon.{w}": w for w in ("north", "east", "south", "west")},
+    "item.chromeneon.gang_tag": "Gang Tag", "item.chromeneon.gang_tag.about": "Proof that one ganger less walks the streets. The fixer pays for these", "hud.chromeneon.jammed": "Implants jammed",
+    "gui.chromeneon.fixer.tab.buy": "For sale", "gui.chromeneon.fixer.tab.sell": "He buys", "gui.chromeneon.fixer.gives": "You get %s", "gui.chromeneon.fixer.left": "%s left", "gui.chromeneon.fixer.none": "Sold out", "gui.chromeneon.fixer.price": "He wants",
+    "gui.chromeneon.fixer.buy": "Buy", "gui.chromeneon.fixer.sell": "Sell", "gui.chromeneon.fixer.all": "All", "gui.chromeneon.fixer.all.about": "As many as you can afford",
+    "gui.chromeneon.fixer.mood.deal": "Pleasure", "gui.chromeneon.fixer.mood.ready": "Fair price", "gui.chromeneon.fixer.mood.short": "Come back richer", "gui.chromeneon.fixer.mood.gone": "All gone",
+    "subtitles.chromeneon.ganger": "Ganger mutters", "subtitles.chromeneon.ganger.alert": "Ganger shouts", "subtitles.chromeneon.ganger.death": "Ganger goes down", "subtitles.chromeneon.chrome_hurt": "Chrome gets hit", "subtitles.chromeneon.drone": "Drone hums", "subtitles.chromeneon.drone.charge": "Drone takes aim", "subtitles.chromeneon.drone.fire": "Drone fires", "subtitles.chromeneon.drone.down": "Drone breaks",
+    "subtitles.chromeneon.psycho": "Cyberpsycho whispers", "subtitles.chromeneon.psycho.roar": "Cyberpsycho screams", "subtitles.chromeneon.psycho.swing": "Long blade swings", "subtitles.chromeneon.psycho.charge": "Something charges up", "subtitles.chromeneon.psycho.pulse": "Signal bursts", "subtitles.chromeneon.psycho.slam": "Ground shakes", "subtitles.chromeneon.fixer": "Fixer speaks", "subtitles.chromeneon.phone": "Phone rings",
     "item.chromeneon.scrap": "Scrap", "item.chromeneon.circuit": "Circuit Board", "item.chromeneon.raw_chrome": "Raw Chrome", "item.chromeneon.chrome_ingot": "Chrome Ingot", "item.chromeneon.chrome_alloy": "Chrome Alloy",
     "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",

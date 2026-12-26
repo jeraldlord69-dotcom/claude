@@ -19,5 +19,8 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<ChairMenu>> RIPPERDOC_CHAIR =
             MENUS.register("ripperdoc_chair", () -> IForgeMenuType.create((id, inventory, data) -> new ChairMenu(id)));
 
+    public static final RegistryObject<MenuType<com.chromeneon.menu.FixerMenu>> FIXER =
+            MENUS.register("fixer", () -> IForgeMenuType.create(com.chromeneon.menu.FixerMenu::new));
+
     private ModMenus() {}
 }

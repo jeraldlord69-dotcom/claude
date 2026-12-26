@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "chromeneon:item/cyberpsycho_spawn_egg"
+ }
+}

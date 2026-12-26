@@ -2,7 +2,7 @@
 import importlib
 ALL = {}
 def model(f): ALL[f.__name__] = f; return f
-for part in ("weapons", "limbs", "implants", "machines"):
+for part in ("weapons", "limbs", "implants", "machines", "people"):
     try: importlib.import_module(f"design_{part}")
     except ModuleNotFoundError as e:
         if f"design_{part}" not in str(e): raise

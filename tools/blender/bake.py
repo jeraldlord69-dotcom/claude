@@ -26,7 +26,7 @@ def surface(t, kind, shader):
     if not kind: return
     c = t.nodes.new("ShaderNodeTexCoord"); b = t.nodes.new("ShaderNodeBump"); link = t.links.new
     def noise(scale, detail=3, stretch=(1, 1, 1)): m = t.nodes.new("ShaderNodeMapping"); m.inputs["Scale"].default_value = stretch; link(c.outputs["Object"], m.inputs[0]); q = t.nodes.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value, q.inputs["Detail"].default_value = scale, detail; link(m.outputs[0], q.inputs["Vector"]); return q.outputs["Fac"] if "Fac" in q.outputs else q.outputs[0]
-    power, dist, out = {"brushed": (.022, .08, lambda: noise(5, 4, (1, 1, .12))), "grain": (.10, .08, lambda: noise(14, 2)), "pores": (.22, .12, lambda: noise(5, 5)), "organic": (.35, .25, lambda: noise(1.6, 4)), "blade": (.02, .06, lambda: noise(6, 3, (1, .1, 1))), "leather": (.22, .10, lambda: noise(3.2, 6))}.get(kind, (None,) * 3)
+    power, dist, out = {"brushed": (.022, .08, lambda: noise(5, 4, (1, 1, .12))), "grain": (.10, .08, lambda: noise(14, 2)), "pores": (.22, .12, lambda: noise(5, 5)), "organic": (.35, .25, lambda: noise(1.6, 4)), "blade": (.02, .06, lambda: noise(6, 3, (1, .1, 1))), "leather": (.22, .10, lambda: noise(3.2, 6)), "weave": (.16, .12, lambda: noise(9, 2, (1, .5, 1)))}.get(kind, (None,) * 3)
     if kind in ("stipple", "strands"):
         w = t.nodes.new("ShaderNodeTexVoronoi" if kind == "stipple" else "ShaderNodeTexWave"); m = t.nodes.new("ShaderNodeMapping"); link(c.outputs["Object"], m.inputs[0]); link(m.outputs[0], w.inputs["Vector"])
         if kind == "stipple": w.inputs["Scale"].default_value = 3.4; w.inputs["Randomness"].default_value = 0; m.inputs["Rotation"].default_value = (.78, .4, .78); power, dist = .55, .14

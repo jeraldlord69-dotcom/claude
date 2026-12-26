@@ -67,6 +67,8 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                     revive(s, pen, 0.22F, 0xFFFFFF);
                 }
                 case RAGE -> revive(s, pen, 0, 0xFF2A2A);
+                case SLAM -> slam(s, pen);
+                case PULSE -> pulse(s, pen);
             }
         });
     }
@@ -176,6 +178,33 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         for (int i = 0; i < s.pieces; i++) {
             float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, r = 0.5F + random(s, i + 40) * 0.6F;
             pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, -0.9F + grow * 0.8F, 0.2F + grow * 2.2F * random(s, i + 90), 0.018F, colour, fade, 0);
+        }
+    }
+
+    /** The ground gives way: two rings racing outwards and splinters of light thrown up. */
+    private static void slam(State s, Pen pen) {
+        float grow = 1 - (1 - s.t) * (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength;
+        ring(pen, new Vector3f(0, 0.06F, 0), FLAT_X, FLAT_Z, 0.4F + grow * 4.2F, 1.1F, 0xFF2A40, fade);
+        ring(pen, new Vector3f(0, 0.09F, 0), FLAT_X, FLAT_Z, 0.2F + grow * 2.9F, 0.4F, 0xFFD8DC, fade * 0.8F);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, r = 0.6F + grow * (1.4F + random(s, i + 40) * 2);
+            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, 0, 0.35F + (1 - s.t) * (0.5F + random(s, i + 80) * 1.1F), 0.035F, 0xFF4458, fade, 0);
+        }
+    }
+
+    /** A ball of broken signal: rings standing at three angles that grow to the edge of its reach, with crooked lines between them. */
+    private static void pulse(State s, Pen pen) {
+        float grow = 1 - (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength, r = 0.3F + grow * 7.7F;
+        ring(pen, new Vector3f(0, -1.2F, 0), FLAT_X, FLAT_Z, r, 1.3F, 0xFF2A40, fade);
+        ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r * 0.96F, 0.5F, 0xFF6A78, fade * 0.7F);
+        ring(pen, new Vector3f(), s.right, s.up, r * 0.5F, 0.6F, 0xFF2A40, fade * 0.6F);
+        ring(pen, new Vector3f(), s.ahead, s.up, r * 0.5F, 0.6F, 0xFF2A40, fade * 0.6F);
+        int shape = (int) (s.t * 7);
+        for (int i = 0; i < s.pieces; i++) {
+            float a = Mth.TWO_PI * (i + random(s, i + shape * 31)) / s.pieces;
+            Vector3f from = new Vector3f(Mth.cos(a) * r * 0.45F, random(s, i + 7) - 0.8F, Mth.sin(a) * r * 0.45F), to = new Vector3f(Mth.cos(a + 0.12F) * r, random(s, i + 60 + shape) * 1.6F - 1, Mth.sin(a + 0.12F) * r);
+            bolt(pen, from, to, 0.04F, 0xFF3048, fade * 0.7F);
+            bolt(pen, from, to, 0.014F, 0xFFFFFF, fade);
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:gang_tag"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.ganger.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.ganger.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "chromeneon:ganger"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

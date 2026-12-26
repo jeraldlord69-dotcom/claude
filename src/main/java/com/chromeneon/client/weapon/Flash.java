@@ -24,7 +24,7 @@ public final class Flash {
     private static float random(int seed, int i) { return Mth.frac(Mth.sin(seed * 12.9898F + i * 78.233F) * 43758.547F); }
 
     /** The drawing position is at the muzzle, and the barrel points along negative z. */
-    static void muzzle(PoseStack pose, SubmitNodeCollector out, Gun gun, float size, float age, int seed) {
+    public static void muzzle(PoseStack pose, SubmitNodeCollector out, Gun gun, float size, float age, int seed) {
         if (age >= LIFE) return;
         boolean calm = ClientConfig.calm();
         float t = age / LIFE, fade = (1 - t * t) * (calm ? 0.45F : 1), grow = size * (0.8F + 0.45F * t) * (0.88F + 0.24F * random(seed, 3)) * (calm ? 0.6F : 1);

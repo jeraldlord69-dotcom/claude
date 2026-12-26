@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "chromeneon:item/ganger_spawn_egg"
+ }
+}

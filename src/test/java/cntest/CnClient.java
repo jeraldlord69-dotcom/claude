@@ -23,7 +23,7 @@ public class CnClient {
     static void script(java.nio.file.Path file) throws java.io.IOException {
         var steps = new java.util.TreeMap<Integer, List<String>>();
         for (String l : java.nio.file.Files.readAllLines(file)) if (!l.isBlank() && !l.startsWith("#")) { var p = l.trim().split(" ", 2); steps.computeIfAbsent(Integer.parseInt(p[0]), k -> new ArrayList<>()).add(p[1]); }
-        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { var mc = Minecraft.getInstance(); if (idle++ % 200 == 0 && ticks == 0) System.out.println("[CNCLIENT] waiting, screen " + mc.gui.screen() + " overlay " + mc.gui.overlay()); skipWarning(mc); if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen gone) { for (var f : gone.getClass().getDeclaredFields()) try { f.setAccessible(true); System.out.println("[CNCLIENT] no connection: " + f.getName() + " " + f.get(gone)); } catch (Exception x) {} mc.stop(); return; } if (mc.level == null || mc.player == null || ticks == 0 && (mc.gui.screen() != null || mc.gui.overlay() != null || mc.level.getGameTime() < Long.getLong("cn.start", 0))) return; ticks++; if (holdLeft > 0) { net.minecraft.client.KeyMapping.set(held.getKey(), true); net.minecraft.client.KeyMapping.click(held.getKey()); if (--holdLeft == 0) net.minecraft.client.KeyMapping.set(held.getKey(), false); } for (String a : steps.getOrDefault(ticks, List.of())) act(mc, a); });
+        TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post e) -> { var mc = Minecraft.getInstance(); hold(mc); if (idle++ % 200 == 0 && ticks == 0) System.out.println("[CNCLIENT] waiting, screen " + mc.gui.screen() + " overlay " + mc.gui.overlay()); skipWarning(mc); if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen gone) { for (var f : gone.getClass().getDeclaredFields()) try { f.setAccessible(true); System.out.println("[CNCLIENT] no connection: " + f.getName() + " " + f.get(gone)); } catch (Exception x) {} mc.stop(); return; } if (mc.level == null || mc.player == null || ticks == 0 && (mc.gui.screen() != null || mc.gui.overlay() != null || mc.level.getGameTime() < Long.getLong("cn.start", 0))) return; ticks++; if (holdLeft > 0) { net.minecraft.client.KeyMapping.set(held.getKey(), true); net.minecraft.client.KeyMapping.click(held.getKey()); if (--holdLeft == 0) net.minecraft.client.KeyMapping.set(held.getKey(), false); } for (String a : steps.getOrDefault(ticks, List.of())) act(mc, a); });
         TickEvent.RenderTickEvent.Post.BUS.addListener((TickEvent.RenderTickEvent.Post e) -> { if (trace > 0 && Minecraft.getInstance().player != null) { trace--; var c = Minecraft.getInstance().gameRenderer.mainCamera().position(); System.out.printf("[CNCLIENT] frame %.1f %.4f %.4f %.4f%n", System.nanoTime() / 1e6, c.x, c.y, c.z); } if (pending != null) { shot(pending); pending = null; } });
     }
     static int trace; static String pending; static int idle, warned, holdLeft; static net.minecraft.client.KeyMapping held;
@@ -42,6 +42,7 @@ public class CnClient {
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false)); }
             case "press" -> { mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, Integer.parseInt(w[1])); }
             case "mouse" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(1, 0)), false); }
+            case "release" -> { var win = mc.getWindow(); double x = Double.parseDouble(w[1]), y = Double.parseDouble(w[2]); mc.gui.screen().mouseReleased(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(1, 0))); }
             case "scroll" -> mc.gui.screen().mouseScrolled(Double.parseDouble(w[1]), Double.parseDouble(w[2]), 0, Double.parseDouble(w[3]));
             case "drag" -> mc.gui.screen().mouseDragged(new net.minecraft.client.input.MouseButtonEvent(Double.parseDouble(w[1]), Double.parseDouble(w[2]), new net.minecraft.client.input.MouseButtonInfo(1, 0)), Double.parseDouble(w[3]), 0);
             case "key" -> { var k = switch (w[1]) { case "scan" -> com.chromeneon.client.CyberHud.SCAN; case "night" -> com.chromeneon.client.CyberHud.NIGHT; case "blades" -> com.chromeneon.client.CyberHud.BLADES; case "pump" -> com.chromeneon.client.CyberHud.PUMP; case "dodge" -> com.chromeneon.client.CyberHud.DODGE; case "camo" -> com.chromeneon.client.CyberHud.CAMO; default -> com.chromeneon.client.CyberHud.SANDEVISTAN; }; net.minecraft.client.KeyMapping.click(k.getKey()); }
@@ -95,6 +96,19 @@ public class CnClient {
     }
 
     static float[] frozen;
+    /** Characters with a name like SLASH:8 stand still at that tick of that move, so one picture can show a whole animation. DEAD:10 shows how they fall. */
+    static void hold(Minecraft mc) {
+        if (mc.level == null) return;
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof com.chromeneon.mob.Fighter f && f.getCustomName() != null && f.getCustomName().getString().contains(":")) try {
+            var w = f.getCustomName().getString().split(":"); int tick = Integer.parseInt(w[1]); f.setAggressive(!w[0].equals("CALM")); f.walkAnimation.stop();
+            if (w[0].equals("DEAD")) { f.deathTime = tick; continue; }
+            if (w[0].equals("WALK")) { f.walkAnimation.update(1, 1, 1); f.walkAnimation.setSpeed(0.8F); var p = net.minecraft.world.entity.WalkAnimationState.class.getDeclaredField("position"); p.setAccessible(true); p.setFloat(f.walkAnimation, tick); continue; }
+            if (w[0].equals("CALM") || w[0].equals("ANGRY")) continue;
+            var want = com.chromeneon.mob.Fighter.Move.valueOf(w[0]);
+            if (f.move() != want) { var m = com.chromeneon.mob.Fighter.class.getDeclaredMethod("begin", com.chromeneon.mob.Fighter.Move.class); m.setAccessible(true); m.invoke(f, want); }
+            var b = com.chromeneon.mob.Fighter.class.getDeclaredField("began"); b.setAccessible(true); b.setInt(f, f.tickCount - tick);
+        } catch (Exception x) { x.printStackTrace(); }
+    }
     static Object field(Object of, Class<?> in, String name) throws Exception { var f = in.getDeclaredField(name); f.setAccessible(true); return f.get(of); }
     static void tune(String[] w) {
         try {

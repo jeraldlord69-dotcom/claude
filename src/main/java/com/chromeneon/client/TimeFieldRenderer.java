@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRenderer.State> {
     private static final Identifier GHOST = ChromeNeon.id("textures/entity/afterimage.png");
     private static final int[] COLOURS = {0x18F0E0, 0x2CFF9A, 0xF8EE2A, 0xFF8A2E, 0xFF2E88, 0xA040FF, 0x3A6CFF};
+    private static final int[] REDS = {0xFF1E3C, 0xFF5A2E, 0xFF2E88, 0xC01830}; // the cyberpsycho
     private static final Map<TimeField, Trail> TRAILS = new WeakHashMap<>();
     private static final int VANISH = 12; // ticks one copy takes to fade once time runs normally again
     private Frustum view;
@@ -75,7 +76,7 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
         Vec3 at = owner.position();
         if (!trail.ghosts.isEmpty() && (trail.ghosts.getLast().at.distanceTo(at) < gap || field.tickCount - trail.ghosts.getLast().born < wait)) return;
         if (Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(owner, 1) instanceof LivingEntityRenderState pose) {
-            trail.ghosts.add(new Ghost(pose, at, field.tickCount, COLOURS[trail.count++ % COLOURS.length]));
+            trail.ghosts.add(new Ghost(pose, at, field.tickCount, (owner instanceof com.chromeneon.mob.Cyberpsycho ? REDS : COLOURS)[trail.count++ % (owner instanceof com.chromeneon.mob.Cyberpsycho ? REDS : COLOURS).length]));
         }
     }
 
@@ -119,7 +120,8 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
             pose.translate(ghost.x, ghost.y, ghost.z);
             pose.scale(ghost.pose.scale, ghost.pose.scale, ghost.pose.scale);
             if (!ghost.pose.hasPose(Pose.SLEEPING)) pose.rotateDegrees(Axis.YP, 180 - ghost.pose.bodyRot);
-            pose.scale(-0.9375F, -0.9375F, 0.9375F); // players are drawn a touch smaller than their model
+            float size = ghost.pose instanceof com.chromeneon.client.mob.MobLook ? com.chromeneon.mob.Cyberpsycho.SIZE : 0.9375F; // players are drawn a touch smaller than their model
+            pose.scale(-size, -size, size);
             pose.translate(0, -1.501F, 0);
             body(renderer, ghost, pose, out);
             pose.popPose();

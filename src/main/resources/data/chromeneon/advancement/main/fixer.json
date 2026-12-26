@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:burner_phone"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.fixer.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.fixer.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "dealt": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "dealt"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

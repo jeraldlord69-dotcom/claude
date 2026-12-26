@@ -1,0 +1,351 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:scrap",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 12,
+                "max": 20
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:circuit",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 7
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:raw_chrome",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 12
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kiroshi_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kiroshi_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kiroshi_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reinforced_tendons_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reinforced_tendons_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reinforced_tendons_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:gorilla_arms_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:gorilla_arms_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:gorilla_arms_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:berserk_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:berserk_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:berserk_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:second_heart_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:second_heart_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:second_heart_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:subdermal_armor_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:subdermal_armor_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:subdermal_armor_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:titanium_bones_2",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:titanium_bones_3",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:titanium_bones_4",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

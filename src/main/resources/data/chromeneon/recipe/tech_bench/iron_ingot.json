@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "recycle",
-  "order": 1200,
+  "order": 1210,
   "ticks": 40,
   "costs": [
     {

@@ -5,6 +5,7 @@ import com.chromeneon.block.RipperdocChairEntity;
 import com.chromeneon.block.TechBenchEntity;
 import com.chromeneon.client.body.FirstPersonArms;
 import com.chromeneon.client.body.Looks;
+import com.chromeneon.client.mob.MobRenderers;
 import com.chromeneon.client.screen.ChairScreen;
 import com.chromeneon.client.screen.Neon;
 import com.chromeneon.client.screen.SettingsScreen;
@@ -60,6 +61,10 @@ public final class ClientSetup {
         RENDERERS.register("burst", () -> (EntityRendererProvider<Burst>) BurstRenderer::new);
         RENDERERS.register("bullet", () -> (EntityRendererProvider<Bullet>) BulletRenderer::new);
         RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
+        RENDERERS.register("ganger", () -> (EntityRendererProvider<com.chromeneon.mob.Ganger>) MobRenderers.OfGanger::new);
+        RENDERERS.register("security_drone", () -> (EntityRendererProvider<com.chromeneon.mob.SecurityDrone>) MobRenderers.OfDrone::new);
+        RENDERERS.register("cyberpsycho", () -> (EntityRendererProvider<com.chromeneon.mob.Cyberpsycho>) MobRenderers.OfPsycho::new);
+        RENDERERS.register("fixer", () -> (EntityRendererProvider<com.chromeneon.mob.Fixer>) MobRenderers.OfFixer::new);
         RENDERERS.register(context.getModBusGroup());
         BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)
                 c -> MachineRenderer.create(c, ModBlocks.TECH_BENCH_ENTITY.get()));
@@ -68,6 +73,7 @@ public final class ClientSetup {
         BLOCK_RENDERERS.register(context.getModBusGroup());
         SCREENS.register("tech_bench", () -> (MenuScreens.ScreenConstructor<TechBenchMenu, TechBenchScreen>) TechBenchScreen::new);
         SCREENS.register("ripperdoc_chair", () -> (MenuScreens.ScreenConstructor<ChairMenu, ChairScreen>) ChairScreen::new);
+        SCREENS.register("fixer", () -> (MenuScreens.ScreenConstructor<com.chromeneon.menu.FixerMenu, com.chromeneon.client.screen.FixerScreen>) com.chromeneon.client.screen.FixerScreen::new);
         SCREENS.register(context.getModBusGroup());
         ScanPulse.onClientStart = ScanHud::start;
         ScanPulse.onClientTick = ScanHud::tick;

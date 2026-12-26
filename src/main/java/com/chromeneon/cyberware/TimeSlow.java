@@ -148,7 +148,7 @@ public final class TimeSlow {
 
     /** Only your own Sandevistan keeps you out of someone else's slowed time. */
     private static boolean isImmune(Entity entity) {
-        return entity instanceof Player && (entity.isSpectator() || find(entity) != null);
+        return entity instanceof LivingEntity && (entity.isSpectator() || find(entity) != null);
     }
 
     /** Your own arrows keep their speed. */

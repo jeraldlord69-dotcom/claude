@@ -27,7 +27,28 @@ def comb(t):
     return f
 def chart(x, y, w, h, r):
     line = max(1 if x % 40 == 0 or y % 40 == 0 else 0, .4 if x % 8 == 0 or y % 8 == 0 else 0); return A.blend((14, 44, 52), A.CYAN, .42 * line)
-MAKE = {"iris": lambda t: draw(180, 180, P.iris(P.TIERS[t][1])), "reticle": lambda t: draw(150, 150, W.reticle(W.TEAL)), "waveform": lambda t: draw(244, 212, M.waveform(A.CYAN, 3, True)), "body_scan": lambda t: draw(216, 328, M.body_scan), "holo_ring": lambda t: draw(160, 160, A.hologram_ring), "holo_disc": lambda t: draw(160, 160, A.hologram_disc),
+def lettering(w, h, f):
+    """Screens with made-up signs instead of letters, drawn large and made smaller."""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (w * 3, h * 3), (0, 0, 0, 0)); f(ImageDraw.Draw(im), w * 3, h * 3, random.Random(11)); return im.resize((w, h), Image.LANCZOS)
+def glyphs(d, r, x, y, size, count, colour):
+    """A row of little angular signs that mean nothing."""
+    for i in range(count):
+        X = x + i * size * .82; p = [(X + size * .6 * a, y + size * b) for a in (0, .5, 1) for b in (0, .5, 1)]
+        for _ in range(3): a, b = r.sample(range(9), 2); d.line([p[a], p[b]], fill=colour, width=max(2, int(size * .13)))
+def prices(d, w, h, r):
+    warm, pale = (255, 190, 96, 255), (255, 232, 190, 255); d.rectangle([0, 0, w, h], fill=(28, 20, 14, 235)); d.rectangle([w * .04, h * .03, w * .96, h * .10], fill=warm); glyphs(d, r, w * .07, h * .045, h * .042, 6, (28, 20, 14, 255))
+    for i in range(6): y = h * (.15 + i * .135); d.rectangle([w * .06, y, w * .24, y + h * .095], outline=warm, width=5); d.line([w * .1, y + h * .07, w * .15, y + h * .03, w * .2, y + h * .07], fill=pale, width=6); glyphs(d, r, w * .29, y + h * .01, h * .036, 5 + i % 3, pale); d.rectangle([w * .29, y + h * .062, w * (.5 + .07 * (i * 5 % 4)), y + h * .078], fill=(255, 190, 96, 150)); glyphs(d, r, w * .78, y + h * .03, h * .042, 3, warm)
+def call(d, w, h, r):
+    c, p = (92, 255, 236), (228, 255, 250); d.rectangle([0, 0, w, h], fill=(8, 34, 38, 245)); d.ellipse([w * .31, h * .10, w * .69, h * .10 + w * .38], outline=c, width=7); d.ellipse([w * .43, h * .17, w * .57, h * .17 + w * .14], fill=p); d.pieslice([w * .37, h * .31, w * .63, h * .31 + w * .26], 180, 360, fill=p); glyphs(d, r, w * .22, h * .58, h * .09, 6, p)
+    for i in range(15): k = abs(math.sin(i * 1.7)) * .09 + .015; x = w * (.14 + i * .051); d.line([x, h * (.80 - k), x, h * (.80 + k)], fill=c, width=8)
+def wanted(d, w, h, r):
+    c, p = (255, 52, 72), (255, 214, 214); d.rectangle([0, 0, w, h], fill=(30, 8, 14, 245)); m = (w * .5, h * .38); R = w * .27
+    for k in (1, .72): d.ellipse([m[0] - R * k, m[1] - R * k, m[0] + R * k, m[1] + R * k], outline=c, width=7)
+    for a in range(4): t = math.radians(45 + 90 * a); d.line([m[0] + R * .72 * math.cos(t), m[1] + R * .72 * math.sin(t), m[0] + R * 1.3 * math.cos(t), m[1] + R * 1.3 * math.sin(t)], fill=c, width=12)
+    d.polygon([(m[0] - R * .4, m[1] - R * .2), (m[0] - R * .05, m[1] + R * .02), (m[0] - R * .38, m[1] + R * .1)], fill=p); d.polygon([(m[0] + R * .4, m[1] - R * .2), (m[0] + R * .05, m[1] + R * .02), (m[0] + R * .38, m[1] + R * .1)], fill=p); d.line([m[0] - R * .26, m[1] + R * .36, m[0] + R * .26, m[1] + R * .36], fill=p, width=7)
+    glyphs(d, r, w * .12, h * .74, h * .085, 9, p); d.rectangle([w * .12, h * .88, w * .7, h * .90], fill=c); d.rectangle([w * .74, h * .88, w * .88, h * .90], fill=p)
+MAKE = {"prices": lambda t: lettering(260, 380, prices), "call": lambda t: lettering(280, 230, call), "wanted": lambda t: lettering(300, 340, wanted), "iris": lambda t: draw(180, 180, P.iris(P.TIERS[t][1])), "reticle": lambda t: draw(150, 150, W.reticle(W.TEAL)), "waveform": lambda t: draw(244, 212, M.waveform(A.CYAN, 3, True)), "body_scan": lambda t: draw(216, 328, M.body_scan), "holo_ring": lambda t: draw(160, 160, A.hologram_ring), "holo_disc": lambda t: draw(160, 160, A.hologram_disc),
         "beam": lambda t: draw(60, 90, beam(140)), "spark": lambda t: draw(64, 64, spark), "pane": lambda t: draw(300, 300, pane(t)), "comb": lambda t: draw(220, 220, comb(t)), "circuit": lambda t: draw(126, 126, A.circuit_painter(126, 21)), "mat": lambda t: draw(200, 196, chart), "line": lambda t: draw(8, 4, lambda *q: (230, 255, 252))}
 tiered = lambda n: n in ("iris", "pane", "comb")
 def make(name, t):

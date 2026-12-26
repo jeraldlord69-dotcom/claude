@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/gang_tag",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "name": "pod",
+  "pivot": [
+   0,
+   -16,
+   0
+  ]
+ },
+ {
+  "name": "eye",
+  "pivot": [
+   0,
+   -16.6,
+   -4.4
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "gun",
+  "pivot": [
+   0,
+   -18.6,
+   -1.4
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "wing_0",
+  "pivot": [
+   -3.192,
+   -15.6,
+   -2.436
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "rotor_0",
+  "pivot": [
+   -7.6,
+   -15.1,
+   -5.8
+  ],
+  "parent": "wing_0"
+ },
+ {
+  "name": "wing_1",
+  "pivot": [
+   3.192,
+   -15.6,
+   -2.436
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "rotor_1",
+  "pivot": [
+   7.6,
+   -15.1,
+   -5.8
+  ],
+  "parent": "wing_1"
+ },
+ {
+  "name": "wing_2",
+  "pivot": [
+   -3.192,
+   -15.6,
+   2.436
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "rotor_2",
+  "pivot": [
+   -7.6,
+   -15.1,
+   5.8
+  ],
+  "parent": "wing_2"
+ },
+ {
+  "name": "wing_3",
+  "pivot": [
+   3.192,
+   -15.6,
+   2.436
+  ],
+  "parent": "pod"
+ },
+ {
+  "name": "rotor_3",
+  "pivot": [
+   7.6,
+   -15.1,
+   5.8
+  ],
+  "parent": "wing_3"
+ }
+]

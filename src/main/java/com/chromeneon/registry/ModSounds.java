@@ -48,6 +48,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DODGE = sound("implant.kerenzikov"), ADRENALINE = sound("implant.adreno_trigger"), CAMO_ON = sound("implant.optical_camo.on"), CAMO_OFF = sound("implant.optical_camo.off"), SHOCK = sound("implant.shock_n_awe");
     public static final RegistryObject<SoundEvent> WIRE_SWING = sound("implant.monowire.swing"), WIRE_HIT = sound("implant.monowire.hit"), HIGH_JUMP = sound("implant.fortified_ankles");
 
+    public static final RegistryObject<SoundEvent> CHROME_HURT = sound("mob.hurt"), GANGER_IDLE = sound("mob.ganger.idle"), GANGER_ALERT = sound("mob.ganger.alert"), GANGER_DEATH = sound("mob.ganger.death"), GANGER_LUNGE = sound("mob.ganger.lunge"), SMG_FIRE = sound("mob.ganger.fire");
+    public static final RegistryObject<SoundEvent> DRONE_HUM = sound("mob.drone.hum"), DRONE_CHARGE = sound("mob.drone.charge"), DRONE_FIRE = sound("mob.drone.fire"), DRONE_HURT = sound("mob.drone.hurt"), DRONE_DOWN = sound("mob.drone.down"), DRONE_CRASH = sound("mob.drone.crash");
+    public static final RegistryObject<SoundEvent> PSYCHO_IDLE = sound("mob.psycho.idle"), PSYCHO_ROAR = sound("mob.psycho.roar"), PSYCHO_SWING = sound("mob.psycho.swing"), PSYCHO_FIRE = sound("mob.psycho.fire"), PSYCHO_CHARGE = sound("mob.psycho.charge"), PSYCHO_PULSE = sound("mob.psycho.pulse"), PSYCHO_BREAK = sound("mob.psycho.break"), PSYCHO_SLAM = sound("mob.psycho.slam");
+    public static final RegistryObject<SoundEvent> FIXER_HELLO = sound("mob.fixer.hello"), FIXER_IDLE = sound("mob.fixer.idle"), FIXER_DEAL = sound("mob.fixer.deal"), PHONE_CALL = sound("item.burner_phone.call");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }

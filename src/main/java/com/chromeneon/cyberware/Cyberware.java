@@ -344,6 +344,26 @@ public final class Cyberware {
         Burst.spawn(player.level(), Burst.Kind.JUMP, legs, player.position(), player.getYRot(), 0);
     }
 
+    /** The cyberpsycho's pulse: switches off whatever is running and shakes your mind. Says whether there was anything to jam. */
+    public boolean jam(ServerPlayer player) {
+        if (!hasAny()) return false;
+        if (slowLeft > 0) stopSlow(player);
+        quiet.calmDown(player);
+        adjustHumanity(player, -6);
+        changed = true;
+        return true;
+    }
+
+    /** Gives a goal to everyone who was there. */
+    public static void goalNear(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity at, double range, String goal, String how) {
+        for (ServerPlayer player : level.players()) if (player.distanceToSqr(at) < range * range) giveGoal(player, goal, how);
+    }
+
+    public static void giveGoal(ServerPlayer player, String goal, String how) {
+        var known = player.level().getServer().getAdvancements().get(ChromeNeon.id("main/" + goal));
+        if (known != null) player.getAdvancements().award(known, how);
+    }
+
     private void setNightVision(ServerPlayer player, boolean on) {
         nightVision = on;
         if (on) return;

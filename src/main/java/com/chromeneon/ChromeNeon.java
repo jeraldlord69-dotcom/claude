@@ -44,11 +44,13 @@ public final class ChromeNeon {
         ModRecipes.SERIALIZERS.register(modBus);
         ModLoot.MODIFIERS.register(modBus);
         ModTabs.TABS.register(modBus);
+        ModEntities.listen();
         Network.init();
         Cyberware.listen();
         Combat.listen();
         Quiet.listen();
         Gunner.listen();
+        com.chromeneon.mob.Calls.listen();
         CyberCommand.listen();
         if (FMLEnvironment.dist.isClient()) ClientSetup.init(context);
         LOGGER.info("Chrome & Neon loaded");

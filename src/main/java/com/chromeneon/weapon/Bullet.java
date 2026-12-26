@@ -44,6 +44,7 @@ public class Bullet extends Projectile {
     private static final EntityDataAccessor<Integer> CHIP = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final int LIFE = 60;
 
+    private float own = -1; // what a round of someone who isn't a player does, or -1
     private double travelled;
     private int bounces;
     /** On screen only: where it has been in the last few ticks, newest first, and whether it has hit something and waits for the server to take it away. */
@@ -64,6 +65,22 @@ public class Bullet extends Projectile {
         fly(way.scale(gun.speed));
         yRotO = getYRot();
         xRotO = getXRot();
+    }
+
+    /** A round fired by a ganger, a drone or the cyberpsycho. It only looks like it came from this gun. */
+    public Bullet(LivingEntity shooter, Gun look, Vec3 from, Vec3 way, float damage, float speed) {
+        this(shooter, look, way, null, null);
+        own = damage;
+        setPos(from.x, from.y, from.z);
+        fly(way.scale(speed));
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
+    /** Crooks don't stop each other's rounds, so a group can fight side by side. */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && !(getOwner() instanceof com.chromeneon.mob.Fighter crook && target instanceof LivingEntity mob && !crook.hates(mob));
     }
 
     public Gun gun() { return Gun.values()[Math.clamp(entityData.get(GUN), 0, Gun.values().length - 1)]; }
@@ -164,6 +181,7 @@ public class Bullet extends Projectile {
         entityData.set(TARGET, -1);
         setOwner(by);
         fly(by.getLookAngle().scale(gun().speed));
+        if (own >= 0) own *= 2; // it hits harder on the way back
         travelled = 0;
         needsSync = true;
     }
@@ -174,12 +192,12 @@ public class Bullet extends Projectile {
         if (!(level() instanceof ServerLevel server)) return;
         Entity target = hit.getEntity(), owner = getOwner();
         Gun gun = gun();
-        boolean head = gun == Gun.PISTOL && target instanceof LivingEntity && target.getBbHeight() > 1 && getY() > target.getEyeY() - target.getBbHeight() * 0.1;
+        boolean head = own < 0 && gun == Gun.PISTOL && target instanceof LivingEntity && target.getBbHeight() > 1 && getY() > target.getEyeY() - target.getBbHeight() * 0.1;
         var source = new DamageSource(server.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), this, owner);
         Tier chip = chip();
         float power = chip == null ? 1 : gun == Gun.SMART_RIFLE ? 1 + Stats.linkPower(chip) : bounces > 0 ? 1 + Stats.bouncePower(chip) : 1;
         DamageCounter.strong = head;
-        boolean hurt = target.hurtServer(server, source, gun.damageAt(travelled) * power * (head ? Gun.HEADSHOT : 1));
+        boolean hurt = target.hurtServer(server, source, (own >= 0 ? own : gun.damageAt(travelled)) * power * (head ? Gun.HEADSHOT : 1));
         DamageCounter.strong = false;
         if (hurt && target instanceof LivingEntity mob) {
             Vec3 way = getDeltaMovement();

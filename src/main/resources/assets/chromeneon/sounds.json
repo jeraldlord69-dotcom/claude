@@ -323,5 +323,156 @@
     "sounds": [
       "chromeneon:implant/high_jump"
     ]
+  },
+  "mob.hurt": {
+    "subtitle": "subtitles.chromeneon.chrome_hurt",
+    "sounds": [
+      "chromeneon:mob/hurt_1",
+      "chromeneon:mob/hurt_2",
+      "chromeneon:mob/hurt_3"
+    ]
+  },
+  "mob.ganger.idle": {
+    "subtitle": "subtitles.chromeneon.ganger",
+    "sounds": [
+      "chromeneon:mob/ganger_idle_1",
+      "chromeneon:mob/ganger_idle_2",
+      "chromeneon:mob/ganger_idle_3"
+    ]
+  },
+  "mob.ganger.alert": {
+    "subtitle": "subtitles.chromeneon.ganger.alert",
+    "sounds": [
+      "chromeneon:mob/ganger_alert_1",
+      "chromeneon:mob/ganger_alert_2"
+    ]
+  },
+  "mob.ganger.lunge": {
+    "subtitle": "subtitles.chromeneon.ganger.alert",
+    "sounds": [
+      "chromeneon:mob/ganger_lunge"
+    ]
+  },
+  "mob.ganger.death": {
+    "subtitle": "subtitles.chromeneon.ganger.death",
+    "sounds": [
+      "chromeneon:mob/ganger_death"
+    ]
+  },
+  "mob.ganger.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:mob/ganger_fire"
+    ]
+  },
+  "mob.drone.hum": {
+    "subtitle": "subtitles.chromeneon.drone",
+    "sounds": [
+      "chromeneon:mob/drone_hum"
+    ]
+  },
+  "mob.drone.charge": {
+    "subtitle": "subtitles.chromeneon.drone.charge",
+    "sounds": [
+      "chromeneon:mob/drone_charge"
+    ]
+  },
+  "mob.drone.fire": {
+    "subtitle": "subtitles.chromeneon.drone.fire",
+    "sounds": [
+      "chromeneon:mob/drone_fire"
+    ]
+  },
+  "mob.drone.hurt": {
+    "subtitle": "subtitles.chromeneon.chrome_hurt",
+    "sounds": [
+      "chromeneon:mob/drone_hurt"
+    ]
+  },
+  "mob.drone.down": {
+    "subtitle": "subtitles.chromeneon.drone.down",
+    "sounds": [
+      "chromeneon:mob/drone_down"
+    ]
+  },
+  "mob.drone.crash": {
+    "subtitle": "subtitles.chromeneon.drone.down",
+    "sounds": [
+      "chromeneon:mob/drone_crash"
+    ]
+  },
+  "mob.psycho.idle": {
+    "subtitle": "subtitles.chromeneon.psycho",
+    "sounds": [
+      "chromeneon:mob/psycho_idle_1",
+      "chromeneon:mob/psycho_idle_2"
+    ]
+  },
+  "mob.psycho.roar": {
+    "subtitle": "subtitles.chromeneon.psycho.roar",
+    "sounds": [
+      "chromeneon:mob/psycho_roar"
+    ]
+  },
+  "mob.psycho.swing": {
+    "subtitle": "subtitles.chromeneon.psycho.swing",
+    "sounds": [
+      "chromeneon:mob/psycho_swing"
+    ]
+  },
+  "mob.psycho.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:mob/psycho_fire"
+    ]
+  },
+  "mob.psycho.charge": {
+    "subtitle": "subtitles.chromeneon.psycho.charge",
+    "sounds": [
+      "chromeneon:mob/psycho_charge"
+    ]
+  },
+  "mob.psycho.pulse": {
+    "subtitle": "subtitles.chromeneon.psycho.pulse",
+    "sounds": [
+      "chromeneon:mob/psycho_pulse"
+    ]
+  },
+  "mob.psycho.break": {
+    "subtitle": "subtitles.chromeneon.psycho.roar",
+    "sounds": [
+      "chromeneon:mob/psycho_break"
+    ]
+  },
+  "mob.psycho.slam": {
+    "subtitle": "subtitles.chromeneon.psycho.slam",
+    "sounds": [
+      "chromeneon:mob/psycho_slam"
+    ]
+  },
+  "mob.fixer.hello": {
+    "subtitle": "subtitles.chromeneon.fixer",
+    "sounds": [
+      "chromeneon:mob/fixer_hello_1",
+      "chromeneon:mob/fixer_hello_2"
+    ]
+  },
+  "mob.fixer.idle": {
+    "subtitle": "subtitles.chromeneon.fixer",
+    "sounds": [
+      "chromeneon:mob/fixer_idle"
+    ]
+  },
+  "mob.fixer.deal": {
+    "subtitle": "subtitles.chromeneon.fixer",
+    "sounds": [
+      "chromeneon:mob/fixer_deal"
+    ]
+  },
+  "item.burner_phone.call": {
+    "subtitle": "subtitles.chromeneon.phone",
+    "sounds": [
+      "chromeneon:item/phone_call"
+    ]
   }
 }

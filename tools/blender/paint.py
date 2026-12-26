@@ -9,6 +9,10 @@ so = "/tmp/raster.so"
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(f"{HERE}/raster.c"): subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", "-o", so, f"{HERE}/raster.c", "-lm"], check=True)
 C = ctypes.CDLL(so); F = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_float)); I = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_int))
 TIERS = [((192, 106, 68), (255, 158, 84), (96, 196, 164)), ((190, 199, 214), (140, 214, 255), (84, 150, 214)), ((226, 172, 66), (255, 232, 96), (255, 246, 206)), ((62, 170, 180), (92, 255, 236), (220, 252, 255)), ((88, 78, 106), (222, 96, 255), (206, 158, 104))]
+# Things that don't come in tiers have colours of their own: metal, light, trim. More than one means it comes in that many versions
+GANGS = [((92, 84, 84), (255, 84, 44), (190, 112, 84)), ((86, 84, 100), (255, 58, 170), (170, 110, 160)), ((88, 92, 82), (222, 246, 66), (170, 176, 96))]
+PALETTES = {"ganger_blade": GANGS, "ganger_gun": GANGS, "security_drone": [((104, 112, 132), (120, 226, 255), (190, 198, 214))], "cyberpsycho": [((74, 76, 92), (255, 38, 62), (190, 60, 70))], "fixer": [((70, 72, 86), (255, 186, 92), (214, 160, 78))],
+            "burner_phone": [((74, 80, 98), (92, 255, 236), (160, 168, 188))], "contract": [((70, 72, 86), (255, 52, 72), (214, 160, 78))], "gang_tag": [((150, 134, 128), (255, 84, 44), (190, 112, 84))]}
 exec(open(f"{HERE}/kit.py").read().split("MATERIALS = ")[0].split("import bpy")[0])                                       # nothing from Blender itself
 source = open(f"{HERE}/kit.py").read(); MATERIALS = eval("{" + source.split("MATERIALS = {", 1)[1].split("}\n", 1)[0] + "}"); LIGHTS = eval("{" + source.split("LIGHTS = {", 1)[1].split("}\n", 1)[0] + "}")
 lin = lambda c: (np.asarray(c, np.float32) / 255) ** 2.2
@@ -30,10 +34,10 @@ def paint(file, tiers=None):
     for i, p in enumerate(a["parts"]):
         for axis, at, *w in p["seams"]:
             s = part == i; w = w[0] if w else .055; d = place[s, axis] - at; face_on = np.abs(normal[s, axis]) < .75; seam[s] *= 1 - .72 * face_on * np.clip((w - np.abs(d)) / .03 + .5, 0, 1); lip[s] += face_on * np.exp(-((d + w * 2) / .05) ** 2) * .35
-    wear = np.clip((.97 - E) / .42, 0, 1) ** .8 * worn * (.55 + .75 * cloud); shade = mix(.50, 1, np.clip(O * 1.15, 0, 1)); L = np.clip(L, 0, 6); out = []
-    for t in (range(5) if tiered else [None]):
+    wear = np.clip((.97 - E) / .42, 0, 1) ** .8 * worn * (.55 + .75 * cloud); shade = mix(.50, 1, np.clip(O * 1.15, 0, 1)); L = np.clip(L, 0, 6); out = []; mine = PALETTES.get(name, TIERS)
+    for t in (range(len(mine)) if len(mine) > 1 and tiered else [None]):
         if tiers and t is not None and t not in tiers: continue
-        base, light_c, trim = TIERS[t or 0]; own = np.array(base) * .62 + np.array((104, 110, 128)) * .38; table = [own if m == "own" else trim if m == "trim" else MATERIALS[m][0] if m in MATERIALS else (light_c if m in ("lit", "liquid") else LIGHTS.get(m.split(":")[-1], (0, 0, 0))) for m in names]; albedo = lin(table)[mat]; neon = lin(light_c)
+        base, light_c, trim = mine[t or 0]; own = np.array(base) * .62 + np.array((104, 110, 128)) * .38 if mine is TIERS else np.array(base); table = [own if m == "own" else trim if m == "trim" else MATERIALS[m][0] if m in MATERIALS else (light_c if m in ("lit", "liquid") else LIGHTS.get(m.split(":")[-1], (0, 0, 0))) for m in names]; albedo = lin(table)[mat]; neon = lin(light_c)
         c = albedo * (L * 2.0 * shade * seam)[:, None]; hot = np.clip(L - .85, 0, 2.2)[:, None]; c += hot * mix(.07, .13, metal)[:, None] * mix(1, albedo * 3, .5 * metal[:, None]); c += (wear * L)[:, None] * mix(albedo * 2, lin((186, 194, 214)), .42) * 1.25; c += (lip * L)[:, None] * (albedo * .9 + .02)
         if name == "katana":                                                                                                        # a tempered edge: bright steel up to a wavy line
             y, q = place[:, 1], place[:, 2]; u = np.clip((y - 6.4) / 21.1, 0, 1); w = 1.42 - .34 * u; front = 8 + 1.9 * np.clip((y - 5.2) / 22.3, 0, 1) ** 2 - w / 2; k = (q - front) / w; wave = .36 + .05 * np.sin(y * 2.1) + .03 * np.sin(y * 5.3); b = np.array([m == "blade" for m in names])[mat]; bright = np.clip((wave - k) / .03 + .5, 0, 1) * b; line = np.exp(-((k - wave) / .035) ** 2) * b

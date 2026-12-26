@@ -15,6 +15,7 @@ MATERIALS = {
     "ceramic": ((226, 231, 240), 0, .16, "", .05), "bone": ((206, 208, 214), 0, .42, "pores", .1), "rubber": ((33, 35, 45), 0, .62, "stipple", .25), "polymer": ((40, 43, 55), 0, .45, "grain", .45),
     "fibre": ((44, 48, 64), 0, .34, "strands", .1), "leather": ((142, 28, 48), 0, .38, "leather", .12), "shellred": ((158, 34, 46), 0, .32, "", .2), "crimson": ((108, 18, 34), 0, .2, "organic", .05),
     "board": ((22, 84, 76), 0, .4, "", .2), "void": ((7, 8, 12), 0, .7, "", 0), "blade": ((150, 158, 176), 1, .16, "blade", .2), "amber": ((226, 172, 48), 0, .3, "", .5), "matred": ((226, 58, 70), 0, .4, "", .2),
+    "cloth": ((58, 62, 80), 0, .74, "weave", .12), "coat": ((42, 45, 58), 0, .46, "leather", .3), "shirt": ((78, 84, 106), 0, .8, "weave", .08), "skin": ((176, 124, 98), 0, .5, "pores", 0), "hair": ((168, 172, 186), 0, .42, "strands", .1), "chrome": ((176, 184, 202), 1, .11, "", .3),
     "wrap": ((34, 36, 47), 0, .6, "", .1), "slab": ((92, 100, 122), 1, .3, "brushed", .7), "mid": ((56, 62, 80), 1, .36, "brushed", .7), "cable": ((26, 28, 38), 0, .5, "", .1), "cablered": ((170, 34, 70), 0, .45, "", .1), "cableblue": ((40, 104, 156), 0, .45, "", .1)}
 LIGHTS = {"cyan": (24, 240, 224), "magenta": (255, 46, 136), "yellow": (248, 238, 42), "green": (96, 255, 150), "red": (255, 52, 76), "lime": (214, 255, 74), "amber_light": (255, 196, 104), "ember": (255, 112, 74), "teal": (84, 240, 222), "pale": (214, 236, 255), "white": (232, 248, 255), "hot": (255, 160, 70), "sun": (240, 186, 44)}
 
@@ -30,7 +31,7 @@ def frame(a, b):
 
 class Model:
     def __init__(self, name, kind="item", size=512, bones=None):
-        self.name, self.kind, self.size = name, kind, size; self.floor = {"item": 8, "block": 0, "body": 20}[kind]
+        self.name, self.kind, self.size = name, kind, size; self.floor = {"item": 8, "block": 0, "body": 20, "mob": 24}[kind]
         source = bones or json.load(open(f"{HERE}/bones.json"))[f"{kind}/{name}"]; self.bones = {}
         for b in source:
             p = b["pivot"]; at = Vector((8 + p[0] * -1, p[1] + self.floor, p[2] + 8)); own = about(at, turn_matrix(b.get("rotation", [0, 0, 0]))); up = self.bones[b["parent"]]["pose"] if b.get("parent") else Matrix.Identity(4)
