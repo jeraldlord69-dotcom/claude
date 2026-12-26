@@ -186,6 +186,7 @@ public final class Trigger {
         Moves.Grip grip = Moves.of(gun);
         boolean calm = ClientConfig.calm();
         float side = player.getRandom().nextFloat() * 2 - 1, steady = aiming ? 0.75F : 1;
+        steady *= com.chromeneon.cyberware.Stats.recoilLeft(com.chromeneon.cyberware.Cyberware.shown.tier(com.chromeneon.cyberware.ImplantType.SHOCK_ABSORBER));
         kick += grip.view() * steady * (calm ? 0.25F : 1);
         roll += calm ? 0 : side * grip.view() * 0.45F * steady;
         climb += grip.climb() * steady;

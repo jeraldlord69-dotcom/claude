@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:projectile_launcher_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.projectile_launcher.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.projectile_launcher.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/gorilla_arms"
+}

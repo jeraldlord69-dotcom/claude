@@ -76,6 +76,7 @@ public class KatanaItem extends Item implements GeoItem {
             if (other != player) player.level().sendParticles(other, ParticleTypes.ELECTRIC_SPARK, false, false, shot.getX(), shot.getY(), shot.getZ(), 8, 0.05, 0.05, 0.05, 0.35);
         }
         Network.act(player, Gunner.Act.DEFLECT, 0, true);
+        com.chromeneon.mob.Jobs.did(player, com.chromeneon.mob.Job.Kind.DEFLECT, 1);
         var goal = player.level().getServer().getAdvancements().get(ChromeNeon.id("main/deflect"));
         if (goal != null) player.getAdvancements().award(goal, "deflected");
     }

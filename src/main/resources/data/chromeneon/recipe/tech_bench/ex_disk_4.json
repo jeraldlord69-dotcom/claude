@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1320,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:ex_disk_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:lapis_block",
+      "count": 3
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:experience_bottle",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ex_disk_4",
+    "count": 1
+  }
+}

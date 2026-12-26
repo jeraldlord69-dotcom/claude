@@ -148,7 +148,7 @@ public final class Gunner {
         if (!player.hasInfiniteMaterials()) GunItem.load(stack, loaded - 1);
         wait += gun.wait;
         pitch = Math.clamp(pitch, -90, 90);
-        float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * com.chromeneon.cyberware.Stats.recoilLeft(com.chromeneon.cyberware.Cyberware.of(player).tier(com.chromeneon.cyberware.ImplantType.SHOCK_ABSORBER)) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
         heat = Math.min(1.4F, heat + (gun == Gun.PISTOL ? 0.35F : gun.automatic ? 0.13F : 0.2F));
         Cyberware body = Cyberware.of(player);
         body.quiet.reveal(player);

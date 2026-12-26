@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1380,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:biomonitor_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:biomonitor_5",
+    "count": 1
+  }
+}

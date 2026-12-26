@@ -95,7 +95,7 @@ public final class Looks {
     /** Whether this player wears Gorilla Arms, which are much thicker than an arm. */
     public static boolean heavyArms(int player) {
         Shown shown = get(player);
-        return shown != null && shown.look.gorilla() > 0;
+        return shown != null && shown.look.heavy() > 0;
     }
 
     public static void tick() {

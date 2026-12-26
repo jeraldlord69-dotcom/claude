@@ -50,13 +50,11 @@ class Stage2 {
         String I = "iron_ingot", R = "redstone";
         check("tech bench crafts from vanilla items", craft("copper_ingot", R, "copper_ingot", I, "crafting_table", I, I, I, I).is(ModItems.TECH_BENCH.get()));
         check("neuroblocker crafts from vanilla items", craft("air", "amethyst_shard", "air", R, "golden_carrot", R, "air", "glass_bottle", "air").is(ModItems.NEUROBLOCKER.get()));
-        var in = new SingleRecipeInput(new ItemStack(ModItems.RAW_CHROME.get()));
-        check("raw chrome smelts", level.getServer().getRecipeManager().getRecipeFor(RecipeType.SMELTING, in, level).map(r -> r.value().assemble(in).is(ModItems.CHROME_INGOT.get())).orElse(false));
         var list = StationRecipe.forStation(level, TechBenchEntity.STATION);
-        check("125 blueprints in order " + list.stream().map(h -> h.id().identifier().getPath().replace("tech_bench/", "")).toList(), list.size() == 125 && list.getFirst().value().result().item().value() == ModItems.RIPPERDOC_CHAIR.get());
-        List<String> odd = new ArrayList<>(); for (var h : list) for (var cost : h.value().costs()) cost.ingredient().items().forEach(i -> { var id = i.unwrapKey().orElseThrow().identifier(); if (!id.getNamespace().equals("minecraft") && !h.value().tab().equals("recycle") && !(i.value() instanceof com.chromeneon.item.ImplantItem)) odd.add(id + " in " + h.id().identifier()); });
+        check("185 blueprints in order " + list.stream().map(h -> h.id().identifier().getPath().replace("tech_bench/", "")).toList(), list.size() == 185 && list.getFirst().value().result().item().value() == ModItems.RIPPERDOC_CHAIR.get());
+        List<String> odd = new ArrayList<>(); for (var h : list) for (var cost : h.value().costs()) cost.ingredient().items().forEach(i -> { var id = i.unwrapKey().orElseThrow().identifier(); if (!id.getNamespace().equals("minecraft") && !(i.value() instanceof com.chromeneon.item.ImplantItem)) odd.add(id + " in " + h.id().identifier()); });
         check("only vanilla materials in what you build " + odd, odd.isEmpty());
-        for (String g : List.of("root", "tech_bench", "kiroshi", "ripperdoc_chair", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades", "neuroblocker", "best_implant", "raw_chrome", "berserk", "monowire", "optical_camo", "second_heart", "full_body")) check("goal " + g, level.getServer().getAdvancements().get(Identifier.parse("chromeneon:main/" + g)) != null);
+        for (String g : List.of("root", "tech_bench", "kiroshi", "ripperdoc_chair", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades", "neuroblocker", "best_implant", "cyberdeck", "projectile_launcher", "kiln", "trusted", "berserk", "monowire", "optical_camo", "second_heart", "full_body")) check("goal " + g, level.getServer().getAdvancements().get(Identifier.parse("chromeneon:main/" + g)) != null);
     }
     void ores() {
         Map<String, int[]> found = new TreeMap<>(); int chunks = 0; int cx = player.chunkPosition().x() + 12, cz = player.chunkPosition().z() + 12;
@@ -64,40 +62,29 @@ class Stage2 {
             for (int y = level.getMinY(); y < 100; y++) for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++) { String id = BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(pos.set(a, y, b)).getBlock()).getPath();
                 if (id.endsWith("_ore")) { int[] v = found.computeIfAbsent(id.replace("deepslate_", ""), k -> new int[]{0, 999, -999}); v[0]++; v[1] = Math.min(v[1], y); v[2] = Math.max(v[2], y); } } }
         for (var e : found.entrySet()) System.out.printf("[CNTEST] INFO %-14s %.2f per chunk, y %d to %d%n", e.getKey(), e.getValue()[0] / (double) chunks, e.getValue()[1], e.getValue()[2]);
-        int s = found.getOrDefault("scrap_ore", new int[1])[0], c = found.getOrDefault("chrome_ore", new int[1])[0], d = found.getOrDefault("diamond_ore", new int[1])[0], i = found.getOrDefault("iron_ore", new int[1])[0];
-        check("scrap ore generates, less than iron", s > 0 && s < i); check("chrome ore generates, rarer than diamond", c > 0 && c < d);
+        check("only vanilla ores in new land", found.getOrDefault("iron_ore", new int[1])[0] > 0 && found.keySet().stream().noneMatch(k -> k.contains("scrap") || k.contains("chrome")));
+        List<String> own = new ArrayList<>(); for (var i : BuiltInRegistries.ITEM) { var id = BuiltInRegistries.ITEM.getKey(i); if (id.getNamespace().equals("chromeneon") && (id.getPath().matches(".*(scrap|circuit|chrome|ingot|_ore|tag|alloy).*"))) own.add(id.getPath()); }
+        check("the mod has no materials of its own left " + own, own.isEmpty());
     }
     int count(List<ItemStack> l, Item i) { return l.stream().filter(s -> s.is(i)).mapToInt(ItemStack::getCount).sum(); }
-    void drops() {
-        BlockState scrap = ModBlocks.SCRAP_ORE.get().defaultBlockState(), chrome = ModBlocks.DEEPSLATE_CHROME_ORE.get().defaultBlockState();
-        ItemStack stone = new ItemStack(item("stone_pickaxe")), wood = new ItemStack(item("wooden_pickaxe")), iron = new ItemStack(item("iron_pickaxe")), diamond = new ItemStack(item("diamond_pickaxe"));
-        check("scrap ore needs a stone pickaxe", stone.isCorrectToolForDrops(scrap) && !wood.isCorrectToolForDrops(scrap)); check("chrome ore needs a diamond pickaxe", diamond.isCorrectToolForDrops(chrome) && !iron.isCorrectToolForDrops(chrome));
-        int total = 0, max = 0; for (int i = 0; i < 300; i++) { int n = count(Block.getDrops(scrap, level, bench, null, player, stone), ModItems.SCRAP.get()); total += n; max = Math.max(max, n); }
-        check("scrap ore drops 1 to 3 (average " + total / 300.0 + ")", max == 3 && total > 450 && total < 750); check("chrome ore drops raw chrome", count(Block.getDrops(chrome, level, bench, null, player, diamond), ModItems.RAW_CHROME.get()) == 1);
-    }
+    void drops() {}
     void loot() {
         var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse("chests/simple_dungeon")));
-        var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST); int with = 0, circuits = 0, chrome = 0;
-        for (int i = 0; i < 1000; i++) { var l = table.getRandomItems(params); if (count(l, ModItems.SCRAP.get()) > 0) with++; if (count(l, ModItems.CIRCUIT.get()) > 0) circuits++; chrome += count(l, ModItems.RAW_CHROME.get()); }
-        check("dungeon chests: scrap in " + with / 10.0 + "%, circuits in " + circuits / 10.0 + "%, no chrome", with > 540 && with < 660 && circuits > 240 && circuits < 360 && chrome == 0);
-        var city = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse("chests/ancient_city"))); int c = 0; for (int i = 0; i < 1000; i++) if (count(city.getRandomItems(params), ModItems.RAW_CHROME.get()) > 0) c++;
-        check("ancient city chests: raw chrome in " + c / 10.0 + "%", c > 150 && c < 260);
-        var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("minecraft:zombie")); int got = 0, free = 0;
-        for (int i = 0; i < 400; i++) { var z = (LivingEntity) type.create(level, EntitySpawnReason.COMMAND); z.setPos(player.getX(), 200, player.getZ() + 3); level.addFreshEntity(z); boolean mine = i % 2 == 0; z.hurtServer(level, mine ? level.damageSources().playerAttack(player) : level.damageSources().generic(), 1000);
-            for (var e : level.getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(8))) { if (e.getItem().is(ModItems.SCRAP.get())) { if (mine) got++; else free++; } e.discard(); } }
-        check("zombies you kill drop scrap " + got / 2.0 + "% of the time, others never", got > 14 && got < 50 && free == 0);
+        var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST); int with = 0;
+        for (int i = 0; i < 1000; i++) if (count(table.getRandomItems(params), ModItems.PISTOL_ROUNDS.get()) > 0) with++;
+        check("dungeon chests: rounds in " + with / 10.0 + "%", with > 190 && with < 310);
     }
     int carried(Item i) { return count(player.getInventory().getNonEquipmentItems(), i); }
     void give(Item i, int n) { player.getInventory().add(new ItemStack(i, n)); }
     TechBenchEntity be() { return (TechBenchEntity) level.getBlockEntity(bench); }
     void benchStart() {
         level.setBlockAndUpdate(bench, ModBlocks.TECH_BENCH.get().defaultBlockState().setValue(TechBenchBlock.FACING, Direction.SOUTH)); player.getInventory().clearContent(); be().open(player);
-        var menu = (TechBenchMenu) player.containerMenu; check("bench screen opens with every blueprint", menu.blueprints.size() == 125 && menu.stillValid(player)); Item red = item("redstone"), carrot = item("golden_carrot");
+        var menu = (TechBenchMenu) player.containerMenu; check("bench screen opens with every blueprint", menu.blueprints.size() == 185 && menu.stillValid(player)); Item red = item("redstone"), carrot = item("golden_carrot");
         check("can't make anything with nothing", !menu.clickMenuButton(player, 1)); give(item("glass_bottle"), 3); give(carrot, 2); give(red, 9);
-        check("one ingredient short takes nothing", !menu.clickMenuButton(player, 1) && carried(red) == 9 && carried(carrot) == 2); give(item("amethyst_shard"), 2); give(ModItems.SCRAP.get(), 12);
+        check("one ingredient short takes nothing", !menu.clickMenuButton(player, 1) && carried(red) == 9 && carried(carrot) == 2); give(item("amethyst_shard"), 2); give(item("gunpowder"), 4); give(item("copper_ingot"), 4);
         check("bad button numbers are ignored", !menu.clickMenuButton(player, 999) && !menu.clickMenuButton(player, -1));
         check("job starts and takes the exact price", menu.clickMenuButton(player, 1) && carried(red) == 5 && carried(carrot) == 0 && carried(item("glass_bottle")) == 0);
-        check("busy bench refuses a second job", !menu.clickMenuButton(player, 120) && carried(ModItems.SCRAP.get()) == 12); check("bench shows it is working", level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
+        check("busy bench refuses a second job", !menu.clickMenuButton(player, 182) && carried(item("gunpowder")) == 4); check("bench shows it is working", level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
     }
     void benchSave() {
         var tag = be().saveWithFullMetadata(level.registryAccess()); var copy = (TechBenchEntity) BlockEntity.loadStatic(bench, level.getBlockState(bench), tag, level.registryAccess());
@@ -106,14 +93,14 @@ class Stage2 {
     }
     void benchDone() {
         var menu = (TechBenchMenu) player.containerMenu; check("3 neuroblockers after 6 seconds", be().output.getItem(0).is(ModItems.NEUROBLOCKER.get()) && be().output.getItem(0).getCount() == 3 && !level.getBlockState(bench).getValue(TechBenchBlock.WORKING));
-        check("a different item can't start while the output is full", !menu.clickMenuButton(player, 120) && carried(ModItems.SCRAP.get()) == 12);
+        check("a different item can't start while the output is full", !menu.clickMenuButton(player, 182) && carried(item("gunpowder")) == 4);
         menu.quickMoveStack(player, 0); check("shift-click takes them once", carried(ModItems.NEUROBLOCKER.get()) == 3 && be().output.getItem(0).isEmpty());
-        check("scrap recycles into iron", menu.clickMenuButton(player, 120) && carried(ModItems.SCRAP.get()) == 7);
+        check("rounds use vanilla materials", menu.clickMenuButton(player, 182) && carried(item("gunpowder")) == 2 && carried(item("copper_ingot")) == 2);
     }
     List<ItemStack> ground() { var l = new ArrayList<ItemStack>(); for (var e : level.getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(9))) { l.add(e.getItem().copy()); e.discard(); } return l; }
     void benchBreak() {
         ground(); player.closeContainer(); player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("diamond_pickaxe"))); player.gameMode.destroyBlock(bench); var l = ground();
-        check("breaking a working bench drops it and refunds the job " + l, count(l, ModItems.TECH_BENCH.get()) == 1 && count(l, ModItems.SCRAP.get()) == 5 && count(l, item("iron_ingot")) == 0);
+        check("breaking a working bench drops it and refunds the job " + l, count(l, ModItems.TECH_BENCH.get()) == 1 && count(l, item("gunpowder")) == 2 && count(l, item("copper_ingot")) == 2 && count(l, ModItems.PISTOL_ROUNDS.get()) == 0);
     }
     void placeChair() { BlockState s = ModBlocks.RIPPERDOC_CHAIR.get().defaultBlockState().setValue(RipperdocChairBlock.FACING, Direction.NORTH); level.setBlockAndUpdate(chair, s); s.getBlock().setPlacedBy(level, chair, s, player, ItemStack.EMPTY); }
     boolean chairWhole() { return level.getBlockState(chair).getBlock() instanceof RipperdocChairBlock && level.getBlockState(chair.north()).getBlock() instanceof RipperdocChairBlock && level.getBlockState(chair.north()).getValue(RipperdocChairBlock.PART) == BedPart.HEAD; }

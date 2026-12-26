@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/kiln_striders",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

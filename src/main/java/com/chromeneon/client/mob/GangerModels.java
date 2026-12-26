@@ -7,6 +7,11 @@ import net.minecraft.util.Mth;
 public final class GangerModels {
     private GangerModels() {}
 
+    private static void hair(PersonModel model, MobLook s) {
+        model.show("mohawk", s.gang == 0 && s.face == 0);
+        model.show("ponytail", s.gang == 1 && s.face == 2 || s.gang == 2 && s.face == 1);
+    }
+
     /** The one with the machete: low, loose, always about to run. */
     public static class Blade extends PersonModel {
         public Blade() {
@@ -33,6 +38,7 @@ public final class GangerModels {
 
         @Override
         protected void stand(MobLook s, float breath) {
+            hair(this, s);
             float ready = s.angry ? 1 : 0;
             turn("arm_r", -14 - 16 * ready, 0, 7 + 5 * ready + breath);
             turn("fore_r", -20 - 24 * ready, 0, 0);
@@ -41,7 +47,7 @@ public final class GangerModels {
             turn("fore_l", -14 - 34 * ready, 0, 0);
             turn("body", 3 + 7 * ready, 6 * ready, 0);
             turn("head", 4 - 7 * ready, -6 * ready, s.calm ? 0 : twitch(s) * 5);
-            if (ready > 0) crouch(0.16F);
+            if (ready > 0) crouch(0.10F);
         }
 
         private static float twitch(MobLook s) { // now and then its head jerks, like a bad connection
@@ -63,6 +69,7 @@ public final class GangerModels {
 
         @Override
         protected void stand(MobLook s, float breath) {
+            hair(this, s);
             if (!s.angry) { // hangs in one hand
                 turn("arm_r", -8, 0, 7 + breath);
                 turn("fore_r", -24, 0, 0);
@@ -73,7 +80,7 @@ public final class GangerModels {
             }
             turn("body", 6, 24, 0);
             turn("head", -4, -24, 0);
-            crouch(0.13F);
+            crouch(0.08F);
         }
 
         @Override

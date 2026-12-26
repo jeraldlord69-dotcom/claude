@@ -18,6 +18,10 @@ public final class SmartAim {
     public static LivingEntity find(Player shooter, float yaw, float pitch, boolean aiming, Tier link) {
         int range = Gun.SMART_RANGE + Stats.linkRange(link);
         float cone = (aiming ? Gun.SMART_CONE_AIMED : Gun.SMART_CONE) + Stats.linkCone(link);
+        return find(shooter, yaw, pitch, range, cone);
+    }
+
+    public static LivingEntity find(Player shooter, float yaw, float pitch, int range, float cone) {
         Vec3 eye = shooter.getEyePosition(), look = Vec3.directionFromRotation(pitch, yaw);
         LivingEntity best = null;
         double least = Double.MAX_VALUE;
@@ -41,7 +45,7 @@ public final class SmartAim {
         return best;
     }
 
-    static boolean isEnemy(LivingEntity mob) { return mob instanceof Enemy && !(mob instanceof NeutralMob) || mob instanceof NeutralMob angry && angry.isAngry(); }
+    public static boolean isEnemy(LivingEntity mob) { return mob instanceof Enemy && !(mob instanceof NeutralMob) || mob instanceof NeutralMob angry && angry.isAngry(); }
     public static Vec3 middle(LivingEntity mob) { return mob.position().add(0, mob.getBbHeight() * 0.6, 0); }
 
     private SmartAim() {}

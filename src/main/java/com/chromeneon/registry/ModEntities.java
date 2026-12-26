@@ -56,13 +56,21 @@ public final class ModEntities {
                     .clientTrackingRange(8).updateInterval(20)
                     .build(ENTITIES.key("bullet")));
 
+    public static final RegistryObject<EntityType<com.chromeneon.weapon.Rocket>> ROCKET = ENTITIES.register("rocket",
+            () -> EntityType.Builder.<com.chromeneon.weapon.Rocket>of(com.chromeneon.weapon.Rocket::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(4)
+                    .build(ENTITIES.key("rocket")));
+
     // The people of the city. How strong they are is in their own classes
     public static final RegistryObject<EntityType<Ganger>> GANGER = ENTITIES.register("ganger",
             () -> EntityType.Builder.<Ganger>of(Ganger::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build(ENTITIES.key("ganger")));
     public static final RegistryObject<EntityType<SecurityDrone>> SECURITY_DRONE = ENTITIES.register("security_drone",
             () -> EntityType.Builder.<SecurityDrone>of(SecurityDrone::new, MobCategory.MONSTER).sized(0.95F, 0.6F).eyeHeight(0.25F).clientTrackingRange(8).updateInterval(2).build(ENTITIES.key("security_drone")));
     public static final RegistryObject<EntityType<Cyberpsycho>> CYBERPSYCHO = ENTITIES.register("cyberpsycho",
-            () -> EntityType.Builder.<Cyberpsycho>of(Cyberpsycho::new, MobCategory.MONSTER).sized(0.8F, 2.45F).eyeHeight(2.15F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("cyberpsycho")));
+            () -> EntityType.Builder.<Cyberpsycho>of(Cyberpsycho::new, MobCategory.MONSTER).sized(0.7F, 2.1F).eyeHeight(1.85F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("cyberpsycho")));
+    public static final RegistryObject<EntityType<com.chromeneon.mob.Kiln>> KILN = ENTITIES.register("kiln",
+            () -> EntityType.Builder.<com.chromeneon.mob.Kiln>of(com.chromeneon.mob.Kiln::new, MobCategory.MONSTER).sized(1F, 2.7F).eyeHeight(2.3F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("kiln")));
     public static final RegistryObject<EntityType<Fixer>> FIXER = ENTITIES.register("fixer",
             () -> EntityType.Builder.<Fixer>of(Fixer::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).build(ENTITIES.key("fixer")));
 
@@ -78,6 +86,7 @@ public final class ModEntities {
             event.put(GANGER.get(), Ganger.attributes().build());
             event.put(SECURITY_DRONE.get(), SecurityDrone.attributes().build());
             event.put(CYBERPSYCHO.get(), Cyberpsycho.attributes().build());
+            event.put(KILN.get(), com.chromeneon.mob.Kiln.attributes().build());
             event.put(FIXER.get(), Fixer.attributes().build());
         });
         SpawnPlacementRegisterEvent.BUS.addListener((SpawnPlacementRegisterEvent event) -> {

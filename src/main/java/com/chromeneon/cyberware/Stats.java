@@ -137,6 +137,55 @@ public final class Stats {
     private static final int[] LEAP_LANDING =      {3, 4, 5, 6, 9};
     private static final float[] LEAP_HUNGER =     {0.8F, 0.7F, 0.6F, 0.5F, 0.4F};
 
+    // Cyberdeck: attacks from a distance that cost RAM. Which ones you have depends on the tier, see Hack
+    private static final int[] DECK_STRAIN =       {34, 31, 28, 25, 22};
+    private static final int[] DECK_RAM =          {6, 7, 8, 10, 12};
+    private static final float[] DECK_REFILL =     {0.25F, 0.30F, 0.36F, 0.43F, 0.52F}; // RAM a second
+    private static final int[] DECK_REACH =        {14, 17, 20, 24, 28};
+    private static final float[] DECK_POWER =      {1, 1.25F, 1.5F, 1.8F, 2.2F};
+
+    // Projectile Launcher, with an empty hand and the use key. It never breaks blocks
+    private static final int[] LAUNCHER_STRAIN =   {26, 24, 22, 20, 18};
+    private static final float[] ROCKET_DAMAGE =   {9, 11, 13, 16, 19};
+    private static final float[] ROCKET_BLAST =    {2.5F, 2.8F, 3.1F, 3.5F, 4};
+    private static final float[] ROCKET_REST =     {9, 8, 7, 6, 5};
+
+    private static final int[] ICE_STRAIN =        {9, 8, 7, 6, 5};
+    private static final float[] ICE_REST =        {60, 50, 40, 30, 20};
+    private static final int[] DISK_STRAIN =       {8, 7, 6, 5, 4};
+    private static final float[] DISK_XP =         {0.15F, 0.25F, 0.35F, 0.50F, 0.70F};
+    private static final int[] DISK_RAM =          {1, 1, 2, 2, 3};
+    private static final int[] MONITOR_STRAIN =    {10, 9, 8, 7, 6};
+    private static final float[] MONITOR_HEAL =    {4, 5, 7, 9, 12};
+    private static final float[] MONITOR_REST =    {75, 66, 57, 48, 40};
+    public static final float MONITOR_BELOW = 0.35F; // part of your health at which it steps in
+    private static final int[] ROTORS_STRAIN =     {10, 9, 8, 7, 6};
+    private static final float[] ROTORS_SPEED =    {0.06F, 0.09F, 0.12F, 0.16F, 0.20F};
+    private static final int[] EDITOR_STRAIN =     {14, 13, 12, 11, 10};
+    private static final float[] EDITOR_GUARD =    {0.04F, 0.06F, 0.08F, 0.10F, 0.13F};
+    private static final int[] REFLEX_STRAIN =     {14, 13, 12, 11, 10};
+    private static final float[] REFLEX_TIME =     {1.5F, 1.9F, 2.3F, 2.8F, 3.5F};
+    private static final float[] REFLEX_SPEED =    {0.55F, 0.48F, 0.42F, 0.35F, 0.25F};
+    private static final float[] REFLEX_REST =     {60, 54, 48, 42, 35};
+    public static final float REFLEX_BELOW = 0.35F;
+    private static final int[] FIBER_STRAIN =      {12, 11, 10, 9, 8};
+    private static final float[] FIBER_CHANCE =    {0.04F, 0.06F, 0.08F, 0.10F, 0.14F};
+    private static final int[] NANO_STRAIN =       {12, 11, 10, 9, 8};
+    private static final float[] NANO_REST =       {14, 12, 10, 7.5F, 5};
+    private static final int[] SCAR_STRAIN =       {12, 11, 10, 9, 8};
+    private static final float[] SCAR_GUARD =      {0.12F, 0.16F, 0.20F, 0.25F, 0.32F}; // with hardly any health left
+    private static final int[] ABSORBER_STRAIN =   {7, 6, 5, 4, 3};
+    private static final float[] ABSORBER_LEFT =   {0.75F, 0.62F, 0.50F, 0.36F, 0.20F}; // part of the recoil and the spread that is left
+    private static final int[] LYNX_STRAIN =       {9, 8, 7, 6, 5};
+    private static final float[] LYNX_SEEN =       {0.70F, 0.60F, 0.50F, 0.38F, 0.25F}; // part of the usual distance at which enemies notice you
+    private static final float[] LYNX_SNEAK =      {0.15F, 0.22F, 0.30F, 0.38F, 0.50F};
+
+    // The Kiln Frame. Very strong, and very hard on your mind
+    public static final float KILN_PUNCH = 15, KILN_SPEED = 0.95F, KILN_KNOCKBACK = 3.5F, KILN_WAVE = 3.6F, KILN_REACH = 0.8F;
+    public static final int KILN_BURN = 5; // seconds a full punch sets things on fire
+    public static final float KILN_GUARD = 0.20F, KILN_BLAST = 14, KILN_BLAST_REACH = 6.5F;
+    public static final int KILN_REST = 600, KILN_STEP_LANDING = 14;
+
     // Humanity and medicine
     public static final int FULL_HUMANITY = 100, LOWEST_LIMIT = 10; // you can't fit an implant that would push your limit below this
     public static final float REST_PER_SECOND = 0.05F; // comes back slowly by itself
@@ -168,6 +217,22 @@ public final class Stats {
             case SMART_LINK -> SMART_LINK_STRAIN[t.ordinal()];
             case MONOWIRE -> MONOWIRE_STRAIN[t.ordinal()];
             case FORTIFIED_ANKLES -> ANKLES_STRAIN[t.ordinal()];
+            case CYBERDECK -> DECK_STRAIN[t.ordinal()];
+            case PROJECTILE_LAUNCHER -> LAUNCHER_STRAIN[t.ordinal()];
+            case SELF_ICE -> ICE_STRAIN[t.ordinal()];
+            case EX_DISK -> DISK_STRAIN[t.ordinal()];
+            case BIOMONITOR -> MONITOR_STRAIN[t.ordinal()];
+            case MICROROTORS -> ROTORS_STRAIN[t.ordinal()];
+            case PAIN_EDITOR -> EDITOR_STRAIN[t.ordinal()];
+            case REFLEX_TUNER -> REFLEX_STRAIN[t.ordinal()];
+            case NEOFIBER -> FIBER_STRAIN[t.ordinal()];
+            case NANO_PLATING -> NANO_STRAIN[t.ordinal()];
+            case SCAR_COALESCER -> SCAR_STRAIN[t.ordinal()];
+            case SHOCK_ABSORBER -> ABSORBER_STRAIN[t.ordinal()];
+            case LYNX_PAWS -> LYNX_STRAIN[t.ordinal()];
+            case KILN_HEART -> 30;
+            case KILN_FISTS -> 24;
+            case KILN_STRIDERS -> 12;
         };
     }
 
@@ -247,6 +312,25 @@ public final class Stats {
     public static int leapLanding(Tier t) { return LEAP_LANDING[t.ordinal()]; }
     public static float leapHunger(Tier t) { return LEAP_HUNGER[t.ordinal()]; }
 
+    public static int deckRam(Tier t) { return DECK_RAM[t.ordinal()]; }
+    public static float deckRefill(Tier t) { return DECK_REFILL[t.ordinal()]; }
+    public static int deckReach(Tier t) { return DECK_REACH[t.ordinal()]; }
+    public static float deckPower(Tier t) { return DECK_POWER[t.ordinal()]; }
+    public static float rocketDamage(Tier t) { return ROCKET_DAMAGE[t.ordinal()]; }
+    public static float rocketBlast(Tier t) { return ROCKET_BLAST[t.ordinal()]; }
+    public static float diskXp(Tier t) { return DISK_XP[t.ordinal()]; }
+    public static int diskRam(Tier t) { return DISK_RAM[t.ordinal()]; }
+    public static float monitorHeal(Tier t) { return MONITOR_HEAL[t.ordinal()]; }
+    public static float rotorsSpeed(Tier t) { return ROTORS_SPEED[t.ordinal()]; }
+    public static float editorGuard(Tier t) { return EDITOR_GUARD[t.ordinal()]; }
+    public static int reflexTime(Tier t) { return ticks(REFLEX_TIME[t.ordinal()]); }
+    public static float reflexSpeed(Tier t) { return REFLEX_SPEED[t.ordinal()]; }
+    public static float fiberChance(Tier t) { return FIBER_CHANCE[t.ordinal()]; }
+    public static float scarGuard(Tier t) { return SCAR_GUARD[t.ordinal()]; }
+    public static float recoilLeft(Tier t) { return t == null ? 1 : ABSORBER_LEFT[t.ordinal()]; }
+    public static float lynxSeen(Tier t) { return LYNX_SEEN[t.ordinal()]; }
+    public static float lynxSneak(Tier t) { return LYNX_SNEAK[t.ordinal()]; }
+
     /** How long an implant with its own key or moment has to rest after it was used. */
     public static int rest(ImplantType type, Tier t) {
         return switch (type) {
@@ -255,6 +339,12 @@ public final class Stats {
             case KERENZIKOV -> ticks(DODGE_COOLDOWN[t.ordinal()]);
             case OPTICAL_CAMO -> ticks(CAMO_COOLDOWN[t.ordinal()]);
             case SHOCK_N_AWE -> SHOCK_REST;
+            case PROJECTILE_LAUNCHER -> ticks(ROCKET_REST[t.ordinal()]);
+            case SELF_ICE -> ticks(ICE_REST[t.ordinal()]);
+            case BIOMONITOR -> ticks(MONITOR_REST[t.ordinal()]);
+            case REFLEX_TUNER -> ticks(REFLEX_REST[t.ordinal()]);
+            case NANO_PLATING -> ticks(NANO_REST[t.ordinal()]);
+            case KILN_HEART -> KILN_REST;
             default -> 0;
         };
     }

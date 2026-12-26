@@ -10,9 +10,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** Right click to call the fixer. He takes a few seconds, and doesn't pick up again for five minutes. */
+/** Right click to call the fixer. He takes a few seconds, and doesn't pick up again for two minutes. */
 public class PhoneItem extends GadgetItem {
-    public static final int WAIT = 6000;
+    public static final int WAIT = 2400;
 
     public PhoneItem(Properties properties) { super("burner_phone", properties); }
 

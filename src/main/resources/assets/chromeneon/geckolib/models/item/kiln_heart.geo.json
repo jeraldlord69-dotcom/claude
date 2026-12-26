@@ -1,0 +1,50 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kiln_heart",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "core",
+          "pivot": [
+            0,
+            -1,
+            -2
+          ],
+          "parent": "root",
+          "cubes": []
+        },
+        {
+          "name": "wheel",
+          "pivot": [
+            0,
+            -0.9,
+            3
+          ],
+          "parent": "root",
+          "cubes": []
+        }
+      ]
+    }
+  ]
+}

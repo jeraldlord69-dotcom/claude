@@ -91,7 +91,7 @@ class GeoModel:
         """texture gives the picture its own name, so one model can come in several colours."""
         self.pack(); dump(self.shape(), f"geckolib/models/{self.kind}/{self.name}.geo.json")
         dump({"format_version": "1.8.0", "animations": animations}, f"geckolib/animations/{self.kind}/{self.name}.animation.json")
-        dump({"gui_light": "front", "textures": {"particle": "chromeneon:item/chrome_ingot" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
+        dump({"gui_light": "front", "textures": {"particle": "minecraft:block/iron_block" if self.kind == "item" else "minecraft:block/iron_block"}, "display": display}, f"models/item/{self.name}.json")
         self.pictures(self.kind, texture or self.name)
 
 
@@ -303,5 +303,5 @@ def sounds():
 if __name__ == "__main__":
     for d in ("textures/gui", "textures/item", "textures/block", "textures/entity", "sounds/item", "sounds/block", "sounds/implant"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
     datashard(); sounds()
-    import make_machines, make_materials, make_implants, make_arms, make_weapons, make_cyber, make_screens, make_ui  # the other art files
-    make_machines.main(); make_materials.main(); make_implants.main(); make_arms.main(); make_weapons.main(); make_cyber.main(); make_screens.main(); make_ui.main(); print("assets made")
+    import make_machines, make_boxes, make_implants, make_arms, make_weapons, make_cyber, make_screens, make_ui  # the other art files
+    make_machines.main(); make_boxes.main(); make_implants.main(); make_arms.main(); make_weapons.main(); make_cyber.main(); make_screens.main(); make_ui.main(); print("assets made")

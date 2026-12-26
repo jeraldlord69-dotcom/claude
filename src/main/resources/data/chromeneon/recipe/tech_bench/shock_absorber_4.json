@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1720,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:shock_absorber_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:slime_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:honey_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:shock_absorber_4",
+    "count": 1
+  }
+}

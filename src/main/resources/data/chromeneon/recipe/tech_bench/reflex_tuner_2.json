@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1500,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:reflex_tuner_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 2
+    },
+    {
+      "item": "minecraft:bell",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:reflex_tuner_2",
+    "count": 1
+  }
+}

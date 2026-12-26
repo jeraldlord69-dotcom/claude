@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class TimeField extends Entity {
     private static final int FADE = 6;   // ticks to ease in and out
-    public static final int SANDEVISTAN = 0, KERENZIKOV = 1; // what made it
+    public static final int SANDEVISTAN = 0, KERENZIKOV = 1, REFLEXES = 2; // what made it
     public static final int TRAIL = 26;  // ticks the afterimages take to vanish once time runs normally again
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
@@ -102,12 +102,12 @@ public class TimeField extends Entity {
     /** How fast time runs for something at this spot: 1 is normal. Eases in and out at the start, the end and the edge. */
     public float speedAt(Entity target) {
         if (!isRunning()) return 1;
-        boolean dodge = kind() == KERENZIKOV;
+        boolean dodge = kind() != SANDEVISTAN;
         int ease = dodge ? 3 : FADE; // a dodge is over so soon that it has to bite at once
         float reach = dodge ? Stats.DODGE_REACH : Stats.slowReach(tier()), distance = Mth.sqrt((float) target.distanceToSqr(this));
         if (distance >= reach) return 1;
         float strength = Math.min(1, (tickCount + 1F) / ease) * Math.min(1, left / (float) ease) * Math.min(1, (reach - distance) / (reach * 0.2F));
-        return Mth.lerp(strength, 1, dodge ? Stats.dodgeSpeed(tier()) : Stats.worldSpeed(tier()));
+        return Mth.lerp(strength, 1, kind() == REFLEXES ? Stats.reflexSpeed(tier()) : dodge ? Stats.dodgeSpeed(tier()) : Stats.worldSpeed(tier()));
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(OWNER, -1).define(TIER, 0).define(KIND, 0).define(LEFT, 0); }

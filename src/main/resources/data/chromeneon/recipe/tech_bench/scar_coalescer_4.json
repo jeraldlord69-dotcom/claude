@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1670,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:scar_coalescer_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:crying_obsidian",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:scar_coalescer_4",
+    "count": 1
+  }
+}

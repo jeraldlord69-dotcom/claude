@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1170,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:cyberdeck_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 6
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 4
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:cyberdeck_4",
+    "count": 1
+  }
+}

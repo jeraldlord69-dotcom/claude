@@ -48,7 +48,9 @@ public final class ChromeNeon {
         Network.init();
         Cyberware.listen();
         Combat.listen();
+        ModBlocks.listen();
         Quiet.listen();
+        com.chromeneon.mob.Jobs.listen();
         Gunner.listen();
         com.chromeneon.mob.Calls.listen();
         CyberCommand.listen();

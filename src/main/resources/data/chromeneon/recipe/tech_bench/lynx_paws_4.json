@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1770,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:lynx_paws_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 3
+    },
+    {
+      "item": "minecraft:sculk",
+      "count": 4
+    },
+    {
+      "item": "minecraft:rabbit_foot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:lynx_paws_4",
+    "count": 1
+  }
+}

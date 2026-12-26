@@ -1,12 +1,17 @@
 package com.chromeneon.client.mob;
 
+import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.mob.Fighter.Move;
 import net.minecraft.util.Mth;
 
 /** The cyberpsycho. Stands far too still, until it doesn't. */
 public class PsychoModel extends PersonModel {
-    public PsychoModel() {
-        super("cyberpsycho");
+    private final java.util.Map<Move, Clip> punches = new java.util.EnumMap<>(Move.class);
+
+    public PsychoModel() { this("cyberpsycho"); }
+
+    protected PsychoModel(String name) {
+        super(name);
         clips.put(Move.CUT_ONE, new Clip()
                 .at(0).turn("body", 4, 0, 0).turn("head", 0, 0, 0).turn("arm_r", -20, 0, 8).turn("fore_r", -24, 0, 0).turn("blade", 40, 0, 0).turn("tip", 30, 0, 0).turn("arm_l", 0, 0, -12)
                 .at(6).turn("body", -8, 48, -4).turn("head", 6, -36, 0).turn("arm_r", -128, 46, 34).turn("fore_r", -70, 0, 0).turn("blade", 52, 0, 0).turn("tip", 10, 0, 0).turn("arm_l", -50, 0, -30)
@@ -19,6 +24,19 @@ public class PsychoModel extends PersonModel {
                 .at(8).turn("body", 4, 20, 0).turn("head", -4, -14, 0).turn("arm_r", -92, 24, 4).turn("fore_r", -4, 0, 0).turn("blade", 86, 0, 0).turn("tip", 0, 0, 0).turn("arm_l", -36, 0, -24)
                 .at(11).turn("body", 0, 48, 0).turn("head", 0, -38, 0).turn("arm_r", -88, 70, 16).turn("fore_r", -8, 0, 0).turn("blade", 80, 0, 0).turn("tip", 4, 0, 0).turn("arm_l", -58, 0, -14)
                 .at(18).turn("body", 4, 8, 0).turn("head", 0, -6, 0).turn("arm_r", -24, 10, 10).turn("fore_r", -26, 0, 0).turn("blade", 44, 0, 0).turn("tip", 26, 0, 0).turn("arm_l", -4, 0, -12));
+        // With heavy fists the same moves become a straight and a hook
+        punches.put(Move.CUT_ONE, new Clip()
+                .at(0).turn("body", 4, 0, 0).turn("head", 0, 0, 0).turn("arm_r", -30, 0, 8).turn("fore_r", -60, 0, 0).turn("arm_l", -40, 0, -10).turn("fore_l", -70, 0, 0)
+                .at(6).turn("body", 2, 44, 0).turn("head", 2, -34, 0).turn("arm_r", 20, 0, 24).turn("fore_r", -110, 0, 0).turn("arm_l", -64, 20, 0).turn("fore_l", -80, 0, 0)
+                .at(9).turn("body", 16, -36, 0).turn("head", -10, 28, 0).turn("arm_r", -92, -8, 0).turn("fore_r", -4, 0, 0).turn("arm_l", 14, 0, -20).turn("fore_l", -100, 0, 0)
+                .at(12).turn("body", 16, -38, 0).turn("head", -10, 30, 0).turn("arm_r", -90, -10, 0).turn("fore_r", -6, 0, 0).turn("arm_l", 14, 0, -20).turn("fore_l", -100, 0, 0)
+                .at(18).turn("body", 6, -14, 0).turn("head", -4, 10, 0).turn("arm_r", -40, 0, 6).turn("fore_r", -70, 0, 0).turn("arm_l", -30, 0, -12).turn("fore_l", -80, 0, 0));
+        punches.put(Move.CUT_TWO, new Clip()
+                .at(0).turn("body", 6, -24, 0).turn("head", -4, 18, 0).turn("arm_l", -20, 0, -24).turn("fore_l", -100, 0, 0).turn("arm_r", -50, 0, 6).turn("fore_r", -80, 0, 0)
+                .at(5).turn("body", 4, -50, 0).turn("head", 0, 40, 0).turn("arm_l", 10, 0, -70).turn("fore_l", -80, 0, 0).turn("arm_r", -60, -10, 0).turn("fore_r", -90, 0, 0)
+                .at(8).turn("body", 14, 34, 0).turn("head", -8, -26, 0).turn("arm_l", -88, 30, -16).turn("fore_l", -40, 0, 0).turn("arm_r", 16, 0, 20).turn("fore_r", -90, 0, 0)
+                .at(12).turn("body", 14, 46, 0).turn("head", -8, -36, 0).turn("arm_l", -84, 60, -10).turn("fore_l", -50, 0, 0).turn("arm_r", 16, 0, 20).turn("fore_r", -90, 0, 0)
+                .at(18).turn("body", 4, 6, 0).turn("head", 0, -4, 0).turn("arm_l", -36, 0, -12).turn("fore_l", -70, 0, 0).turn("arm_r", -34, 0, 10).turn("fore_r", -64, 0, 0));
         clips.put(Move.STAB, new Clip()
                 .at(0).turn("body", 4, 0, 0).turn("head", 0, 0, 0).turn("arm_r", -20, 0, 8).turn("fore_r", -24, 0, 0).turn("blade", 40, 0, 0).turn("tip", 30, 0, 0).turn("arm_l", 0, 0, -12).turn("leg_r", 0, 0, 0).turn("shin_r", 0, 0, 0).turn("leg_l", 0, 0, 0).turn("shin_l", 0, 0, 0).shift("hips", 0, 0, 0)
                 .at(9).turn("body", 14, 62, 0).turn("head", -8, -56, 0).turn("arm_r", 34, 4, 16).turn("fore_r", -112, 0, 0).turn("blade", 66, 0, 0).turn("tip", 0, 0, 0).turn("arm_l", -84, 34, 0).turn("leg_r", 24, 0, 0).turn("shin_r", 44, 0, 0).turn("leg_l", -52, 0, 0).turn("shin_l", 50, 0, 0).shift("hips", 0, 2.6F, 1.5F)
@@ -59,13 +77,15 @@ public class PsychoModel extends PersonModel {
     @Override
     protected void stand(MobLook s, float breath) {
         float mad = (s.phase - 1) / 2F, still = s.angry ? 1 : 0;
+        dress(s);
         turn("arm_r", 4 - 20 * still, 0, 9 + breath * 0.8F + 6 * mad);
         turn("fore_r", -16 - 12 * still, 0, 0);
         turn("blade", 52 - 6 * still, 0, 0);
         turn("tip", 34 - 24 * mad, 0, 0);
         turn("arm_l", -2 - 10 * still, 0, -9 - breath * 0.8F - 6 * mad);
         turn("fore_l", -20 - 14 * still, 0, 0);
-        turn("cannon", 22, 0, 0);
+        turn("cannon", 80, 0, 0);
+        turn("pistol", 34, 0, 0);
         turn("body", 4 + 10 * mad, 0, 0);
         turn("head", 6 - 8 * mad, 0, 5 + 5 * mad);
         turn("jaw", 6 * mad + breath * 2 * mad, 0, 0);
@@ -83,9 +103,39 @@ public class PsychoModel extends PersonModel {
         }
     }
 
+    /** Shows the implants this one has. */
+    protected void dress(MobLook s) {
+        boolean mantis = s.has(ImplantType.MANTIS_BLADES), fists = s.has(ImplantType.GORILLA_ARMS), wire = s.has(ImplantType.MONOWIRE), launcher = s.has(ImplantType.PROJECTILE_LAUNCHER);
+        show("rocket", false);
+        show("blade", !mantis && !fists && !wire);
+        for (String end : new String[] {"_r", "_l"}) {
+            show("mantis" + end, mantis);
+            show("fist" + end, fists);
+            show("reel" + end, wire);
+            show("plate" + end, s.has(ImplantType.SUBDERMAL_ARMOR));
+            show("brace" + end, s.has(ImplantType.REINFORCED_TENDONS));
+            turn("sting" + end, -14, 0, 0);
+        }
+        show("cannon", launcher);
+        show("pistol", !launcher);
+        show("spine", s.has(ImplantType.SANDEVISTAN));
+        show("core", s.has(ImplantType.BERSERK));
+        show("deck", s.has(ImplantType.CYBERDECK));
+        show("coils", s.has(ImplantType.SHOCK_N_AWE));
+        show("heart", s.has(ImplantType.SECOND_HEART));
+        show("nerve", s.has(ImplantType.KERENZIKOV));
+        show("emitters", s.has(ImplantType.OPTICAL_CAMO));
+        show("mohawk", s.face == 4);
+        show("ponytail", s.face == 7);
+    }
+
+    protected boolean fists(MobLook s) { return s.has(ImplantType.GORILLA_ARMS); }
+
     @Override
     protected void act(MobLook s) {
-        super.act(s);
+        Clip punch = fists(s) ? punches.get(s.move) : null;
+        if (punch != null) play(punch, s.sinceMove, blend(s.sinceMove, s.move.length, 2.5F, 5));
+        else super.act(s);
         if (s.move != Move.SPRAY) return;
         // The gun on its left arm folds forward, and the whole arm shakes with every shot
         float up = blend(s.sinceMove, s.move.length, 10, 8), since = s.sinceMove - s.move.hit, kick = since < 0 || since > 28 ? 0 : Math.max(0, 1 - since % 3 / 2.2F);
@@ -95,8 +145,12 @@ public class PsychoModel extends PersonModel {
         arm.yRot = Mth.lerp(up, arm.yRot, (Mth.wrapDegrees(s.yRot) + 4) * Mth.DEG_TO_RAD);
         arm.zRot *= 1 - up;
         fore.xRot = Mth.lerp(up, fore.xRot, -6 * Mth.DEG_TO_RAD);
-        parts.get("cannon").xRot = Mth.lerp(up, parts.get("cannon").xRot, 90 * Mth.DEG_TO_RAD);
-        parts.get("cannon").y += 1.4F * kick;
+        for (String gun : new String[] {"cannon", "pistol"}) {
+            var held = parts.get(gun);
+            if (held == null) continue;
+            held.xRot = Mth.lerp(up, held.xRot, 90 * Mth.DEG_TO_RAD);
+            held.y += 1.4F * kick;
+        }
         turn("body", -3 * kick, -14 * up, 0);
         turn("head", 0, 12 * up, 0);
         turn("arm_r", 24 * up, 0, 14 * up);

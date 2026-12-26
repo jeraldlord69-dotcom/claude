@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1430,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:microrotors_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:wind_charge",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:microrotors_5",
+    "count": 1
+  }
+}

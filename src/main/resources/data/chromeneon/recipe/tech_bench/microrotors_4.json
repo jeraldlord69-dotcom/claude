@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1420,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:microrotors_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 3
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:microrotors_4",
+    "count": 1
+  }
+}

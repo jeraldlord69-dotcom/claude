@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:contract"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.trusted.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.trusted.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "trusted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trusted"
+    ]
+  ],
+  "parent": "chromeneon:main/fixer"
+}

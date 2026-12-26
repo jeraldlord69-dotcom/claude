@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1140,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 24
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:cyberdeck_1",
+    "count": 1
+  }
+}

@@ -1,8 +1,10 @@
 package com.chromeneon.client.body;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.client.mesh.Boxes;
 import com.chromeneon.client.weapon.Carried;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Look;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -39,7 +41,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         model.root().translateAndRotate(pose);
         for (HumanoidArm side : HumanoidArm.values()) {
             boolean right = side == HumanoidArm.RIGHT;
-            if (look.gorilla() + look.mantis() + look.wire() > 0) {
+            if (look.gorilla() + look.mantis() + look.wire() + look.launcher() > 0 || (look.kiln() & Look.FISTS) != 0) {
                 boolean main = side == state.mainArm;
                 float swing = state.currentSwing != null && (state.currentSwing.hand() == InteractionHand.MAIN_HAND) == main ? state.swingAnimation : 0;
                 pose.pushPose();
@@ -49,6 +51,14 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 if (look.wire() > 0 && shown.whip) Wire.draw(pose, out, shown, right, hand(pose, right ? model.rightArm : model.leftArm, right), false);
                 if (look.mantis() > 0) trail(shown, state, right ? model.rightArm : model.leftArm, right, pose, out);
             }
+            if ((look.kiln() & Look.STRIDERS) != 0) {
+                pose.pushPose();
+                (right ? model.rightLeg : model.leftLeg).translateAndRotate(pose);
+                String end = right ? "_r" : "_l";
+                Boxes.get("kiln").draw(pose, out, "thigh" + end, "kiln", right ? -1.9F : 1.9F, 12, 0, light, overlay);
+                Boxes.get("kiln").draw(pose, out, "boot" + end, "kiln", right ? -1.9F : 1.9F, 12, 0, light, overlay);
+                pose.popPose();
+            }
             if (look.legs() + look.ankles() > 0) {
                 pose.pushPose();
                 (right ? model.rightLeg : model.leftLeg).translateAndRotate(pose);
@@ -57,6 +67,12 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 BodyMesh.get(brace).draw(pose, out, light, overlay, brace + "_" + (look.legs() + look.ankles()), (part, p) -> {});
                 pose.popPose();
             }
+        }
+        if ((look.kiln() & Look.HEART) != 0) {
+            pose.pushPose();
+            model.body.translateAndRotate(pose);
+            Boxes.get("kiln").draw(pose, out, "furnace", "kiln", 0, 0, 0, light, overlay);
+            pose.popPose();
         }
         if (look.spine() > 0) {
             pose.pushPose();
@@ -92,6 +108,15 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** One arm, at the shoulder and pointing down. Also used for the arms you see yourself. */
     static void arm(Looks.Shown shown, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean right, float swing) {
+        if ((shown.look.kiln() & Look.FISTS) != 0) {
+            String end = right ? "_r" : "_l";
+            for (String part : new String[] {"pad", "fist"}) Boxes.get("kiln").draw(pose, out, part + end, "kiln", right ? -5 : 5, 2, 0, light, overlay);
+            return;
+        }
+        if (shown.look.launcher() > 0) {
+            launcher(pose, out, light, overlay, right);
+            return;
+        }
         mirror(pose, right);
         if (shown.look.gorilla() > 0) {
             float hit = swing <= 0 ? 0 : Mth.sin(Mth.sqrt(swing) * Mth.PI); // the ram shoots forward and slides back
@@ -114,6 +139,19 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 }
             });
         }
+    }
+
+    /** On the right forearm, pointing along it. The left arm only has a clip with spare rockets. */
+    private static void launcher(PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean right) {
+        if (!right) {
+            Boxes.get("cyberpsycho").draw(pose, out, "reel_l", "cyberpsycho_0", 5, 2, 0, light, overlay);
+            return;
+        }
+        pose.pushPose();
+        pose.translate(-1 / 16F, 6 / 16F, -2.6F / 16);
+        pose.rotateDegrees(Axis.XP, 90);
+        Boxes.get("cyberpsycho").draw(pose, out, "cannon", "cyberpsycho_0", 5.5F, 9.5F, 0, light, overlay);
+        pose.popPose();
     }
 
     /** The light behind a cutting blade: the arm is put back where it was a moment ago, again and again. */

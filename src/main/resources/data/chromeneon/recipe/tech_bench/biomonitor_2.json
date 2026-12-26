@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1350,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:biomonitor_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 12
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:biomonitor_2",
+    "count": 1
+  }
+}

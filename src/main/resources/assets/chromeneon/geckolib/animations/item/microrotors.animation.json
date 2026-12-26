@@ -1,0 +1,65 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rotor_0": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "2.0": {
+       "vector": [
+        360,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    "rotor_1": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "2.0": {
+       "vector": [
+        -360,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    "rotor_2": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "2.0": {
+       "vector": [
+        360,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

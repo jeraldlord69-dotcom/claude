@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "chromeneon:circuit"
+      "id": "chromeneon:smart_rounds"
     },
     "title": {
       "translate": "advancements.chromeneon.security_drone.title"

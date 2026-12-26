@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1680,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:scar_coalescer_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 9
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 12
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:scar_coalescer_5",
+    "count": 1
+  }
+}

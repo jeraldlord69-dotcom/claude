@@ -1,6 +1,7 @@
 package com.chromeneon.item;
 
 import com.chromeneon.client.ImplantItemRenderer;
+import com.chromeneon.cyberware.Hack;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.Tier;
@@ -37,12 +38,12 @@ public class ImplantItem extends Item implements GeoItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return super.getName(stack).copy().withColor(tier.colour);
+        return super.getName(stack).copy().withColor(type.unique() ? 0xFF8A3C : tier.colour);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.translatable("implant.chromeneon.tier", tier.number(), tier.title(), type.system.title()).withStyle(ChatFormatting.GRAY));
+        lines.accept((type.unique() ? Component.translatable("implant.chromeneon.unique", type.system.title()) : Component.translatable("implant.chromeneon.tier", tier.number(), tier.title(), type.system.title())).withStyle(ChatFormatting.GRAY));
         switch (type) {
             case KIROSHI -> {
                 stat(lines, "scan_range", Stats.scanRange(tier));
@@ -173,12 +174,90 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "leap_height", Stats.leapHeight(tier));
                 stat(lines, "soft_landing", Stats.leapLanding(tier));
             }
+            case CYBERDECK -> {
+                about(lines, Component.keybind("key.chromeneon.sandevistan"));
+                lines.accept(Component.translatable("implant.chromeneon.deck_next", Component.keybind("key.sneak"), Component.keybind("key.chromeneon.sandevistan")).withColor(0xE8F4FF));
+                stat(lines, "ram", Stats.deckRam(tier), number(Stats.deckRefill(tier)));
+                stat(lines, "reach", Stats.deckReach(tier));
+                stat(lines, "hack_power", percent(Stats.deckPower(tier)));
+                for (Hack hack : Hack.values()) if (hack.from <= tier.number()) lines.accept(Component.translatable("implant.chromeneon.has_hack", hack.title(), hack.ram).withStyle(ChatFormatting.GRAY));
+            }
+            case PROJECTILE_LAUNCHER -> {
+                about(lines, Component.keybind("key.use"));
+                stat(lines, "rocket", number(Stats.rocketDamage(tier)), number(Stats.rocketBlast(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case SELF_ICE -> rests(lines);
+            case EX_DISK -> {
+                about(lines);
+                stat(lines, "xp", percent(Stats.diskXp(tier)));
+                stat(lines, "more_ram", Stats.diskRam(tier));
+            }
+            case BIOMONITOR -> {
+                about(lines, percent(Stats.MONITOR_BELOW));
+                stat(lines, "pump", number(Stats.monitorHeal(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case MICROROTORS -> {
+                about(lines);
+                stat(lines, "faster_hits", percent(Stats.rotorsSpeed(tier)));
+            }
+            case PAIN_EDITOR -> {
+                about(lines);
+                stat(lines, "guard", percent(Stats.editorGuard(tier)));
+            }
+            case REFLEX_TUNER -> {
+                about(lines, percent(Stats.REFLEX_BELOW));
+                stat(lines, "world_speed", percent(Stats.reflexSpeed(tier)));
+                stat(lines, "lasts", seconds(Stats.reflexTime(tier)));
+                stat(lines, "cooldown", seconds(Stats.rest(type, tier)));
+            }
+            case NEOFIBER -> {
+                about(lines);
+                stat(lines, "avoid", percent(Stats.fiberChance(tier)));
+            }
+            case NANO_PLATING -> rests(lines);
+            case SCAR_COALESCER -> {
+                about(lines);
+                stat(lines, "guard_most", percent(Stats.scarGuard(tier)));
+            }
+            case SHOCK_ABSORBER -> {
+                about(lines);
+                stat(lines, "recoil", percent(1 - Stats.recoilLeft(tier)));
+            }
+            case LYNX_PAWS -> {
+                about(lines);
+                stat(lines, "unseen", percent(1 - Stats.lynxSeen(tier)));
+                stat(lines, "sneak", percent(Stats.lynxSneak(tier)));
+            }
+            case KILN_HEART -> {
+                about(lines, Component.keybind("key.chromeneon.sandevistan"));
+                stat(lines, "guard", percent(Stats.KILN_GUARD));
+                stat(lines, "furnace", number(Stats.KILN_BLAST), number(Stats.KILN_BLAST_REACH));
+                stat(lines, "cooldown", seconds(Stats.KILN_REST));
+            }
+            case KILN_FISTS -> {
+                about(lines);
+                stat(lines, "damage", number(Stats.KILN_PUNCH));
+                stat(lines, "speed", number(Stats.KILN_SPEED));
+                stat(lines, "wave", number(Stats.KILN_WAVE));
+            }
+            case KILN_STRIDERS -> {
+                about(lines);
+                stat(lines, "soft_landing", Stats.KILN_STEP_LANDING);
+            }
         }
         lines.accept(Component.translatable("implant.chromeneon.strain", strain()).withColor(0xFF7A86));
     }
 
-    private static void stat(Consumer<Component> lines, String key, Object value) {
-        lines.accept(Component.translatable("implant.chromeneon." + key, value).withColor(0x7FD8D2));
+    /** For the ones that only have a waiting time. */
+    private void rests(Consumer<Component> lines) {
+        about(lines);
+        stat(lines, "rests", seconds(Stats.rest(type, tier)));
+    }
+
+    private static void stat(Consumer<Component> lines, String key, Object... values) {
+        lines.accept(Component.translatable("implant.chromeneon." + key, values).withColor(0x7FD8D2));
     }
 
     /** What it does, in one line. */
@@ -193,7 +272,7 @@ public class ImplantItem extends Item implements GeoItem {
     }
 
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
-    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider(type.id(), type.id() + "_" + tier.number())); }
+    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider(type.id(), type.unique() ? type.id() : type.id() + "_" + tier.number())); }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {

@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1160,
+  "ticks": 300,
+  "costs": [
+    {
+      "item": "chromeneon:cyberdeck_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 20
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 20
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:cyberdeck_3",
+    "count": 1
+  }
+}

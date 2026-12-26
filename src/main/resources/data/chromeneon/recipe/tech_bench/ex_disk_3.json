@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1310,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:ex_disk_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 8
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 16
+    },
+    {
+      "item": "minecraft:bookshelf",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ex_disk_3",
+    "count": 1
+  }
+}

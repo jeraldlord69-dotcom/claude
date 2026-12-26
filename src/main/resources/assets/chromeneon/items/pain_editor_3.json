@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/pain_editor",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

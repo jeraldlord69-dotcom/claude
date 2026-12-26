@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/reflex_tuner",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

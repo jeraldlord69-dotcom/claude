@@ -19,7 +19,7 @@ public final class ModTabs {
                     .title(Component.translatable("itemGroup.chromeneon.main"))
                     .icon(() -> new ItemStack(ModItems.IMPLANTS.get(ImplantType.SANDEVISTAN).getLast().get()))
                     .displayItems((params, output) ->
-                            ModItems.ITEMS.getEntries().stream().filter(item -> item != ModItems.DATASHARD).forEach(item -> output.accept(item.get())))
+                            ModItems.ITEMS.getEntries().stream().distinct().filter(item -> item != ModItems.DATASHARD).forEach(item -> output.accept(item.get())))
                     .build());
 
     private ModTabs() {}

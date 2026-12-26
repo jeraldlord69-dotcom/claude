@@ -1,6 +1,7 @@
 package com.chromeneon.client.mob;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.client.mesh.Boxes;
 import com.chromeneon.client.mesh.Mesh;
 import com.chromeneon.client.mesh.MeshModels;
 import com.google.gson.JsonParser;
@@ -19,10 +20,11 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * A character made in Blender, on the game's own kind of skeleton. The game draws it like any of its mobs, so outlines, the red flash of a hit
+ * A character on the game's own kind of skeleton: people are made of boxes like a player, and the drone comes from Blender. The game draws it like any of its mobs, so outlines, the red flash of a hit
  * and the copies a Sandevistan leaves behind all work by themselves.
  */
 public abstract class MeshModel extends EntityModel<MobLook> {
+    private static final Set<String> BLENDER = Set.of("security_drone");
     protected final Map<String, ModelPart> parts;
     private final Map<String, String> parents;
 
@@ -61,7 +63,7 @@ public abstract class MeshModel extends EntityModel<MobLook> {
         Map<String, Map<String, ModelPart>> children = new HashMap<>();
         Map<String, ModelPart> top = new LinkedHashMap<>();
         Map<String, Vector3f> hinges = new HashMap<>();
-        Mesh mesh = Mesh.get("mob/" + name);
+        Mesh mesh = null; // only the drone still has one
         try (var in = Minecraft.getInstance().getResourceManager().openAsReader(ChromeNeon.id("mesh/mob/" + name + ".json"))) {
             for (var element : JsonParser.parseReader(in).getAsJsonArray()) {
                 var bone = element.getAsJsonObject();
@@ -69,9 +71,14 @@ public abstract class MeshModel extends EntityModel<MobLook> {
                 String own = bone.get("name").getAsString(), parent = bone.has("parent") ? bone.get("parent").getAsString() : null;
                 Vector3f hinge = new Vector3f(pivot.get(0).getAsFloat(), -pivot.get(1).getAsFloat(), pivot.get(2).getAsFloat()), from = parent == null ? new Vector3f() : hinges.get(parent);
                 hinges.put(own, hinge);
-                Mesh.Part shape = mesh.part(own);
+                List<ModelPart.Cube> cubes = Boxes.read(bone);
+                if (cubes.isEmpty() && BLENDER.contains(name)) {
+                    if (mesh == null) mesh = Mesh.get("mob/" + name);
+                    Mesh.Part shape = mesh.part(own);
+                    if (shape != null) cubes = List.of(new Shape(shape, hinge));
+                }
                 Map<String, ModelPart> below = new LinkedHashMap<>();
-                ModelPart part = new ModelPart(shape == null ? List.of() : List.of(new Shape(shape, hinge)), below);
+                ModelPart part = new ModelPart(cubes, below);
                 part.setInitialPose(PartPose.offset(hinge.x - from.x, hinge.y - from.y, hinge.z - from.z));
                 part.resetPose();
                 children.put(own, below);
@@ -93,6 +100,11 @@ public abstract class MeshModel extends EntityModel<MobLook> {
         parts.get(part).translateAndRotate(pose);
     }
 
+    protected void show(String part, boolean visible) {
+        ModelPart p = parts.get(part);
+        if (p != null) p.visible = visible;
+    }
+
     /** Adds to how a part is turned, in degrees. */
     protected void turn(String part, float x, float y, float z) {
         ModelPart p = parts.get(part);
@@ -105,6 +117,7 @@ public abstract class MeshModel extends EntityModel<MobLook> {
     /** Moves a part in pixels. y points down. */
     protected void shift(String part, float x, float y, float z) {
         ModelPart p = parts.get(part);
+        if (p == null) return;
         p.x += x;
         p.y += y;
         p.z += z;

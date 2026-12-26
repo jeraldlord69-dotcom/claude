@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1580,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:neofiber_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 9
+    },
+    {
+      "item": "minecraft:end_rod",
+      "count": 8
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:neofiber_5",
+    "count": 1
+  }
+}

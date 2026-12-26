@@ -17,27 +17,19 @@ def unlocks(recipe, item):
         "has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": mc(item)}]}},
         "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": CN + recipe}}},
         "requirements": [["has_the_recipe", "has_item"]], "rewards": {"recipes": [CN + recipe]}})
-def smelt(name, ingredient, result, xp, time):
-    for kind, t in (("smelting", time), ("blasting", time // 2)):
-        cn(f"recipe/{name}_from_{kind}", {"type": MC + kind, "category": "misc", "group": result, "ingredient": CN + ingredient, "result": {"id": CN + result}, "experience": xp, "cookingtime": t})
-        unlocks(f"{name}_from_{kind}", CN + ingredient)
 def blueprint(name, tab, seconds, costs, result, count=1, station="tech_bench", order=[0]):
     """Blueprints are listed in the order they are written here."""
     assert 1 <= len(costs) <= 6, name; order[0] += 10
     cn(f"recipe/{station}/{name}", {"type": "chromeneon:station", "station": CN + station, "tab": tab, "order": order[0], "ticks": seconds * 20,
         "costs": [{"item": mc(i), "count": n} for i, n in costs.items()], "result": {"id": mc(result), "count": count}})
 
-SCRAP, CIRCUIT, INGOT, ALLOY = CN + "scrap", CN + "circuit", CN + "chrome_ingot", CN + "chrome_alloy"
-# Everything you need is made from vanilla materials
+# The mod has no materials of its own: everything is made from vanilla ones
 shaped("tech_bench", ["CRC", "IWI", "III"], {"C": "copper_ingot", "R": "redstone", "I": "iron_ingot", "W": "crafting_table"})
 shaped("neuroblocker", [" A ", "RCR", " B "], {"A": "amethyst_shard", "R": "redstone", "C": "golden_carrot", "B": "glass_bottle"}, unlock="amethyst_shard")
 # Rounds can be made anywhere, so you never have to run home for them. A Tech Bench makes more at once
 shaped("pistol_rounds", ["C", "G"], {"C": "copper_ingot", "G": "gunpowder"}, 8, "gunpowder", "equipment")
 shaped("shotgun_shells", ["N", "P", "G"], {"N": "iron_nugget", "P": "paper", "G": "gunpowder"}, 4, "gunpowder", "equipment")
 shaped("smart_rounds", ["QR", "CG"], {"Q": "quartz", "R": "redstone", "C": "copper_ingot", "G": "gunpowder"}, 12, "gunpowder", "equipment")
-smelt("chrome_ingot", "raw_chrome", "chrome_ingot", 1.2, 200)
-for o in ("chrome_ore", "deepslate_chrome_ore"): smelt(f"chrome_ingot_{o}", o, "chrome_ingot", 1.2, 200)
-
 blueprint("ripperdoc_chair", "gear", 12, {"iron_ingot": 8, "copper_ingot": 8, "redstone": 8, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
 blueprint("neuroblocker", "gear", 6, {"glass_bottle": 3, "golden_carrot": 2, "amethyst_shard": 2, "redstone": 4}, CN + "neuroblocker", 3)
 blueprint("burner_phone", "gear", 8, {"iron_ingot": 4, "gold_ingot": 2, "redstone": 8, "amethyst_shard": 2, "paper": 1}, CN + "burner_phone")
@@ -180,6 +172,85 @@ tiers("fortified_ankles", [
     {"diamond": 7, "piston": 4, "slime_block": 2, "phantom_membrane": 2},
     {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 3, "slime_block": 3}], [6, 8, 10, 14, 20])
 
+tiers("cyberdeck", [
+    {"copper_ingot": 16, "redstone": 24, "comparator": 1, "ender_pearl": 2},
+    {"iron_ingot": 16, "redstone": 32, "comparator": 2, "ender_pearl": 4},
+    {"gold_ingot": 20, "quartz": 20, "comparator": 4, "ender_eye": 2},
+    {"diamond": 10, "ender_eye": 6, "observer": 4, "blaze_rod": 4},
+    {"netherite_ingot": 2, "diamond": 12, "ender_eye": 8, "echo_shard": 4}], [10, 12, 15, 20, 30])
+tiers("projectile_launcher", [
+    {"copper_ingot": 18, "redstone": 12, "gunpowder": 8, "piston": 1},
+    {"iron_ingot": 22, "redstone": 16, "gunpowder": 12, "dispenser": 1},
+    {"gold_ingot": 18, "quartz": 14, "tnt": 2, "dispenser": 2},
+    {"diamond": 12, "tnt": 4, "blaze_rod": 5, "fire_charge": 6},
+    {"netherite_ingot": 2, "diamond": 12, "breeze_rod": 3, "tnt": 8}], [10, 12, 15, 20, 30])
+tiers("self_ice", [
+    {"copper_ingot": 8, "redstone": 8, "snowball": 8, "amethyst_shard": 2},
+    {"iron_ingot": 8, "redstone": 12, "ice": 6, "amethyst_shard": 4},
+    {"gold_ingot": 10, "quartz": 8, "packed_ice": 6, "ender_pearl": 2},
+    {"diamond": 5, "packed_ice": 12, "ender_eye": 2, "prismarine_crystals": 6},
+    {"netherite_ingot": 1, "diamond": 7, "blue_ice": 6, "echo_shard": 2}], [6, 8, 10, 14, 20])
+tiers("ex_disk", [
+    {"copper_ingot": 8, "redstone": 6, "lapis_lazuli": 8, "book": 1},
+    {"iron_ingot": 8, "redstone": 10, "lapis_lazuli": 12, "book": 2},
+    {"gold_ingot": 10, "quartz": 8, "lapis_lazuli": 16, "bookshelf": 1},
+    {"diamond": 5, "lapis_block": 3, "ender_eye": 2, "experience_bottle": 2},
+    {"netherite_ingot": 1, "diamond": 7, "lapis_block": 5, "sculk_catalyst": 1}], [6, 8, 10, 14, 20])
+tiers("biomonitor", [
+    {"copper_ingot": 8, "redstone": 10, "clock": 1, "apple": 2},
+    {"iron_ingot": 10, "redstone": 12, "clock": 1, "glistering_melon_slice": 2},
+    {"gold_ingot": 12, "quartz": 8, "golden_carrot": 4, "observer": 1},
+    {"diamond": 6, "ghast_tear": 1, "golden_apple": 1, "observer": 2},
+    {"netherite_ingot": 1, "diamond": 8, "ghast_tear": 2, "golden_apple": 3}], [6, 8, 10, 14, 20])
+tiers("microrotors", [
+    {"copper_ingot": 12, "redstone": 6, "feather": 6, "string": 4},
+    {"iron_ingot": 12, "redstone": 10, "feather": 8, "iron_nugget": 8},
+    {"gold_ingot": 12, "quartz": 8, "piston": 2, "sugar": 12},
+    {"diamond": 6, "breeze_rod": 1, "piston": 3, "blaze_powder": 4},
+    {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 4, "wind_charge": 8}], [6, 8, 10, 14, 20])
+tiers("pain_editor", [
+    {"copper_ingot": 12, "redstone": 8, "poppy": 6, "honey_bottle": 1},
+    {"iron_ingot": 14, "redstone": 12, "honey_bottle": 2, "nether_wart": 2},
+    {"gold_ingot": 14, "quartz": 10, "nether_wart": 8, "ghast_tear": 1},
+    {"diamond": 8, "ghast_tear": 2, "honey_block": 2, "turtle_scute": 1},
+    {"netherite_ingot": 1, "diamond": 10, "wither_rose": 1, "ghast_tear": 3}], [8, 10, 12, 16, 24])
+tiers("reflex_tuner", [
+    {"copper_ingot": 12, "redstone": 12, "clock": 1, "note_block": 1},
+    {"iron_ingot": 12, "redstone": 16, "clock": 2, "bell": 1},
+    {"gold_ingot": 16, "quartz": 12, "clock": 2, "ender_pearl": 3},
+    {"diamond": 8, "ender_eye": 3, "breeze_rod": 1, "amethyst_shard": 12},
+    {"netherite_ingot": 1, "diamond": 10, "breeze_rod": 2, "echo_shard": 3}], [8, 10, 12, 16, 24])
+tiers("neofiber", [
+    {"copper_ingot": 10, "redstone": 8, "glass": 8, "string": 8},
+    {"iron_ingot": 12, "redstone": 10, "glass": 12, "phantom_membrane": 1},
+    {"gold_ingot": 12, "quartz": 14, "phantom_membrane": 2, "glowstone_dust": 8},
+    {"diamond": 7, "phantom_membrane": 4, "end_rod": 4, "ender_eye": 2},
+    {"netherite_ingot": 1, "diamond": 9, "end_rod": 8, "echo_shard": 2}], [8, 10, 12, 16, 24])
+tiers("nano_plating", [
+    {"copper_ingot": 18, "redstone": 8, "flint": 6, "leather": 3},
+    {"iron_ingot": 20, "redstone": 12, "obsidian": 2, "leather": 4},
+    {"gold_ingot": 14, "iron_ingot": 14, "obsidian": 6, "quartz": 8},
+    {"diamond": 10, "shulker_shell": 1, "obsidian": 8, "prismarine_shard": 8},
+    {"netherite_ingot": 1, "diamond": 12, "shulker_shell": 2, "breeze_rod": 2}], [8, 10, 12, 16, 24])
+tiers("scar_coalescer", [
+    {"copper_ingot": 12, "bone": 10, "redstone": 6, "rotten_flesh": 8},
+    {"iron_ingot": 14, "bone": 16, "redstone": 10, "honey_bottle": 1},
+    {"gold_ingot": 12, "bone_block": 5, "quartz": 8, "magma_cream": 3},
+    {"diamond": 7, "bone_block": 8, "ghast_tear": 1, "crying_obsidian": 4},
+    {"netherite_ingot": 1, "diamond": 9, "bone_block": 12, "ghast_tear": 2}], [8, 10, 12, 16, 24])
+tiers("shock_absorber", [
+    {"copper_ingot": 10, "redstone": 6, "slime_ball": 3, "leather": 2},
+    {"iron_ingot": 12, "redstone": 8, "slime_ball": 5, "piston": 1},
+    {"gold_ingot": 10, "quartz": 8, "slime_block": 1, "piston": 2},
+    {"diamond": 6, "slime_block": 2, "honey_block": 1, "piston": 3},
+    {"netherite_ingot": 1, "diamond": 7, "slime_block": 3, "breeze_rod": 2}], [6, 8, 10, 14, 20])
+tiers("lynx_paws", [
+    {"copper_ingot": 8, "redstone": 4, "white_wool": 6, "leather": 3},
+    {"iron_ingot": 10, "redstone": 8, "white_wool": 8, "rabbit_hide": 4},
+    {"gold_ingot": 10, "quartz": 8, "rabbit_foot": 1, "slime_ball": 6},
+    {"diamond": 6, "phantom_membrane": 3, "sculk": 4, "rabbit_foot": 1},
+    {"netherite_ingot": 1, "diamond": 8, "sculk_sensor": 2, "echo_shard": 2}], [6, 8, 10, 14, 20])
+
 blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redstone": 4, "flint": 2}, CN + "pistol")
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
 blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
@@ -188,41 +259,18 @@ blueprint("pistol_rounds", "weapons", 3, {"gunpowder": 2, "copper_ingot": 2}, CN
 blueprint("shotgun_shells", "weapons", 3, {"gunpowder": 2, "paper": 2, "iron_nugget": 2}, CN + "shotgun_shells", 10)
 blueprint("smart_rounds", "weapons", 4, {"gunpowder": 2, "copper_ingot": 2, "quartz": 2, "redstone": 2}, CN + "smart_rounds", 32)
 
-# Scrap, circuits and chrome are bonus loot: they turn into vanilla materials
-blueprint("iron_ingot", "recycle", 2, {SCRAP: 5}, "iron_ingot")
-blueprint("copper_ingot", "recycle", 2, {SCRAP: 3}, "copper_ingot")
-blueprint("gold_ingot", "recycle", 3, {CIRCUIT: 2}, "gold_ingot")
-blueprint("diamond", "recycle", 5, {INGOT: 1}, "diamond")
-blueprint("netherite_scrap", "recycle", 8, {ALLOY: 1}, "netherite_scrap")
-
 # ---- What blocks drop ----------------------------------------------------------------------------------------------
 def drops_self(name, condition=None):
     entry = {"type": "minecraft:item", "name": CN + name}
     pool = {"rolls": 1, "entries": [entry], "condition": {"type": "minecraft:survives_explosion"}}
     if condition: pool["condition"] = {"type": "minecraft:all_of", "terms": [pool["condition"], condition]}
     cn(f"loot_table/blocks/{name}", {"type": "minecraft:block", "pools": [pool], "random_sequence": f"chromeneon:blocks/{name}"})
-def drops_ore(name, item, low, high):
-    count = [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}] if high > 1 else []
-    cn(f"loot_table/blocks/{name}", {"type": "minecraft:block", "random_sequence": f"chromeneon:blocks/{name}", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
-        {"type": "minecraft:item", "name": CN + name, "condition": "minecraft:tool/can_silk_touch"},
-        {"type": "minecraft:item", "name": CN + item, "modifier": count + [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}]}]}]}]})
-for prefix in ("", "deepslate_"):
-    drops_ore(prefix + "scrap_ore", "scrap", 1, 3); drops_ore(prefix + "chrome_ore", "raw_chrome", 1, 1)
 drops_self("tech_bench")
 drops_self("ripperdoc_chair", {"type": "minecraft:match_block", "blocks": CN + "ripperdoc_chair", "state": {"part": "foot"}})
 
-# ---- Tools needed, and shared tags so other mods recognise our ores -------------------------------------------------
+# ---- Tags ----------------------------------------------------------------------------------------------------------
 def tag(space, kind, name, values): dump(f"data/{space}/tags/{kind}/{name}.json", {"values": values})
-ORES = ["scrap_ore", "deepslate_scrap_ore", "chrome_ore", "deepslate_chrome_ore"]
-tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ORES + ["tech_bench", "ripperdoc_chair"]])
-tag("minecraft", "block", "needs_stone_tool", [CN + b for b in ORES[:2]])
-tag("minecraft", "block", "needs_diamond_tool", [CN + b for b in ORES[2:]])
-for kind in ("block", "item"):
-    tag("c", kind, "ores", [f"#c:ores/{m}" for m in ("scrap", "chrome")])
-    tag("c", kind, "ores/scrap", [CN + b for b in ORES[:2]]); tag("c", kind, "ores/chrome", [CN + b for b in ORES[2:]])
-tag("c", "item", "ingots", ["#c:ingots/chrome"]); tag("c", "item", "ingots/chrome", [INGOT])
-tag("c", "item", "raw_materials", ["#c:raw_materials/chrome"]); tag("c", "item", "raw_materials/chrome", [CN + "raw_chrome"])
-
+tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ("tech_bench", "ripperdoc_chair")])
 tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")])
 for kind in ("cyberpsychosis", "surgery", "bleeding"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
 cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
@@ -230,21 +278,7 @@ for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecra
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
 tag("minecraft", "item", "swords", [CN + "katana"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
-tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho"])
-
-# ---- Ore generation (only in newly explored land) -------------------------------------------------------------------
-def vein(name, size, per_chunk, height, hide):
-    """size is the most blocks in a vein, hide is the chance to skip blocks next to air."""
-    match = lambda t: {"predicate_type": "minecraft:tag_match", "tag": MC + t}
-    low, high = {"state": CN + "deepslate_" + name}, {"state": CN + name}
-    cn(f"worldgen/feature/{name}", {"type": "minecraft:ore", "size": size, "discard_chance_on_air_exposure": hide, "targets": [
-        {**high, "target": match("stone_ore_replaceables")}, {**low, "target": match("deepslate_ore_replaceables")},
-        {**high, "target": {"predicate_type": "minecraft:all_of", "rules": [{"predicate_type": "minecraft:height_match", "min_inclusive": 4, "max_inclusive": 2031}, match("height_specific_ore_replaceables")]}},
-        {**low, "target": match("height_specific_ore_replaceables")}]})
-    cn(f"worldgen/placed_feature/{name}", {"feature": CN + name, "placement": [{"type": "minecraft:count", "count": per_chunk}, {"type": "minecraft:in_square"}, {"type": "minecraft:height_range", "height": height}, {"type": "minecraft:biome"}]})
-    cn(f"forge/biome_modifier/{name}", {"type": "forge:add_features", "biomes": "#minecraft:is_overworld", "features": CN + name, "step": "underground_ores"})
-vein("scrap_ore", 7, 9, {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": -16}, "max_inclusive": {"absolute": 80}}, 0)
-vein("chrome_ore", 4, 8, {"type": "minecraft:trapezoid", "min_inclusive": {"above_bottom": -56}, "max_inclusive": {"above_bottom": 56}}, .5)
+tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln"])
 
 # ---- The people of the city: where they appear, and what they carry -------------------------------------------------
 # For comparison: a zombie or a skeleton has a weight of 90 to 100. Ganger.java adds that they need the open sky, and skips the first day
@@ -256,28 +290,26 @@ def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
     n = {"type": "minecraft:uniform", "min": low, "max": high}; mods = [{"type": "minecraft:set_count", "count": n}] + ([{"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}] if looting else [])
     when = ([{"type": "minecraft:killed_by_player"}] if killed else []) + ([{"type": "minecraft:random_chance_with_enchanted_bonus", "unenchanted_chance": chance, "enchanted_chance": {"type": "minecraft:linear", "base": chance + extra, "per_level_above_first": extra}, "enchantment": "minecraft:looting"}] if chance < 1 else [])
     return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **({"conditions": when} if when else {})}
-carries("ganger", drop(SCRAP, 0, 2, killed=False), drop(CN + "gang_tag", 1, 1, .45, looting=False, extra=.1), drop(CIRCUIT, 1, 1, .12, looting=False), drop("emerald", 1, 1, .06, looting=False, extra=.02), drop(CN + "neuroblocker", 1, 1, .02, looting=False, extra=.01))
-carries("security_drone", drop(SCRAP, 1, 3, killed=False), drop("redstone", 0, 2), drop(CIRCUIT, 1, 1, .4, looting=False, extra=.1))
-KINDS = ["kiroshi", "sandevistan", "reinforced_tendons", "gorilla_arms", "mantis_blades", "berserk", "second_heart", "kerenzikov", "monowire", "optical_camo", "subdermal_armor", "titanium_bones"]
-carries("cyberpsycho", drop(SCRAP, 12, 20), drop(CIRCUIT, 4, 7), drop(CN + "raw_chrome", 2, 4), drop("netherite_scrap", 1, 1, looting=False), drop("emerald", 6, 12),
-        {"rolls": 1, "conditions": [{"type": "minecraft:killed_by_player"}], "entries": [{"type": "minecraft:item", "name": CN + f"{k}_{t}", "weight": w} for k in KINDS for t, w in ((2, 5), (3, 3), (4, 1))]})
+carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01))
+carries("security_drone", drop("redstone", 1, 3, killed=False), drop("iron_nugget", 2, 5), drop("copper_ingot", 1, 3), drop("quartz", 1, 2, .4, looting=False, extra=.1))
+# It also drops one of the implants it was wearing: see Cyberpsycho.java
+carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32))
+# The parts of his frame are in Kiln.java
+carries("kiln", drop("netherite_ingot", 1, 1, looting=False), drop("netherite_scrap", 2, 3), drop("diamond", 6, 10), drop("emerald", 20, 32), drop("magma_cream", 4, 8))
 
 # ---- Loot added to chests and mobs ----------------------------------------------------------------------------------
 LOOT = []
 def loot(name, item, low, high, chance, tables, killed=False):
     where = {"type": "minecraft:any_of", "terms": [{"type": "forge:loot_table_id", "loot_table_id": MC + t} for t in tables]}
     cn(f"loot_modifiers/{name}", {"type": "chromeneon:add_item", "conditions": [where] + ([{"type": "minecraft:killed_by_player"}] if killed else []), "item": {"id": item}, "min": low, "max": high, "chance": chance}); LOOT.append(CN + name)
-JUNK = ["chests/" + c for c in ("simple_dungeon", "abandoned_mineshaft", "stronghold_corridor", "stronghold_crossing", "shipwreck_supply", "pillager_outpost", "nether_bridge", "bastion_other", "woodland_mansion", "village/village_toolsmith", "village/village_weaponsmith")]
-RICH = ["chests/" + c for c in ("ancient_city", "end_city_treasure", "bastion_treasure", "stronghold_library", "woodland_mansion")]
-loot("chest_scrap", SCRAP, 3, 8, .60, JUNK); loot("chest_circuit", CIRCUIT, 1, 3, .30, JUNK + RICH); loot("chest_chrome", CN + "raw_chrome", 1, 2, .20, RICH)
-loot("mob_scrap", SCRAP, 1, 2, .15, ["entities/" + m for m in ("zombie", "husk", "drowned", "zombie_villager", "skeleton", "stray", "bogged", "pillager", "vindicator")], True)
-loot("mob_circuit", CIRCUIT, 1, 1, .06, ["entities/" + m for m in ("pillager", "vindicator", "evoker", "witch")], True)
 ARMED = ["chests/" + c for c in ("simple_dungeon", "abandoned_mineshaft", "pillager_outpost", "stronghold_corridor", "woodland_mansion", "village/village_weaponsmith")]
 loot("chest_pistol_rounds", CN + "pistol_rounds", 6, 16, .25, ARMED); loot("chest_shotgun_shells", CN + "shotgun_shells", 3, 8, .15, ARMED)
 dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": LOOT})
 
 NEW = {"newton_module": "Newton Module", "berserk": "Berserk", "second_heart": "Second Heart", "blood_pump": "Blood Pump", "heal_on_kill": "Heal-On-Kill", "detoxifier": "Detoxifier", "kerenzikov": "Kerenzikov", "adreno_trigger": "Adreno-Trigger",
-       "subdermal_armor": "Subdermal Armor", "optical_camo": "Optical Camo", "shock_n_awe": "Shock-n-Awe", "titanium_bones": "Titanium Bones", "dense_marrow": "Dense Marrow", "ballistic_coprocessor": "Ballistic Coprocessor", "smart_link": "Smart Link", "monowire": "Monowire", "fortified_ankles": "Fortified Ankles"}
+       "subdermal_armor": "Subdermal Armor", "optical_camo": "Optical Camo", "shock_n_awe": "Shock-n-Awe", "titanium_bones": "Titanium Bones", "dense_marrow": "Dense Marrow", "ballistic_coprocessor": "Ballistic Coprocessor", "smart_link": "Smart Link", "monowire": "Monowire", "fortified_ankles": "Fortified Ankles",
+       "cyberdeck": "Cyberdeck", "projectile_launcher": "Projectile Launcher", "self_ice": "Self-ICE", "ex_disk": "Ex-Disk", "biomonitor": "Biomonitor", "microrotors": "Microrotors", "pain_editor": "Pain Editor", "reflex_tuner": "Reflex Tuner",
+       "neofiber": "Neofiber", "nano_plating": "Nano-Plating", "scar_coalescer": "Scar Coalescer", "shock_absorber": "Shock Absorber", "lynx_paws": "Lynx Paws"}
 
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
 LANG = {}
@@ -310,37 +342,59 @@ goal("shotgun", "shotgun", "pistol", "Mind the Door", "Make a Shotgun")
 goal("smart_rifle", "smart_rifle", "pistol", "Point and Relax", "Make a Smart Rifle, and let the rounds do the aiming")
 goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
-goal("raw_chrome", "raw_chrome", "tech_bench", "Something Shiny", "Mine chrome near the bottom of the world. It recycles into diamonds")
+fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
+fitted("projectile_launcher", "gorilla_arms", "Handheld Problem Solver", "Get a Projectile Launcher fitted in a Ripperdoc Chair")
 
 slain = lambda who: {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": CN + who}}}}
-goal("ganger", "gang_tag", "tech_bench", "Wrong Neighbourhood", "Win a fight against a ganger", when=slain("ganger"))
-goal("security_drone", "circuit", "ganger", "Out of Signal", "Knock a security drone out of the sky", when=slain("security_drone"))
-goal("fixer", "burner_phone", "tech_bench", "I Know a Guy", "Make a deal with the fixer", when={"trigger": "minecraft:impossible"}, got="dealt")  # given by Fixer.java
-goal("cyberpsycho", "contract", "fixer", "Flatlined", "Finish the job: bring down a cyberpsycho", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Cyberpsycho.java
+goal("ganger", "pistol", "tech_bench", "Wrong Neighbourhood", "Win a fight against a ganger", when=slain("ganger"))
+goal("security_drone", "smart_rounds", "ganger", "Out of Signal", "Knock a security drone out of the sky", when=slain("security_drone"))
+goal("fixer", "burner_phone", "tech_bench", "I Know a Guy", "Finish a job for the fixer", when={"trigger": "minecraft:impossible"}, got="dealt")  # given by Fixer.java
+goal("trusted", "contract", "fixer", "On Speed Dial", "Finish ten jobs. The fixer pays people he trusts a lot better", frame="goal", when={"trigger": "minecraft:impossible"}, got="trusted")  # given by Jobs.java
+goal("kiln", "kiln_heart", "cyberpsycho", "Put Out the Fire", "Bring down Magnus Kiln. One cyberpsycho in a thousand is him", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Kiln.java
+goal("cyberpsycho", "contract", "fixer", "Flatlined", "Bring down a cyberpsycho", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Cyberpsycho.java
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
            "nerves": ("Nervous System", "Reflexes"), "skin": ("Skin", "Armour under the armour"), "operating_system": ("Operating System", "One big power, like a Sandevistan"), "skeleton": ("Skeleton", "Tougher bones"),
            "hands": ("Hands", "Grip and aim"), "arms": ("Arms", "Built-in weapons"), "legs": ("Legs", "Jumping and running")}
 
+# What the fixer asks for: the name, and what to do. How often and what it pays is in Jobs.java
+JOBS = {"gangers": ("Clean Streets", "Take down %s gangers. They come out at night"), "drones": ("No-Fly Zone", "Knock %s security drones out of the sky"), "guns": ("Loud and Clear", "Take down %s monsters with a gun"), "headshots": ("Steady Hand", "Land %s headshots on monsters"),
+        "katana": ("The Old Way", "Cut down %s monsters with a Katana"), "deflect": ("Return to Sender", "Send %s arrows or bullets back with a Katana"), "bring": ("Special Delivery", "Bring me %s x %s"), "scan": ("Eyes Everywhere", "Find %s enemies with a Kiroshi scan"),
+        "arms": ("Bare Knuckle", "Take down %s monsters with your implanted arms"), "slowed": ("Blink and You Miss It", "Take down %s monsters while your Sandevistan runs"), "hacks": ("Remote Work", "Use %s hacks on someone"), "rockets": ("Special Effects", "Blow up %s monsters with rockets"),
+        "rage": ("Anger Management", "Take down %s monsters while Berserk runs"), "cyberpsycho": ("Cyberpsycho Sighting", "Use the contract outside and end it. Come prepared")}
+
 # ---- Text -----------------------------------------------------------------------------------------------------------
-path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing", "hud.chromeneon.scan"))}; text.update(LANG); text.update({
+path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "block.chromeneon.", "item.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing", "hud.chromeneon.scan"))}; text.update(LANG); text.update({
     "entity.chromeneon.ganger": "Ganger", "entity.chromeneon.security_drone": "Security Drone", "entity.chromeneon.cyberpsycho": "Cyberpsycho", "entity.chromeneon.fixer": "Fixer", "entity.chromeneon.fixer.insulted": "The fixer remembers that. He is gone",
-    **{f"item.chromeneon.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in (("ganger", "Ganger"), ("security_drone", "Security Drone"), ("cyberpsycho", "Cyberpsycho"), ("fixer", "Fixer"))},
-    "item.chromeneon.burner_phone": "Burner Phone", "item.chromeneon.burner_phone.about": "Right click to call the fixer. He picks up once every 5 minutes", "item.chromeneon.burner_phone.calling": "It rings. Someone is on their way", "item.chromeneon.burner_phone.already": "The fixer is already nearby",
+    **{f"item.chromeneon.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in (("ganger", "Ganger"), ("security_drone", "Security Drone"), ("cyberpsycho", "Cyberpsycho"), ("fixer", "Fixer"), ("kiln", "Magnus Kiln"))},
+    "item.chromeneon.burner_phone": "Burner Phone", "item.chromeneon.burner_phone.about": "Right click to call the fixer. He picks up once every 2 minutes", "item.chromeneon.burner_phone.calling": "It rings. Someone is on their way", "item.chromeneon.burner_phone.already": "The fixer is already nearby",
     "item.chromeneon.burner_phone.here": "The fixer is here", "item.chromeneon.burner_phone.no_room": "There is no room here for the fixer. Try somewhere more open",
     "item.chromeneon.contract": "Cyberpsycho Contract", "item.chromeneon.contract.about": "Right click outside to start the hunt. Come prepared: it will find you", "item.chromeneon.contract.peaceful": "Nobody is hunting on Peaceful", "item.chromeneon.contract.inside": "Start this one outside, under the open sky",
     "item.chromeneon.contract.already": "There is already a cyberpsycho around here", "item.chromeneon.contract.no_room": "There is no room for this fight here", "item.chromeneon.contract.found": "It has found you. Coming from the %s", **{f"way.chromeneon.{w}": w for w in ("north", "east", "south", "west")},
-    "item.chromeneon.gang_tag": "Gang Tag", "item.chromeneon.gang_tag.about": "Proof that one ganger less walks the streets. The fixer pays for these", "hud.chromeneon.jammed": "Implants jammed",
-    "gui.chromeneon.fixer.tab.buy": "For sale", "gui.chromeneon.fixer.tab.sell": "He buys", "gui.chromeneon.fixer.gives": "You get %s", "gui.chromeneon.fixer.left": "%s left", "gui.chromeneon.fixer.none": "Sold out", "gui.chromeneon.fixer.price": "He wants",
-    "gui.chromeneon.fixer.buy": "Buy", "gui.chromeneon.fixer.sell": "Sell", "gui.chromeneon.fixer.all": "All", "gui.chromeneon.fixer.all.about": "As many as you can afford",
-    "gui.chromeneon.fixer.mood.deal": "Pleasure", "gui.chromeneon.fixer.mood.ready": "Fair price", "gui.chromeneon.fixer.mood.short": "Come back richer", "gui.chromeneon.fixer.mood.gone": "All gone",
+    "hud.chromeneon.jammed": "Implants jammed",
+    "gui.chromeneon.fixer.tab.offered": "Jobs on offer", "gui.chromeneon.fixer.tab.active": "Your jobs", "gui.chromeneon.fixer.finished": "Jobs done: %s", "gui.chromeneon.fixer.pays": "It pays", "gui.chromeneon.fixer.take": "Take job", "gui.chromeneon.fixer.collect": "Get paid", "gui.chromeneon.fixer.drop": "Give up",
+    "gui.chromeneon.fixer.full": "You can have three jobs at a time", "gui.chromeneon.fixer.unfinished": "Not finished yet", "gui.chromeneon.fixer.empty.offered": "Nothing right now. Call again later", "gui.chromeneon.fixer.empty.active": "You have no jobs. Pick one from the first page",
+    "gui.chromeneon.fixer.mood.deal": "Pleasure", "gui.chromeneon.fixer.mood.ready": "Nice work", "gui.chromeneon.fixer.mood.busy": "Finish something first", "gui.chromeneon.fixer.mood.hello": "Looking for work?",
+    "hud.chromeneon.job": "%s: %s / %s", "hud.chromeneon.job.done": "%s: done. Get paid at the fixer",
+    **{f"job.chromeneon.{k}": t for k, (t, _) in JOBS.items()}, **{f"job.chromeneon.{k}.text": x for k, (_, x) in JOBS.items()},
+    **{f"hack.chromeneon.{k}": v for k, v in (("overheat", "Overheat"), ("short_circuit", "Short Circuit"), ("reboot_optics", "Reboot Optics"), ("contagion", "Contagion"), ("cyberpsychosis", "Cyberpsychosis"))},
+    "hud.chromeneon.hack.nobody": "Nobody to hack. Look at someone", "hud.chromeneon.hack.ram": "Not enough RAM for %s", "hud.chromeneon.ice": "Self-ICE stopped an attack", "hud.chromeneon.hacked": "Your implants overheat",
+    "entity.chromeneon.kiln": "Magnus Kiln", "entity.chromeneon.rocket": "Rocket", "item.chromeneon.kiln_heart": "Kiln Heart", "item.chromeneon.kiln_fists": "Kiln Fists", "item.chromeneon.kiln_striders": "Kiln Striders",
+    **{f"implant.chromeneon.name.{k}": v for k, v in (("kiln_heart", "Kiln Heart"), ("kiln_fists", "Kiln Fists"), ("kiln_striders", "Kiln Striders"))}, "implant.chromeneon.unique": "Part of the Kiln Frame, goes in: %s", "implant.chromeneon.about.kiln_heart": "%s: opens the furnace and burns everyone around you. Fire doesn't hurt you",
+    "implant.chromeneon.about.kiln_fists": "Slow, burning punches that knock down a crowd. They need empty hands", "implant.chromeneon.about.kiln_striders": "You climb a whole block without jumping, and long falls end in a shockwave", "implant.chromeneon.furnace": "Up to %s damage within %s blocks",
+    "implant.chromeneon.about.cyberdeck": "%s: hack the enemy you look at", "implant.chromeneon.deck_next": "%s + %s: choose the next hack", "implant.chromeneon.ram": "%s RAM, %s comes back every second", "implant.chromeneon.hack_power": "Hacks at %s%% power", "implant.chromeneon.has_hack": "  %s (%s RAM)",
+    "implant.chromeneon.about.projectile_launcher": "%s with an empty hand: fires a rocket. It never breaks blocks", "implant.chromeneon.rocket": "%s damage within %s blocks", "implant.chromeneon.about.self_ice": "Stops one hack, pulse or bad effect", "implant.chromeneon.rests": "Ready again after %s s",
+    "implant.chromeneon.about.ex_disk": "You learn more from everything you kill", "implant.chromeneon.xp": "%s%% more experience", "implant.chromeneon.more_ram": "+%s RAM for a Cyberdeck", "implant.chromeneon.about.biomonitor": "Heals you by itself below %s%% health",
+    "implant.chromeneon.about.microrotors": "Your arms move faster", "implant.chromeneon.faster_hits": "%s%% faster attacks up close", "implant.chromeneon.about.pain_editor": "Pain is only a number", "implant.chromeneon.about.reflex_tuner": "Slows time by itself when a hit leaves you below %s%% health",
+    "implant.chromeneon.about.neofiber": "Sometimes you are simply not there when a hit arrives", "implant.chromeneon.avoid": "%s%% chance to avoid a hit", "implant.chromeneon.about.nano_plating": "Stops an arrow or a bullet completely", "implant.chromeneon.about.scar_coalescer": "The worse you are hurt, the less hurts you",
+    "implant.chromeneon.guard_most": "Stops up to %s%% of all damage", "implant.chromeneon.about.shock_absorber": "Keeps your hand steady when you shoot", "implant.chromeneon.recoil": "%s%% less recoil and spread", "implant.chromeneon.about.lynx_paws": "Soft steps. Enemies notice you much later",
+    "implant.chromeneon.unseen": "Seen from %s%% less far away", "implant.chromeneon.sneak": "You sneak %s%% faster", "hud.chromeneon.missing.cyberdeck": "You need a Cyberdeck for that", "hud.chromeneon.missing.kiln_heart": "You need a Kiln Heart for that",
+    "subtitles.chromeneon.job": "Job finished", "subtitles.chromeneon.hack": "Something gets hacked", "subtitles.chromeneon.hack.fail": "Hack fails", "subtitles.chromeneon.rocket": "Rocket launches", "subtitles.chromeneon.rocket.blast": "Rocket explodes", "subtitles.chromeneon.ice": "Shield rings", "subtitles.chromeneon.plating": "Plating rings", "subtitles.chromeneon.kiln.punch": "Hammer falls", "subtitles.chromeneon.kiln.blast": "Furnace roars",
     "subtitles.chromeneon.ganger": "Ganger mutters", "subtitles.chromeneon.ganger.alert": "Ganger shouts", "subtitles.chromeneon.ganger.death": "Ganger goes down", "subtitles.chromeneon.chrome_hurt": "Chrome gets hit", "subtitles.chromeneon.drone": "Drone hums", "subtitles.chromeneon.drone.charge": "Drone takes aim", "subtitles.chromeneon.drone.fire": "Drone fires", "subtitles.chromeneon.drone.down": "Drone breaks",
     "subtitles.chromeneon.psycho": "Cyberpsycho whispers", "subtitles.chromeneon.psycho.roar": "Cyberpsycho screams", "subtitles.chromeneon.psycho.swing": "Long blade swings", "subtitles.chromeneon.psycho.charge": "Something charges up", "subtitles.chromeneon.psycho.pulse": "Signal bursts", "subtitles.chromeneon.psycho.slam": "Ground shakes", "subtitles.chromeneon.fixer": "Fixer speaks", "subtitles.chromeneon.phone": "Phone rings",
-    "item.chromeneon.scrap": "Scrap", "item.chromeneon.circuit": "Circuit Board", "item.chromeneon.raw_chrome": "Raw Chrome", "item.chromeneon.chrome_ingot": "Chrome Ingot", "item.chromeneon.chrome_alloy": "Chrome Alloy",
-    "block.chromeneon.scrap_ore": "Scrap Ore", "block.chromeneon.deepslate_scrap_ore": "Deepslate Scrap Ore", "block.chromeneon.chrome_ore": "Chrome Ore", "block.chromeneon.deepslate_chrome_ore": "Deepslate Chrome Ore",
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
     "gui.chromeneon.tech_bench.make": "Fabricate", "gui.chromeneon.tech_bench.working": "Working", "gui.chromeneon.tech_bench.full": "Output full", "gui.chromeneon.tech_bench.makes": "%s s, makes %s",
-    "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.weapons": "Weapons", "gui.chromeneon.tech_bench.tab.gear": "Gear", "gui.chromeneon.tech_bench.tab.recycle": "Recycle scrap and chrome",
+    "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.weapons": "Weapons", "gui.chromeneon.tech_bench.tab.gear": "Gear",
     "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
     "item.chromeneon.pistol": "Pistol", "item.chromeneon.shotgun": "Shotgun", "item.chromeneon.smart_rifle": "Smart Rifle", "item.chromeneon.katana": "Katana",
     "item.chromeneon.pistol_rounds": "Pistol Rounds", "item.chromeneon.shotgun_shells": "Shotgun Shells", "item.chromeneon.smart_rounds": "Smart Rounds", "entity.chromeneon.bullet": "Bullet",
@@ -386,7 +440,7 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "effect.chromeneon.bleeding": "Bleeding", "death.attack.chromeneon.bleeding": "%1$s bled out", "death.attack.chromeneon.bleeding.player": "%1$s bled out while fighting %2$s", "key.chromeneon.blades": "Mantis Blades", "hud.chromeneon.slowed_by": "%s is using a Sandevistan",
     "hud.chromeneon.missing.reinforced_tendons": "You need Reinforced Tendons for that", "hud.chromeneon.missing.gorilla_arms": "You need Gorilla Arms for that", "hud.chromeneon.missing.mantis_blades": "You need Mantis Blades for that",
     "subtitles.chromeneon.tendons": "Tendons snap", "subtitles.chromeneon.gorilla": "Steel fist slams", "subtitles.chromeneon.blades": "Blades unfold", "subtitles.chromeneon.blades.in": "Blades fold away", "subtitles.chromeneon.cut": "Blades cut", "subtitles.chromeneon.leap": "Someone leaps",
-    "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan", "key.chromeneon.settings": "Effect settings",
+    "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan, Berserk, Cyberdeck", "key.chromeneon.settings": "Effect settings",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
     "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many lights and sparks to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
     "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the frame around a scan",

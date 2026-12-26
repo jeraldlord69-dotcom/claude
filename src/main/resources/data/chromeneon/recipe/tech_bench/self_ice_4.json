@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1270,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:self_ice_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:packed_ice",
+      "count": 12
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "chromeneon:self_ice_4",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1620,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:nano_plating_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 8
+    },
+    {
+      "item": "minecraft:prismarine_shard",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:nano_plating_4",
+    "count": 1
+  }
+}

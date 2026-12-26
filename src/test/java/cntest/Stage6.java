@@ -49,7 +49,7 @@ class Stage6 {
 
     void everything() {
         List<String> wrong = new ArrayList<>(); w.clear(); w.put(a, 0, 0, 0, 0); w.put(b, 3, -3, 0, 0);
-        for (var t : ImplantType.values()) for (int tier = 1; tier <= 5; tier++) {
+        for (var t : ImplantType.values()) if (!t.unique()) for (int tier = 1; tier <= 5; tier++) {
             var r = level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, com.chromeneon.ChromeNeon.id("tech_bench/" + t.id() + "_" + tier)));
             if (r.isEmpty()) wrong.add("no recipe " + t.id() + tier); else if (tier > 1) { final int below = tier - 1; if (((com.chromeneon.recipe.StationRecipe) r.get().value()).costs().stream().noneMatch(c -> c.ingredient().items().anyMatch(i -> i.value() == Stage3.implant(t, below)))) wrong.add("no upgrade " + t.id() + tier); }
             if (tier > 1 && Stats.strain(t, Tier.values()[tier - 1]) > Stats.strain(t, Tier.values()[tier - 2])) wrong.add("strain grows " + t.id() + tier);

@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1570,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:neofiber_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 4
+    },
+    {
+      "item": "minecraft:end_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:neofiber_4",
+    "count": 1
+  }
+}

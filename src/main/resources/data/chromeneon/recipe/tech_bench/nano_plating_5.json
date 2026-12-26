@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1630,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:nano_plating_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 12
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 2
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:nano_plating_5",
+    "count": 1
+  }
+}

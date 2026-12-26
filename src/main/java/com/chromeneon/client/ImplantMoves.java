@@ -28,6 +28,7 @@ final class ImplantMoves {
     static void listen() {
         InputEvent.InteractionKeyMappingTriggered.Attack.BUS.addListener((InputEvent.InteractionKeyMappingTriggered.Attack event) -> alternate(event));
         InputEvent.InteractionKeyMappingTriggered.UseItem.BUS.addListener(ImplantMoves::leap);
+        InputEvent.InteractionKeyMappingTriggered.UseItem.BUS.addListener(ImplantMoves::rocket);
     }
 
     /** Runs just before the player moves, so the jump off the ground is never mistaken for one in mid-air. */
@@ -85,6 +86,18 @@ final class ImplantMoves {
         event.setSwingHand(false);
         mc.player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
         sendLeft = true; // after the attack itself, because a swing starts the recharge
+    }
+
+    /** The use key with a Projectile Launcher and an empty hand, as long as you aren't clicking on something. */
+    private static boolean rocket(InputEvent.InteractionKeyMappingTriggered.UseItem event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (Cyberware.shown.tier(ImplantType.PROJECTILE_LAUNCHER) == null || event.getHand() != InteractionHand.MAIN_HAND || !mc.player.getMainHandItem().isEmpty()) return false;
+        if (mc.hitResult != null && (mc.hitResult.getType() == HitResult.Type.ENTITY && !(((net.minecraft.world.phys.EntityHitResult) mc.hitResult).getEntity() instanceof net.minecraft.world.entity.monster.Enemy)
+                || mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult block && mc.hitResult.getType() == HitResult.Type.BLOCK && mc.level.getBlockState(block.getBlockPos()).getMenuProvider(mc.level, block.getBlockPos()) != null)) return false;
+        event.setSwingHand(false);
+        if (Cyberware.shown.waiting(ImplantType.PROJECTILE_LAUNCHER) > 0) CyberHud.deny(ImplantType.PROJECTILE_LAUNCHER);
+        else Network.use(Cyberware.Action.ROCKET);
+        return true;
     }
 
     /** The use key with blades out: leap at whoever you look at, as long as nothing closer wants that click. */

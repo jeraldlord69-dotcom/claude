@@ -27,14 +27,14 @@ public final class FirstPersonArms {
     /** Whether these arms can fight right now: an empty hand, and blades must be out. */
     public static boolean ready(LocalPlayer player) {
         Looks.Shown shown = player == null ? null : Looks.get(player.getId());
-        return shown != null && player.getMainHandItem().isEmpty() && (shown.look.gorilla() + shown.look.wire() > 0 || shown.look.mantis() > 0 && shown.look.bladesOut());
+        return shown != null && player.getMainHandItem().isEmpty() && (shown.look.heavy() + shown.look.wire() > 0 || shown.look.mantis() > 0 && shown.look.bladesOut());
     }
 
     /** Adds the implant to an arm. Gorilla Arms replace it. True means the game should not draw its own. */
     private static boolean arm(RenderArmEvent event) {
         var player = Minecraft.getInstance().player;
         Looks.Shown shown = player == null ? null : Looks.get(player.getId());
-        if (shown == null || shown.look.gorilla() + shown.look.mantis() + shown.look.wire() == 0) return false;
+        if (shown == null || shown.look.heavy() + shown.look.mantis() + shown.look.wire() + shown.look.launcher() == 0) return false;
         boolean right = event.getArm() == HumanoidArm.RIGHT;
         PoseStack pose = event.getPoseStack();
         var swinging = player.getCurrentSwing();
@@ -56,7 +56,7 @@ public final class FirstPersonArms {
         if (shown == null) return false;
         boolean main = event.getHand() == InteractionHand.MAIN_HAND, blades = shown.look.mantis() > 0 && !shown.folded();
         boolean wire = !blades && shown.look.wire() > 0;
-        if (!blades && !wire && (main || shown.look.gorilla() == 0)) return false;
+        if (!blades && !wire && (main || shown.look.heavy() == 0)) return false;
         if (wire && !main && !BladeMoves.cutting(shown.cut())) return false; // the second hand only comes up to throw
         boolean right = main == (player.getMainArm() == HumanoidArm.RIGHT);
         int side = right ? 1 : -1;

@@ -1,7 +1,7 @@
 {
  "gui_light": "front",
  "textures": {
-  "particle": "chromeneon:item/chrome_ingot"
+  "particle": "minecraft:block/iron_block"
  },
  "display": {
   "gui": {

@@ -29,8 +29,8 @@ public class TechBenchScreen extends AbstractContainerScreen<TechBenchMenu> {
     private static final int COST_X = 137, COST_Y = 77, MAKE_X = 137, MAKE_Y = 117, MAKE_WIDTH = 74;
 
     /** The pages, with the picture shown on each tab. */
-    private static final String[] TABS = {"implants", "weapons", "gear", "recycle"};
-    private static final Shape[] TAB_ICONS = {Shape.ICON_IMPLANTS, Shape.ICON_WEAPONS, Shape.ICON_GEAR, Shape.ICON_RECYCLE};
+    private static final String[] TABS = {"implants", "weapons", "gear"};
+    private static final Shape[] TAB_ICONS = {Shape.ICON_IMPLANTS, Shape.ICON_WEAPONS, Shape.ICON_GEAR};
     private static String tab = TABS[0]; // remembered until you close the game
 
     private final List<Integer> shown = new ArrayList<>(); // which blueprints are on this page

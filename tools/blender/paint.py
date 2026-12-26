@@ -10,9 +10,7 @@ if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(f"{HERE}/ra
 C = ctypes.CDLL(so); F = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_float)); I = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_int))
 TIERS = [((192, 106, 68), (255, 158, 84), (96, 196, 164)), ((190, 199, 214), (140, 214, 255), (84, 150, 214)), ((226, 172, 66), (255, 232, 96), (255, 246, 206)), ((62, 170, 180), (92, 255, 236), (220, 252, 255)), ((88, 78, 106), (222, 96, 255), (206, 158, 104))]
 # Things that don't come in tiers have colours of their own: metal, light, trim. More than one means it comes in that many versions
-GANGS = [((92, 84, 84), (255, 84, 44), (190, 112, 84)), ((86, 84, 100), (255, 58, 170), (170, 110, 160)), ((88, 92, 82), (222, 246, 66), (170, 176, 96))]
-PALETTES = {"ganger_blade": GANGS, "ganger_gun": GANGS, "security_drone": [((104, 112, 132), (120, 226, 255), (190, 198, 214))], "cyberpsycho": [((74, 76, 92), (255, 38, 62), (190, 60, 70))], "fixer": [((70, 72, 86), (255, 186, 92), (214, 160, 78))],
-            "burner_phone": [((74, 80, 98), (92, 255, 236), (160, 168, 188))], "contract": [((70, 72, 86), (255, 52, 72), (214, 160, 78))], "gang_tag": [((150, 134, 128), (255, 84, 44), (190, 112, 84))]}
+PALETTES = {**{k: [((206, 196, 172), (255, 142, 40), (190, 130, 70))] for k in ("kiln_heart", "kiln_fists", "kiln_striders")}, "security_drone": [((104, 112, 132), (120, 226, 255), (190, 198, 214))], "burner_phone": [((74, 80, 98), (92, 255, 236), (160, 168, 188))], "contract": [((70, 72, 86), (255, 52, 72), (214, 160, 78))]}
 exec(open(f"{HERE}/kit.py").read().split("MATERIALS = ")[0].split("import bpy")[0])                                       # nothing from Blender itself
 source = open(f"{HERE}/kit.py").read(); MATERIALS = eval("{" + source.split("MATERIALS = {", 1)[1].split("}\n", 1)[0] + "}"); LIGHTS = eval("{" + source.split("LIGHTS = {", 1)[1].split("}\n", 1)[0] + "}")
 lin = lambda c: (np.asarray(c, np.float32) / 255) ** 2.2

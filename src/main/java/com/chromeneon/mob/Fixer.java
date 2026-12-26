@@ -39,16 +39,15 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** Knows everyone, sells everything, and hands out the jobs nobody wants. Comes when you call him, and walks through the city by himself now and then. */
+/** Knows everyone, and hands out the jobs nobody wants. Comes when you call him, and walks through the city by himself now and then. */
 public class Fixer extends PathfinderMob {
     /** What he is doing with his hands. */
     public static final int STANDING = 0, DEALING = 1, LEAVING = 2;
     private static final EntityDataAccessor<Integer> DOING = SynchedEntityData.defineId(Fixer.class, EntityDataSerializers.INT);
-    public static final int STAY = 12000, FADE = 24; // half a day, and how long he takes to vanish
+    private static final EntityDataAccessor<Integer> FACE = SynchedEntityData.defineId(Fixer.class, EntityDataSerializers.INT);
+    public static final int STAY = 12000, FADE = 24, FACES = 4; // half a day, and how long he takes to vanish
 
     private long seed;
-    private int[] sold = {};
-    private List<Offer> offers;
     private int left = STAY;
     private final List<Player> customers = new ArrayList<>();
     /** On screen: the tick at which he began what he is doing. */
@@ -57,6 +56,7 @@ public class Fixer extends PathfinderMob {
     public Fixer(EntityType<? extends Fixer> type, Level level) {
         super(type, level);
         seed = random.nextLong();
+        if (!level.isClientSide()) entityData.set(FACE, random.nextInt(FACES)); // the server picks, and tells everyone
         setPersistenceRequired();
     }
 
@@ -86,29 +86,24 @@ public class Fixer extends PathfinderMob {
     public int doing() { return entityData.get(DOING); }
     private void doing(int what) { entityData.set(DOING, what); }
 
-    // ---- The shop ----------------------------------------------------------------------------------------------------
+    // ---- Jobs --------------------------------------------------------------------------------------------------------
 
-    public List<Offer> offers() {
-        if (offers == null) offers = Offer.list(seed);
-        if (sold.length != offers.size()) sold = java.util.Arrays.copyOf(sold, offers.size());
-        return offers;
-    }
-
-    public int left(int offer) { return offers().get(offer).stock() - sold[offer]; }
-
-    public void sold(ServerPlayer player, int offer) {
-        sold[offer]++;
-        level().playSound(null, getX(), getEyeY(), getZ(), ModSounds.FIXER_DEAL.get(), getSoundSource(), 0.8F, 1);
-        Cyberware.giveGoal(player, "fixer", "dealt");
+    /** Someone took a job, or came back for the reward. */
+    public void dealt(boolean paid) {
+        level().playSound(null, getX(), getEyeY(), getZ(), paid ? ModSounds.FIXER_DEAL.get() : ModSounds.FIXER_IDLE.get(), getSoundSource(), 0.8F, 1);
         left = Math.max(left, 600);
     }
+
+    /** Which of the fixers this is: how he or she looks. */
+    public int face() { return entityData.get(FACE); }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !isAlive() || doing() == LEAVING) return InteractionResult.PASS;
         if (player instanceof ServerPlayer known) {
             level().playSound(null, getX(), getEyeY(), getZ(), ModSounds.FIXER_HELLO.get(), getSoundSource(), 0.9F, 1);
-            known.openMenu(new SimpleMenuProvider((id, inventory, p) -> new FixerMenu(id, inventory, this), getDisplayName()), data -> FixerMenu.write(new net.minecraft.network.RegistryFriendlyByteBuf(data, level().registryAccess()), this));
+            Jobs.of(known).look(known, seed);
+            known.openMenu(new SimpleMenuProvider((id, inventory, p) -> new FixerMenu(id, inventory, this), getDisplayName()), data -> data.writeVarInt(getId()));
         }
         return InteractionResult.SUCCESS;
     }
@@ -199,13 +194,14 @@ public class Fixer extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(DOING, STANDING);
+        data.define(FACE, 0);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putLong("list", seed);
-        out.putIntArray("sold", sold);
+        out.putInt("face", face());
         out.putInt("stays", left);
     }
 
@@ -213,8 +209,7 @@ public class Fixer extends PathfinderMob {
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         seed = in.getLongOr("list", seed);
-        sold = in.getIntArray("sold").orElse(sold);
+        entityData.set(FACE, Math.floorMod(in.getIntOr("face", face()), FACES));
         left = in.getIntOr("stays", STAY);
-        offers = null;
     }
 }

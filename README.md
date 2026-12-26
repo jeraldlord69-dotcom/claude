@@ -12,6 +12,8 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![The implants added in 0.8.0](docs/implants-2.png)
 
+![The implants added in 0.11.0](docs/implants-3.png)
+
 | Damage counter | Monowire | Berserk |
 |---|---|---|
 | ![Damage next to an enemy](docs/damage-counter.png) | ![A wire cutting three enemies](docs/monowire.png) | ![Rage](docs/berserk.png) |
@@ -26,11 +28,11 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![A shot](docs/pistol.png) | ![Rounds steering to a target](docs/smart-rifle.png) | ![A cut](docs/katana.png) |
 
-![The people of the city: gangers, a security drone, the cyberpsycho and the fixer](docs/people.png)
+![The people of the city](docs/people.png)
 
-| The cyberpsycho | The fixer |
+| Three cyberpsychos, and Magnus Kiln | Jobs from the fixer |
 |---|---|
-| ![Its Sandevistan leaves a trail](docs/cyberpsycho.png) | ![His list](docs/fixer.png) |
+| ![No two are the same](docs/cyberpsycho.png) | ![The job board](docs/fixer.png) |
 
 **Contains flashing effects.** Press K in the game to turn them down.
 
@@ -39,7 +41,7 @@ The full design is in [PLAN.md](PLAN.md). Finished versions are in [releases](re
 ## Install
 Install [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) (Forge, 26.4.1), then put the newest `chromeneon-x.y.z.jar` in the `mods` folder of your profile. Keep only one version there at a time.
 
-Because the mod adds ores, Minecraft asks once per world whether to make a backup first. Ores only appear in land nobody has explored yet.
+Coming from 0.10.0 or older? The ores and materials the mod used to add turn into vanilla ones by themselves. Make a backup of your world first, as with any update.
 
 ## For developers
 **Models come from Blender** since 0.9.0. In `tools/blender`:
@@ -58,7 +60,8 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_arms.py` makes the arms and legs, as items and as parts of the body. How Mantis Blades move is in `client/body/BladeMoves.java`
 - `tools/make_cyber.py` makes the implants of 0.8.0 and their sounds. How strong they are is in `cyberware/Stats.java`, and what they do is in `cyberware/Quiet.java`
 - `tools/make_weapons.py` makes the weapons, rounds and gun sounds. How strong they are is in `weapon/Gun.java`, and how they move in your hands is in `client/weapon/Moves.java`
-- `tools/make_people.py` makes the voices, sounds, spawn eggs and joints of the characters. Their shapes are in `tools/blender/design_people.py`, how they move is in `client/mob`, and how they fight is in `mob`
+- `tools/make_npcs.py` makes the characters: their boxes, skins and visible implants. `tools/make_people.py` makes their voices, sounds and spawn eggs. How they move is in `client/mob`, how they fight is in `mob`, and the jobs are in `mob/Jobs.java`
+- `tools/make_more.py` makes the item files and sounds of the implants from 0.11.0
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 
 ## Credits

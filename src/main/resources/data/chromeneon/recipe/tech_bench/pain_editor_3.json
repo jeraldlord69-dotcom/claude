@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1460,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:pain_editor_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 10
+    },
+    {
+      "item": "minecraft:nether_wart",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:pain_editor_3",
+    "count": 1
+  }
+}

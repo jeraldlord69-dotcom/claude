@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/self_ice",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

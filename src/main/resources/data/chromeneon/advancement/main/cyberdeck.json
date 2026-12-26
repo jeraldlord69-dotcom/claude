@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:cyberdeck_1"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.cyberdeck.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.cyberdeck.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fitted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "parent": "chromeneon:main/sandevistan"
+}

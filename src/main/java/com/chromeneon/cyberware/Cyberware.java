@@ -44,7 +44,7 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
  */
 public final class Cyberware {
     /** What a player can switch on with a key. */
-    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN, BLADES, AIR_JUMP, LEFT_PUNCH, PUMP, DODGE, CAMO, HIGH_JUMP }
+    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN, BLADES, AIR_JUMP, LEFT_PUNCH, PUMP, DODGE, CAMO, HIGH_JUMP, NEXT_HACK, ROCKET }
 
     private static final String SAVE_KEY = "chromeneon_cyberware";
     private static final Identifier RUN_BONUS = ChromeNeon.id("sandevistan");
@@ -72,6 +72,9 @@ public final class Cyberware {
     public int rageLeft;                         // ticks of Berserk left. It rests with slowWait, like a Sandevistan
     /** Ticks until each of the other implants is ready again, and ticks left of what is running now. */
     public final Map<ImplantType, Integer> waits = new EnumMap<>(ImplantType.class), running = new EnumMap<>(ImplantType.class);
+    /** What a Cyberdeck has left to work with, and the number of the hack it is set to. */
+    public float ram;
+    public int hack;
     int airJumps;                                // since the last time on the ground
     final Combat combat = new Combat(this);
     public final Quiet quiet = new Quiet(this);
@@ -157,6 +160,8 @@ public final class Cyberware {
         tag.putBoolean("blades", bladesOut);
         tag.putInt("leap_wait", leapWait);
         tag.putInt("rage_left", rageLeft);
+        tag.putFloat("ram", ram);
+        tag.putInt("hack", hack);
         waits.forEach((type, ticks) -> tag.putInt("wait_" + type.id(), ticks));
         running.forEach((type, ticks) -> tag.putInt("left_" + type.id(), ticks));
         return tag;
@@ -182,6 +187,8 @@ public final class Cyberware {
         bladesOut = tag.getBooleanOr("blades", false);
         leapWait = tag.getIntOr("leap_wait", 0);
         rageLeft = tag.getIntOr("rage_left", 0);
+        ram = tag.getFloatOr("ram", 0);
+        hack = tag.getIntOr("hack", 0);
         for (ImplantType type : ImplantType.values()) {
             put(waits, type, tag.getIntOr("wait_" + type.id(), 0));
             put(running, type, tag.getIntOr("left_" + type.id(), 0));
@@ -289,6 +296,8 @@ public final class Cyberware {
                 ScanPulse.spawn(player.level(), player, tier);
                 play(player, ModSounds.DATASHARD_SCAN.get(), 0.9F);
                 scanWait = Stats.scanCooldown(tier);
+                int found = player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(Stats.scanRange(tier)), mob -> mob.isAlive() && com.chromeneon.weapon.SmartAim.isEnemy(mob)).size();
+                if (found > 0) com.chromeneon.mob.Jobs.did(player, com.chromeneon.mob.Job.Kind.SCAN, Math.min(found, 4));
             }
             case NIGHT_VISION -> {
                 if (tier(ImplantType.KIROSHI) == null || !nightVision && nightCharge < 1) return;
@@ -297,8 +306,11 @@ public final class Cyberware {
             }
             case SANDEVISTAN -> {
                 Tier tier = tier(ImplantType.SANDEVISTAN);
-                if (tier == null && slowLeft == 0) {
-                    quiet.rage(player);
+                if (tier == null && slowLeft == 0) { // whichever big power you have
+                    if (tier(ImplantType.CYBERDECK) != null) Deck.hack(player, this);
+                    else if (tier(ImplantType.KILN_HEART) != null) combat.furnace(player);
+                    else quiet.rage(player);
+                    if (tier(ImplantType.BERSERK) == null) save(player);
                     return;
                 }
                 if (slowLeft > 0) stopSlow(player);
@@ -325,6 +337,11 @@ public final class Cyberware {
             case PUMP -> quiet.pump(player);
             case DODGE -> quiet.dodge(player);
             case CAMO -> quiet.camo(player);
+            case NEXT_HACK -> {
+                if (tier(ImplantType.CYBERDECK) == null) return;
+                hack = Hack.next(hack, tier(ImplantType.CYBERDECK));
+            }
+            case ROCKET -> combat.rocket(player);
             case HIGH_JUMP -> {
                 quiet.highJump(player);
                 return;
@@ -347,12 +364,16 @@ public final class Cyberware {
     /** The cyberpsycho's pulse: switches off whatever is running and shakes your mind. Says whether there was anything to jam. */
     public boolean jam(ServerPlayer player) {
         if (!hasAny()) return false;
+        if (quiet.ice(player)) return false;
         if (slowLeft > 0) stopSlow(player);
         quiet.calmDown(player);
         adjustHumanity(player, -6);
         changed = true;
         return true;
     }
+
+    /** Whether Self-ICE stops an attack on this body. */
+    public boolean ice(ServerPlayer player) { return quiet.ice(player); }
 
     /** Gives a goal to everyone who was there. */
     public static void goalNear(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity at, double range, String goal, String how) {
@@ -437,6 +458,7 @@ public final class Cyberware {
         if (leapWait > 0) leapWait--;
         if (player.onGround() || player.isInWater() || player.onClimbable()) airJumps = 0;
         combat.tick(player);
+        ram = refill();
         countDown(waits);
         countDown(running);
         quiet.tick(player);
@@ -486,10 +508,22 @@ public final class Cyberware {
         if (rageLeft > 0) rageLeft--;
         countDown(waits);
         countDown(running);
+        ram = refill();
         Tier eyes = tier(ImplantType.KIROSHI);
         if (eyes == null) return;
         if (nightVision) nightCharge = Math.max(0, nightCharge - 0.05F);
         else nightCharge = Math.min(Stats.nightVision(eyes), nightCharge + 0.025F);
+    }
+
+    /** The most RAM you can have. */
+    public int ramLimit() {
+        Tier deck = tier(ImplantType.CYBERDECK), disk = tier(ImplantType.EX_DISK);
+        return deck == null ? 0 : Stats.deckRam(deck) + (disk == null ? 0 : Stats.diskRam(disk));
+    }
+
+    private float refill() {
+        Tier deck = tier(ImplantType.CYBERDECK);
+        return deck == null ? 0 : Math.min(ramLimit(), ram + Stats.deckRefill(deck) / 20);
     }
 
     static void play(ServerPlayer player, SoundEvent sound, float volume) {
@@ -503,6 +537,7 @@ public final class Cyberware {
         waits.clear();
         running.clear();
         nightCharge = 9999;
+        ram = ramLimit();
         psychosis = false;
         humanity = limit();
         Tier eyes = tier(ImplantType.KIROSHI);

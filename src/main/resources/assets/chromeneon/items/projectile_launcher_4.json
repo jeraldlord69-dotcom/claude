@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/projectile_launcher",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

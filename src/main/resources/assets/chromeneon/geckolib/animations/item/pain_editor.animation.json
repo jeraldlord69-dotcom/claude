@@ -1,0 +1,38 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 3.0,
+   "bones": {
+    "slide": {
+     "position": {
+      "0.0": {
+       "vector": [
+        0,
+        0.12,
+        0
+       ]
+      },
+      "1.5": {
+       "vector": [
+        0,
+        -0.12,
+        0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "3.0": {
+       "vector": [
+        0,
+        0.12,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1750,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:lynx_paws_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:lynx_paws_2",
+    "count": 1
+  }
+}

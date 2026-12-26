@@ -11,7 +11,12 @@ public enum ImplantType {
     KERENZIKOV(BodySystem.NERVES), ADRENO_TRIGGER(BodySystem.NERVES),
     SUBDERMAL_ARMOR(BodySystem.SKIN), OPTICAL_CAMO(BodySystem.SKIN), SHOCK_N_AWE(BodySystem.SKIN),
     TITANIUM_BONES(BodySystem.SKELETON), DENSE_MARROW(BodySystem.SKELETON),
-    BALLISTIC_COPROCESSOR(BodySystem.HANDS), SMART_LINK(BodySystem.HANDS), MONOWIRE(BodySystem.ARMS), FORTIFIED_ANKLES(BodySystem.LEGS);
+    BALLISTIC_COPROCESSOR(BodySystem.HANDS), SMART_LINK(BodySystem.HANDS), MONOWIRE(BodySystem.ARMS), FORTIFIED_ANKLES(BodySystem.LEGS),
+    CYBERDECK(BodySystem.OPERATING_SYSTEM), PROJECTILE_LAUNCHER(BodySystem.ARMS), SELF_ICE(BodySystem.CORTEX), EX_DISK(BodySystem.CORTEX),
+    BIOMONITOR(BodySystem.HEART), MICROROTORS(BodySystem.HEART), PAIN_EDITOR(BodySystem.IMMUNE), REFLEX_TUNER(BodySystem.NERVES), NEOFIBER(BodySystem.NERVES),
+    NANO_PLATING(BodySystem.SKIN), SCAR_COALESCER(BodySystem.SKELETON), SHOCK_ABSORBER(BodySystem.HANDS), LYNX_PAWS(BodySystem.LEGS),
+    /** Parts of the Kiln Frame. There is only one version of each, and only its owner drops them. */
+    KILN_HEART(BodySystem.OPERATING_SYSTEM), KILN_FISTS(BodySystem.ARMS), KILN_STRIDERS(BodySystem.LEGS);
 
     public final BodySystem system;
 
@@ -19,5 +24,7 @@ public enum ImplantType {
         this.system = system;
     }
 
+    /** One of a kind: no tiers and no recipe. */
+    public boolean unique() { return ordinal() >= KILN_HEART.ordinal(); }
     public String id() { return name().toLowerCase(Locale.ROOT); }
 }

@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/nano_plating",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

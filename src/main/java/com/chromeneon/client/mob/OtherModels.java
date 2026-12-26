@@ -14,6 +14,8 @@ public final class OtherModels {
 
         @Override
         protected void stand(MobLook s, float breath) {
+            show("hat", s.face == 2);
+            show("ponytail", s.face == 0);
             float deal = s.doing == Fixer.DEALING ? ease(s.sinceMove / 12) : s.doing == Fixer.STANDING ? 1 - ease(s.sinceMove / 12) : 0;
             if (s.doing == Fixer.STANDING && s.time < 14) deal = 0; // he has only just arrived
             float tap = deal * Math.max(0, Mth.sin(s.ageInTicks * 0.16F)) * Math.max(0, Mth.sin(s.ageInTicks * 0.55F));

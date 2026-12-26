@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:kiln_heart"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.kiln.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.kiln.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "parent": "chromeneon:main/cyberpsycho"
+}

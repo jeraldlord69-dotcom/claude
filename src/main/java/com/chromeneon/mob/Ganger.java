@@ -37,6 +37,8 @@ import net.minecraft.world.phys.Vec3;
 /** A street fighter with too much cheap chrome. Some carry a machete and some a gun; they come in small groups of one gang. */
 public class Ganger extends Fighter {
     private static final EntityDataAccessor<Boolean> GUNNER = SynchedEntityData.defineId(Ganger.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> FACE = SynchedEntityData.defineId(Ganger.class, EntityDataSerializers.INT);
+    public static final int FACES = 4;
     private static final EntityDataAccessor<Integer> GANG = SynchedEntityData.defineId(Ganger.class, EntityDataSerializers.INT);
     public static final int GANGS = 3;
     private static final int CALM_TIME = 24000; // none in the first day of a world, so your first night is an ordinary one
@@ -45,7 +47,10 @@ public class Ganger extends Fighter {
     private int magazine = 4, lungeWait; // bursts left
     private boolean struck;
 
-    public Ganger(EntityType<? extends Ganger> type, Level level) { super(type, level); }
+    public Ganger(EntityType<? extends Ganger> type, Level level) {
+        super(type, level);
+        if (!level.isClientSide()) entityData.set(FACE, random.nextInt(FACES));
+    }
 
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.ARMOR, 3).add(Attributes.FOLLOW_RANGE, 26);
@@ -58,6 +63,8 @@ public class Ganger extends Fighter {
     }
 
     public boolean gunner() { return entityData.get(GUNNER); }
+    /** Which of the people in this gang it is. */
+    public int face() { return Math.floorMod(entityData.get(FACE), FACES); }
     public int gang() { return Math.floorMod(entityData.get(GANG), GANGS); }
 
     public void dress(boolean gunner, int gang) {
@@ -229,7 +236,7 @@ public class Ganger extends Fighter {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
-        data.define(GUNNER, false).define(GANG, 0);
+        data.define(FACE, 0).define(GUNNER, false).define(GANG, 0);
     }
 
     @Override
@@ -237,12 +244,14 @@ public class Ganger extends Fighter {
         super.addAdditionalSaveData(out);
         out.putBoolean("gunner", gunner());
         out.putInt("gang", gang());
+        out.putInt("face", face());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         dress(in.getBooleanOr("gunner", false), in.getIntOr("gang", 0));
+        entityData.set(FACE, in.getIntOr("face", face()));
     }
 
     /** Guns drop with the gunners, blades don't. */

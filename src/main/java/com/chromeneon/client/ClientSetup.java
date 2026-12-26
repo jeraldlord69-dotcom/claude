@@ -64,6 +64,8 @@ public final class ClientSetup {
         RENDERERS.register("ganger", () -> (EntityRendererProvider<com.chromeneon.mob.Ganger>) MobRenderers.OfGanger::new);
         RENDERERS.register("security_drone", () -> (EntityRendererProvider<com.chromeneon.mob.SecurityDrone>) MobRenderers.OfDrone::new);
         RENDERERS.register("cyberpsycho", () -> (EntityRendererProvider<com.chromeneon.mob.Cyberpsycho>) MobRenderers.OfPsycho::new);
+        RENDERERS.register("kiln", () -> (EntityRendererProvider<com.chromeneon.mob.Kiln>) MobRenderers.OfKiln::new);
+        RENDERERS.register("rocket", () -> (EntityRendererProvider<com.chromeneon.weapon.Rocket>) com.chromeneon.client.weapon.RocketRenderer::new);
         RENDERERS.register("fixer", () -> (EntityRendererProvider<com.chromeneon.mob.Fixer>) MobRenderers.OfFixer::new);
         RENDERERS.register(context.getModBusGroup());
         BLOCK_RENDERERS.register("tech_bench", () -> (BlockEntityRendererProvider<TechBenchEntity, BlockEntityRenderState>)

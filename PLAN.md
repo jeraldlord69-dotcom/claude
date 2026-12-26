@@ -15,18 +15,13 @@ Ideas and rules from the setting are collected in [docs/REFERENCE.md](docs/REFER
 
 ## Materials
 
-**Everything you need is made from vanilla materials.** An upgrade also uses up the tier below it.
-The mod's own finds are bonus loot, never required. The Tech Bench recycles them:
+**The mod has no materials of its own.** Everything is made from vanilla ones, and an upgrade also uses up the tier below it.
 
-| Find | Where | Recycles into |
-|---|---|---|
-| Scrap | Scrap ore, chests, some monsters | 5 make 1 iron, 3 make 1 copper |
-| Circuit | Some chests, illagers and witches | 2 make 1 gold |
-| Raw chrome | Chrome ore near the bottom of the world, about 4 times rarer than diamond | Smelt it, then 1 makes 1 diamond |
+Worlds from before 0.11.0 can still hold the old ores and materials. They turn into vanilla things by themselves: ores into stone or deepslate, scrap into iron nuggets, circuits into gold nuggets, chrome into diamonds, chrome alloy into netherite scrap, and Gang Tags into emeralds.
 
 ## Workstations
 
-**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has four pages: implants, weapons, gear and recycling. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
+**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has three pages: implants, weapons and gear. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
 
 **Ripperdoc Chair** (Tech Bench): 8 iron, 8 copper, 8 redstone, 4 leather, 2 diamonds. Sit down to fit, swap or remove implants. Each operation costs 2 hearts but never kills.
 
@@ -126,7 +121,33 @@ Each range runs from tier I to V. All of them can be seen in the Tech Bench, wit
 | Berserk | Operating system | On the Sandevistan key. 5 to 10 s of 15 to 40% more damage up close and 20 to 40% less taken. Kills heal 2 to 6. Rests 60 to 40 s | 16 copper, 16 redstone, 12 rotten flesh, 4 spider eye | 2 netherite, 12 diamond, 1 wither skeleton skull, 3 echo shard |
 | Fortified Ankles | Legs | Sneak and jump: 2.6 to 6.8 blocks high. Falls 3 to 9 blocks longer without getting hurt | 10 copper, 4 redstone, 3 slime ball, 3 leather | 1 netherite, 8 diamond, 3 breeze rod, 3 slime block |
 
-You can wear different implants in one part of the body, but never two of the same. Only one of Sandevistan and Berserk, one of the three arms, one of the two legs, and one of the two hands.
+You can wear different implants in one part of the body, but never two of the same. There is one slot each for eyes, operating system (Sandevistan, Berserk, Cyberdeck), arms, legs and hands.
+
+## More implants (0.11.0)
+
+| Implant | Where | What it does | Tier I | Tier V, on top of tier IV |
+|---|---|---|---|---|
+| Cyberdeck | Operating system | Z hacks whoever you look at, sneak and Z picks the next hack. 6 to 12 RAM, which fills up by itself | 16 copper, 24 redstone, 1 comparator, 2 ender pearl | 2 netherite, 12 diamond, 8 ender eye, 4 echo shard |
+| Projectile Launcher | Arms | Use key with an empty hand: a rocket for 9 to 19 damage within 2.5 to 4 blocks. Never breaks blocks. Rests 9 to 5 s | 18 copper, 12 redstone, 8 gunpowder, 1 piston | 2 netherite, 12 diamond, 3 breeze rod, 8 tnt |
+| Self-ICE | Cortex | Stops one hack, pulse or bad effect, then rests 60 to 20 s | 8 copper, 8 redstone, 8 snowball, 2 amethyst shard | 1 netherite, 7 diamond, 6 blue ice, 2 echo shard |
+| Ex-Disk | Cortex | 15 to 70% more experience, and 1 to 3 more RAM | 8 copper, 6 redstone, 8 lapis, 1 book | 1 netherite, 7 diamond, 5 lapis block, 1 sculk catalyst |
+| Biomonitor | Heart | Heals 4 to 12 by itself below 35% health. Rests 75 to 40 s | 8 copper, 10 redstone, 1 clock, 2 apple | 1 netherite, 8 diamond, 2 ghast tear, 3 golden apple |
+| Microrotors | Heart | 6 to 20% faster attacks up close | 12 copper, 6 redstone, 6 feather, 4 string | 1 netherite, 8 diamond, 4 breeze rod, 8 wind charge |
+| Pain Editor | Immune system | Stops 4 to 13% of all damage | 12 copper, 8 redstone, 6 poppy, 1 honey bottle | 1 netherite, 10 diamond, 1 wither rose, 3 ghast tear |
+| Reflex Tuner | Nerves | Slows time for 1.5 to 3.5 s when a hit leaves you below 35% health. Rests 60 to 35 s | 12 copper, 12 redstone, 1 clock, 1 note block | 1 netherite, 10 diamond, 2 breeze rod, 3 echo shard |
+| Neofiber | Nerves | 4 to 14% chance to avoid a hit | 10 copper, 8 redstone, 8 glass, 8 string | 1 netherite, 9 diamond, 8 end rod, 2 echo shard |
+| Nano-Plating | Skin | Stops one arrow or bullet every 14 to 5 s | 18 copper, 8 redstone, 6 flint, 3 leather | 1 netherite, 12 diamond, 2 shulker shell, 2 breeze rod |
+| Scar Coalescer | Skeleton | The less health you have, the less hurts you: up to 12 to 32% | 12 copper, 10 bone, 6 redstone, 8 rotten flesh | 1 netherite, 9 diamond, 12 bone block, 2 ghast tear |
+| Shock Absorber | Hands | 25 to 80% less recoil and spread | 10 copper, 6 redstone, 3 slime ball, 2 leather | 1 netherite, 7 diamond, 3 slime block, 2 breeze rod |
+| Lynx Paws | Legs | Enemies notice you from 70 to 25% of the distance, and you sneak faster | 8 copper, 4 redstone, 6 white wool, 3 leather | 1 netherite, 8 diamond, 2 sculk sensor, 2 echo shard |
+
+**Hacks:** Overheat (3 RAM) burns, Short Circuit (4) hits at once and stuns, twice as hard on drones. From tier II Reboot Optics (3) makes someone lose you, from tier III Contagion (5) jumps to others, and at tier V Cyberpsychosis (8) turns someone against their own side.
+
+**Kiln Frame:** three parts that only Magnus Kiln drops, 5% each. They have no tiers and no recipe.
+
+- **Kiln Heart** (operating system): Z burns everyone within 6.5 blocks for up to 14, every 30 s. 20% less damage taken, and fire doesn't hurt you.
+- **Kiln Fists** (arms): 15 damage, just under once a second, with fire and a wide shockwave.
+- **Kiln Striders** (legs): climb a whole block, fall 14 blocks further, and end long falls in a shockwave.
 
 **Damage counter:** the number next to an enemy adds up all your hits on it, after its armour. Yellow is a headshot or a critical hit, red is the last hit. It can be switched off with K.
 
@@ -141,7 +162,7 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, N is night vision, Z is the Sandevistan or Berserk, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
+V scans, N is night vision, Z is the Sandevistan, Berserk or Cyberdeck, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -160,35 +181,38 @@ Made on the Weapons page of the Tech Bench. For comparison, a full bow shot does
 - Bullets are real things in the world: a Sandevistan slows them, a katana can turn them, and endermen dodge them like arrows.
 - Numbers are in `weapon/Gun.java` and `weapon/KatanaItem.java`.
 
-## People (0.10.0)
+## People
 
-Numbers are for Normal difficulty. How they behave is in `mob/`, what they drop is in `tools/make_data.py`, what the fixer trades is in `mob/Offer.java`.
+Numbers are for Normal difficulty. How they behave is in `mob/`, what they drop is in `tools/make_data.py`. Everyone is built from boxes like a Minecraft player, with skins painted in `tools/make_npcs.py`.
 
-**Gangers** come out at night, under the open sky, in groups of 2 to 4 from one of three gangs. Never on the first day of a world, and not on mushroom islands. 24 health, 3 armour. Six in ten carry a blade (5 damage: slash, backhand, and a lunge you can step away from). The others carry a gun: short bursts, then they reload. They don't shoot each other. They drop scrap, often a Gang Tag, sometimes a circuit, an emerald or a Neuroblocker.
+**Gangers** come out at night, under the open sky, in groups of 2 to 4 from one of three gangs, each with four people. Never on the first day of a world, and not on mushroom islands. 24 health, 3 armour. Six in ten carry a blade (5 damage: slash, backhand, and a lunge you can step away from). The others carry a gun: short bursts, then they reload. They don't shoot each other. They drop gunpowder, iron nuggets, sometimes emeralds, rounds, gold or a Neuroblocker.
 
-**Security drones** also come at night, alone and rarer. 16 health. They hover above you and fire three bolts of 2.5. Hits up close do half as much again. Shot down, they crash. They drop scrap, redstone and circuits.
+**Security drones** also come at night, alone and rarer. 16 health. They hover above you and fire three bolts of 2.5. Hits up close do half as much again. They drop redstone, copper, iron nuggets and quartz.
 
-**The cyberpsycho** only comes if you start a Cyberpsycho Contract, outside. 220 health, 8 armour. It leaves after two minutes without anyone near.
+**Cyberpsychos** come when you use the contract from a job. No two are the same: one of eight people, a tier from 1 to 4 (195 to 270 health), and random implants that you can see on their body.
 
-| Phase | Health | What is new |
+| Part | One of |
+|---|---|
+| Arms | A katana, Mantis Blades (bleeding), Gorilla Arms (heavy knockback) or a Monowire (long reach) |
+| Left hand | A pistol, or a Projectile Launcher |
+| Big power, below 66% health | Sandevistan (slows everyone nearby, then dashes), Berserk (hits harder, takes less) or Cyberdeck (sets you on fire from afar, and a pulse that switches off your implants) |
+| Two extras | Optical Camo, Shock-n-Awe, Subdermal Armor, Second Heart (comes back once), Kerenzikov (steps away from shots), Reinforced Tendons (leaps more often) |
+
+Below 33% it attacks everything that moves. It drops 1 netherite scrap, 1 to 3 diamonds, gold, emeralds, smart rounds, and one of the implants it was wearing.
+
+**Magnus Kiln** takes the place of one cyberpsycho in a thousand: a foundry worker in his own furnace of a frame. 480 health, slow, burning punches, lumps of slag from a distance, and a blast of fire around him. He drops a netherite ingot and a pile of diamonds, and each part of his frame with a chance of 5%. To see him without that luck, use his spawn egg in creative.
+
+**The fixer** (one of four people) comes when you call with a **Burner Phone** (Tech Bench: 4 iron, 2 gold, 8 redstone, 2 amethyst, 1 paper; one call every two minutes), and on some mornings by himself. He stays about ten minutes. Hit him and he is gone.
+
+He has four jobs for you, and you can have three at a time. When one is done, get paid at any fixer. Jobs are only about things you can do: hacking jobs only come if you have a Cyberdeck.
+
+| Job | Difficulty | Pays |
 |---|---|---|
-| 1 | above 66% | Two cuts in a row, a long stab, a leap that slams the ground, a stream of rounds |
-| 2 | above 33% | A Sandevistan: everyone nearby is slowed, unless their own is running. Three dashes, then it is worn out for a moment. Also a pulse that switches off your running implants |
-| 3 | the rest | Five dashes, less rest, and it attacks everything that moves |
+| Beat gangers, shoot, use a katana, scan enemies, deliver medicine or rounds | 1 | 4 to 10 emeralds, and rounds, medicine, gold, pearls or quartz |
+| Knock down drones, headshots, send shots back, use implanted arms, a Sandevistan, Berserk, hacks or rockets | 2 | 8 to 17 emeralds, an implant of tier 1 or 2, and diamonds or smart rounds |
+| Cyberpsycho sighting: comes with the contract | 3 | 12 to 24 emeralds, an implant of tier 2 to 4, diamonds and netherite scrap |
 
-It drops 1 netherite scrap, 2 to 4 raw chrome, scrap, circuits, emeralds, and one implant of tier 2 to 4. Everyone in the fight gets the goal.
-
-**The fixer** comes when you call him with a **Burner Phone** (Tech Bench: 4 iron, 2 gold, 8 redstone, 2 amethyst, 1 paper; one call every five minutes), and on some mornings by himself. He stays about ten minutes. Hit him and he is gone.
-
-| He sells | Price | | He buys | Pays |
-|---|---|---|---|---|
-| Cyberpsycho Contract | 12 emeralds, 4 circuits | | 3 Gang Tags | 2 emeralds |
-| 20 pistol rounds, or 8 shells | 1 emerald | | 14 scrap | 1 emerald |
-| 20 smart rounds | 2 emeralds | | 5 circuits | 1 emerald |
-| 1 Neuroblocker | 4 emeralds | | 1 raw chrome | 1 emerald |
-| Two tier I implants, picked at random | 12 emeralds, 6 scrap | | One of copper, gunpowder or glass | 1 emerald |
-| One tier II implant, picked at random | 24 emeralds, 12 scrap | | | |
-| One of quartz, ender pearls, amethyst or redstone | 1 to 3 emeralds | | | |
+Every three jobs you finish make the pay better, up to nine.
 
 ## World
 
@@ -212,6 +236,7 @@ Still to come: HUD position and size.
 - [x] Damage counter, and 17 more implants with ideas from the setting (0.8.0). Also fixed: enemies in slowed time could shrug off most hits
 - [x] Every model rebuilt in Blender (0.9.0): round and bevelled shapes instead of boxes, with light, shadow and worn edges baked in. Small icons and far away models use lighter versions to keep the game quick
 - [x] 6. Gangers, security drones, the cyberpsycho boss and the trading fixer (0.10.0). Also fixed: when many of this mod's items were on screen at once, some icons could go missing
+- [x] Blocky, human characters, cyberpsychos with random implants, jobs instead of a shop, 13 more implants, Magnus Kiln, and no more materials of our own (0.11.0)
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance
 

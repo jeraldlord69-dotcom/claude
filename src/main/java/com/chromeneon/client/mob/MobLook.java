@@ -9,8 +9,13 @@ public class MobLook extends LivingEntityRenderState {
     /** Ticks since the move began, and since the character appeared. */
     public float time, sinceMove;
     public boolean angry, gunner, calm, simple;
+    public int kit, tier = 1, face;
+    public boolean raging;
     public int gang, phase = 1, doing, seed;
     public float lean, roll;
+
+    /** Whether a cyberpsycho has this implant. */
+    public boolean has(com.chromeneon.cyberware.ImplantType type) { return (kit & 1 << type.ordinal()) != 0; }
 
     /** A copy at another moment, for the light a blade leaves behind. */
     MobLook at(float time) {
@@ -22,6 +27,10 @@ public class MobLook extends LivingEntityRenderState {
         then.gunner = gunner;
         then.calm = calm;
         then.gang = gang;
+        then.kit = kit;
+        then.tier = tier;
+        then.face = face;
+        then.raging = raging;
         then.phase = phase;
         then.seed = seed;
         then.yRot = yRot;

@@ -1,0 +1,38 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 0.4,
+   "bones": {
+    "fork": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        -1.6
+       ]
+      },
+      "0.2": {
+       "vector": [
+        0,
+        0,
+        1.6
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        0,
+        0,
+        -1.6
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  }
+ }
+}

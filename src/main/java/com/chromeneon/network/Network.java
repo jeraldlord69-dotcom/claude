@@ -23,12 +23,13 @@ public final class Network {
     private record Hands(int what) {}
     private record Acted(int player, int act, int count) {}
     private record Hit(int kind) {}
+    private record Work(CompoundTag jobs) {}
     private record Damage(int target, float amount, int kind) {}
 
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(4).simpleChannel()
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(5).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -45,13 +46,16 @@ public final class Network {
             .messageBuilder(Seen.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Seen message, FriendlyByteBuf out) -> {
                 Look look = message.look;
-                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis(), look.ankles(), look.wire()}) out.writeVarInt(n);
+                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis(), look.ankles(), look.wire(), look.launcher(), look.kiln()}) out.writeVarInt(n);
                 out.writeBoolean(look.bladesOut()).writeBoolean(look.hidden()).writeBoolean(look.raging());
-            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean(), in.readBoolean())))
+            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean(), in.readBoolean())))
             .consumerMainThread((message, context) -> com.chromeneon.client.body.Looks.receive(message.player, message.look)).add()
             .messageBuilder(Show.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Show message, FriendlyByteBuf out) -> out.writeNbt(message.body)).decoder(in -> new Show(in.readNbt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.CyberHud.receive(message.body)).add()
+            .messageBuilder(Work.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Work message, FriendlyByteBuf out) -> out.writeNbt(message.jobs)).decoder(in -> new Work(in.readNbt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.CyberHud.receiveJobs(message.jobs)).add()
             .messageBuilder(Fire.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Fire message, FriendlyByteBuf out) -> out.writeFloat(message.yaw).writeFloat(message.pitch)).decoder(in -> new Fire(in.readFloat(), in.readFloat()))
             .consumerMainThread((message, context) -> {
@@ -112,6 +116,9 @@ public final class Network {
     public static void show(ServerPlayer player, CompoundTag body) {
         CHANNEL.send(new Show(body), PacketDistributor.PLAYER.with(player));
     }
+
+    /** Tells a player which jobs they have. */
+    public static void jobs(ServerPlayer player, CompoundTag jobs) { CHANNEL.send(new Work(jobs), PacketDistributor.PLAYER.with(player)); }
 
     private Network() {}
 }

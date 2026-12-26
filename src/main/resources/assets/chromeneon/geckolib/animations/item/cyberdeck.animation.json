@@ -1,0 +1,29 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 6.0,
+   "bones": {
+    "dial": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "6.0": {
+       "vector": [
+        0,
+        0,
+        360
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

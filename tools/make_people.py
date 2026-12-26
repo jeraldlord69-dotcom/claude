@@ -24,17 +24,16 @@ def item(name, bones, turn, seconds, size=1.0, move=(0, 0)):
     dump(f"geckolib/animations/item/{name}.animation.json", {"format_version": "1.8.0", "animations": {"idle": {"loop": True, "animation_length": seconds, "bones": bones}}})
     dump(f"items/{name}.json", {"model": {"type": "minecraft:special", "base": f"chromeneon:item/{name}", "model": {"type": "geckolib:geckolib"}}})
     hold = lambda k, m, r: {"rotation": r, "translation": m, "scale": [k] * 3}
-    dump(f"models/item/{name}.json", {"gui_light": "front", "textures": {"particle": "chromeneon:item/chrome_ingot"}, "display": {"gui": hold(size, [*move, 0], turn), "fixed": hold(1, [0, 0, 0], [0, 180, 0]), "ground": hold(.45, [0, 2, 0], [0, 0, 0]),
+    dump(f"models/item/{name}.json", {"gui_light": "front", "textures": {"particle": "minecraft:block/iron_block"}, "display": {"gui": hold(size, [*move, 0], turn), "fixed": hold(1, [0, 0, 0], [0, 180, 0]), "ground": hold(.45, [0, 2, 0], [0, 0, 0]),
         **{f"firstperson_{s}hand": hold(.42, [.8, 3.2, -1.2], [6, 190, 0]) for s in ("right", "left")}, **{f"thirdperson_{s}hand": hold(.42, [0, 3, 1], [70, 0, 0]) for s in ("right", "left")}}})
 
 def items():
     item("burner_phone", {"lid": {"rotation": {"0.0": key([0, 0, 0]), "1.6": key([-7, 0, 0], IO), "3.2": key([0, 0, 0], IO)}}, "root": {"position": {"0.0": key([0, 0, 0]), "1.6": key([0, .25, 0], IO), "3.2": key([0, 0, 0], IO)}}}, [12, 200, -6], 3.2, .94, (-.3, -.3))
     item("contract", {"root": {"rotation": {"0.0": key([0, -7, 0]), "1.8": key([0, 7, 0], IO), "3.6": key([0, -7, 0], IO)}}, "core": {"scale": {"0.0": key([1, 1, 1]), "0.45": key([1.5, 1.5, 1.5], IO), "0.9": key([1, 1, 1], IO), "3.6": key([1, 1, 1])}}}, [12, 205, -8], 3.6, .98)
-    item("gang_tag", {"tag": {"rotation": {"0.0": key([0, 0, -6]), "1.3": key([0, 0, 6], IO), "2.6": key([0, 0, -6], IO)}}}, [8, 205, -8], 2.6, .92, (0, -.4))
 
 def eggs():
     """Spawn eggs as small armoured capsules, each with its owner's light."""
-    for name, base, light in (("ganger", (70, 66, 74), (255, 84, 44)), ("security_drone", (112, 120, 140), (120, 226, 255)), ("cyberpsycho", (34, 36, 46), (255, 38, 62)), ("fixer", (44, 42, 52), (255, 186, 92))):
+    for name, base, light in (("ganger", (70, 66, 74), (255, 84, 44)), ("kiln", (206, 198, 178), (255, 142, 40)), ("security_drone", (112, 120, 140), (120, 226, 255)), ("cyberpsycho", (34, 36, 46), (255, 38, 62)), ("fixer", (44, 42, 52), (255, 186, 92))):
         im = Image.new("RGBA", (16, 16)); rows = {1: 2, 2: 3, 3: 4, 4: 4, 5: 5, 6: 5, 7: 6, 8: 6, 9: 6, 10: 6, 11: 6, 12: 5, 13: 4, 14: 3}
         for y, w in rows.items():
             for x in range(8 - w, 8 + w):
@@ -42,6 +41,7 @@ def eggs():
                 if name == "ganger": lit = (x, y) in ((5, 6), (6, 6), (5, 7), (6, 7), (10, 6), (10, 8))
                 elif name == "security_drone": lit = 2 <= math.hypot(x - 7.5, y - 7.5) < 3 or math.hypot(x - 7.5, y - 7.5) < 1
                 elif name == "cyberpsycho": lit = (x, y) in ((4, 6), (5, 7), (6, 7), (9, 5), (11, 6), (9, 8), (11, 9)); c = tuple(min(255, v + 120) for v in c) if x < 7 and 4 <= y <= 10 and not edge else c
+                elif name == "kiln": lit = y in (7, 9, 11) and 5 <= x <= 10; c = c if y > 4 else (60, 56, 58)
                 else: lit = (y in (6, 7) and x in (4, 5, 6, 9, 10, 11)) or (y == 6 and x in (7, 8))
                 if not lit and y == 11 and not edge: c = tuple(int(v * .6) for v in c)
                 im.putpixel((x, y), (light if lit else c) + (255,))

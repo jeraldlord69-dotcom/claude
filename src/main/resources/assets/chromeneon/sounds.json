@@ -1,478 +1,532 @@
 {
-  "item.datashard.scan": {
-    "subtitle": "subtitles.chromeneon.datashard.scan",
-    "sounds": [
-      "chromeneon:item/datashard_scan"
-    ]
-  },
-  "item.datashard.lock": {
-    "subtitle": "subtitles.chromeneon.datashard.lock",
-    "sounds": [
-      "chromeneon:item/datashard_lock"
-    ]
-  },
-  "item.datashard.clear": {
-    "subtitle": "subtitles.chromeneon.datashard.clear",
-    "sounds": [
-      "chromeneon:item/datashard_clear"
-    ]
-  },
-  "block.tech_bench.work": {
-    "subtitle": "subtitles.chromeneon.bench.work",
-    "sounds": [
-      "chromeneon:block/bench_work"
-    ]
-  },
-  "block.tech_bench.done": {
-    "subtitle": "subtitles.chromeneon.bench.done",
-    "sounds": [
-      "chromeneon:block/bench_done"
-    ]
-  },
-  "block.ripperdoc_chair.sit": {
-    "subtitle": "subtitles.chromeneon.chair.sit",
-    "sounds": [
-      "chromeneon:block/chair_sit"
-    ]
-  },
-  "ui.click": {
-    "sounds": [
-      "chromeneon:ui_click"
-    ]
-  },
-  "implant.sandevistan.start": {
-    "subtitle": "subtitles.chromeneon.sandevistan.start",
-    "sounds": [
-      "chromeneon:implant/sandevistan_start"
-    ]
-  },
-  "implant.sandevistan.end": {
-    "subtitle": "subtitles.chromeneon.sandevistan.end",
-    "sounds": [
-      "chromeneon:implant/sandevistan_end"
-    ]
-  },
-  "implant.ready": {
-    "subtitle": "subtitles.chromeneon.ready",
-    "sounds": [
-      "chromeneon:implant/ready"
-    ]
-  },
-  "implant.optics.on": {
-    "subtitle": "subtitles.chromeneon.optics",
-    "sounds": [
-      "chromeneon:implant/optics_on"
-    ]
-  },
-  "implant.optics.off": {
-    "subtitle": "subtitles.chromeneon.optics",
-    "sounds": [
-      "chromeneon:implant/optics_off"
-    ]
-  },
-  "implant.fit": {
-    "subtitle": "subtitles.chromeneon.surgery",
-    "sounds": [
-      "chromeneon:implant/fit"
-    ]
-  },
-  "implant.remove": {
-    "subtitle": "subtitles.chromeneon.surgery",
-    "sounds": [
-      "chromeneon:implant/remove"
-    ]
-  },
-  "item.neuroblocker.use": {
-    "subtitle": "subtitles.chromeneon.neuroblocker",
-    "sounds": [
-      "chromeneon:item/neuroblocker_use"
-    ]
-  },
-  "humanity.psychosis": {
-    "subtitle": "subtitles.chromeneon.psychosis",
-    "sounds": [
-      "chromeneon:implant/psychosis"
-    ]
-  },
-  "humanity.glitch": {
-    "subtitle": "subtitles.chromeneon.glitch",
-    "sounds": [
-      "chromeneon:implant/glitch"
-    ]
-  },
-  "implant.tendons.jump": {
-    "subtitle": "subtitles.chromeneon.tendons",
-    "sounds": [
-      "chromeneon:implant/tendon_jump"
-    ]
-  },
-  "implant.gorilla.punch": {
-    "subtitle": "subtitles.chromeneon.gorilla",
-    "sounds": [
-      "chromeneon:implant/gorilla_punch"
-    ]
-  },
-  "implant.mantis.out": {
-    "subtitle": "subtitles.chromeneon.blades",
-    "sounds": [
-      "chromeneon:implant/mantis_out"
-    ]
-  },
-  "implant.mantis.in": {
-    "subtitle": "subtitles.chromeneon.blades.in",
-    "sounds": [
-      "chromeneon:implant/mantis_in"
-    ]
-  },
-  "implant.mantis.cut": {
-    "subtitle": "subtitles.chromeneon.cut",
-    "sounds": [
-      "chromeneon:implant/mantis_cut"
-    ]
-  },
-  "implant.mantis.leap": {
-    "subtitle": "subtitles.chromeneon.leap",
-    "sounds": [
-      "chromeneon:implant/mantis_leap"
-    ]
-  },
-  "weapon.pistol.fire": {
-    "subtitle": "subtitles.chromeneon.gunshot",
-    "sounds": [
-      "chromeneon:weapon/pistol_fire"
-    ]
-  },
-  "weapon.shotgun.fire": {
-    "subtitle": "subtitles.chromeneon.gunshot",
-    "sounds": [
-      "chromeneon:weapon/shotgun_fire"
-    ]
-  },
-  "weapon.smart_rifle.fire": {
-    "subtitle": "subtitles.chromeneon.gunshot",
-    "sounds": [
-      "chromeneon:weapon/smart_fire"
-    ]
-  },
-  "weapon.dry": {
-    "subtitle": "subtitles.chromeneon.dry",
-    "sounds": [
-      "chromeneon:weapon/dry"
-    ]
-  },
-  "weapon.smart_rifle.lock": {
-    "sounds": [
-      "chromeneon:weapon/smart_lock"
-    ]
-  },
-  "weapon.magazine.out": {
-    "subtitle": "subtitles.chromeneon.reload",
-    "sounds": [
-      "chromeneon:weapon/mag_out"
-    ]
-  },
-  "weapon.magazine.in": {
-    "subtitle": "subtitles.chromeneon.reload",
-    "sounds": [
-      "chromeneon:weapon/mag_in"
-    ]
-  },
-  "weapon.rack": {
-    "subtitle": "subtitles.chromeneon.reload",
-    "sounds": [
-      "chromeneon:weapon/rack"
-    ]
-  },
-  "weapon.shell": {
-    "subtitle": "subtitles.chromeneon.reload",
-    "sounds": [
-      "chromeneon:weapon/shell_in"
-    ]
-  },
-  "weapon.pump": {
-    "subtitle": "subtitles.chromeneon.reload",
-    "sounds": [
-      "chromeneon:weapon/pump"
-    ]
-  },
-  "weapon.bullet.hit": {
-    "subtitle": "subtitles.chromeneon.bullet",
-    "sounds": [
-      "chromeneon:weapon/bullet_hit"
-    ]
-  },
-  "weapon.bullet.ricochet": {
-    "subtitle": "subtitles.chromeneon.ricochet",
-    "sounds": [
-      "chromeneon:weapon/ricochet"
-    ]
-  },
-  "weapon.hit": {
-    "sounds": [
-      "chromeneon:weapon/hit"
-    ]
-  },
-  "weapon.headshot": {
-    "sounds": [
-      "chromeneon:weapon/headshot"
-    ]
-  },
-  "weapon.katana.swing": {
-    "subtitle": "subtitles.chromeneon.katana",
-    "sounds": [
-      "chromeneon:weapon/katana_swing"
-    ]
-  },
-  "weapon.katana.cut": {
-    "subtitle": "subtitles.chromeneon.katana.hit",
-    "sounds": [
-      "chromeneon:weapon/katana_cut"
-    ]
-  },
-  "weapon.katana.block": {
-    "subtitle": "subtitles.chromeneon.katana.block",
-    "sounds": [
-      "chromeneon:weapon/katana_block"
-    ]
-  },
-  "weapon.katana.deflect": {
-    "subtitle": "subtitles.chromeneon.katana.block",
-    "sounds": [
-      "chromeneon:weapon/katana_deflect"
-    ]
-  },
-  "weapon.katana.draw": {
-    "subtitle": "subtitles.chromeneon.katana.draw",
-    "sounds": [
-      "chromeneon:weapon/katana_draw"
-    ]
-  },
-  "implant.berserk.start": {
-    "subtitle": "subtitles.chromeneon.berserk",
-    "sounds": [
-      "chromeneon:implant/berserk_start"
-    ]
-  },
-  "implant.berserk.end": {
-    "subtitle": "subtitles.chromeneon.berserk",
-    "sounds": [
-      "chromeneon:implant/berserk_end"
-    ]
-  },
-  "implant.second_heart": {
-    "subtitle": "subtitles.chromeneon.heart",
-    "sounds": [
-      "chromeneon:implant/second_heart"
-    ]
-  },
-  "implant.blood_pump": {
-    "subtitle": "subtitles.chromeneon.pump",
-    "sounds": [
-      "chromeneon:implant/blood_pump"
-    ]
-  },
-  "implant.heal_on_kill": {
-    "sounds": [
-      "chromeneon:implant/heal_on_kill"
-    ]
-  },
-  "implant.kerenzikov": {
-    "subtitle": "subtitles.chromeneon.dodge",
-    "sounds": [
-      "chromeneon:implant/kerenzikov"
-    ]
-  },
-  "implant.adreno_trigger": {
-    "subtitle": "subtitles.chromeneon.heart",
-    "sounds": [
-      "chromeneon:implant/adreno_trigger"
-    ]
-  },
-  "implant.optical_camo.on": {
-    "subtitle": "subtitles.chromeneon.camo",
-    "sounds": [
-      "chromeneon:implant/camo_on"
-    ]
-  },
-  "implant.optical_camo.off": {
-    "subtitle": "subtitles.chromeneon.camo",
-    "sounds": [
-      "chromeneon:implant/camo_off"
-    ]
-  },
-  "implant.shock_n_awe": {
-    "subtitle": "subtitles.chromeneon.shock",
-    "sounds": [
-      "chromeneon:implant/shock"
-    ]
-  },
-  "implant.monowire.swing": {
-    "subtitle": "subtitles.chromeneon.wire",
-    "sounds": [
-      "chromeneon:implant/wire_swing"
-    ]
-  },
-  "implant.monowire.hit": {
-    "subtitle": "subtitles.chromeneon.wire",
-    "sounds": [
-      "chromeneon:implant/wire_hit"
-    ]
-  },
-  "implant.fortified_ankles": {
-    "subtitle": "subtitles.chromeneon.high_jump",
-    "sounds": [
-      "chromeneon:implant/high_jump"
-    ]
-  },
-  "mob.hurt": {
-    "subtitle": "subtitles.chromeneon.chrome_hurt",
-    "sounds": [
-      "chromeneon:mob/hurt_1",
-      "chromeneon:mob/hurt_2",
-      "chromeneon:mob/hurt_3"
-    ]
-  },
-  "mob.ganger.idle": {
-    "subtitle": "subtitles.chromeneon.ganger",
-    "sounds": [
-      "chromeneon:mob/ganger_idle_1",
-      "chromeneon:mob/ganger_idle_2",
-      "chromeneon:mob/ganger_idle_3"
-    ]
-  },
-  "mob.ganger.alert": {
-    "subtitle": "subtitles.chromeneon.ganger.alert",
-    "sounds": [
-      "chromeneon:mob/ganger_alert_1",
-      "chromeneon:mob/ganger_alert_2"
-    ]
-  },
-  "mob.ganger.lunge": {
-    "subtitle": "subtitles.chromeneon.ganger.alert",
-    "sounds": [
-      "chromeneon:mob/ganger_lunge"
-    ]
-  },
-  "mob.ganger.death": {
-    "subtitle": "subtitles.chromeneon.ganger.death",
-    "sounds": [
-      "chromeneon:mob/ganger_death"
-    ]
-  },
-  "mob.ganger.fire": {
-    "subtitle": "subtitles.chromeneon.gunshot",
-    "sounds": [
-      "chromeneon:mob/ganger_fire"
-    ]
-  },
-  "mob.drone.hum": {
-    "subtitle": "subtitles.chromeneon.drone",
-    "sounds": [
-      "chromeneon:mob/drone_hum"
-    ]
-  },
-  "mob.drone.charge": {
-    "subtitle": "subtitles.chromeneon.drone.charge",
-    "sounds": [
-      "chromeneon:mob/drone_charge"
-    ]
-  },
-  "mob.drone.fire": {
-    "subtitle": "subtitles.chromeneon.drone.fire",
-    "sounds": [
-      "chromeneon:mob/drone_fire"
-    ]
-  },
-  "mob.drone.hurt": {
-    "subtitle": "subtitles.chromeneon.chrome_hurt",
-    "sounds": [
-      "chromeneon:mob/drone_hurt"
-    ]
-  },
-  "mob.drone.down": {
-    "subtitle": "subtitles.chromeneon.drone.down",
-    "sounds": [
-      "chromeneon:mob/drone_down"
-    ]
-  },
-  "mob.drone.crash": {
-    "subtitle": "subtitles.chromeneon.drone.down",
-    "sounds": [
-      "chromeneon:mob/drone_crash"
-    ]
-  },
-  "mob.psycho.idle": {
-    "subtitle": "subtitles.chromeneon.psycho",
-    "sounds": [
-      "chromeneon:mob/psycho_idle_1",
-      "chromeneon:mob/psycho_idle_2"
-    ]
-  },
-  "mob.psycho.roar": {
-    "subtitle": "subtitles.chromeneon.psycho.roar",
-    "sounds": [
-      "chromeneon:mob/psycho_roar"
-    ]
-  },
-  "mob.psycho.swing": {
-    "subtitle": "subtitles.chromeneon.psycho.swing",
-    "sounds": [
-      "chromeneon:mob/psycho_swing"
-    ]
-  },
-  "mob.psycho.fire": {
-    "subtitle": "subtitles.chromeneon.gunshot",
-    "sounds": [
-      "chromeneon:mob/psycho_fire"
-    ]
-  },
-  "mob.psycho.charge": {
-    "subtitle": "subtitles.chromeneon.psycho.charge",
-    "sounds": [
-      "chromeneon:mob/psycho_charge"
-    ]
-  },
-  "mob.psycho.pulse": {
-    "subtitle": "subtitles.chromeneon.psycho.pulse",
-    "sounds": [
-      "chromeneon:mob/psycho_pulse"
-    ]
-  },
-  "mob.psycho.break": {
-    "subtitle": "subtitles.chromeneon.psycho.roar",
-    "sounds": [
-      "chromeneon:mob/psycho_break"
-    ]
-  },
-  "mob.psycho.slam": {
-    "subtitle": "subtitles.chromeneon.psycho.slam",
-    "sounds": [
-      "chromeneon:mob/psycho_slam"
-    ]
-  },
-  "mob.fixer.hello": {
-    "subtitle": "subtitles.chromeneon.fixer",
-    "sounds": [
-      "chromeneon:mob/fixer_hello_1",
-      "chromeneon:mob/fixer_hello_2"
-    ]
-  },
-  "mob.fixer.idle": {
-    "subtitle": "subtitles.chromeneon.fixer",
-    "sounds": [
-      "chromeneon:mob/fixer_idle"
-    ]
-  },
-  "mob.fixer.deal": {
-    "subtitle": "subtitles.chromeneon.fixer",
-    "sounds": [
-      "chromeneon:mob/fixer_deal"
-    ]
-  },
-  "item.burner_phone.call": {
-    "subtitle": "subtitles.chromeneon.phone",
-    "sounds": [
-      "chromeneon:item/phone_call"
-    ]
-  }
+ "item.datashard.scan": {
+  "subtitle": "subtitles.chromeneon.datashard.scan",
+  "sounds": [
+   "chromeneon:item/datashard_scan"
+  ]
+ },
+ "item.datashard.lock": {
+  "subtitle": "subtitles.chromeneon.datashard.lock",
+  "sounds": [
+   "chromeneon:item/datashard_lock"
+  ]
+ },
+ "item.datashard.clear": {
+  "subtitle": "subtitles.chromeneon.datashard.clear",
+  "sounds": [
+   "chromeneon:item/datashard_clear"
+  ]
+ },
+ "block.tech_bench.work": {
+  "subtitle": "subtitles.chromeneon.bench.work",
+  "sounds": [
+   "chromeneon:block/bench_work"
+  ]
+ },
+ "block.tech_bench.done": {
+  "subtitle": "subtitles.chromeneon.bench.done",
+  "sounds": [
+   "chromeneon:block/bench_done"
+  ]
+ },
+ "block.ripperdoc_chair.sit": {
+  "subtitle": "subtitles.chromeneon.chair.sit",
+  "sounds": [
+   "chromeneon:block/chair_sit"
+  ]
+ },
+ "ui.click": {
+  "sounds": [
+   "chromeneon:ui_click"
+  ]
+ },
+ "implant.sandevistan.start": {
+  "subtitle": "subtitles.chromeneon.sandevistan.start",
+  "sounds": [
+   "chromeneon:implant/sandevistan_start"
+  ]
+ },
+ "implant.sandevistan.end": {
+  "subtitle": "subtitles.chromeneon.sandevistan.end",
+  "sounds": [
+   "chromeneon:implant/sandevistan_end"
+  ]
+ },
+ "implant.ready": {
+  "subtitle": "subtitles.chromeneon.ready",
+  "sounds": [
+   "chromeneon:implant/ready"
+  ]
+ },
+ "implant.optics.on": {
+  "subtitle": "subtitles.chromeneon.optics",
+  "sounds": [
+   "chromeneon:implant/optics_on"
+  ]
+ },
+ "implant.optics.off": {
+  "subtitle": "subtitles.chromeneon.optics",
+  "sounds": [
+   "chromeneon:implant/optics_off"
+  ]
+ },
+ "implant.fit": {
+  "subtitle": "subtitles.chromeneon.surgery",
+  "sounds": [
+   "chromeneon:implant/fit"
+  ]
+ },
+ "implant.remove": {
+  "subtitle": "subtitles.chromeneon.surgery",
+  "sounds": [
+   "chromeneon:implant/remove"
+  ]
+ },
+ "item.neuroblocker.use": {
+  "subtitle": "subtitles.chromeneon.neuroblocker",
+  "sounds": [
+   "chromeneon:item/neuroblocker_use"
+  ]
+ },
+ "humanity.psychosis": {
+  "subtitle": "subtitles.chromeneon.psychosis",
+  "sounds": [
+   "chromeneon:implant/psychosis"
+  ]
+ },
+ "humanity.glitch": {
+  "subtitle": "subtitles.chromeneon.glitch",
+  "sounds": [
+   "chromeneon:implant/glitch"
+  ]
+ },
+ "implant.tendons.jump": {
+  "subtitle": "subtitles.chromeneon.tendons",
+  "sounds": [
+   "chromeneon:implant/tendon_jump"
+  ]
+ },
+ "implant.gorilla.punch": {
+  "subtitle": "subtitles.chromeneon.gorilla",
+  "sounds": [
+   "chromeneon:implant/gorilla_punch"
+  ]
+ },
+ "implant.mantis.out": {
+  "subtitle": "subtitles.chromeneon.blades",
+  "sounds": [
+   "chromeneon:implant/mantis_out"
+  ]
+ },
+ "implant.mantis.in": {
+  "subtitle": "subtitles.chromeneon.blades.in",
+  "sounds": [
+   "chromeneon:implant/mantis_in"
+  ]
+ },
+ "implant.mantis.cut": {
+  "subtitle": "subtitles.chromeneon.cut",
+  "sounds": [
+   "chromeneon:implant/mantis_cut"
+  ]
+ },
+ "implant.mantis.leap": {
+  "subtitle": "subtitles.chromeneon.leap",
+  "sounds": [
+   "chromeneon:implant/mantis_leap"
+  ]
+ },
+ "weapon.pistol.fire": {
+  "subtitle": "subtitles.chromeneon.gunshot",
+  "sounds": [
+   "chromeneon:weapon/pistol_fire"
+  ]
+ },
+ "weapon.shotgun.fire": {
+  "subtitle": "subtitles.chromeneon.gunshot",
+  "sounds": [
+   "chromeneon:weapon/shotgun_fire"
+  ]
+ },
+ "weapon.smart_rifle.fire": {
+  "subtitle": "subtitles.chromeneon.gunshot",
+  "sounds": [
+   "chromeneon:weapon/smart_fire"
+  ]
+ },
+ "weapon.dry": {
+  "subtitle": "subtitles.chromeneon.dry",
+  "sounds": [
+   "chromeneon:weapon/dry"
+  ]
+ },
+ "weapon.smart_rifle.lock": {
+  "sounds": [
+   "chromeneon:weapon/smart_lock"
+  ]
+ },
+ "weapon.magazine.out": {
+  "subtitle": "subtitles.chromeneon.reload",
+  "sounds": [
+   "chromeneon:weapon/mag_out"
+  ]
+ },
+ "weapon.magazine.in": {
+  "subtitle": "subtitles.chromeneon.reload",
+  "sounds": [
+   "chromeneon:weapon/mag_in"
+  ]
+ },
+ "weapon.rack": {
+  "subtitle": "subtitles.chromeneon.reload",
+  "sounds": [
+   "chromeneon:weapon/rack"
+  ]
+ },
+ "weapon.shell": {
+  "subtitle": "subtitles.chromeneon.reload",
+  "sounds": [
+   "chromeneon:weapon/shell_in"
+  ]
+ },
+ "weapon.pump": {
+  "subtitle": "subtitles.chromeneon.reload",
+  "sounds": [
+   "chromeneon:weapon/pump"
+  ]
+ },
+ "weapon.bullet.hit": {
+  "subtitle": "subtitles.chromeneon.bullet",
+  "sounds": [
+   "chromeneon:weapon/bullet_hit"
+  ]
+ },
+ "weapon.bullet.ricochet": {
+  "subtitle": "subtitles.chromeneon.ricochet",
+  "sounds": [
+   "chromeneon:weapon/ricochet"
+  ]
+ },
+ "weapon.hit": {
+  "sounds": [
+   "chromeneon:weapon/hit"
+  ]
+ },
+ "weapon.headshot": {
+  "sounds": [
+   "chromeneon:weapon/headshot"
+  ]
+ },
+ "weapon.katana.swing": {
+  "subtitle": "subtitles.chromeneon.katana",
+  "sounds": [
+   "chromeneon:weapon/katana_swing"
+  ]
+ },
+ "weapon.katana.cut": {
+  "subtitle": "subtitles.chromeneon.katana.hit",
+  "sounds": [
+   "chromeneon:weapon/katana_cut"
+  ]
+ },
+ "weapon.katana.block": {
+  "subtitle": "subtitles.chromeneon.katana.block",
+  "sounds": [
+   "chromeneon:weapon/katana_block"
+  ]
+ },
+ "weapon.katana.deflect": {
+  "subtitle": "subtitles.chromeneon.katana.block",
+  "sounds": [
+   "chromeneon:weapon/katana_deflect"
+  ]
+ },
+ "weapon.katana.draw": {
+  "subtitle": "subtitles.chromeneon.katana.draw",
+  "sounds": [
+   "chromeneon:weapon/katana_draw"
+  ]
+ },
+ "implant.berserk.start": {
+  "subtitle": "subtitles.chromeneon.berserk",
+  "sounds": [
+   "chromeneon:implant/berserk_start"
+  ]
+ },
+ "implant.berserk.end": {
+  "subtitle": "subtitles.chromeneon.berserk",
+  "sounds": [
+   "chromeneon:implant/berserk_end"
+  ]
+ },
+ "implant.second_heart": {
+  "subtitle": "subtitles.chromeneon.heart",
+  "sounds": [
+   "chromeneon:implant/second_heart"
+  ]
+ },
+ "implant.blood_pump": {
+  "subtitle": "subtitles.chromeneon.pump",
+  "sounds": [
+   "chromeneon:implant/blood_pump"
+  ]
+ },
+ "implant.heal_on_kill": {
+  "sounds": [
+   "chromeneon:implant/heal_on_kill"
+  ]
+ },
+ "implant.kerenzikov": {
+  "subtitle": "subtitles.chromeneon.dodge",
+  "sounds": [
+   "chromeneon:implant/kerenzikov"
+  ]
+ },
+ "implant.adreno_trigger": {
+  "subtitle": "subtitles.chromeneon.heart",
+  "sounds": [
+   "chromeneon:implant/adreno_trigger"
+  ]
+ },
+ "implant.optical_camo.on": {
+  "subtitle": "subtitles.chromeneon.camo",
+  "sounds": [
+   "chromeneon:implant/camo_on"
+  ]
+ },
+ "implant.optical_camo.off": {
+  "subtitle": "subtitles.chromeneon.camo",
+  "sounds": [
+   "chromeneon:implant/camo_off"
+  ]
+ },
+ "implant.shock_n_awe": {
+  "subtitle": "subtitles.chromeneon.shock",
+  "sounds": [
+   "chromeneon:implant/shock"
+  ]
+ },
+ "implant.monowire.swing": {
+  "subtitle": "subtitles.chromeneon.wire",
+  "sounds": [
+   "chromeneon:implant/wire_swing"
+  ]
+ },
+ "implant.monowire.hit": {
+  "subtitle": "subtitles.chromeneon.wire",
+  "sounds": [
+   "chromeneon:implant/wire_hit"
+  ]
+ },
+ "implant.fortified_ankles": {
+  "subtitle": "subtitles.chromeneon.high_jump",
+  "sounds": [
+   "chromeneon:implant/high_jump"
+  ]
+ },
+ "mob.hurt": {
+  "subtitle": "subtitles.chromeneon.chrome_hurt",
+  "sounds": [
+   "chromeneon:mob/hurt_1",
+   "chromeneon:mob/hurt_2",
+   "chromeneon:mob/hurt_3"
+  ]
+ },
+ "mob.ganger.idle": {
+  "subtitle": "subtitles.chromeneon.ganger",
+  "sounds": [
+   "chromeneon:mob/ganger_idle_1",
+   "chromeneon:mob/ganger_idle_2",
+   "chromeneon:mob/ganger_idle_3"
+  ]
+ },
+ "mob.ganger.alert": {
+  "subtitle": "subtitles.chromeneon.ganger.alert",
+  "sounds": [
+   "chromeneon:mob/ganger_alert_1",
+   "chromeneon:mob/ganger_alert_2"
+  ]
+ },
+ "mob.ganger.lunge": {
+  "subtitle": "subtitles.chromeneon.ganger.alert",
+  "sounds": [
+   "chromeneon:mob/ganger_lunge"
+  ]
+ },
+ "mob.ganger.death": {
+  "subtitle": "subtitles.chromeneon.ganger.death",
+  "sounds": [
+   "chromeneon:mob/ganger_death"
+  ]
+ },
+ "mob.ganger.fire": {
+  "subtitle": "subtitles.chromeneon.gunshot",
+  "sounds": [
+   "chromeneon:mob/ganger_fire"
+  ]
+ },
+ "mob.drone.hum": {
+  "subtitle": "subtitles.chromeneon.drone",
+  "sounds": [
+   "chromeneon:mob/drone_hum"
+  ]
+ },
+ "mob.drone.charge": {
+  "subtitle": "subtitles.chromeneon.drone.charge",
+  "sounds": [
+   "chromeneon:mob/drone_charge"
+  ]
+ },
+ "mob.drone.fire": {
+  "subtitle": "subtitles.chromeneon.drone.fire",
+  "sounds": [
+   "chromeneon:mob/drone_fire"
+  ]
+ },
+ "mob.drone.hurt": {
+  "subtitle": "subtitles.chromeneon.chrome_hurt",
+  "sounds": [
+   "chromeneon:mob/drone_hurt"
+  ]
+ },
+ "mob.drone.down": {
+  "subtitle": "subtitles.chromeneon.drone.down",
+  "sounds": [
+   "chromeneon:mob/drone_down"
+  ]
+ },
+ "mob.drone.crash": {
+  "subtitle": "subtitles.chromeneon.drone.down",
+  "sounds": [
+   "chromeneon:mob/drone_crash"
+  ]
+ },
+ "mob.psycho.idle": {
+  "subtitle": "subtitles.chromeneon.psycho",
+  "sounds": [
+   "chromeneon:mob/psycho_idle_1",
+   "chromeneon:mob/psycho_idle_2"
+  ]
+ },
+ "mob.psycho.roar": {
+  "subtitle": "subtitles.chromeneon.psycho.roar",
+  "sounds": [
+   "chromeneon:mob/psycho_roar"
+  ]
+ },
+ "mob.psycho.swing": {
+  "subtitle": "subtitles.chromeneon.psycho.swing",
+  "sounds": [
+   "chromeneon:mob/psycho_swing"
+  ]
+ },
+ "mob.psycho.fire": {
+  "subtitle": "subtitles.chromeneon.gunshot",
+  "sounds": [
+   "chromeneon:mob/psycho_fire"
+  ]
+ },
+ "mob.psycho.charge": {
+  "subtitle": "subtitles.chromeneon.psycho.charge",
+  "sounds": [
+   "chromeneon:mob/psycho_charge"
+  ]
+ },
+ "mob.psycho.pulse": {
+  "subtitle": "subtitles.chromeneon.psycho.pulse",
+  "sounds": [
+   "chromeneon:mob/psycho_pulse"
+  ]
+ },
+ "mob.psycho.break": {
+  "subtitle": "subtitles.chromeneon.psycho.roar",
+  "sounds": [
+   "chromeneon:mob/psycho_break"
+  ]
+ },
+ "mob.psycho.slam": {
+  "subtitle": "subtitles.chromeneon.psycho.slam",
+  "sounds": [
+   "chromeneon:mob/psycho_slam"
+  ]
+ },
+ "mob.fixer.hello": {
+  "subtitle": "subtitles.chromeneon.fixer",
+  "sounds": [
+   "chromeneon:mob/fixer_hello_1",
+   "chromeneon:mob/fixer_hello_2"
+  ]
+ },
+ "mob.fixer.idle": {
+  "subtitle": "subtitles.chromeneon.fixer",
+  "sounds": [
+   "chromeneon:mob/fixer_idle"
+  ]
+ },
+ "mob.fixer.deal": {
+  "subtitle": "subtitles.chromeneon.fixer",
+  "sounds": [
+   "chromeneon:mob/fixer_deal"
+  ]
+ },
+ "item.burner_phone.call": {
+  "subtitle": "subtitles.chromeneon.phone",
+  "sounds": [
+   "chromeneon:item/phone_call"
+  ]
+ },
+ "job.done": {
+  "subtitle": "subtitles.chromeneon.job",
+  "sounds": [
+   "chromeneon:job_done"
+  ]
+ },
+ "implant.cyberdeck.hack": {
+  "subtitle": "subtitles.chromeneon.hack",
+  "sounds": [
+   "chromeneon:implant/hack"
+  ]
+ },
+ "implant.cyberdeck.fail": {
+  "subtitle": "subtitles.chromeneon.hack.fail",
+  "sounds": [
+   "chromeneon:implant/hack_fail"
+  ]
+ },
+ "implant.launcher.fire": {
+  "subtitle": "subtitles.chromeneon.rocket",
+  "sounds": [
+   "chromeneon:implant/rocket_fire"
+  ]
+ },
+ "implant.launcher.blast": {
+  "subtitle": "subtitles.chromeneon.rocket.blast",
+  "sounds": [
+   "chromeneon:implant/rocket_blast"
+  ]
+ },
+ "implant.self_ice": {
+  "subtitle": "subtitles.chromeneon.ice",
+  "sounds": [
+   "chromeneon:implant/ice"
+  ]
+ },
+ "implant.nano_plating": {
+  "subtitle": "subtitles.chromeneon.plating",
+  "sounds": [
+   "chromeneon:implant/plating"
+  ]
+ },
+ "implant.kiln.punch": {
+  "subtitle": "subtitles.chromeneon.kiln.punch",
+  "sounds": [
+   "chromeneon:implant/kiln_punch"
+  ]
+ },
+ "implant.kiln.blast": {
+  "subtitle": "subtitles.chromeneon.kiln.blast",
+  "sounds": [
+   "chromeneon:implant/kiln_blast"
+  ]
+ }
 }

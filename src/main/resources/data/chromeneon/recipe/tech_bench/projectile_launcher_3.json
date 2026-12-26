@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1210,
+  "ticks": 300,
+  "costs": [
+    {
+      "item": "chromeneon:projectile_launcher_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 18
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 14
+    },
+    {
+      "item": "minecraft:tnt",
+      "count": 2
+    },
+    {
+      "item": "minecraft:dispenser",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:projectile_launcher_3",
+    "count": 1
+  }
+}

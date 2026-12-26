@@ -60,10 +60,16 @@ public final class CyberHud {
         Cyberware.shown = fresh;
     }
 
+    public static void receiveJobs(CompoundTag tag) {
+        var level = Minecraft.getInstance().level;
+        if (level != null) com.chromeneon.mob.Jobs.shown.read(tag, level.registryAccess());
+    }
+
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             Cyberware.shown = new Cyberware();
+            com.chromeneon.mob.Jobs.shown = new com.chromeneon.mob.Jobs();
             return;
         }
         Cyberware body = Cyberware.shown;
@@ -73,8 +79,9 @@ public final class CyberHud {
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);
-        ImplantType system = body.tier(ImplantType.BERSERK) != null ? ImplantType.BERSERK : ImplantType.SANDEVISTAN;
-        if (pressed(SANDEVISTAN)) press(mc, body, Cyberware.Action.SANDEVISTAN, system, body.slowLeft == 0 && body.rageLeft == 0 && (body.slowWait > 0 || body.psychosis));
+        boolean deck = body.tier(ImplantType.CYBERDECK) != null;
+        ImplantType system = deck ? ImplantType.CYBERDECK : body.tier(ImplantType.KILN_HEART) != null ? ImplantType.KILN_HEART : body.tier(ImplantType.BERSERK) != null ? ImplantType.BERSERK : ImplantType.SANDEVISTAN;
+        if (pressed(SANDEVISTAN)) press(mc, body, deck && mc.options.keyShift.isDown() ? Cyberware.Action.NEXT_HACK : Cyberware.Action.SANDEVISTAN, system, deck ? body.psychosis : system == ImplantType.KILN_HEART ? body.waiting(system) > 0 : body.slowLeft == 0 && body.rageLeft == 0 && (body.slowWait > 0 || body.psychosis));
         if (pressed(PUMP)) press(mc, body, Cyberware.Action.PUMP, ImplantType.BLOOD_PUMP, body.waiting(ImplantType.BLOOD_PUMP) > 0 || mc.player.getHealth() >= mc.player.getMaxHealth());
         if (pressed(CAMO)) press(mc, body, Cyberware.Action.CAMO, ImplantType.OPTICAL_CAMO, body.waiting(ImplantType.OPTICAL_CAMO) > 0 && body.left(ImplantType.OPTICAL_CAMO) == 0);
         if (pressed(DODGE)) {
@@ -156,10 +163,39 @@ public final class CyberHud {
         if (camo != null) timed(g, body, ImplantType.OPTICAL_CAMO, camo, body.left(ImplantType.OPTICAL_CAMO) / (float) Stats.camoTime(camo), CAMO);
         if (pump != null) timed(g, body, ImplantType.BLOOD_PUMP, pump, body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME, PUMP);
         if (heart != null) timed(g, body, ImplantType.SECOND_HEART, heart, 0, null);
+        Tier launcher = body.tier(ImplantType.PROJECTILE_LAUNCHER), kiln = body.tier(ImplantType.KILN_HEART), deck = body.tier(ImplantType.CYBERDECK);
+        if (kiln != null) timed(g, body, ImplantType.KILN_HEART, kiln, 0, SANDEVISTAN);
+        if (body.tier(ImplantType.KILN_FISTS) != null) box(g, ImplantType.KILN_FISTS, Tier.NETHERITE, 0, 0, 0, null);
+        if (launcher != null) timed(g, body, ImplantType.PROJECTILE_LAUNCHER, launcher, 0, null);
+        for (ImplantType quiet : new ImplantType[] {ImplantType.BIOMONITOR, ImplantType.REFLEX_TUNER, ImplantType.SELF_ICE, ImplantType.NANO_PLATING}) if (body.tier(quiet) != null && body.waiting(quiet) > 0) timed(g, body, quiet, body.tier(quiet), 0, null); // only while they rest
+        if (deck != null) deck(g, mc, body, deck);
         float saved = body.left(ImplantType.SECOND_HEART) / 40F, healing = body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME;
         if (saved > 0) edges(g, 0xFF2844, saved * 0.75F);
         if (healing > 0) edges(g, 0xFF5A7A, Math.min(1, healing * 3) * Math.min(1, (1 - healing) * 6) * 0.22F);
         if (body.psychosis) warning(g);
+    }
+
+    /** The hack it is set to, its RAM as a row of small lights, and brackets around whoever it would hit. */
+    private static void deck(GuiGraphicsExtractor g, Minecraft mc, Cyberware body, Tier deck) {
+        box(g, ImplantType.CYBERDECK, deck, 0, 0, 0, SANDEVISTAN);
+        if (!mc.options.getCameraType().isFirstPerson()) return;
+        com.chromeneon.cyberware.Hack hack = com.chromeneon.cyberware.Hack.of(body.hack, deck);
+        boolean enough = body.ram >= hack.ram;
+        int most = body.ramLimit();
+        float w = most * 4 - 1, x = g.guiWidth() / 2F - w / 2, y = g.guiHeight() / 2F + 24;
+        for (int i = 0; i < most; i++) Neon.box(g, x + i * 4, y, 3, 2, i < (int) body.ram ? i < hack.ram ? Neon.CYAN : 0xFF1F8F8A : 0x90101826);
+        Neon.shadowed(g, Neon.Type.SMALL, hack.title(), g.guiWidth() / 2F - Neon.width(Neon.Type.SMALL, hack.title()) / 2F, y + 5, enough ? Neon.TEXT : Neon.RED);
+        var target = com.chromeneon.cyberware.Deck.target(mc.player, deck);
+        if (target == null) return;
+        Component name = target.getDisplayName();
+        float wide = Neon.width(Neon.Type.SMALL, name);
+        int colour = enough ? Neon.CYAN : Neon.RED;
+        for (int side = -1; side <= 1; side += 2) {
+            Neon.box(g, g.guiWidth() / 2F + side * 14 - 0.5F, g.guiHeight() / 2F - 8, 1, 16, colour);
+            Neon.box(g, g.guiWidth() / 2F + side * 14 - (side > 0 ? 3.5F : 0), g.guiHeight() / 2F - 8, 4, 1, colour);
+            Neon.box(g, g.guiWidth() / 2F + side * 14 - (side > 0 ? 3.5F : 0), g.guiHeight() / 2F + 7, 4, 1, colour);
+        }
+        Neon.shadowed(g, Neon.Type.SMALL, name, g.guiWidth() / 2F - wide / 2, g.guiHeight() / 2F - 20, colour);
     }
 
     private static float boxX, boxY, boxLeft, boxRight; // where the next box goes

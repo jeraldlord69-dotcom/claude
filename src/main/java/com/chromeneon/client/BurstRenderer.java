@@ -67,8 +67,11 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                     revive(s, pen, 0.22F, 0xFFFFFF);
                 }
                 case RAGE -> revive(s, pen, 0, 0xFF2A2A);
-                case SLAM -> slam(s, pen);
+                case SLAM -> slam(s, pen, 1, 0xFF2A40, 0xFFD8DC);
                 case PULSE -> pulse(s, pen);
+                case BLAST -> blast(s, pen, 2.4F, 0xFFA040);
+                case FURNACE -> { blast(s, pen, 6, 0xFF7A20); slam(s, pen, 1.35F, 0xFF8A2C, 0xFFE0A0); }
+                case GLINT -> glint(s, pen);
             }
         });
     }
@@ -182,13 +185,28 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
     }
 
     /** The ground gives way: two rings racing outwards and splinters of light thrown up. */
-    private static void slam(State s, Pen pen) {
+    private static void blast(State s, Pen pen, float size, int colour) {
+        float grow = 1 - (1 - s.t) * (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength, r = 0.3F + grow * size;
+        ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, 0.35F * size, colour, fade);
+        ring(pen, new Vector3f(), s.right, s.up, r * 0.7F, 0.25F * size, colour, fade * 0.8F);
+        ring(pen, new Vector3f(), s.ahead, s.up, r * 0.7F, 0.25F * size, 0xFFF0C8, fade * 0.6F);
+    }
+
+    /** A hit that never arrived: a quick shield of light in front of the body. */
+    private static void glint(State s, Pen pen) {
+        float fade = (1 - s.t) * s.strength;
+        Vector3f front = new Vector3f(s.ahead).mul(0.5F);
+        ring(pen, front, s.right, s.up, 0.55F + s.t * 0.3F, 0.18F, s.light, fade);
+        ring(pen, front, s.right, s.up, 0.3F + s.t * 0.2F, 0.08F, 0xFFFFFFFF, fade * 0.8F);
+    }
+
+    private static void slam(State s, Pen pen, float size, int colour, int inner) {
         float grow = 1 - (1 - s.t) * (1 - s.t) * (1 - s.t), fade = (1 - s.t) * s.strength;
-        ring(pen, new Vector3f(0, 0.06F, 0), FLAT_X, FLAT_Z, 0.4F + grow * 4.2F, 1.1F, 0xFF2A40, fade);
-        ring(pen, new Vector3f(0, 0.09F, 0), FLAT_X, FLAT_Z, 0.2F + grow * 2.9F, 0.4F, 0xFFD8DC, fade * 0.8F);
+        ring(pen, new Vector3f(0, 0.06F, 0), FLAT_X, FLAT_Z, 0.4F + grow * 4.2F * size, 1.1F, colour, fade);
+        ring(pen, new Vector3f(0, 0.09F, 0), FLAT_X, FLAT_Z, 0.2F + grow * 2.9F * size, 0.4F, inner, fade * 0.8F);
         for (int i = 0; i < s.pieces; i++) {
             float a = Mth.TWO_PI * (i + random(s, i)) / s.pieces, r = 0.6F + grow * (1.4F + random(s, i + 40) * 2);
-            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, 0, 0.35F + (1 - s.t) * (0.5F + random(s, i + 80) * 1.1F), 0.035F, 0xFF4458, fade, 0);
+            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, 0, 0.35F + (1 - s.t) * (0.5F + random(s, i + 80) * 1.1F), 0.035F, colour, fade, 0);
         }
     }
 

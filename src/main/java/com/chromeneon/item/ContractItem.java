@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A job from the fixer. Right click outside, and the cyberpsycho it is about finds you. */
+/** Comes with a job from the fixer. Right click outside, and the cyberpsycho it is about finds you. */
 public class ContractItem extends GadgetItem {
     private static final String[] WAYS = {"south", "west", "north", "east"};
 
@@ -32,7 +32,7 @@ public class ContractItem extends GadgetItem {
             hunter.sendOverlayMessage(Component.translatable("item.chromeneon.contract." + (problem == null ? "no_room" : problem)).withColor(0xFF4D5E));
             return InteractionResult.FAIL;
         }
-        Cyberpsycho target = new Cyberpsycho(ModEntities.CYBERPSYCHO.get(), server);
+        Cyberpsycho target = Cyberpsycho.anyone(server);
         Vec3 way = player.position().subtract(Vec3.atBottomCenterOf(at));
         target.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) (net.minecraft.util.Mth.atan2(-way.x, way.z) * net.minecraft.util.Mth.RAD_TO_DEG), 0);
         server.addFreshEntity(target);

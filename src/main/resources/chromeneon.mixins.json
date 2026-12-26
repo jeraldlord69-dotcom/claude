@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.chromeneon.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ServerLevelMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin", "ProjectileMixin"],
+  "mixins": ["ServerLevelMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin", "ProjectileMixin", "NamespacedWrapperMixin"],
   "client": ["ClientLevelMixin", "LevelExtractorMixin", "SoundEngineMixin", "LocalPlayerMixin", "EntityRendererMixin", "CameraMixin", "MinecraftMixin", "AvatarRendererMixin", "PlayerModelMixin", "DynamicAtlasAllocatorMixin"],
   "injectors": {"defaultRequire": 1}
 }

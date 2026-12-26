@@ -47,7 +47,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
  * Most of them only change a number, or wait for the right moment. Runs on the server.
  */
 public final class Quiet {
-    private static final Identifier BONES = ChromeNeon.id("titanium_bones"), SKIN = ChromeNeon.id("subdermal_armor"), MARROW = ChromeNeon.id("dense_marrow"), RAGE = ChromeNeon.id("berserk"), RUSH = ChromeNeon.id("adreno_trigger");
+    private static final Identifier BONES = ChromeNeon.id("titanium_bones"), SKIN = ChromeNeon.id("subdermal_armor"), MARROW = ChromeNeon.id("dense_marrow"), RAGE = ChromeNeon.id("berserk"), RUSH = ChromeNeon.id("adreno_trigger"), ROTORS = ChromeNeon.id("microrotors"), PAWS = ChromeNeon.id("lynx_paws");
     private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ChromeNeon.id("resists_slowed_time"));
     private static boolean shocking; // while a shock does its damage, so two players can't shock each other forever
 
@@ -58,7 +58,7 @@ public final class Quiet {
 
     Quiet(Cyberware body) { this.body = body; }
 
-    private record Fitted(Tier bones, Tier skin, Tier marrow, boolean rage, boolean rush, ServerPlayer player) {}
+    private record Fitted(Tier bones, Tier skin, Tier marrow, boolean rage, boolean rush, Tier rotors, Tier paws, ServerPlayer player) {}
 
     // ---- Every tick --------------------------------------------------------------------------------------------------
 
@@ -74,6 +74,8 @@ public final class Quiet {
         if (body.left(ImplantType.BLOOD_PUMP) > 0 && pump != null) player.heal(Stats.pumpHeal(pump) / Stats.PUMP_TIME);
         if (body.left(ImplantType.OPTICAL_CAMO) == 1) Cyberware.play(player, ModSounds.CAMO_OFF.get(), 0.6F);
         fit(player);
+        watch(player);
+        if (body.tier(ImplantType.KILN_HEART) != null && player.isOnFire()) player.clearFire();
         Tier filter = body.tier(ImplantType.DETOXIFIER);
         if (filter != null) detox(player, filter);
         else if (!cleaned.isEmpty()) cleaned.clear();
@@ -82,7 +84,7 @@ public final class Quiet {
     private void fit(ServerPlayer player) {
         Tier bones = body.tier(ImplantType.TITANIUM_BONES), skin = body.tier(ImplantType.SUBDERMAL_ARMOR), marrow = body.tier(ImplantType.DENSE_MARROW), rage = body.tier(ImplantType.BERSERK), rush = body.tier(ImplantType.ADRENO_TRIGGER);
         boolean raging = rage != null && body.rageLeft > 0, rushing = rush != null && body.left(ImplantType.ADRENO_TRIGGER) > 0;
-        Fitted now = new Fitted(bones, skin, marrow, raging, rushing, player);
+        Fitted now = new Fitted(bones, skin, marrow, raging, rushing, body.tier(ImplantType.MICROROTORS), body.tier(ImplantType.LYNX_PAWS), player);
         if (Objects.equals(now, fitted)) return;
         fitted = now;
         // Saved with the player, unlike the others: the game cuts your health down to the usual 20 when it loads you
@@ -94,6 +96,8 @@ public final class Quiet {
         set(player, Attributes.ATTACK_DAMAGE, MARROW, marrow == null ? 0 : Stats.marrowPower(marrow), Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.ATTACK_DAMAGE, RAGE, raging ? Stats.ragePower(rage) : 0, Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.KNOCKBACK_RESISTANCE, RAGE, raging ? 0.5 : 0, Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_SPEED, ROTORS, now.rotors == null ? 0 : Stats.rotorsSpeed(now.rotors), Operation.ADD_MULTIPLIED_TOTAL);
+        set(player, Attributes.SNEAKING_SPEED, PAWS, now.paws == null ? 0 : Stats.lynxSneak(now.paws), Operation.ADD_VALUE);
         set(player, Attributes.MOVEMENT_SPEED, RUSH, rushing ? Stats.adrenoSpeed(rush) : 0, Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -102,6 +106,65 @@ public final class Quiet {
         if (value == null) return;
         if (extra == 0) value.removeModifier(id);
         else value.addOrUpdateTransientModifier(new AttributeModifier(id, extra, how));
+    }
+
+    /** The Biomonitor heals you by itself when things get bad, and Self-ICE throws out the first bad effect. */
+    private void watch(ServerPlayer player) {
+        Tier monitor = body.tier(ImplantType.BIOMONITOR);
+        if (monitor != null && body.waiting(ImplantType.BIOMONITOR) == 0 && player.isAlive() && player.getHealth() <= player.getMaxHealth() * Stats.MONITOR_BELOW) {
+            body.rest(ImplantType.BIOMONITOR, Stats.rest(ImplantType.BIOMONITOR, monitor));
+            player.heal(Stats.monitorHeal(monitor));
+            Cyberware.play(player, ModSounds.PUMP_BLOOD.get(), 0.8F);
+            player.level().sendParticles(ParticleTypes.HEART, player.getX(), player.getY(0.8), player.getZ(), 4, 0.3, 0.3, 0.3, 0);
+        }
+        if (body.tier(ImplantType.SELF_ICE) == null || body.waiting(ImplantType.SELF_ICE) > 0) return;
+        for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
+            if (effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL || effect.isInfiniteDuration() || !ice(player)) continue;
+            player.removeEffect(effect.getEffect());
+            return;
+        }
+    }
+
+    /** Self-ICE stops one attack on your implants, and then has to rest. Says whether it did. */
+    boolean ice(ServerPlayer player) {
+        Tier tier = body.tier(ImplantType.SELF_ICE);
+        if (tier == null || body.waiting(ImplantType.SELF_ICE) > 0) return false;
+        body.rest(ImplantType.SELF_ICE, Stats.rest(ImplantType.SELF_ICE, tier));
+        Cyberware.play(player, ModSounds.ICE.get(), 0.8F);
+        player.level().sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY(0.8), player.getZ(), 12, 0.3, 0.4, 0.3, 0.04);
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hud.chromeneon.ice").withColor(0x8CE8FF));
+        return true;
+    }
+
+    /** Nano-Plating and Neofiber: the hit never arrives. */
+    private boolean avoids(ServerPlayer player, DamageSource source) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() == null || source.getEntity() == player || player.damageCooldownTime > 0) return false;
+        Tier plating = body.tier(ImplantType.NANO_PLATING), fiber = body.tier(ImplantType.NEOFIBER);
+        boolean flying = source.is(DamageTypeTags.IS_PROJECTILE);
+        if (plating != null && flying && body.waiting(ImplantType.NANO_PLATING) == 0) body.rest(ImplantType.NANO_PLATING, Stats.rest(ImplantType.NANO_PLATING, plating));
+        else if (fiber == null || !flying && !source.isDirect() || player.getRandom().nextFloat() >= Stats.fiberChance(fiber)) return false;
+        Cyberware.play(player, ModSounds.PLATING.get(), 0.7F);
+        Burst.spawn(player.level(), Burst.Kind.GLINT, plating == null ? fiber : plating, player.position().add(0, 1.1, 0), player.getYRot(), 0);
+        return true;
+    }
+
+    /** What is left of a hit after everything that softens it. */
+    private float soften(ServerPlayer player, float amount) {
+        Tier rage = body.tier(ImplantType.BERSERK), editor = body.tier(ImplantType.PAIN_EDITOR), scar = body.tier(ImplantType.SCAR_COALESCER);
+        if (rage != null && body.rageLeft > 0) amount *= 1 - Stats.rageGuard(rage);
+        if (editor != null) amount *= 1 - Stats.editorGuard(editor);
+        if (scar != null) amount *= 1 - Stats.scarGuard(scar) * (1 - Math.clamp(player.getHealth() / player.getMaxHealth(), 0, 1));
+        if (body.tier(ImplantType.KILN_HEART) != null) amount *= 1 - Stats.KILN_GUARD;
+        return amount;
+    }
+
+    /** The Reflex Tuner slows time by itself when a hit leaves you in trouble. */
+    private void reflexes(ServerPlayer player, float amount) {
+        Tier tier = body.tier(ImplantType.REFLEX_TUNER);
+        if (tier == null || body.waiting(ImplantType.REFLEX_TUNER) > 0 || body.slowLeft > 0 || player.getHealth() - amount > player.getMaxHealth() * Stats.REFLEX_BELOW) return;
+        body.rest(ImplantType.REFLEX_TUNER, Stats.rest(ImplantType.REFLEX_TUNER, tier));
+        TimeField.keep(player, tier, Stats.reflexTime(tier), TimeField.REFLEXES);
+        Cyberware.play(player, ModSounds.DODGE.get(), 0.9F);
     }
 
     /** A new body after dying starts with all its hearts, also the extra ones. */
@@ -291,7 +354,7 @@ public final class Quiet {
     }
 
     /** Anyone an attack around you may hit: not you, your friends, your pets or an armour stand. */
-    static boolean mayHurt(ServerPlayer player, LivingEntity near) {
+    public static boolean mayHurt(ServerPlayer player, LivingEntity near) {
         if (near == player || !near.isAlive() || player.isAlliedTo(near) || near instanceof ArmorStand) return false;
         return !(near instanceof OwnableEntity pet) || pet.getOwnerReference() == null || !player.getUUID().equals(pet.getOwnerReference().getUUID());
     }
@@ -302,11 +365,19 @@ public final class Quiet {
 
     public static void listen() {
         DamageCounter.listen();
+        Deck.listen();
+        net.minecraftforge.event.entity.living.LivingAttackEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent event) -> {
+            Quiet hurt = of(event.getEntity());
+            return hurt != null && hurt.avoids((ServerPlayer) event.getEntity(), event.getSource());
+        });
         LivingHurtEvent.BUS.addListener((LivingHurtEvent event) -> {
             Quiet hurt = of(event.getEntity());
-            if (hurt == null || hurt.body.rageLeft <= 0 || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-            Tier rage = hurt.body.tier(ImplantType.BERSERK);
-            if (rage != null) event.setAmount(event.getAmount() * (1 - Stats.rageGuard(rage)));
+            if (hurt != null && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setAmount(hurt.soften((ServerPlayer) event.getEntity(), event.getAmount()));
+        });
+        net.minecraftforge.event.entity.living.LivingExperienceDropEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) -> {
+            Quiet killer = of(event.getAttackingPlayer());
+            Tier disk = killer == null ? null : killer.body.tier(ImplantType.EX_DISK);
+            if (disk != null) event.setDroppedExperience(Math.round(event.getDroppedExperience() * (1 + Stats.diskXp(disk))));
         });
         LivingDamageEvent.BUS.addListener((LivingDamageEvent event) -> {
             if (event.getAmount() <= 0) return;
@@ -317,6 +388,7 @@ public final class Quiet {
             if (victim instanceof ServerPlayer player) {
                 Quiet quiet = of(player);
                 quiet.fighting(player);
+                quiet.reflexes(player, event.getAmount());
                 if (!shocking) quiet.shock(player);
             }
             if (by instanceof ServerPlayer player) {
@@ -335,8 +407,12 @@ public final class Quiet {
         LivingEvent.LivingVisibilityEvent.BUS.addListener((LivingEvent.LivingVisibilityEvent event) -> {
             Quiet quiet = of(event.getEntity());
             if (quiet != null && quiet.hidden() && !(event.getLookingEntity() != null && event.getLookingEntity().typeHolder().is(BOSSES))) event.modifyVisibility(0);
+            Tier paws = quiet == null ? null : quiet.body.tier(ImplantType.LYNX_PAWS);
+            if (paws != null) event.modifyVisibility(Stats.lynxSeen(paws));
         });
         LivingChangeTargetEvent.BUS.addListener((LivingChangeTargetEvent event) -> {
+            if (event.getNewTarget() != null && Deck.blinded(event.getEntity())) return true;
+            if (event.getNewTarget() instanceof ServerPlayer && Deck.turned(event.getEntity())) return true;
             Quiet quiet = of(event.getNewTarget());
             return quiet != null && quiet.hidden() && !event.getEntity().typeHolder().is(BOSSES);
         });

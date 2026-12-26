@@ -5,7 +5,7 @@ from make_assets import *
 from make_machines import key, noise, highpass
 from make_implants import GRAPHITE, STEEL
 from make_arms import facing
-from make_materials import BakedModel
+from make_boxes import BakedModel
 
 BLACK, GUN, SOFT = (36, 39, 51), (66, 72, 90), (98, 106, 127)           # dark parts, bodies, edges that catch the light
 BRASS, RED = (214, 160, 78), (150, 34, 46)

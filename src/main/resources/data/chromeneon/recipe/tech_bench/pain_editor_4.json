@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1470,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:pain_editor_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    },
+    {
+      "item": "minecraft:honey_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:turtle_scute",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:pain_editor_4",
+    "count": 1
+  }
+}

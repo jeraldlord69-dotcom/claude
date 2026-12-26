@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1280,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:self_ice_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:blue_ice",
+      "count": 6
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:self_ice_5",
+    "count": 1
+  }
+}

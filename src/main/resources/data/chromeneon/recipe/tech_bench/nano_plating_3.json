@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1610,
+  "ticks": 240,
+  "costs": [
+    {
+      "item": "chromeneon:nano_plating_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 6
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:nano_plating_3",
+    "count": 1
+  }
+}

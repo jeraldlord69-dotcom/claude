@@ -5,6 +5,7 @@ import com.chromeneon.client.mesh.MeshModels;
 import com.chromeneon.client.weapon.Flash;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.config.ClientConfig.Effects;
+import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.mob.Cyberpsycho;
 import com.chromeneon.mob.Fighter;
 import com.chromeneon.mob.Fighter.Move;
@@ -125,7 +126,7 @@ public final class MobRenderers {
                 pose.popPose();
             }
             model.setupAnim(s);
-            Flash.ribbon(out, lines, s.phase > 0 && part.equals("tip") ? 0xFF2A44 : GANG_LIGHTS[s.gang], strength, shine);
+            Flash.ribbon(out, lines, s.phase > 0 && !part.equals("blade") ? s.gang == 0 && part.equals("reel_r") ? 0xFF7A3C : 0xFF2A44 : GANG_LIGHTS[s.gang], strength, shine);
         }
     }
 
@@ -170,8 +171,8 @@ public final class MobRenderers {
             super(context, new GangerModels.Blade(), 0.45F);
             blade = model;
             gun = new GangerModels.Gunner();
-            addLayer(new Trail(this, "blade", 3.2F, new Vector3f(0, -0.2F, -7), new Vector3f(0, -0.6F, -13), new Vector3f(0, -1.6F, -18.8F)));
-            addLayer(new Muzzle(this, "gun", Move.SHOOT, 3, 4, Gun.PISTOL, 0.32F, new Vector3f(0, -1.7F, -10.6F)) {
+            addLayer(new Trail(this, "blade", 3.2F, new Vector3f(0, 0.5F, -5), new Vector3f(0, 0.5F, -11), new Vector3f(0, 0.5F, -17.5F)));
+            addLayer(new Muzzle(this, "gun", Move.SHOOT, 3, 4, Gun.PISTOL, 0.32F, new Vector3f(0, 0, -8.6F)) {
                 @Override
                 public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) {
                     if (s.gunner) super.submit(pose, out, light, s, yRot, xRot);
@@ -179,13 +180,14 @@ public final class MobRenderers {
             });
         }
 
-        @Override String skin(MobLook s) { return (s.gunner ? "ganger_gun_" : "ganger_blade_") + (s.gang + 1); }
+        @Override String skin(MobLook s) { return (s.gunner ? "ganger_gun_" : "ganger_blade_") + s.gang + "_" + s.face; }
 
         @Override
         public void extractRenderState(Ganger mob, MobLook s, float partial) {
             super.extractRenderState(mob, s, partial);
             s.gunner = mob.gunner();
             s.gang = mob.gang();
+            s.face = mob.face();
         }
 
         @Override
@@ -219,31 +221,74 @@ public final class MobRenderers {
 
     public static class OfPsycho extends Base<Cyberpsycho> {
         public OfPsycho(EntityRendererProvider.Context context) {
-            super(context, new PsychoModel(), 0.6F);
-            addLayer(new Trail(this, "tip", 3.4F, new Vector3f(0, -0.4F, 0), new Vector3f(0, 0.4F, -7), new Vector3f(0, 4.1F, -15)));
-            addLayer(new Muzzle(this, "cannon", Move.SPRAY, 10, 3, Gun.SMART_RIFLE, 0.4F, new Vector3f(1.55F, 0.2F, -8)));
+            super(context, new PsychoModel(), 0.5F);
+            // Only the arms it has leave light behind
+            addLayer(new Trail(this, "tip", 3.4F, new Vector3f(0, 0, -2), new Vector3f(0, 0, -9), new Vector3f(0, 0, -17)) {
+                @Override public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) { if (!s.has(ImplantType.MANTIS_BLADES) && !s.has(ImplantType.GORILLA_ARMS) && !s.has(ImplantType.MONOWIRE)) super.submit(pose, out, light, s, yRot, xRot); }
+            });
+            addLayer(new Trail(this, "sting_r", 3.4F, new Vector3f(-2, -6, 0), new Vector3f(-2, 2, 0), new Vector3f(-2, 10, 0)) {
+                @Override public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) { if (s.has(ImplantType.MANTIS_BLADES)) super.submit(pose, out, light, s, yRot, xRot); }
+            });
+            addLayer(new Trail(this, "reel_r", 4.5F, new Vector3f(0, 1, 0), new Vector3f(0, 26, 2), new Vector3f(0, 58, -4)) {
+                @Override public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) { if (s.has(ImplantType.MONOWIRE)) super.submit(pose, out, light, s, yRot, xRot); }
+            });
+            addLayer(new Muzzle(this, "pistol", Move.SPRAY, 6, 5, Gun.PISTOL, 0.32F, new Vector3f(0, 0, -6.4F)) {
+                @Override public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) { if (!s.has(ImplantType.PROJECTILE_LAUNCHER)) super.submit(pose, out, light, s, yRot, xRot); }
+            });
+            addLayer(new Rage(this));
         }
 
-        @Override String skin(MobLook s) { return "cyberpsycho"; }
+        @Override String skin(MobLook s) { return "cyberpsycho_" + s.face; }
 
         @Override
         public void extractRenderState(Cyberpsycho mob, MobLook s, float partial) {
             super.extractRenderState(mob, s, partial);
             s.phase = mob.phase();
+            s.kit = mob.kit();
+            s.tier = mob.tier();
+            s.face = mob.face();
+            s.raging = mob.raging();
         }
 
         @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(Cyberpsycho.SIZE, Cyberpsycho.SIZE, Cyberpsycho.SIZE); }
     }
 
+    /** The red film over someone in a rage. */
+    private static class Rage extends RenderLayer<MobLook, MeshModel> {
+        Rage(RenderLayerParent<MobLook, MeshModel> owner) { super(owner); }
+
+        @Override
+        public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) {
+            if (!s.raging || s.isInvisible) return;
+            float move = s.calm ? 0 : s.ageInTicks * 0.012F;
+            out.order(2).submitModel(getParentModel(), s, pose, RenderTypes.energySwirl(ChromeNeon.id("textures/entity/fury.png"), move % 1, move * 0.6F % 1), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFC0C0C0, null, 0);
+        }
+    }
+
+    public static class OfKiln extends Base<com.chromeneon.mob.Kiln> {
+        public OfKiln(EntityRendererProvider.Context context) { super(context, new KilnModel(), 0.8F); }
+
+        @Override String skin(MobLook s) { return "kiln"; }
+
+        @Override
+        public void extractRenderState(com.chromeneon.mob.Kiln mob, MobLook s, float partial) {
+            super.extractRenderState(mob, s, partial);
+            s.phase = mob.phase();
+        }
+
+        @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(com.chromeneon.mob.Kiln.SIZE, com.chromeneon.mob.Kiln.SIZE, com.chromeneon.mob.Kiln.SIZE); }
+    }
+
     public static class OfFixer extends Base<Fixer> {
         public OfFixer(EntityRendererProvider.Context context) { super(context, new OtherModels.FixerModel(), 0.45F); }
 
-        @Override String skin(MobLook s) { return "fixer"; }
+        @Override String skin(MobLook s) { return "fixer_" + s.face; }
 
         @Override
         public void extractRenderState(Fixer mob, MobLook s, float partial) {
             super.extractRenderState(mob, s, partial);
             s.doing = mob.doing();
+            s.face = mob.face();
             s.sinceMove = mob.tickCount - mob.since + partial;
         }
 

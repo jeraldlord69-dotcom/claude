@@ -37,7 +37,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 
 /** One round in flight. It is a real thing in the world, so a Sandevistan slows it, a katana can turn it, and everyone sees the same one. */
 public class Bullet extends Projectile {
-    private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("bullet"));
+    public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("bullet"));
     private static final EntityDataAccessor<Integer> GUN = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     /** The tier of the implant in the shooter's hands that helps this round, or 0. */
@@ -204,6 +204,7 @@ public class Bullet extends Projectile {
             float push = gun == Gun.SHOTGUN ? travelled < 6 ? 0.16F : 0.04F : gun == Gun.PISTOL ? 0.18F : 0.06F;
             mob.knockback(push, -way.x, -way.z, source, gun.damage);
             server.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 3, 0.05, 0.05, 0.05, 0.12);
+            if (owner instanceof ServerPlayer shooter && head && mob instanceof net.minecraft.world.entity.monster.Enemy) com.chromeneon.mob.Jobs.did(shooter, com.chromeneon.mob.Job.Kind.HEADSHOTS, 1);
             if (owner instanceof ServerPlayer shooter) Network.hit(shooter, !mob.isAlive() ? 2 : head ? 1 : 0);
         }
         discard();
