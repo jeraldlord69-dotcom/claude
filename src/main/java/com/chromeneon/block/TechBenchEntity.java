@@ -2,6 +2,7 @@ package com.chromeneon.block;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.config.ClientConfig;
+import com.chromeneon.cyberware.Augment;
 import com.chromeneon.menu.TechBenchMenu;
 import com.chromeneon.recipe.StationRecipe;
 import com.chromeneon.registry.ModBlocks;
@@ -87,6 +88,11 @@ public class TechBenchEntity extends BlockEntity implements GeoBlockEntity {
         }
         paid.clear();
         paid.addAll(price);
+        Augment.keep(price, result); // an upgrade keeps its augments
+        for (ItemStack back : Augment.misfits(result)) {
+            for (ItemStack old : price) if (!Augment.in(old).isEmpty()) Augment.put(old, Augment.in(result)); // so breaking the bench never gives it twice
+            player.getInventory().placeItemBackInInventory(back, net.minecraft.util.Prediction.SERVER_ONLY);
+        }
         making = result;
         progress = 0;
         total = recipe.ticks();

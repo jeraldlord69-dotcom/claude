@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2270,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:microgenerator_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 5
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:microgenerator_4",
+    "count": 1
+  }
+}

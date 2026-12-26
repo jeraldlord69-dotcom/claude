@@ -4,10 +4,12 @@ import com.chromeneon.ChromeNeon;
 import com.chromeneon.entity.Burst;
 import com.chromeneon.entity.ScanPulse;
 import com.chromeneon.entity.TimeField;
+import com.chromeneon.item.AugmentItem;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
 import com.chromeneon.weapon.Gunner;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -66,7 +68,8 @@ public final class Cyberware {
     public boolean nightVision;
     public float nightCharge; // seconds left
     public int scanWait, slowWait, slowWaitFull; // ticks until the implant is ready again
-    public int slowLeft;                         // ticks of slowed time left, 0 while the Sandevistan is off
+    public int slowLeft;                         // ticks of slowed time left, 0 while the Sandevistan is off. With an Endless Loop it never goes down
+    private int slowUsed;                        // ticks since it was switched on
     public boolean bladesOut;
     public int leapWait;
     public int rageLeft;                         // ticks of Berserk left. It rests with slowWait, like a Sandevistan
@@ -105,19 +108,71 @@ public final class Cyberware {
 
     public ItemStack get(BodySystem system, int slot) { return implants.get(system)[slot]; }
 
-    /** The tier of this implant if it is fitted, or null. */
-    public Tier tier(ImplantType type) {
-        for (ItemStack stack : implants.get(type.system)) {
-            if (stack.getItem() instanceof ImplantItem implant && implant.type == type) return implant.tier;
-        }
-        return null;
+    /** The fitted implant of this kind, or an empty stack. */
+    public ItemStack fitted(ImplantType type) {
+        for (ItemStack stack : implants.get(type.system)) if (stack.getItem() instanceof ImplantItem implant && implant.type == type) return stack;
+        return ItemStack.EMPTY;
     }
+
+    /** The tier this implant works at if it is fitted, or null. */
+    public Tier tier(ImplantType type) {
+        ItemStack stack = fitted(type);
+        if (!(stack.getItem() instanceof ImplantItem implant)) return null;
+        return implant.tier != Tier.NETHERITE && Augment.in(stack).contains(Augment.CRACKED_FIRMWARE) ? Tier.values()[implant.tier.ordinal() + 1] : implant.tier;
+    }
+
+    // ---- Augments ----------------------------------------------------------------------------------------------------
+
+    public boolean has(ImplantType type, Augment augment) { return Augment.in(fitted(type)).contains(augment); }
+
+    /** How many of your implants have this one. */
+    public int count(Augment augment) {
+        int found = 0;
+        for (ItemStack[] slots : implants.values()) for (ItemStack stack : slots) if (Augment.in(stack).contains(augment)) found++;
+        return found;
+    }
+
+    /** What is left of an implant's waiting time. */
+    public float restPart(ImplantType type) {
+        return (has(type, Augment.OVERCLOCK) ? Augment.OVERCLOCK_REST : 1) * (has(type, Augment.QUICK_RELAY) ? Augment.RELAY_REST : 1) * (has(type, Augment.BIG_WARHEAD) ? Augment.WARHEAD_REST : 1);
+    }
+
+    /** How much longer an implant keeps going. */
+    public float lasting(ImplantType type) { return (has(type, Augment.LONG_COIL) ? Augment.COIL_TIME : 1) * (has(type, Augment.REDLINE) ? Augment.REDLINE_TIME : 1); }
+    /** How much more it heals. */
+    float healing(ImplantType type) { return has(type, Augment.BLOOD_DEBT) ? Augment.DEBT_HEAL : 1; }
+    /** How much harder implanted arms hit. */
+    public float edge(ImplantType type) { return 1 + (has(type, Augment.BLOOD_EDGE) ? Augment.BLOOD_POWER : 0) + (has(type, Augment.FINE_EDGE) ? Augment.FINE_POWER : 0); }
+    /** What is left of recoil and spread. */
+    public float recoil() { return Stats.recoilLeft(tier(ImplantType.SHOCK_ABSORBER)) * (count(Augment.STEADY_GRIP) > 0 ? Augment.GRIP_LEFT : 1); }
+    /** How far away enemies are outlined. */
+    public int outlines() { return tier(ImplantType.KIROSHI) == null ? 0 : Stats.scanRange(tier(ImplantType.KIROSHI)) + (has(ImplantType.KIROSHI, Augment.WIDE_LENS) ? Augment.LENS_RANGE : 0); }
+
+    /** The full waiting time of an implant, with everything that is slotted into it. */
+    public int fullRest(ImplantType type, Tier tier) { return Math.round(Stats.rest(type, tier) * restPart(type)); }
+    public int scanRest() { return Math.round(Stats.scanCooldown(tier(ImplantType.KIROSHI)) * restPart(ImplantType.KIROSHI)); }
+    public int leapRest() { return Math.round(Stats.leapCooldown(tier(ImplantType.MANTIS_BLADES)) * restPart(ImplantType.MANTIS_BLADES)); }
+    public int slowTime() { return tier(ImplantType.SANDEVISTAN) == null ? 1 : Math.round(Stats.slowTime(tier(ImplantType.SANDEVISTAN)) * lasting(ImplantType.SANDEVISTAN)); }
+    public int rageTime() { return tier(ImplantType.BERSERK) == null ? 1 : Math.round(Stats.rageTime(tier(ImplantType.BERSERK)) * lasting(ImplantType.BERSERK)); }
+    public int camoTime() { return tier(ImplantType.OPTICAL_CAMO) == null ? 1 : Math.round(Stats.camoTime(tier(ImplantType.OPTICAL_CAMO)) * lasting(ImplantType.OPTICAL_CAMO)); }
+    public boolean endless() { return has(ImplantType.SANDEVISTAN, Augment.ENDLESS_LOOP); }
+
+    /** The price of an augment, straight from your health. Armour doesn't help, and it never takes the last half heart. Says whether you could pay all of it. */
+    static boolean pay(ServerPlayer player, float health) {
+        if (player.getAbilities().invulnerable) return true;
+        float left = player.getHealth() - health;
+        player.setHealth(Math.max(Math.min(player.getHealth(), 1), left));
+        return left >= 1;
+    }
+
+    /** Called whenever an implant with a waiting time is used. */
+    void used(ServerPlayer player, ImplantType type) { if (has(type, Augment.OVERCLOCK)) pay(player, Augment.OVERCLOCK_PRICE); }
 
     public boolean hasAny() {
         return implants.values().stream().flatMap(Arrays::stream).anyMatch(s -> !s.isEmpty());
     }
 
-    private static int strain(ItemStack stack) { return stack.getItem() instanceof ImplantItem implant ? implant.strain() : 0; }
+    private static int strain(ItemStack stack) { return ImplantItem.strain(stack); }
 
     /** The most Humanity you can have with these implants. */
     public int limit() {
@@ -155,6 +210,7 @@ public final class Cyberware {
         tag.putFloat("charge", nightCharge);
         tag.putInt("scan_wait", scanWait);
         tag.putInt("slow_left", slowLeft);
+        tag.putInt("slow_used", slowUsed);
         tag.putInt("slow_wait", slowWait);
         tag.putInt("slow_wait_full", slowWaitFull);
         tag.putBoolean("blades", bladesOut);
@@ -182,6 +238,7 @@ public final class Cyberware {
         scanWait = tag.getIntOr("scan_wait", 0);
         slowLeft = tag.getIntOr("slow_left", 0);
         slowing = slowLeft > 0;
+        slowUsed = tag.getIntOr("slow_used", 0);
         slowWait = tag.getIntOr("slow_wait", 0);
         slowWaitFull = tag.getIntOr("slow_wait_full", 0);
         bladesOut = tag.getBooleanOr("blades", false);
@@ -202,6 +259,8 @@ public final class Cyberware {
 
     public int waiting(ImplantType type) { return waits.getOrDefault(type, 0); }
     public int left(ImplantType type) { return running.getOrDefault(type, 0); }
+    /** Starts the waiting time of an implant. */
+    void rest(ImplantType type, Tier tier) { rest(type, fullRest(type, tier)); }
     void rest(ImplantType type, int ticks) { put(waits, type, ticks); changed = true; }
     void run(ImplantType type, int ticks) { put(running, type, ticks); changed = true; }
 
@@ -254,6 +313,52 @@ public final class Cyberware {
         return true;
     }
 
+    /** Whether this augment can go into the implant in this slot, in this place. A taken place swaps. */
+    public boolean slots(BodySystem system, int slot, int place, ItemStack stack) {
+        if (slot < 0 || slot >= system.slots || place < 0 || !(stack.getItem() instanceof AugmentItem item)) return false;
+        ItemStack implant = get(system, slot);
+        if (place >= Augment.slots(implant) || !item.augment.fits(implant)) return false;
+        var inside = Augment.in(implant);
+        return limit() - item.augment.strain() + (place < inside.size() ? inside.get(place).strain() : 0) >= Stats.LOWEST_LIMIT;
+    }
+
+    /** Slots an augment from the player's inventory into a fitted implant. */
+    public boolean slotIn(ServerPlayer player, BodySystem system, int slot, int place, int inventoryIndex) {
+        var inventory = player.getInventory();
+        if (inventoryIndex < 0 || inventoryIndex >= inventory.getContainerSize()) return false;
+        ItemStack stack = inventory.getItem(inventoryIndex);
+        if (!slots(system, slot, place, stack)) return false;
+        Augment augment = ((AugmentItem) stack.getItem()).augment;
+        List<Augment> inside = new ArrayList<>(Augment.in(get(system, slot)));
+        Augment old = place < inside.size() ? inside.set(place, augment) : null;
+        if (old == null) inside.add(augment);
+        stack.shrink(1);
+        rewired(player, get(system, slot), inside, ModSounds.AUGMENT_IN.get());
+        if (old != null) giveBack(player, AugmentItem.of(old));
+        giveGoal(player, "augment", "slotted");
+        if (endless()) giveGoal(player, "endless_loop", "slotted");
+        return true;
+    }
+
+    public boolean slotOut(ServerPlayer player, BodySystem system, int slot, int place) {
+        if (slot < 0 || slot >= system.slots) return false;
+        List<Augment> inside = new ArrayList<>(Augment.in(get(system, slot)));
+        if (place < 0 || place >= inside.size()) return false;
+        Augment out = inside.remove(place);
+        rewired(player, get(system, slot), inside, ModSounds.AUGMENT_OUT.get());
+        giveBack(player, AugmentItem.of(out));
+        return true;
+    }
+
+    private void rewired(ServerPlayer player, ItemStack implant, List<Augment> inside, SoundEvent sound) {
+        Augment.put(implant, inside);
+        stopSlow(player);
+        quiet.calmDown(player);
+        humanity = Math.min(humanity, limit());
+        play(player, sound, 0.9F);
+        save(player);
+    }
+
     /** The goals for having an implant fitted. Does nothing for the ones you already have. */
     private void giveGoals(ServerPlayer player) {
         for (ImplantType type : ImplantType.values()) {
@@ -295,7 +400,8 @@ public final class Cyberware {
                 if (tier == null || scanWait > 0) return;
                 ScanPulse.spawn(player.level(), player, tier);
                 play(player, ModSounds.DATASHARD_SCAN.get(), 0.9F);
-                scanWait = Stats.scanCooldown(tier);
+                scanWait = scanRest();
+                used(player, ImplantType.KIROSHI);
                 int found = player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(Stats.scanRange(tier)), mob -> mob.isAlive() && com.chromeneon.weapon.SmartAim.isEnemy(mob)).size();
                 if (found > 0) com.chromeneon.mob.Jobs.did(player, com.chromeneon.mob.Job.Kind.SCAN, Math.min(found, 4));
             }
@@ -315,8 +421,10 @@ public final class Cyberware {
                 }
                 if (slowLeft > 0) stopSlow(player);
                 else if (tier != null && slowWait == 0 && !psychosis) {
-                    slowLeft = Stats.slowTime(tier);
+                    slowLeft = slowTime();
+                    slowUsed = 0;
                     slowing = true;
+                    used(player, ImplantType.SANDEVISTAN);
                     keepSlow(player);
                     play(player, ModSounds.SANDEVISTAN_START.get(), 1);
                 } else return;
@@ -401,7 +509,7 @@ public final class Cyberware {
     private void keepSlow(ServerPlayer player) {
         Tier tier = tier(ImplantType.SANDEVISTAN);
         if (tier == null) return;
-        TimeField.keep(player, tier, slowLeft, TimeField.SANDEVISTAN);
+        TimeField.keep(player, tier, endless() ? slowLeft + age / 10 % 2 : slowLeft, TimeField.SANDEVISTAN); // the tick more or less makes sure everyone is told again
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(RUN_BONUS, Stats.runBonus(tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
@@ -410,8 +518,7 @@ public final class Cyberware {
         if (slowing) {
             Tier tier = tier(ImplantType.SANDEVISTAN);
             if (tier == null) tier = Tier.COPPER; // it was just taken out
-            float used = 1 - slowLeft / (float) Stats.slowTime(tier);
-            slowWait = slowWaitFull = Math.round(Stats.slowCooldown(tier) * Math.clamp(used, Stats.SLOW_LEAST_WAIT, 1));
+            slowWait = slowWaitFull = Math.round(Stats.slowCooldown(tier) * restPart(ImplantType.SANDEVISTAN) * Math.clamp(slowUsed / (float) slowTime(), Stats.SLOW_LEAST_WAIT, 1));
             play(player, ModSounds.SANDEVISTAN_END.get(), 0.8F);
         }
         slowLeft = 0;
@@ -465,9 +572,14 @@ public final class Cyberware {
         if (slowWait > 0 && --slowWait == 0) changed = true;
         Tier nerves = tier(ImplantType.SANDEVISTAN);
         if (slowLeft > 0 && nerves != null) {
-            slowLeft--;
-            adjustHumanity(player, -Stats.slowCost(nerves) / (float) Stats.slowTime(nerves));
-            if (slowLeft == 0) stopSlow(player);
+            slowUsed++;
+            boolean stop;
+            if (endless()) stop = slowUsed % 20 == 0 && !pay(player, Augment.ENDLESS_PRICE); // paid in health, not in Humanity
+            else {
+                stop = --slowLeft == 0;
+                adjustHumanity(player, -Stats.slowCost(nerves) / (float) slowTime());
+            }
+            if (stop || slowLeft == 0) stopSlow(player);
             else if (age % 10 == 0) keepSlow(player);
         }
 
@@ -504,7 +616,7 @@ public final class Cyberware {
         if (scanWait > 0) scanWait--;
         if (leapWait > 0) leapWait--;
         if (slowWait > 0) slowWait--;
-        if (slowLeft > 0) slowLeft--;
+        if (slowLeft > 0 && !endless()) slowLeft--;
         if (rageLeft > 0) rageLeft--;
         countDown(waits);
         countDown(running);
@@ -518,12 +630,12 @@ public final class Cyberware {
     /** The most RAM you can have. */
     public int ramLimit() {
         Tier deck = tier(ImplantType.CYBERDECK), disk = tier(ImplantType.EX_DISK);
-        return deck == null ? 0 : Stats.deckRam(deck) + (disk == null ? 0 : Stats.diskRam(disk));
+        return deck == null ? 0 : Stats.deckRam(deck) + (disk == null ? 0 : Stats.diskRam(disk)) + Augment.RAM * count(Augment.SPARE_RAM);
     }
 
     private float refill() {
         Tier deck = tier(ImplantType.CYBERDECK);
-        return deck == null ? 0 : Math.min(ramLimit(), ram + Stats.deckRefill(deck) / 20);
+        return deck == null ? 0 : Math.min(ramLimit(), ram + Stats.deckRefill(deck) * (has(ImplantType.CYBERDECK, Augment.HOT_WIRE) ? Augment.HOT_REFILL : 1) / 20);
     }
 
     static void play(ServerPlayer player, SoundEvent sound, float volume) {

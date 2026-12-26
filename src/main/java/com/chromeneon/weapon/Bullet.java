@@ -77,6 +77,16 @@ public class Bullet extends Projectile {
         xRotO = getXRot();
     }
 
+    private Tier shock;
+    private boolean[] shocked;
+
+    /** Fills this round with the charge of a Microgenerator. The rounds of one shot share a single shock. */
+    Bullet charge(Tier shock, boolean[] shocked) {
+        this.shock = shock;
+        this.shocked = shocked;
+        return this;
+    }
+
     /** Crooks don't stop each other's rounds, so a group can fight side by side. */
     @Override
     protected boolean canHitEntity(Entity target) {
@@ -203,6 +213,10 @@ public class Bullet extends Projectile {
             Vec3 way = getDeltaMovement();
             float push = gun == Gun.SHOTGUN ? travelled < 6 ? 0.16F : 0.04F : gun == Gun.PISTOL ? 0.18F : 0.06F;
             mob.knockback(push, -way.x, -way.z, source, gun.damage);
+            if (shock != null && !shocked[0] && owner instanceof ServerPlayer shooter) {
+                shocked[0] = true;
+                com.chromeneon.cyberware.Quiet.discharge(shooter, mob, shock);
+            }
             server.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 3, 0.05, 0.05, 0.05, 0.12);
             if (owner instanceof ServerPlayer shooter && head && mob instanceof net.minecraft.world.entity.monster.Enemy) com.chromeneon.mob.Jobs.did(shooter, com.chromeneon.mob.Job.Kind.HEADSHOTS, 1);
             if (owner instanceof ServerPlayer shooter) Network.hit(shooter, !mob.isAlive() ? 2 : head ? 1 : 0);

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2460,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:white_wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 4
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:soft_lining",
+    "count": 1
+  }
+}

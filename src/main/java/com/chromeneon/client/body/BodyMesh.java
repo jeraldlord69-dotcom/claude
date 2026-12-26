@@ -2,6 +2,7 @@ package com.chromeneon.client.body;
 
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.client.mesh.Mesh;
+import com.chromeneon.client.mesh.MeshModels;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -70,8 +71,8 @@ public final class BodyMesh {
     private static Vector3f vector(JsonArray a) { return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()); }
 
     public void draw(PoseStack pose, SubmitNodeCollector out, int light, int overlay, String texture, Mover mover) {
-        draw(pose, out, RenderTypes.entityCutout(ChromeNeon.id("textures/" + texture + ".png")), light, overlay, false, mover);
-        draw(pose, out, RenderTypes.eyes(ChromeNeon.id("textures/" + texture + "_glowmask.png")), 0xF000F0, OverlayTexture.NO_OVERLAY, true, mover);
+        draw(pose, out, RenderTypes.entityCutout(MeshModels.picture(texture)), light, overlay, false, mover);
+        draw(pose, out, RenderTypes.eyes(MeshModels.picture(texture + "_glowmask")), 0xF000F0, OverlayTexture.NO_OVERLAY, true, mover);
     }
 
     private void draw(PoseStack pose, SubmitNodeCollector out, RenderType type, int light, int overlay, boolean onlyGlow, Mover mover) {

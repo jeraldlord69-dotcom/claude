@@ -24,7 +24,8 @@ import net.minecraft.world.phys.*;
 /** Stage 6 of the plan: gangers, the drone, the cyberpsycho and the fixer, really fighting and trading on a platform in the sky. */
 class Stage7 {
     final ServerLevel level; final ServerPlayer p, other; final BlockPos base; final TreeMap<Integer, Runnable> steps = new TreeMap<>(); int now; boolean finished; Vec3 spot; boolean free;
-    boolean tough; // filled up after every hit, so a hard blow never ends a test early
+    boolean tough, frail; // frail: never topped up
+    // tough: filled up after every hit, so a hard blow never ends a test early
     Ganger one, two; SecurityDrone drone; Cyberpsycho boss; Fixer fixer; final EnumSet<Move> seen = EnumSet.noneOf(Move.class); float least = 99, hurtBy; int count; double height; Vec3 from; final Set<Integer> phases = new TreeSet<>();
     static void check(String what, boolean ok) { CnTest.check(what, ok); }
 
@@ -42,7 +43,7 @@ class Stage7 {
     Stage7(ServerPlayer player) { p = other = player; level = player.level(); base = new BlockPos(200, 200, 200); steps.put(20, this::night); steps.put(620, this::nights); steps.put(2130, () -> finished = true); }
     void tick() {
         now++; if (other.isAlive()) { other.doTick(); other.absSnapTo(base.getX() - 90, base.getY() + 1, base.getZ()); } p.doTick(); if (spot != null && !free) { p.absSnapTo(spot.x, spot.y, spot.z); p.setDeltaMovement(Vec3.ZERO); }
-        for (Fighter f : fighters()) seen.add(f.move()); if (boss != null) phases.add(boss.phase()); if (drone != null && drone.isAlive()) height = Math.max(height, drone.getY() - p.getY()); least = Math.min(least, p.getHealth()); if (p.getHealth() < (tough ? 20 : 12)) p.setHealth(20);
+        for (Fighter f : fighters()) seen.add(f.move()); if (boss != null) phases.add(boss.phase()); if (drone != null && drone.isAlive()) height = Math.max(height, drone.getY() - p.getY()); least = Math.min(least, p.getHealth()); if (!frail && p.getHealth() < (tough ? 20 : 12)) p.setHealth(20);
         if (steps.containsKey(now)) try { steps.get(now).run(); } catch (Throwable t) { t.printStackTrace(); check("step " + now + " crashed: " + t, false); }
     }
     List<Fighter> fighters() { return level.getEntitiesOfClass(Fighter.class, new AABB(base).inflate(60)); }

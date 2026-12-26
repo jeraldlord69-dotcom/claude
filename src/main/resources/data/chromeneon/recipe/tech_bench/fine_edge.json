@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2450,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 8
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:fine_edge",
+    "count": 1
+  }
+}

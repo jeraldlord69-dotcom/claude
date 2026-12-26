@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1930,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:synthetic_lungs_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:nautilus_shell",
+      "count": 2
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:synthetic_lungs_5",
+    "count": 1
+  }
+}

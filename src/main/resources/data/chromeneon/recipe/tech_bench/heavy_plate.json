@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2430,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:heavy_plate",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2340,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 4
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:endless_loop",
+    "count": 1
+  }
+}

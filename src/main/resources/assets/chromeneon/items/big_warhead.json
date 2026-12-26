@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/big_warhead",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

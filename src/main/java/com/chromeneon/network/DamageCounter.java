@@ -29,13 +29,19 @@ public final class DamageCounter {
         });
     }
 
+    private static LivingEntity luckyHit;
+
+    /** A Limbic System made this hit count for more. */
+    public static void lucky(ServerPlayer player, LivingEntity victim) { luckyHit = victim; }
+
     public static void count(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         Entity by = event.getSource().getEntity();
         // Bleeding has no attacker of its own, so it counts for whoever hurt this mob last
         if (by == null && event.getSource().is(BLEEDING)) by = victim.getLastHurtByPlayer();
         if (!(by instanceof ServerPlayer player) || by == victim) return;
-        boolean crit = strong || critical == player && criticalAt == player.tickCount && event.getSource().getDirectEntity() == player;
+        boolean crit = strong || luckyHit == victim || critical == player && criticalAt == player.tickCount && event.getSource().getDirectEntity() == player;
+        luckyHit = null;
         Network.damage(player, victim, event.getAmount(), event.getAmount() >= victim.getHealth() ? LAST : crit ? STRONG : NORMAL);
     }
 

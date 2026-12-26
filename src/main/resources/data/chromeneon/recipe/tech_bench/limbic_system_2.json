@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1800,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:limbic_system_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 14
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 8
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:limbic_system_2",
+    "count": 1
+  }
+}

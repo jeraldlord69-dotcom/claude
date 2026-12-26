@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1910,
+  "ticks": 200,
+  "costs": [
+    {
+      "item": "chromeneon:synthetic_lungs_2",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 6
+    },
+    {
+      "item": "minecraft:sponge",
+      "count": 1
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:synthetic_lungs_3",
+    "count": 1
+  }
+}

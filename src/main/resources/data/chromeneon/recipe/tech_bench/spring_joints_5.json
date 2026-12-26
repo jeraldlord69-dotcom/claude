@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2230,
+  "ticks": 400,
+  "costs": [
+    {
+      "item": "chromeneon:spring_joints_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 9
+    },
+    {
+      "item": "minecraft:slime_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:spring_joints_5",
+    "count": 1
+  }
+}

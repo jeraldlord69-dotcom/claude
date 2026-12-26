@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2370,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 3
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 16
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:light_frame",
+    "count": 1
+  }
+}

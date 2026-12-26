@@ -142,16 +142,23 @@ public final class Jobs {
             });
             case 2 -> {
                 pay.add(implant(random, 1 + (random.nextInt(4) < 1 + trust ? 1 : 0)));
-                if (random.nextBoolean()) pay.add(new ItemStack(Items.DIAMOND, 1 + random.nextInt(2)));
+                int extra = random.nextInt(3);
+                if (extra == 0) pay.add(augment(random, false));
+                else if (extra == 1) pay.add(new ItemStack(Items.DIAMOND, 1 + random.nextInt(2)));
                 else pay.add(new ItemStack(ModItems.SMART_ROUNDS.get(), 32));
             }
             default -> {
                 pay.add(implant(random, Math.min(4, 2 + random.nextInt(2) + trust / 3)));
                 pay.add(new ItemStack(Items.DIAMOND, 3 + trust));
-                pay.add(new ItemStack(Items.NETHERITE_SCRAP));
+                pay.add(random.nextBoolean() ? augment(random, true) : new ItemStack(Items.NETHERITE_SCRAP));
             }
         }
         return List.copyOf(pay);
+    }
+
+    private static ItemStack augment(RandomSource random, boolean priced) {
+        var kinds = java.util.Arrays.stream(com.chromeneon.cyberware.Augment.values()).filter(a -> a.priced == priced).toList();
+        return com.chromeneon.item.AugmentItem.of(kinds.get(random.nextInt(kinds.size())));
     }
 
     private static ItemStack implant(RandomSource random, int tier) {

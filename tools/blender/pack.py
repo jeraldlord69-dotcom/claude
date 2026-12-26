@@ -13,6 +13,6 @@ def pack(f):
     oxipng.optimize(f, f, level=4); return before, os.path.getsize(f)
 
 if __name__ == "__main__":
-    files = [f for k in ("item", "body", "block", "mob") for f in glob.glob(f"{T}/{k}/*.png") if any(os.path.basename(f).startswith(n) for n in names)]
+    files = [f for k in ("mesh/item", "body", "mesh/block", "mob") for f in glob.glob(f"{T}/{k}/*.png") if any(os.path.basename(f).startswith(n) for n in names)]
     with ThreadPoolExecutor(2) as pool: sizes = list(pool.map(pack, files))
     print(len(files), "pictures,", sum(a for a, b in sizes) // 1024, "KB ->", sum(b for a, b in sizes) // 1024, "KB")

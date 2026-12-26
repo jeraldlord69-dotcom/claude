@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/soft_lining",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

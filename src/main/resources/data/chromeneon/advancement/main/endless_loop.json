@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:endless_loop"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.endless_loop.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.endless_loop.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "slotted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "slotted"
+    ]
+  ],
+  "parent": "chromeneon:main/augment"
+}

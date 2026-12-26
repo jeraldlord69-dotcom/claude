@@ -54,7 +54,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> FIXER_HELLO = sound("mob.fixer.hello"), FIXER_IDLE = sound("mob.fixer.idle"), FIXER_DEAL = sound("mob.fixer.deal"), PHONE_CALL = sound("item.burner_phone.call");
 
     public static final RegistryObject<SoundEvent> JOB_DONE = sound("job.done"), HACK = sound("implant.cyberdeck.hack"), HACK_FAIL = sound("implant.cyberdeck.fail"), ROCKET_FIRE = sound("implant.launcher.fire"), ROCKET_BLAST = sound("implant.launcher.blast"), ICE = sound("implant.self_ice"), PLATING = sound("implant.nano_plating"),
-            KILN_PUNCH = sound("implant.kiln.punch"), KILN_BLAST = sound("implant.kiln.blast");
+            KILN_PUNCH = sound("implant.kiln.punch"), KILN_BLAST = sound("implant.kiln.blast"), AUGMENT_IN = sound("augment.in"), AUGMENT_OUT = sound("augment.out"), GENERATOR = sound("implant.microgenerator");
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));

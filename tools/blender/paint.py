@@ -10,7 +10,7 @@ if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(f"{HERE}/ra
 C = ctypes.CDLL(so); F = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_float)); I = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_int))
 TIERS = [((192, 106, 68), (255, 158, 84), (96, 196, 164)), ((190, 199, 214), (140, 214, 255), (84, 150, 214)), ((226, 172, 66), (255, 232, 96), (255, 246, 206)), ((62, 170, 180), (92, 255, 236), (220, 252, 255)), ((88, 78, 106), (222, 96, 255), (206, 158, 104))]
 # Things that don't come in tiers have colours of their own: metal, light, trim. More than one means it comes in that many versions
-PALETTES = {**{k: [((206, 196, 172), (255, 142, 40), (190, 130, 70))] for k in ("kiln_heart", "kiln_fists", "kiln_striders")}, "security_drone": [((104, 112, 132), (120, 226, 255), (190, 198, 214))], "burner_phone": [((74, 80, 98), (92, 255, 236), (160, 168, 188))], "contract": [((70, 72, 86), (255, 52, 72), (214, 160, 78))]}
+PALETTES = {**{k: [((86, 80, 88), (255, 78, 58), (190, 140, 96))] for k in ("endless_loop", "overclock", "blood_edge", "light_frame", "cracked_firmware", "redline", "hot_wire", "big_warhead", "blood_debt", "heavy_plate")}, **{k: [((104, 114, 134), (96, 236, 226), (176, 186, 206))] for k in ("quick_relay", "fine_edge", "soft_lining", "long_coil", "light_step", "backing_plate", "spare_ram", "warm_blood", "wide_lens", "steady_grip")}, **{k: [((206, 196, 172), (255, 142, 40), (190, 130, 70))] for k in ("kiln_heart", "kiln_fists", "kiln_striders")}, "security_drone": [((104, 112, 132), (120, 226, 255), (190, 198, 214))], "burner_phone": [((74, 80, 98), (92, 255, 236), (160, 168, 188))], "contract": [((70, 72, 86), (255, 52, 72), (214, 160, 78))]}
 exec(open(f"{HERE}/kit.py").read().split("MATERIALS = ")[0].split("import bpy")[0])                                       # nothing from Blender itself
 source = open(f"{HERE}/kit.py").read(); MATERIALS = eval("{" + source.split("MATERIALS = {", 1)[1].split("}\n", 1)[0] + "}"); LIGHTS = eval("{" + source.split("LIGHTS = {", 1)[1].split("}\n", 1)[0] + "}")
 lin = lambda c: (np.asarray(c, np.float32) / 255) ** 2.2
@@ -20,6 +20,10 @@ def grown(img, known):
     """Fills everything outside the used spots with the nearest used colour, so nothing dark bleeds in at the seams."""
     _, lab = cv2.distanceTransformWithLabels((~known).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); idx = np.zeros(lab.max() + 1, int); idx[lab[known]] = np.flatnonzero(known.ravel()); return img.reshape(-1, img.shape[-1])[idx[lab]].reshape(img.shape)
 
+
+def where(kind):
+    """Minecraft packs everything in textures/item and textures/block into two big sheets for its own flat models. These pictures are far too large for that and are never used that way, so they live elsewhere."""
+    return f"mesh/{kind}" if kind in ("item", "block") else kind
 
 def paint(file, tiers=None):
     import pictures
@@ -51,12 +55,12 @@ def paint(file, tiers=None):
         k2 = known.reshape(big, big).copy(); 
         def small(im, keep):
             im = grown(im, keep); w = im[..., 3:] + 1e-4; c = cv2.resize(im[..., :3] * w, (size, size), interpolation=cv2.INTER_AREA); al = cv2.resize(w, (size, size), interpolation=cv2.INTER_AREA)[..., None]; return np.clip(np.concatenate([c / al, al - 1e-4], -1), 0, 1)
-        pics = small(rgba, k2), small(glows, k2); os.makedirs(f"{ROOT}/textures/{kind}", exist_ok=True); label = name + (f"_{t + 1}" if t is not None else "")
+        pics = small(rgba, k2), small(glows, k2); folder = where(kind); os.makedirs(f"{ROOT}/textures/{folder}", exist_ok=True); label = name + (f"_{t + 1}" if t is not None else "")
         for im, end in zip(pics, ("", "_glowmask")):
-            im = (im * 255 + .5).astype(np.uint8); path = f"{ROOT}/textures/{kind}/{label}{end}.png"
+            im = (im * 255 + .5).astype(np.uint8); path = f"{ROOT}/textures/{folder}/{label}{end}.png"
             if end: near = cv2.dilate((im[..., 3] > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; im[~near] = 0
             Image.fromarray(im).save(path)   # pack.py makes it smaller
-            json.dump({"texture": {"blur": True, "clamp": True}}, open(f"{ROOT}/textures/{kind}/{label}{end}.png.mcmeta", "w"))
+            json.dump({"texture": {"blur": True, "clamp": True}}, open(f"{ROOT}/textures/{folder}/{label}{end}.png.mcmeta", "w"))
         out.append(label); seen = pics[1][..., 3]
         m = np.zeros(n); u = (uv * size).clip(0, size - 1).astype(int)
         for i in range(n): x0, y0, x1, y1 = u[i, :, 0].min(), u[i, :, 1].min(), u[i, :, 0].max(), u[i, :, 1].max(); m[i] = seen[y0:y1 + 1, x0:x1 + 1].max()
@@ -81,7 +85,7 @@ def look(kind, name, label, turn, n=420, zoom=1.0, move=(0, 0), order="gui", bac
         if bone in ("flash", "holo", "holo_ring", "holo_beam"): continue
         P.append(p @ k[:3, :3].T + k[:3, 3]); N.append(m @ k[:3, :3].T); U.append(u)
     P, N, U = (np.concatenate(v) for v in (P, N, U)); r = seen(*turn) if order == "gui" else rot(*turn); p = P @ r.T; nn = (N @ r.T).astype(np.float32); s = zoom * W / 18; scr = np.stack([p[:, 0] * s + W / 2 + move[0] * W / 18, H / 2 - p[:, 1] * s - move[1] * W / 18, p[:, 2] * s], 1).astype(np.float32); img = (np.zeros((H, W, 3), np.float32) + np.array(back, np.float32) / 255); depth = np.full(W * H, -1e9, np.float32); U = U.astype(np.float32).copy(); img = np.ascontiguousarray(img)
-    for g, end in ((0, ""), (1, "_glowmask")): tex = np.ascontiguousarray(np.asarray(Image.open(f"{ROOT}/textures/{kind}/{label}{end}.png").convert("RGBA")).astype(np.float32) / 255); C.picture(len(P) // 4, F(scr), F(nn), F(U), F(tex), len(tex), W, H, F(img), F(depth), g, ctypes.c_float(bright))
+    for g, end in ((0, ""), (1, "_glowmask")): tex = np.ascontiguousarray(np.asarray(Image.open(f"{ROOT}/textures/{where(kind)}/{label}{end}.png").convert("RGBA")).astype(np.float32) / 255); C.picture(len(P) // 4, F(scr), F(nn), F(U), F(tex), len(tex), W, H, F(img), F(depth), g, ctypes.c_float(bright))
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
 sys.path.insert(0, os.path.join(HERE, "..", "checks"))
 

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2490,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:backing_plate",
+    "count": 1
+  }
+}

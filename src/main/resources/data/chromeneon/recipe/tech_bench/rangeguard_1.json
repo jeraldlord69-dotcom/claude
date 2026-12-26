@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2090,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:rangeguard_1",
+    "count": 1
+  }
+}

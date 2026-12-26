@@ -1,6 +1,7 @@
 package com.chromeneon.item;
 
 import com.chromeneon.client.ImplantItemRenderer;
+import com.chromeneon.cyberware.Augment;
 import com.chromeneon.cyberware.Hack;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Stats;
@@ -35,6 +36,8 @@ public class ImplantItem extends Item implements GeoItem {
 
     /** Humanity it takes away while fitted. */
     public int strain() { return Stats.strain(type, tier); }
+    /** The same, with everything that is slotted into it. Never less than 1. */
+    public static int strain(ItemStack stack) { return stack.getItem() instanceof ImplantItem implant ? Math.max(1, implant.strain() + Augment.in(stack).stream().mapToInt(Augment::strain).sum()) : 0; }
 
     @Override
     public Component getName(ItemStack stack) {
@@ -230,6 +233,53 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "unseen", percent(1 - Stats.lynxSeen(tier)));
                 stat(lines, "sneak", percent(Stats.lynxSneak(tier)));
             }
+            case LIMBIC_SYSTEM -> {
+                about(lines);
+                stat(lines, "limbic", percent(Stats.limbicChance(tier)), percent(Stats.limbicPower(tier) - 1));
+            }
+            case MECHATRONIC_CORE -> {
+                about(lines);
+                stat(lines, "core_power", percent(Stats.corePower(tier)));
+            }
+            case SYNTHETIC_LUNGS -> {
+                about(lines);
+                stat(lines, "air", Stats.lungsAir(tier) + 1);
+                stat(lines, "sprint_hunger", percent(Stats.lungsSprint(tier)));
+            }
+            case CATARESIST -> {
+                about(lines);
+                stat(lines, "less", percent(Stats.cataGuard(tier)));
+            }
+            case PAINDUCER -> {
+                about(lines);
+                stat(lines, "later", percent(Stats.painLater(tier)), seconds(Stats.PAIN_TIME));
+            }
+            case TYROSINE_INJECTOR -> {
+                about(lines);
+                stat(lines, "dig", percent(Stats.tyrosineDig(tier)));
+            }
+            case RANGEGUARD -> {
+                about(lines, Stats.RANGE_FROM);
+                stat(lines, "less", percent(Stats.rangeGuard(tier)));
+            }
+            case PROXISHIELD -> {
+                about(lines);
+                stat(lines, "proxi", number(Math.round(Stats.proxiGuard(tier) * 1000) / 10F), Stats.PROXI_REACH, percent(Stats.proxiGuard(tier) * Stats.PROXI_MOST));
+            }
+            case SPRING_JOINTS -> {
+                about(lines);
+                stat(lines, "stand", percent(Stats.jointsStand(tier)));
+                stat(lines, "less_fall", percent(Stats.jointsFall(tier)));
+            }
+            case MICROGENERATOR -> {
+                about(lines);
+                stat(lines, "shock", number(Stats.generatorShock(tier)));
+            }
+            case LIGAMENT_SYSTEM -> {
+                about(lines);
+                stat(lines, "run", percent(Stats.ligamentSpeed(tier)));
+                if (tier.number() >= Stats.LIGAMENT_STEP_TIER) lines.accept(Component.translatable("implant.chromeneon.run_up").withColor(0x7FD8D2));
+            }
             case KILN_HEART -> {
                 about(lines, Component.keybind("key.chromeneon.sandevistan"));
                 stat(lines, "guard", percent(Stats.KILN_GUARD));
@@ -247,7 +297,10 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "soft_landing", Stats.KILN_STEP_LANDING);
             }
         }
-        lines.accept(Component.translatable("implant.chromeneon.strain", strain()).withColor(0xFF7A86));
+        lines.accept(Component.translatable("implant.chromeneon.strain", strain(stack)).withColor(0xFF7A86));
+        var inside = Augment.in(stack);
+        if (inside.isEmpty()) lines.accept(Component.translatable("implant.chromeneon.slots", Augment.slots(stack)).withColor(0x7886A2));
+        else for (Augment augment : inside) lines.accept(Component.literal("+ ").append(augment.title()).withColor(augment.colour()));
     }
 
     /** For the ones that only have a waiting time. */

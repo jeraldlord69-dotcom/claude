@@ -1,9 +1,6 @@
 package com.chromeneon.client;
 
 import com.chromeneon.cyberware.Cyberware;
-import com.chromeneon.cyberware.ImplantType;
-import com.chromeneon.cyberware.Stats;
-import com.chromeneon.cyberware.Tier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,8 +15,7 @@ public final class Optics {
     private Optics() {}
 
     static void tick() {
-        Tier eyes = Minecraft.getInstance().player == null ? null : Cyberware.shown.tier(ImplantType.KIROSHI);
-        range = eyes == null ? 0 : Stats.scanRange(eyes);
+        range = Minecraft.getInstance().player == null ? 0 : Cyberware.shown.outlines();
         colour = ScreenEffects.isSlowed() ? BRIGHT : RED;
     }
 

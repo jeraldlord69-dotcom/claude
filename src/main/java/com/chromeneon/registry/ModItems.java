@@ -1,8 +1,10 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.Augment;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Tier;
+import com.chromeneon.item.AugmentItem;
 import com.chromeneon.item.ContractItem;
 import com.chromeneon.item.DatashardItem;
 import com.chromeneon.item.PhoneItem;
@@ -60,6 +62,8 @@ public final class ModItems {
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
 
+    public static final Map<Augment, RegistryObject<Item>> AUGMENTS = new EnumMap<>(Augment.class);
+
     static {
         for (ImplantType type : ImplantType.values()) {
             List<RegistryObject<Item>> tiers = new ArrayList<>();
@@ -77,6 +81,7 @@ public final class ModItems {
             }
             IMPLANTS.put(type, List.copyOf(tiers));
         }
+        for (Augment augment : Augment.values()) AUGMENTS.put(augment, ITEMS.register(augment.id(), () -> new AugmentItem(augment, properties(augment.id()).stacksTo(16).rarity(augment.priced ? Rarity.RARE : Rarity.UNCOMMON))));
         egg("ganger", ModEntities.GANGER);
         egg("security_drone", ModEntities.SECURITY_DRONE);
         egg("cyberpsycho", ModEntities.CYBERPSYCHO);

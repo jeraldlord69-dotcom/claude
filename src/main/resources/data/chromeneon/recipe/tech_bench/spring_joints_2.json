@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2200,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:spring_joints_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 5
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 10
+    }
+  ],
+  "result": {
+    "id": "chromeneon:spring_joints_2",
+    "count": 1
+  }
+}

@@ -32,6 +32,7 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
     private static final int[] COLOURS = {0x18F0E0, 0x2CFF9A, 0xF8EE2A, 0xFF8A2E, 0xFF2E88, 0xA040FF, 0x3A6CFF};
     private static final int[] REDS = {0xFF1E3C, 0xFF5A2E, 0xFF2E88, 0xC01830}; // the cyberpsycho
     private static final Map<TimeField, Trail> TRAILS = new WeakHashMap<>();
+    private static final int MOST = 260; // copies in one trail
     private static final int VANISH = 12; // ticks one copy takes to fade once time runs normally again
     private Frustum view;
 
@@ -56,7 +57,7 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
 
     /**
      * Leaves a copy behind every time the owner has moved far enough. Copies stay for as long as time is slowed.
-     * There is at most one a tick, so even the longest use leaves no more than 160.
+     * A very long trail gets thinner instead of shorter, so an Endless Loop never slows the game down.
      */
     static void record(TimeField field) {
         Trail trail = TRAILS.computeIfAbsent(field, f -> new Trail());
@@ -76,6 +77,12 @@ public class TimeFieldRenderer extends EntityRenderer<TimeField, TimeFieldRender
         Vec3 at = owner.position();
         if (!trail.ghosts.isEmpty() && (trail.ghosts.getLast().at.distanceTo(at) < gap || field.tickCount - trail.ghosts.getLast().born < wait)) return;
         if (Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(owner, 1) instanceof LivingEntityRenderState pose) {
+            if (trail.ghosts.size() >= MOST) {
+                List<Ghost> thinner = new ArrayList<>();
+                for (int i = 0; i < trail.ghosts.size(); i++) if (i % 2 == 0 || i > MOST * 3 / 4) thinner.add(trail.ghosts.get(i));
+                trail.ghosts.clear();
+                trail.ghosts.addAll(thinner);
+            }
             trail.ghosts.add(new Ghost(pose, at, field.tickCount, (owner instanceof com.chromeneon.mob.Cyberpsycho ? REDS : COLOURS)[trail.count++ % (owner instanceof com.chromeneon.mob.Cyberpsycho ? REDS : COLOURS).length]));
         }
     }

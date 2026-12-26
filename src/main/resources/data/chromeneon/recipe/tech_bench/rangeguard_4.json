@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2120,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:rangeguard_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 2
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:rangeguard_4",
+    "count": 1
+  }
+}

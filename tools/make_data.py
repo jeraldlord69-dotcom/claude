@@ -251,6 +251,97 @@ tiers("lynx_paws", [
     {"diamond": 6, "phantom_membrane": 3, "sculk": 4, "rabbit_foot": 1},
     {"netherite_ingot": 1, "diamond": 8, "sculk_sensor": 2, "echo_shard": 2}], [6, 8, 10, 14, 20])
 
+tiers("limbic_system", [
+    {"copper_ingot": 10, "redstone": 10, "amethyst_shard": 4, "spider_eye": 3},
+    {"iron_ingot": 12, "redstone": 14, "amethyst_shard": 8, "fermented_spider_eye": 1},
+    {"gold_ingot": 14, "quartz": 10, "ender_pearl": 3, "nether_wart": 6},
+    {"diamond": 7, "ender_eye": 4, "ghast_tear": 1, "glowstone": 4},
+    {"netherite_ingot": 1, "diamond": 9, "ender_eye": 6, "echo_shard": 2}], [8, 10, 12, 16, 24])
+tiers("mechatronic_core", [
+    {"copper_ingot": 12, "redstone": 8, "iron_nugget": 12, "flint": 4},
+    {"iron_ingot": 14, "redstone": 12, "piston": 1, "copper_ingot": 8},
+    {"gold_ingot": 10, "quartz": 10, "piston": 2, "observer": 1},
+    {"diamond": 6, "iron_block": 3, "comparator": 3, "blaze_rod": 2},
+    {"netherite_ingot": 1, "diamond": 8, "iron_block": 5, "breeze_rod": 2}], [6, 8, 10, 14, 20])
+tiers("synthetic_lungs", [
+    {"copper_ingot": 8, "redstone": 4, "leather": 4, "kelp": 8},
+    {"iron_ingot": 10, "redstone": 8, "leather": 6, "pufferfish": 1},
+    {"gold_ingot": 10, "quartz": 6, "sponge": 1, "phantom_membrane": 1},
+    {"diamond": 5, "prismarine_crystals": 8, "phantom_membrane": 3, "nautilus_shell": 1},
+    {"netherite_ingot": 1, "diamond": 7, "nautilus_shell": 2, "breeze_rod": 3}], [6, 8, 10, 14, 20])
+tiers("cataresist", [
+    {"copper_ingot": 10, "charcoal": 12, "clay_ball": 8, "glass": 4},
+    {"iron_ingot": 10, "charcoal": 16, "magma_cream": 1, "glass": 6},
+    {"gold_ingot": 12, "magma_cream": 4, "obsidian": 4, "quartz": 8},
+    {"diamond": 7, "magma_cream": 8, "blaze_rod": 3, "packed_ice": 6},
+    {"netherite_ingot": 1, "diamond": 9, "crying_obsidian": 6, "ghast_tear": 2}], [8, 10, 12, 16, 24])
+tiers("painducer", [
+    {"copper_ingot": 12, "redstone": 10, "sand": 16, "glass": 4},
+    {"iron_ingot": 14, "redstone": 14, "soul_sand": 6, "glass": 6},
+    {"gold_ingot": 14, "quartz": 10, "soul_sand": 10, "clock": 1},
+    {"diamond": 8, "ghast_tear": 1, "soul_sand": 16, "honey_block": 1},
+    {"netherite_ingot": 1, "diamond": 10, "ghast_tear": 2, "echo_shard": 2}], [8, 10, 12, 16, 24])
+tiers("tyrosine_injector", [
+    {"copper_ingot": 8, "redstone": 6, "sugar": 10, "glass_bottle": 3},
+    {"iron_ingot": 10, "redstone": 10, "sugar": 14, "cocoa_beans": 6},
+    {"gold_ingot": 10, "glowstone_dust": 10, "sugar": 20, "quartz": 6},
+    {"diamond": 5, "glowstone_dust": 20, "blaze_powder": 6, "amethyst_shard": 8},
+    {"netherite_ingot": 1, "diamond": 7, "breeze_rod": 2, "blaze_rod": 4}], [6, 8, 10, 14, 20])
+tiers("rangeguard", [
+    {"copper_ingot": 14, "redstone": 6, "feather": 6, "leather": 3},
+    {"iron_ingot": 16, "redstone": 10, "shield": 1, "feather": 8},
+    {"gold_ingot": 12, "iron_ingot": 12, "quartz": 8, "observer": 1},
+    {"diamond": 8, "shulker_shell": 1, "observer": 2, "obsidian": 4},
+    {"netherite_ingot": 1, "diamond": 10, "shulker_shell": 2, "ender_eye": 3}], [8, 10, 12, 16, 24])
+tiers("proxishield", [
+    {"copper_ingot": 16, "redstone": 8, "cactus": 6, "leather": 3},
+    {"iron_ingot": 18, "redstone": 12, "cactus": 10, "slime_ball": 3},
+    {"gold_ingot": 14, "quartz": 10, "slime_block": 1, "prismarine_shard": 8},
+    {"diamond": 9, "prismarine_crystals": 8, "slime_block": 2, "obsidian": 6},
+    {"netherite_ingot": 1, "diamond": 11, "breeze_rod": 3, "shulker_shell": 1}], [8, 10, 12, 16, 24])
+tiers("spring_joints", [
+    {"copper_ingot": 12, "redstone": 4, "slime_ball": 3, "bone": 6},
+    {"iron_ingot": 14, "redstone": 8, "slime_ball": 5, "bone": 10},
+    {"gold_ingot": 12, "slime_block": 1, "bone_block": 4, "quartz": 6},
+    {"diamond": 7, "slime_block": 2, "bone_block": 6, "piston": 3},
+    {"netherite_ingot": 1, "diamond": 9, "slime_block": 4, "breeze_rod": 2}], [6, 8, 10, 14, 20])
+tiers("microgenerator", [
+    {"copper_ingot": 20, "redstone": 10, "lightning_rod": 1, "iron_nugget": 8},
+    {"copper_ingot": 28, "iron_ingot": 8, "redstone": 16, "gunpowder": 4},
+    {"gold_ingot": 12, "copper_block": 3, "quartz": 10, "glowstone_dust": 8},
+    {"diamond": 7, "copper_block": 5, "blaze_rod": 3, "comparator": 2},
+    {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 3, "copper_block": 8}], [6, 8, 10, 14, 20])
+tiers("ligament_system", [
+    {"copper_ingot": 10, "redstone": 6, "string": 8, "sugar": 6},
+    {"iron_ingot": 12, "redstone": 10, "string": 12, "rabbit_hide": 4},
+    {"gold_ingot": 12, "quartz": 8, "sugar": 16, "slime_ball": 6},
+    {"diamond": 7, "breeze_rod": 1, "phantom_membrane": 2, "piston": 3},
+    {"netherite_ingot": 1, "diamond": 8, "breeze_rod": 4, "echo_shard": 1}], [6, 8, 10, 14, 20])
+
+# Augments: name, price at the bench, what it does, what that costs you (None is free), where it fits. What they do is in Augment.java
+AUGMENTS = {
+    "endless_loop": ("Endless Loop", 24, {"netherite_scrap": 2, "clock": 4, "echo_shard": 2}, "Your Sandevistan lasts until you switch it off", "It costs half a heart every second", "Sandevistan"),
+    "overclock": ("Overclock", 16, {"redstone_block": 4, "blaze_powder": 6, "diamond": 3}, "Ready again 40% sooner", "Every use costs a whole heart", "implants you use with a key"),
+    "blood_edge": ("Blood Edge", 16, {"diamond": 3, "ghast_tear": 1, "fermented_spider_eye": 3}, "Your implanted arms hit 30% harder", "Every full hit costs a quarter of a heart", "arms, but not the Projectile Launcher"),
+    "light_frame": ("Hollow Frame", 14, {"phantom_membrane": 3, "feather": 16, "diamond": 2}, "You run 14% faster", "You have two hearts less", "legs"),
+    "cracked_firmware": ("Cracked Firmware", 18, {"ender_eye": 4, "comparator": 4, "diamond": 4}, "The implant works one tier better", "It takes 10 more Humanity", "any implant below tier V"),
+    "redline": ("Redline", 14, {"magma_cream": 6, "blaze_rod": 3, "diamond": 2}, "Berserk lasts 60% longer", "Afterwards you are weak and slow for 6 seconds", "Berserk"),
+    "hot_wire": ("Hot Wire", 14, {"copper_block": 4, "blaze_rod": 4, "ender_eye": 2}, "RAM comes back twice as fast", "Every hack costs half a heart", "Cyberdeck"),
+    "big_warhead": ("Heavy Warhead", 14, {"tnt": 4, "fire_charge": 4, "diamond": 2}, "Rockets do 35% more damage and reach a block further", "The launcher rests 40% longer", "Projectile Launcher"),
+    "blood_debt": ("Blood Debt", 14, {"golden_apple": 1, "nether_wart": 8, "diamond": 2}, "The implant heals 50% more", "You have one heart less", "Blood Pump, Heal-On-Kill and Biomonitor"),
+    "heavy_plate": ("Dead Weight", 14, {"iron_block": 4, "obsidian": 6, "diamond": 2}, "+4 armour", "You run 8% slower", "armour under your skin, and Titanium Bones"),
+    "quick_relay": ("Quick Relay", 8, {"redstone": 16, "gold_ingot": 6, "clock": 1}, "Ready again 12% sooner", None, "implants that have to rest"),
+    "fine_edge": ("Fine Edge", 8, {"iron_ingot": 8, "flint": 8, "amethyst_shard": 4}, "Your implanted arms hit 8% harder", None, "arms"),
+    "soft_lining": ("Soft Lining", 8, {"white_wool": 8, "slime_ball": 4, "honey_bottle": 1}, "Takes 3 less Humanity", None, "any implant"),
+    "long_coil": ("Long Coil", 8, {"copper_ingot": 24, "redstone": 12, "quartz": 8}, "Lasts 15% longer", None, "implants that run for a while"),
+    "light_step": ("Light Step", 8, {"sugar": 16, "rabbit_hide": 4, "gold_ingot": 4}, "You run 4% faster", None, "legs"),
+    "backing_plate": ("Backing Plate", 8, {"iron_ingot": 12, "leather": 4, "flint": 4}, "+1 armour", None, "skin and skeleton"),
+    "spare_ram": ("Spare RAM", 8, {"lapis_lazuli": 12, "gold_ingot": 4, "comparator": 1}, "+1 RAM", None, "Cyberdeck and Ex-Disk"),
+    "warm_blood": ("Warm Blood", 8, {"glistering_melon_slice": 4, "gold_ingot": 6, "apple": 4}, "One more heart", None, "heart"),
+    "wide_lens": ("Wide Lens", 8, {"spyglass": 1, "amethyst_shard": 6, "glass": 6}, "Outlines enemies 5 blocks further away", None, "Kiroshi Optics"),
+    "steady_grip": ("Steady Grip", 8, {"iron_ingot": 8, "slime_ball": 4, "leather": 4}, "10% less recoil and spread", None, "hands")}
+for name, (_, seconds, price, *_) in AUGMENTS.items(): blueprint(name, "augments", seconds, price, CN + name)
+
 blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redstone": 4, "flint": 2}, CN + "pistol")
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
 blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
@@ -271,14 +362,17 @@ drops_self("ripperdoc_chair", {"type": "minecraft:match_block", "blocks": CN + "
 # ---- Tags ----------------------------------------------------------------------------------------------------------
 def tag(space, kind, name, values): dump(f"data/{space}/tags/{kind}/{name}.json", {"values": values})
 tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ("tech_bench", "ripperdoc_chair")])
-tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding")])
-for kind in ("cyberpsychosis", "surgery", "bleeding"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
+tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding", "painducer")])
+tag("minecraft", "damage_type", "bypasses_effects", [CN + "painducer"])   # armour and potions already had their say about the hit itself
+for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
 cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
-for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
+for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding", "painducer"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
 tag("minecraft", "item", "swords", [CN + "katana"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
 tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln"])
+
+tag("chromeneon", "entity_type", "has_chrome", [CN + b for b in ("ganger", "security_drone", "cyberpsycho", "kiln")] + [MC + "iron_golem"])   # a Mechatronic Core hits these harder
 
 # ---- The people of the city: where they appear, and what they carry -------------------------------------------------
 # For comparison: a zombie or a skeleton has a weight of 90 to 100. Ganger.java adds that they need the open sky, and skips the first day
@@ -290,10 +384,11 @@ def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
     n = {"type": "minecraft:uniform", "min": low, "max": high}; mods = [{"type": "minecraft:set_count", "count": n}] + ([{"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}] if looting else [])
     when = ([{"type": "minecraft:killed_by_player"}] if killed else []) + ([{"type": "minecraft:random_chance_with_enchanted_bonus", "unenchanted_chance": chance, "enchanted_chance": {"type": "minecraft:linear", "base": chance + extra, "per_level_above_first": extra}, "enchantment": "minecraft:looting"}] if chance < 1 else [])
     return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **({"conditions": when} if when else {})}
-carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01))
+carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01),
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}]})
 carries("security_drone", drop("redstone", 1, 3, killed=False), drop("iron_nugget", 2, 5), drop("copper_ingot", 1, 3), drop("quartz", 1, 2, .4, looting=False, extra=.1))
 # It also drops one of the implants it was wearing: see Cyberpsycho.java
-carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32))
+carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]})
 # The parts of his frame are in Kiln.java
 carries("kiln", drop("netherite_ingot", 1, 1, looting=False), drop("netherite_scrap", 2, 3), drop("diamond", 6, 10), drop("emerald", 20, 32), drop("magma_cream", 4, 8))
 
@@ -309,7 +404,9 @@ dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, 
 NEW = {"newton_module": "Newton Module", "berserk": "Berserk", "second_heart": "Second Heart", "blood_pump": "Blood Pump", "heal_on_kill": "Heal-On-Kill", "detoxifier": "Detoxifier", "kerenzikov": "Kerenzikov", "adreno_trigger": "Adreno-Trigger",
        "subdermal_armor": "Subdermal Armor", "optical_camo": "Optical Camo", "shock_n_awe": "Shock-n-Awe", "titanium_bones": "Titanium Bones", "dense_marrow": "Dense Marrow", "ballistic_coprocessor": "Ballistic Coprocessor", "smart_link": "Smart Link", "monowire": "Monowire", "fortified_ankles": "Fortified Ankles",
        "cyberdeck": "Cyberdeck", "projectile_launcher": "Projectile Launcher", "self_ice": "Self-ICE", "ex_disk": "Ex-Disk", "biomonitor": "Biomonitor", "microrotors": "Microrotors", "pain_editor": "Pain Editor", "reflex_tuner": "Reflex Tuner",
-       "neofiber": "Neofiber", "nano_plating": "Nano-Plating", "scar_coalescer": "Scar Coalescer", "shock_absorber": "Shock Absorber", "lynx_paws": "Lynx Paws"}
+       "neofiber": "Neofiber", "nano_plating": "Nano-Plating", "scar_coalescer": "Scar Coalescer", "shock_absorber": "Shock Absorber", "lynx_paws": "Lynx Paws",
+       "limbic_system": "Limbic System", "mechatronic_core": "Mechatronic Core", "synthetic_lungs": "Synthetic Lungs", "cataresist": "Cataresist", "painducer": "Painducer", "tyrosine_injector": "Tyrosine Injector",
+       "rangeguard": "Rangeguard", "proxishield": "Proxishield", "spring_joints": "Spring Joints", "microgenerator": "Microgenerator", "ligament_system": "Ligament System"}
 
 # ---- Goals: a page in the Advancements screen that walks you through the mod ------------------------------------------
 LANG = {}
@@ -344,6 +441,8 @@ goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
 fitted("projectile_launcher", "gorilla_arms", "Handheld Problem Solver", "Get a Projectile Launcher fitted in a Ripperdoc Chair")
+goal("augment", "quick_relay", "ripperdoc_chair", "Aftermarket Parts", "Slot an augment into one of your implants, in a Ripperdoc Chair", when={"trigger": "minecraft:impossible"}, got="slotted")  # given by Cyberware.java
+goal("endless_loop", "endless_loop", "augment", "Time Is Expensive", "Slot an Endless Loop into your Sandevistan", frame="goal", when={"trigger": "minecraft:impossible"}, got="slotted")
 
 slain = lambda who: {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": CN + who}}}}
 goal("ganger", "pistol", "tech_bench", "Wrong Neighbourhood", "Win a fight against a ganger", when=slain("ganger"))
@@ -372,6 +471,18 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "item.chromeneon.contract": "Cyberpsycho Contract", "item.chromeneon.contract.about": "Right click outside to start the hunt. Come prepared: it will find you", "item.chromeneon.contract.peaceful": "Nobody is hunting on Peaceful", "item.chromeneon.contract.inside": "Start this one outside, under the open sky",
     "item.chromeneon.contract.already": "There is already a cyberpsycho around here", "item.chromeneon.contract.no_room": "There is no room for this fight here", "item.chromeneon.contract.found": "It has found you. Coming from the %s", **{f"way.chromeneon.{w}": w for w in ("north", "east", "south", "west")},
     "hud.chromeneon.jammed": "Implants jammed",
+    **{f"item.chromeneon.{k}": a[0] for k, a in AUGMENTS.items()}, **{f"augment.chromeneon.{k}": a[3] for k, a in AUGMENTS.items()}, **{f"augment.chromeneon.{k}.price": a[4] for k, a in AUGMENTS.items() if a[4]}, **{f"augment.chromeneon.{k}.where": a[5] for k, a in AUGMENTS.items()},
+    "augment.chromeneon.kind": "Augment, fits: %s", "augment.chromeneon.free": "No price", "augment.chromeneon.how": "Slot it into an implant in a Ripperdoc Chair", "implant.chromeneon.slots": "Places for augments: %s",
+    "gui.chromeneon.tech_bench.tab.augments": "Augments", "gui.chromeneon.chair.tab.implants": "Implants", "gui.chromeneon.chair.tab.augments": "Augments", "gui.chromeneon.chair.place": "Free place",
+    "gui.chromeneon.chair.first": "Fit an implant here first. Then you can slot augments into it", "gui.chromeneon.chair.no_augment": "You carry no augment for this implant. Make some at a Tech Bench", "gui.chromeneon.chair.no_place": "No place left",
+    "implant.chromeneon.about.limbic_system": "Now and then a hit of yours is a lucky one", "implant.chromeneon.limbic": "%s%% chance to do %s%% more damage", "implant.chromeneon.about.mechatronic_core": "It knows where chrome breaks", "implant.chromeneon.core_power": "%s%% more damage to gangers, drones, cyberpsychos and iron golems",
+    "implant.chromeneon.about.synthetic_lungs": "More air, and longer runs", "implant.chromeneon.air": "Your breath lasts %s times as long under water", "implant.chromeneon.sprint_hunger": "Sprinting makes you %s%% less hungry", "implant.chromeneon.about.cataresist": "Filters fire, cold, magic, lightning and explosions", "implant.chromeneon.less": "They do %s%% less damage",
+    "implant.chromeneon.about.painducer": "Part of every hit comes later, so you have time to heal", "implant.chromeneon.later": "%s%% of a hit is spread over the next %s s", "implant.chromeneon.about.tyrosine_injector": "Busy hands", "implant.chromeneon.dig": "You dig and chop %s%% faster",
+    "implant.chromeneon.about.rangeguard": "Guards you from arrows and bullets shot from more than %s blocks away", "implant.chromeneon.about.proxishield": "The more enemies around you, the less hurts you", "implant.chromeneon.proxi": "%s%% less damage for each enemy within %s blocks, up to %s%%",
+    "implant.chromeneon.about.spring_joints": "You stand your ground, and land softly", "implant.chromeneon.stand": "Stops %s%% of all knockback", "implant.chromeneon.less_fall": "Falling hurts %s%% less", "implant.chromeneon.about.microgenerator": "The first round after a full reload shocks whoever it hits, and everyone beside them",
+    "implant.chromeneon.about.ligament_system": "Longer steps", "implant.chromeneon.run_up": "You run up whole blocks without jumping",
+    "death.attack.chromeneon.painducer": "%1$s couldn't put it off any longer", "death.attack.chromeneon.painducer.player": "%1$s couldn't put it off any longer while fighting %2$s",
+    "subtitles.chromeneon.augment": "Something clicks into place", "subtitles.chromeneon.generator": "A charge goes off",
     "gui.chromeneon.fixer.tab.offered": "Jobs on offer", "gui.chromeneon.fixer.tab.active": "Your jobs", "gui.chromeneon.fixer.finished": "Jobs done: %s", "gui.chromeneon.fixer.pays": "It pays", "gui.chromeneon.fixer.take": "Take job", "gui.chromeneon.fixer.collect": "Get paid", "gui.chromeneon.fixer.drop": "Give up",
     "gui.chromeneon.fixer.full": "You can have three jobs at a time", "gui.chromeneon.fixer.unfinished": "Not finished yet", "gui.chromeneon.fixer.empty.offered": "Nothing right now. Call again later", "gui.chromeneon.fixer.empty.active": "You have no jobs. Pick one from the first page",
     "gui.chromeneon.fixer.mood.deal": "Pleasure", "gui.chromeneon.fixer.mood.ready": "Nice work", "gui.chromeneon.fixer.mood.busy": "Finish something first", "gui.chromeneon.fixer.mood.hello": "Looking for work?",

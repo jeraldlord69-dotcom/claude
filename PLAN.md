@@ -21,7 +21,7 @@ Worlds from before 0.11.0 can still hold the old ores and materials. They turn i
 
 ## Workstations
 
-**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has three pages: implants, weapons and gear. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
+**Tech Bench** (crafting table): 5 iron, 2 copper, 1 redstone, 1 crafting table. It has four pages: implants, augments, weapons and gear. It takes the exact price, works for a few seconds, and gives everything back if it is broken halfway.
 
 **Ripperdoc Chair** (Tech Bench): 8 iron, 8 copper, 8 redstone, 4 leather, 2 diamonds. Sit down to fit, swap or remove implants. Each operation costs 2 hearts but never kills.
 
@@ -51,11 +51,11 @@ Enemies in range are always outlined in red, also through walls. It costs nothin
 
 | Tier | Added cost | World speed | You run | Lasts | Reach | Cooldown | Per use | Humanity |
 |---|---|---|---|---|---|---|---|---|
-| I | 16 copper, 16 redstone, 2 clocks, 2 ender pearls, 8 sugar | 60% | +10% | 3 s | 10 | 60 s | -10 | -40 |
-| II | 16 iron, 24 redstone, 2 clocks, 4 ender pearls | 50% | +15% | 4 s | 12 | 55 s | -9 | -37 |
-| III | 20 gold, 16 quartz, 4 clocks, 4 blaze rods | 40% | +20% | 5 s | 14 | 50 s | -8 | -34 |
-| IV | 10 diamonds, 6 blaze rods, 6 eyes of ender, 2 ghast tears | 30% | +25% | 6.5 s | 17 | 45 s | -7 | -31 |
-| V | 2 netherite, 12 diamonds, 8 eyes of ender, 4 echo shards | 20% | +30% | 8 s | 20 | 40 s | -6 | -28 |
+| I | 16 copper, 16 redstone, 2 clocks, 2 ender pearls, 8 sugar | 60% | +10% | 5 s | 10 | 60 s | -10 | -40 |
+| II | 16 iron, 24 redstone, 2 clocks, 4 ender pearls | 50% | +15% | 6.5 s | 12 | 55 s | -9 | -37 |
+| III | 20 gold, 16 quartz, 4 clocks, 4 blaze rods | 40% | +20% | 8 s | 14 | 50 s | -8 | -34 |
+| IV | 10 diamonds, 6 blaze rods, 6 eyes of ender, 2 ghast tears | 30% | +25% | 10.5 s | 17 | 45 s | -7 | -31 |
+| V | 2 netherite, 12 diamonds, 8 eyes of ender, 4 echo shards | 20% | +30% | 13 s | 20 | 40 s | -6 | -28 |
 
 It slows mobs, projectiles, falling blocks and dropped items, but not your own arrows. Bosses never drop below 70%.
 
@@ -151,6 +151,55 @@ You can wear different implants in one part of the body, but never two of the sa
 
 **Damage counter:** the number next to an enemy adds up all your hits on it, after its armour. Yellow is a headshot or a critical hit, red is the last hit. It can be switched off with K.
 
+## More implants (0.12.0)
+
+| Implant | Where | What it does, tier I to V |
+|---|---|---|
+| Limbic System | Cortex | 5 to 18% chance that a hit does 50 to 100% more. Works for fists, blades, guns, rockets and hacks |
+| Mechatronic Core | Cortex | 10 to 35% more damage to gangers, drones, cyberpsychos, iron golems and players with implants |
+| Synthetic Lungs | Heart | Breath lasts 2 to 10 times as long under water, and sprinting makes you 20 to 65% less hungry |
+| Cataresist | Immune system | 15 to 55% less damage from fire, cold, magic, lightning and explosions |
+| Painducer | Immune system | 15 to 40% of every hit is spread over the next 5 s |
+| Tyrosine Injector | Nerves | You dig and chop 8 to 30% faster |
+| Rangeguard | Skin | 12 to 34% less damage from arrows and bullets shot from more than 8 blocks away |
+| Proxishield | Skin | 2 to 5% less damage for each enemy within 6 blocks, four at most |
+| Spring Joints | Skeleton | Stops 20 to 75% of knockback and 20 to 65% of fall damage |
+| Microgenerator | Hands | The first round after a full reload shocks its target and everyone beside it for 2 to 7 |
+| Ligament System | Legs | You run 6 to 16% faster. From tier IV you run up whole blocks |
+
+Their prices are in `tools/make_data.py`, their numbers in `cyberware/Stats.java`.
+
+## Augments (0.12.0)
+
+Small chips that slot into an implant, on the second page of the Ripperdoc Chair. The Tech Bench has a page for making them. An implant has one place at tiers I and II, two at III and IV, and three at V. The parts of the Kiln Frame have two. Slotting is free and doesn't hurt, an augment can always be taken out again, and an upgraded implant keeps what was in it.
+
+| Augment | Fits | Buff | Price | Made from |
+|---|---|---|---|---|
+| Endless Loop | Sandevistan | Your Sandevistan lasts until you switch it off | It costs half a heart every second | 2 netherite scrap, 4 clock, 2 echo shard |
+| Overclock | Implants you use with a key | Ready again 40% sooner | Every use costs a whole heart | 4 redstone block, 6 blaze powder, 3 diamond |
+| Blood Edge | Arms, but not the Projectile Launcher | Your implanted arms hit 30% harder | Every full hit costs a quarter of a heart | 3 diamond, 1 ghast tear, 3 fermented spider eye |
+| Hollow Frame | Legs | You run 14% faster | You have two hearts less | 3 phantom membrane, 16 feather, 2 diamond |
+| Cracked Firmware | Any implant below tier V | The implant works one tier better | It takes 10 more Humanity | 4 ender eye, 4 comparator, 4 diamond |
+| Redline | Berserk | Berserk lasts 60% longer | Afterwards you are weak and slow for 6 seconds | 6 magma cream, 3 blaze rod, 2 diamond |
+| Hot Wire | Cyberdeck | RAM comes back twice as fast | Every hack costs half a heart | 4 copper block, 4 blaze rod, 2 ender eye |
+| Heavy Warhead | Projectile Launcher | Rockets do 35% more damage and reach a block further | The launcher rests 40% longer | 4 tnt, 4 fire charge, 2 diamond |
+| Blood Debt | Blood Pump, Heal-On-Kill and Biomonitor | The implant heals 50% more | You have one heart less | 1 golden apple, 8 nether wart, 2 diamond |
+| Dead Weight | Armour under your skin, and Titanium Bones | +4 armour | You run 8% slower | 4 iron block, 6 obsidian, 2 diamond |
+| Quick Relay | Implants that have to rest | Ready again 12% sooner | Free | 16 redstone, 6 gold ingot, 1 clock |
+| Fine Edge | Arms | Your implanted arms hit 8% harder | Free | 8 iron ingot, 8 flint, 4 amethyst shard |
+| Soft Lining | Any implant | Takes 3 less Humanity | Free | 8 white wool, 4 slime ball, 1 honey bottle |
+| Long Coil | Implants that run for a while | Lasts 15% longer | Free | 24 copper ingot, 12 redstone, 8 quartz |
+| Light Step | Legs | You run 4% faster | Free | 16 sugar, 4 rabbit hide, 4 gold ingot |
+| Backing Plate | Skin and skeleton | +1 armour | Free | 12 iron ingot, 4 leather, 4 flint |
+| Spare RAM | Cyberdeck and Ex-Disk | +1 RAM | Free | 12 lapis lazuli, 4 gold ingot, 1 comparator |
+| Warm Blood | Heart | One more heart | Free | 4 glistering melon slice, 6 gold ingot, 4 apple |
+| Wide Lens | Kiroshi Optics | Outlines enemies 5 blocks further away | Free | 1 spyglass, 6 amethyst shard, 6 glass |
+| Steady Grip | Hands | 10% less recoil and spread | Free | 8 iron ingot, 4 slime ball, 4 leather |
+
+- Prices in health come straight off, past armour, but never take the last half heart. The Endless Loop switches the Sandevistan off when you can't pay any more. While it runs it costs no Humanity.
+- Gangers sometimes drop a free one (3%), cyberpsychos always drop one with a price, and fixers pay with them now and then.
+- What they do is in `cyberware/Augment.java`.
+
 ## Humanity
 
 Starts at 100. Each implant lowers your limit while it is fitted, and the Sandevistan costs some while it runs. It comes back slowly by itself (1 every 20 seconds), and a full night's sleep restores 30.
@@ -237,6 +286,7 @@ Still to come: HUD position and size.
 - [x] Every model rebuilt in Blender (0.9.0): round and bevelled shapes instead of boxes, with light, shadow and worn edges baked in. Small icons and far away models use lighter versions to keep the game quick
 - [x] 6. Gangers, security drones, the cyberpsycho boss and the trading fixer (0.10.0). Also fixed: when many of this mod's items were on screen at once, some icons could go missing
 - [x] Blocky, human characters, cyberpsychos with random implants, jobs instead of a shop, 13 more implants, Magnus Kiln, and no more materials of our own (0.11.0)
+- [x] Augments, 11 more implants, and a longer Sandevistan (0.12.0)
 - [ ] 7. World generation, neon signs, city blocks
 - [ ] 8. Polish: settings, performance, balance
 

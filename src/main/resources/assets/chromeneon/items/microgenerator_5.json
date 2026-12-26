@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/microgenerator",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

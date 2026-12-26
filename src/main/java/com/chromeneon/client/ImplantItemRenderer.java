@@ -16,7 +16,7 @@ import net.minecraft.world.item.Item;
 public class ImplantItemRenderer<T extends Item & GeoItem> extends GeoItemRenderer<T> {
     public ImplantItemRenderer(String model, String colours) {
         super(new DefaultedItemGeoModel<T>(ChromeNeon.id(model)) {
-            private final Identifier texture = ChromeNeon.id("textures/item/" + colours + ".png");
+            private final Identifier texture = MeshModels.picture("item/" + colours);
             @Override public Identifier getTextureResource(GeoRenderState state) { return texture; }
             @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });

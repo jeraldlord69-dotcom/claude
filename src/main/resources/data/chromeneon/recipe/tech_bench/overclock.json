@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2350,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "minecraft:redstone_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:overclock",
+    "count": 1
+  }
+}

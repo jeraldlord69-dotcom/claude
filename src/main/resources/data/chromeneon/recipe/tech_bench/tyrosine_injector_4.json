@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2070,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:tyrosine_injector_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 20
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 6
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "chromeneon:tyrosine_injector_4",
+    "count": 1
+  }
+}

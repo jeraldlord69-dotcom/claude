@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/fine_edge",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

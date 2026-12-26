@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/heavy_plate",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

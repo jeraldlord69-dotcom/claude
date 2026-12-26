@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2040,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 10
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:tyrosine_injector_1",
+    "count": 1
+  }
+}

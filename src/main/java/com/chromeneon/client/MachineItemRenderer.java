@@ -15,6 +15,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 public class MachineItemRenderer extends GeoItemRenderer<MachineItem> {
     public MachineItemRenderer(String name) {
         super(new DefaultedBlockGeoModel<MachineItem>(ChromeNeon.id(name)) {
+            @Override public Identifier getTextureResource(GeoRenderState state) { return MeshModels.picture("block/" + name); }
             @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });
         withRenderLayer(new GlowLayer<>(this));

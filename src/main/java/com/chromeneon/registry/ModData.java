@@ -1,6 +1,8 @@
 package com.chromeneon.registry;
 
 import com.chromeneon.ChromeNeon;
+import com.chromeneon.cyberware.Augment;
+import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,6 +17,10 @@ public final class ModData {
     /** How many rounds are in a gun. */
     public static final RegistryObject<DataComponentType<Integer>> ROUNDS = TYPES.register("rounds",
             () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    /** What is slotted into an implant. */
+    public static final RegistryObject<DataComponentType<List<Augment>>> AUGMENTS = TYPES.register("augments",
+            () -> DataComponentType.<List<Augment>>builder().persistent(Augment.CODEC.listOf()).networkSynchronized(Augment.STREAM.apply(ByteBufCodecs.list())).build());
 
     private ModData() {}
 }

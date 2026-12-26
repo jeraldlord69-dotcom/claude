@@ -39,7 +39,8 @@ public enum Shape {
     ICON_WEAPONS(364, 604, 64, 64, 0),
     ICON_RECYCLE(436, 604, 64, 64, 0),
     ICON_TIME(508, 604, 64, 64, 0),
-    ICON_FOOD(580, 604, 64, 64, 0);
+    ICON_FOOD(580, 604, 64, 64, 0),
+    ICON_AUGMENTS(652, 604, 64, 64, 0);
 
     public static final int DETAIL = 4, SHEET = 1024;
     final int u, v, w, h, edge;

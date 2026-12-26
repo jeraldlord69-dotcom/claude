@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/synthetic_lungs",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

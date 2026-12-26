@@ -22,7 +22,7 @@ public final class Stats {
 
     // Sandevistan
     private static final float[] WORLD_SPEED =     {0.6F, 0.5F, 0.4F, 0.3F, 0.2F}; // 1 is normal speed
-    private static final float[] SLOW_TIME =       {3, 4, 5, 6.5F, 8};        // stops by itself after this
+    private static final float[] SLOW_TIME =       {5, 6.5F, 8, 10.5F, 13};        // stops by itself after this
     private static final float[] SLOW_COOLDOWN =   {60, 55, 50, 45, 40};      // the wait after a full use
     private static final int[] SLOW_REACH =        {10, 12, 14, 17, 20};
     private static final int[] SLOW_COST =         {10, 9, 8, 7, 6}; // Humanity for a full use, paid bit by bit while it runs
@@ -180,6 +180,38 @@ public final class Stats {
     private static final float[] LYNX_SEEN =       {0.70F, 0.60F, 0.50F, 0.38F, 0.25F}; // part of the usual distance at which enemies notice you
     private static final float[] LYNX_SNEAK =      {0.15F, 0.22F, 0.30F, 0.38F, 0.50F};
 
+    // Frontal cortex
+    private static final int[] LIMBIC_STRAIN =     {12, 11, 10, 9, 8};
+    private static final float[] LIMBIC_CHANCE =   {0.05F, 0.07F, 0.10F, 0.13F, 0.18F};
+    private static final float[] LIMBIC_POWER =    {1.5F, 1.6F, 1.7F, 1.85F, 2};
+    private static final int[] CORE_STRAIN =       {9, 8, 7, 6, 5};
+    private static final float[] CORE_POWER =      {0.10F, 0.15F, 0.20F, 0.27F, 0.35F}; // against anyone with chrome, and golems
+    private static final int[] LUNGS_STRAIN =      {8, 7, 6, 5, 4};
+    private static final int[] LUNGS_AIR =         {1, 2, 3, 5, 9};           // your breath lasts this many times longer, like Respiration
+    private static final float[] LUNGS_SPRINT =    {0.20F, 0.30F, 0.40F, 0.50F, 0.65F}; // part of the hunger of sprinting it saves
+    private static final int[] CATA_STRAIN =       {10, 9, 8, 7, 6};
+    private static final float[] CATA_GUARD =      {0.15F, 0.22F, 0.30F, 0.40F, 0.55F}; // against fire, magic, lightning, cold and explosions
+    private static final int[] PAIN_STRAIN =       {12, 11, 10, 9, 8};
+    private static final float[] PAIN_LATER =      {0.15F, 0.20F, 0.25F, 0.32F, 0.40F}; // part of a hit that comes later
+    public static final int PAIN_TIME = 100;       // ticks it is spread over
+    private static final int[] TYROSINE_STRAIN =   {8, 7, 6, 5, 4};
+    private static final float[] TYROSINE_DIG =    {0.08F, 0.12F, 0.17F, 0.23F, 0.30F};
+    private static final int[] RANGE_STRAIN =      {10, 9, 8, 7, 6};
+    private static final float[] RANGE_GUARD =     {0.12F, 0.16F, 0.20F, 0.26F, 0.34F};
+    public static final int RANGE_FROM = 8;        // blocks away the shooter has to be
+    private static final int[] PROXI_STRAIN =      {11, 10, 9, 8, 7};
+    private static final float[] PROXI_GUARD =     {0.02F, 0.025F, 0.03F, 0.04F, 0.05F}; // for every enemy near you
+    public static final int PROXI_REACH = 6, PROXI_MOST = 4;
+    private static final int[] JOINTS_STRAIN =     {9, 8, 7, 6, 5};
+    private static final float[] JOINTS_STAND =    {0.20F, 0.30F, 0.40F, 0.55F, 0.75F}; // knockback it stops
+    private static final float[] JOINTS_FALL =     {0.20F, 0.30F, 0.40F, 0.50F, 0.65F}; // fall damage it stops
+    private static final int[] GENERATOR_STRAIN =  {9, 8, 7, 6, 5};
+    private static final float[] GENERATOR_SHOCK = {2, 3, 4, 5, 7};
+    public static final float GENERATOR_REACH = 2.5F;
+    private static final int[] LIGAMENT_STRAIN =   {10, 9, 8, 7, 6};
+    private static final float[] LIGAMENT_SPEED =  {0.06F, 0.08F, 0.10F, 0.13F, 0.16F};
+    public static final int LIGAMENT_STEP_TIER = 4; // from this tier you also run up whole blocks
+
     // The Kiln Frame. Very strong, and very hard on your mind
     public static final float KILN_PUNCH = 15, KILN_SPEED = 0.95F, KILN_KNOCKBACK = 3.5F, KILN_WAVE = 3.6F, KILN_REACH = 0.8F;
     public static final int KILN_BURN = 5; // seconds a full punch sets things on fire
@@ -230,6 +262,17 @@ public final class Stats {
             case SCAR_COALESCER -> SCAR_STRAIN[t.ordinal()];
             case SHOCK_ABSORBER -> ABSORBER_STRAIN[t.ordinal()];
             case LYNX_PAWS -> LYNX_STRAIN[t.ordinal()];
+            case LIMBIC_SYSTEM -> LIMBIC_STRAIN[t.ordinal()];
+            case MECHATRONIC_CORE -> CORE_STRAIN[t.ordinal()];
+            case SYNTHETIC_LUNGS -> LUNGS_STRAIN[t.ordinal()];
+            case CATARESIST -> CATA_STRAIN[t.ordinal()];
+            case PAINDUCER -> PAIN_STRAIN[t.ordinal()];
+            case TYROSINE_INJECTOR -> TYROSINE_STRAIN[t.ordinal()];
+            case RANGEGUARD -> RANGE_STRAIN[t.ordinal()];
+            case PROXISHIELD -> PROXI_STRAIN[t.ordinal()];
+            case SPRING_JOINTS -> JOINTS_STRAIN[t.ordinal()];
+            case MICROGENERATOR -> GENERATOR_STRAIN[t.ordinal()];
+            case LIGAMENT_SYSTEM -> LIGAMENT_STRAIN[t.ordinal()];
             case KILN_HEART -> 30;
             case KILN_FISTS -> 24;
             case KILN_STRIDERS -> 12;
@@ -330,6 +373,21 @@ public final class Stats {
     public static float recoilLeft(Tier t) { return t == null ? 1 : ABSORBER_LEFT[t.ordinal()]; }
     public static float lynxSeen(Tier t) { return LYNX_SEEN[t.ordinal()]; }
     public static float lynxSneak(Tier t) { return LYNX_SNEAK[t.ordinal()]; }
+
+    public static float limbicChance(Tier t) { return LIMBIC_CHANCE[t.ordinal()]; }
+    public static float limbicPower(Tier t) { return LIMBIC_POWER[t.ordinal()]; }
+    public static float corePower(Tier t) { return CORE_POWER[t.ordinal()]; }
+    public static int lungsAir(Tier t) { return LUNGS_AIR[t.ordinal()]; }
+    public static float lungsSprint(Tier t) { return LUNGS_SPRINT[t.ordinal()]; }
+    public static float cataGuard(Tier t) { return CATA_GUARD[t.ordinal()]; }
+    public static float painLater(Tier t) { return PAIN_LATER[t.ordinal()]; }
+    public static float tyrosineDig(Tier t) { return TYROSINE_DIG[t.ordinal()]; }
+    public static float rangeGuard(Tier t) { return RANGE_GUARD[t.ordinal()]; }
+    public static float proxiGuard(Tier t) { return PROXI_GUARD[t.ordinal()]; }
+    public static float jointsStand(Tier t) { return JOINTS_STAND[t.ordinal()]; }
+    public static float jointsFall(Tier t) { return JOINTS_FALL[t.ordinal()]; }
+    public static float generatorShock(Tier t) { return GENERATOR_SHOCK[t.ordinal()]; }
+    public static float ligamentSpeed(Tier t) { return LIGAMENT_SPEED[t.ordinal()]; }
 
     /** How long an implant with its own key or moment has to rest after it was used. */
     public static int rest(ImplantType type, Tier t) {

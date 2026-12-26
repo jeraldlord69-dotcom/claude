@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2020,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:painducer_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "count": 16
+    },
+    {
+      "item": "minecraft:honey_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:painducer_4",
+    "count": 1
+  }
+}

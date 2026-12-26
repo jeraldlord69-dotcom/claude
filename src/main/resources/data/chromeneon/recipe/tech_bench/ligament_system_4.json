@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2320,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "chromeneon:ligament_system_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ligament_system_4",
+    "count": 1
+  }
+}

@@ -15,6 +15,8 @@ public enum ImplantType {
     CYBERDECK(BodySystem.OPERATING_SYSTEM), PROJECTILE_LAUNCHER(BodySystem.ARMS), SELF_ICE(BodySystem.CORTEX), EX_DISK(BodySystem.CORTEX),
     BIOMONITOR(BodySystem.HEART), MICROROTORS(BodySystem.HEART), PAIN_EDITOR(BodySystem.IMMUNE), REFLEX_TUNER(BodySystem.NERVES), NEOFIBER(BodySystem.NERVES),
     NANO_PLATING(BodySystem.SKIN), SCAR_COALESCER(BodySystem.SKELETON), SHOCK_ABSORBER(BodySystem.HANDS), LYNX_PAWS(BodySystem.LEGS),
+    LIMBIC_SYSTEM(BodySystem.CORTEX), MECHATRONIC_CORE(BodySystem.CORTEX), SYNTHETIC_LUNGS(BodySystem.HEART), CATARESIST(BodySystem.IMMUNE), PAINDUCER(BodySystem.IMMUNE),
+    TYROSINE_INJECTOR(BodySystem.NERVES), RANGEGUARD(BodySystem.SKIN), PROXISHIELD(BodySystem.SKIN), SPRING_JOINTS(BodySystem.SKELETON), MICROGENERATOR(BodySystem.HANDS), LIGAMENT_SYSTEM(BodySystem.LEGS),
     /** Parts of the Kiln Frame. There is only one version of each, and only its owner drops them. */
     KILN_HEART(BodySystem.OPERATING_SYSTEM), KILN_FISTS(BodySystem.ARMS), KILN_STRIDERS(BodySystem.LEGS);
 

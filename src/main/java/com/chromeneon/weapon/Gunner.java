@@ -33,7 +33,7 @@ public final class Gunner {
     private int slot = -1, missing;
     private float wait, reload, heat; // heat: shooting fast makes you less accurate
     private int shellsIn;
-    private boolean aiming;
+    private boolean aiming, charged; // charged: a Microgenerator filled the first round after a reload
 
     public static Gunner of(ServerPlayer player) { return ALL.computeIfAbsent(player.getUUID(), id -> new Gunner()); }
 
@@ -64,7 +64,9 @@ public final class Gunner {
         }
         reload = Math.max(0, reload - time);
         load(player);
-        if (reload == 0) wait = Math.max(wait, 1);
+        if (reload > 0) return;
+        wait = Math.max(wait, 1);
+        charged = Cyberware.of(player).tier(ImplantType.MICROGENERATOR) != null;
     }
 
     /** Puts rounds in when their moment in the reload comes. */
@@ -148,18 +150,21 @@ public final class Gunner {
         if (!player.hasInfiniteMaterials()) GunItem.load(stack, loaded - 1);
         wait += gun.wait;
         pitch = Math.clamp(pitch, -90, 90);
-        float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * com.chromeneon.cyberware.Stats.recoilLeft(com.chromeneon.cyberware.Cyberware.of(player).tier(com.chromeneon.cyberware.ImplantType.SHOCK_ABSORBER)) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * Cyberware.of(player).recoil() * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
         heat = Math.min(1.4F, heat + (gun == Gun.PISTOL ? 0.35F : gun.automatic ? 0.13F : 0.2F));
         Cyberware body = Cyberware.of(player);
         body.quiet.reveal(player);
         LivingEntity target = gun == Gun.SMART_RIFLE ? SmartAim.find(player, yaw, pitch, aiming, body.tier(ImplantType.SMART_LINK)) : null;
         Tier chip = body.tier(gun == Gun.SMART_RIFLE ? ImplantType.SMART_LINK : ImplantType.BALLISTIC_COPROCESSOR);
         var random = player.getRandom();
+        Tier shock = charged ? body.tier(ImplantType.MICROGENERATOR) : null;
+        boolean[] used = {false}; // one shock for all pellets of a shell together
+        charged = false;
         for (int i = 0; i < gun.pellets; i++) {
             // Evenly over a round patch, so a shotgun's pellets don't all end up in the middle
             double turn = random.nextFloat() * Mth.TWO_PI, away = spread * Math.sqrt(random.nextFloat());
             Vec3 way = Vec3.directionFromRotation(pitch + (float) (Math.sin(turn) * away), yaw + (float) (Math.cos(turn) * away));
-            player.level().addFreshEntity(new Bullet(player, gun, way, target, chip));
+            player.level().addFreshEntity(new Bullet(player, gun, way, target, chip).charge(shock, used));
         }
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         player.resetLastActionTime();

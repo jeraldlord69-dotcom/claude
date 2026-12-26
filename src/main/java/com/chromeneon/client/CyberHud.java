@@ -139,7 +139,7 @@ public final class CyberHud {
         Tier eyes = body.tier(ImplantType.KIROSHI), nerves = body.tier(ImplantType.SANDEVISTAN);
         if (eyes != null) {
             float full = Stats.nightVision(eyes);
-            float wait = body.scanWait / (float) Stats.scanCooldown(eyes);
+            float wait = body.scanWait / (float) body.scanRest();
             float x = boxX, y = boxY;
             box(g, ImplantType.KIROSHI, eyes, wait, 0, body.scanWait, SCAN);
             if (body.nightVision || !Float.isInfinite(full) && body.nightCharge < full) { // the night vision battery
@@ -149,18 +149,25 @@ public final class CyberHud {
             }
         }
         if (nerves != null) {
-            float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) Stats.slowTime(nerves);
-            box(g, ImplantType.SANDEVISTAN, nerves, wait, running, running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
+            float wait = body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, running = body.slowLeft / (float) body.slowTime();
+            float x = boxX, y = boxY;
+            boolean endless = running > 0 && body.endless();
+            box(g, ImplantType.SANDEVISTAN, nerves, wait, running, endless ? 0 : running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
+            if (endless) { // no number to count down, so a red pulse for every second it costs you
+                float beat = 1 - (Util.getMillis() % 1000) / 1000F;
+                Neon.box(g, x + 4, y + SLOT - 2.5F, SLOT - 6, 1.25F, Neon.mix(0xFF5A2030, Neon.RED, beat));
+                if (!ClientConfig.calm()) edges(g, 0xFF2844, beat * beat * 0.12F);
+            }
         }
         Tier rage = body.tier(ImplantType.BERSERK);
-        if (rage != null) box(g, ImplantType.BERSERK, rage, body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, body.rageLeft / (float) Stats.rageTime(rage), body.rageLeft > 0 ? body.rageLeft : body.slowWait, SANDEVISTAN);
+        if (rage != null) box(g, ImplantType.BERSERK, rage, body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, body.rageLeft / (float) body.rageTime(), body.rageLeft > 0 ? body.rageLeft : body.slowWait, SANDEVISTAN);
         Tier fists = body.tier(ImplantType.GORILLA_ARMS), blades = body.tier(ImplantType.MANTIS_BLADES);
         if (fists != null) box(g, ImplantType.GORILLA_ARMS, fists, 0, 0, 0, null);
-        if (blades != null) box(g, ImplantType.MANTIS_BLADES, blades, body.leapWait / (float) Stats.leapCooldown(blades), body.bladesOut ? 1 : 0, body.leapWait, BLADES);
+        if (blades != null) box(g, ImplantType.MANTIS_BLADES, blades, body.leapWait / (float) body.leapRest(), body.bladesOut ? 1 : 0, body.leapWait, BLADES);
         Tier wire = body.tier(ImplantType.MONOWIRE), dodge = body.tier(ImplantType.KERENZIKOV), camo = body.tier(ImplantType.OPTICAL_CAMO), pump = body.tier(ImplantType.BLOOD_PUMP), heart = body.tier(ImplantType.SECOND_HEART);
         if (wire != null) box(g, ImplantType.MONOWIRE, wire, 0, 0, 0, null);
         if (dodge != null) timed(g, body, ImplantType.KERENZIKOV, dodge, 0, DODGE);
-        if (camo != null) timed(g, body, ImplantType.OPTICAL_CAMO, camo, body.left(ImplantType.OPTICAL_CAMO) / (float) Stats.camoTime(camo), CAMO);
+        if (camo != null) timed(g, body, ImplantType.OPTICAL_CAMO, camo, body.left(ImplantType.OPTICAL_CAMO) / (float) body.camoTime(), CAMO);
         if (pump != null) timed(g, body, ImplantType.BLOOD_PUMP, pump, body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME, PUMP);
         if (heart != null) timed(g, body, ImplantType.SECOND_HEART, heart, 0, null);
         Tier launcher = body.tier(ImplantType.PROJECTILE_LAUNCHER), kiln = body.tier(ImplantType.KILN_HEART), deck = body.tier(ImplantType.CYBERDECK);
@@ -211,7 +218,7 @@ public final class CyberHud {
     /** An implant that rests for a set time after it was used. */
     private static void timed(GuiGraphicsExtractor g, Cyberware body, ImplantType type, Tier tier, float running, KeyMapping key) {
         int wait = body.waiting(type);
-        box(g, type, tier, Math.min(1, wait / (float) Stats.rest(type, tier)), running, running > 0 ? body.left(type) : wait, key);
+        box(g, type, tier, Math.min(1, wait / (float) body.fullRest(type, tier)), running, running > 0 ? body.left(type) : wait, key);
     }
 
     /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. They line up beside each other, and start a new row before they reach the hotbar. */

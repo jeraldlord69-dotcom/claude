@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/limbic_system",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

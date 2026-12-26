@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/quick_relay",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

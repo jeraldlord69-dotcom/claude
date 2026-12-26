@@ -65,6 +65,7 @@ public final class Deck {
             return false;
         }
         body.ram -= hack.ram;
+        if (body.has(ImplantType.CYBERDECK, Augment.HOT_WIRE)) Cyberware.pay(player, Augment.HOT_PRICE);
         float power = Stats.deckPower(deck);
         ServerLevel level = player.level();
         Cyberware.play(player, ModSounds.HACK.get(), 0.8F);

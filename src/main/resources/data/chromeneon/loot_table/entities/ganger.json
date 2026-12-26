@@ -197,6 +197,60 @@
           "enchantment": "minecraft:looting"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:quick_relay"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:fine_edge"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:soft_lining"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:long_coil"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_step"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:backing_plate"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:spare_ram"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:warm_blood"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:wide_lens"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:steady_grip"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance",
+          "chance": 0.03
+        }
+      ]
     }
   ]
 }

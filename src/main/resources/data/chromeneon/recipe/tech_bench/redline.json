@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2390,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:magma_cream",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:redline",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2250,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "chromeneon:microgenerator_1",
+      "count": 1
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 28
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:microgenerator_2",
+    "count": 1
+  }
+}

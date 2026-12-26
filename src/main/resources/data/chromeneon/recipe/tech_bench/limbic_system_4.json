@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1820,
+  "ticks": 320,
+  "costs": [
+    {
+      "item": "chromeneon:limbic_system_3",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 7
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:limbic_system_4",
+    "count": 1
+  }
+}

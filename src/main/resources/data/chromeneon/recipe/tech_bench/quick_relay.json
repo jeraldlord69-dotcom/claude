@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2440,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:quick_relay",
+    "count": 1
+  }
+}

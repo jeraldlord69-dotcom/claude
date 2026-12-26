@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:quick_relay"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.augment.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.augment.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "slotted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "slotted"
+    ]
+  ],
+  "parent": "chromeneon:main/ripperdoc_chair"
+}

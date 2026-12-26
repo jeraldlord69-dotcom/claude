@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2410,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:tnt",
+      "count": 4
+    },
+    {
+      "item": "minecraft:fire_charge",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:big_warhead",
+    "count": 1
+  }
+}

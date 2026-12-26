@@ -35,6 +35,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class MachineRenderer<T extends BlockEntity & GeoAnimatable, R extends BlockEntityRenderState & GeoRenderState> extends GeoBlockRenderer<T, R> {
     public MachineRenderer(BlockEntityRendererProvider.Context context, BlockEntityType<T> type) {
         super(context, new DefaultedBlockGeoModel<T>(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)) {
+            private final Identifier texture = MeshModels.picture("block/" + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).getPath());
+            @Override public Identifier getTextureResource(GeoRenderState state) { return texture; }
             @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });
         withRenderLayer(new GlowLayer<>(this));

@@ -15,6 +15,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 public class DatashardRenderer extends GeoItemRenderer<DatashardItem> {
     public DatashardRenderer() {
         super(new DefaultedItemGeoModel<DatashardItem>(ChromeNeon.id("datashard")) {
+            @Override public Identifier getTextureResource(GeoRenderState state) { return MeshModels.picture("item/datashard"); }
             @Override public BakedGeoModel getBakedModel(Identifier model) { return MeshModels.dress(super.getBakedModel(model), model); }
         });
         withRenderLayer(new GlowLayer<>(this));

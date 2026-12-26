@@ -86,6 +86,7 @@ def icons(sheet):
     def turn(i): a = i * 2 * math.pi / 3 - 1.2; p = (8 + 5.4 * math.cos(a + 1.45), 8 + 5.4 * math.sin(a + 1.45)); t = a + 1.45 + math.pi / 2; return [circle(8, 8, 5.4, a, a + 1.45), ((p[0] + 2.4 * math.cos(t + 2.4), p[1] + 2.4 * math.sin(t + 2.4)), p, (p[0] + 2.4 * math.cos(t - 2.4), p[1] + 2.4 * math.sin(t - 2.4)))]
     icon("recycle", *[s for i in range(3) for s in turn(i)]); icon("time", circle(8, 8, 5.8), ((8, 4.6), (8, 8), (10.6, 9.6))); icon("food", ((4.4, 1.8), (4.4, 14.2)), ((2.4, 1.8), (2.4, 5), (2.6, 7.2, 6.2, 7.2, 6.4, 5), (6.4, 1.8)), ((11, 14.2), (11, 1.8), (13.8, 3.6, 13.8, 7.4, 11, 8.6)))
 
+    icon("augments", ((3.4, 1.8), (10.4, 1.8), (12.8, 4.2), (12.8, 12), (3.4, 12), (3.4, 1.8)), ((8.1, 4.6), (8.1, 9.2)), ((5.8, 6.9), (10.4, 6.9)), *[((x, 12), (x, 14.4)) for x in (5, 7.1, 9.2, 11.3)])
 
 def dial():
     """The thin measuring ring behind the body and on the floor."""

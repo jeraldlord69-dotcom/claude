@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "augments",
+  "order": 2400,
+  "ticks": 280,
+  "costs": [
+    {
+      "item": "minecraft:copper_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:hot_wire",
+    "count": 1
+  }
+}

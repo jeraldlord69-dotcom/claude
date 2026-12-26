@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2180,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:proxishield_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 11
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:proxishield_5",
+    "count": 1
+  }
+}

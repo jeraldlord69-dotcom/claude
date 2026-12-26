@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/blood_edge",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

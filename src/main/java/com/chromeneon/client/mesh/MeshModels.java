@@ -12,6 +12,12 @@ import net.minecraft.resources.Identifier;
 
 /** Puts Blender shapes on the bones of GeckoLib's models, so all its animations move them. */
 public final class MeshModels {
+    /**
+     * Where the picture of a detailed model is. The ones for items and blocks have a folder of their own: the game packs everything in
+     * textures/item and textures/block into its two big sheets, and pictures this large would make those a gigabyte for nothing.
+     */
+    public static Identifier picture(String name) { return com.chromeneon.ChromeNeon.id("textures/" + (name.startsWith("item/") || name.startsWith("block/") ? "mesh/" : "") + name + ".png"); }
+
     /** The brightness that only our glow layers use. It tells a part to draw just its glowing faces. */
     public static final int GLOW = 0xF000F1;
     private static final Map<BakedGeoModel, BakedGeoModel> MADE = new WeakHashMap<>();

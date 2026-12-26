@@ -36,7 +36,7 @@ class Stage3 {
         for (int x = -30; x <= 30; x++) for (int z = -6; z <= 6; z++) level.setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
         chair = base.offset(-3, 0, 2); p.teleportTo(base.getX() + 0.5, 220, base.getZ() + 0.5); p.setGameMode(GameType.SURVIVAL); p.getInventory().clearContent();
         steps.put(1, this::stats); steps.put(3, this::standing); steps.put(5, this::surgery); steps.put(40, this::swap); steps.put(60, this::scan); steps.put(75, this::scanAgain); steps.put(80, this::night); steps.put(110, this::nightOff);
-        steps.put(130, this::slowStart); steps.put(140, () -> start = ticks()); steps.put(200, this::slowed); steps.put(300, this::slowOver); steps.put(310, this::early); steps.put(320, this::switchedOff); steps.put(325, () -> check("it stays off (" + body().slowWait + ")", body().slowLeft == 0 && TimeSlow.find(player) == null)); steps.put(330, this::saving); steps.put(355, this::madness); steps.put(455, this::cure); steps.put(465, this::death); steps.put(475, () -> finished = true);
+        steps.put(130, this::slowStart); steps.put(140, () -> start = ticks()); steps.put(200, this::slowed); steps.put(400, this::slowOver); steps.put(410, this::early); steps.put(420, this::switchedOff); steps.put(425, () -> check("it stays off (" + body().slowWait + ")", body().slowLeft == 0 && TimeSlow.find(player) == null)); steps.put(430, this::saving); steps.put(455, this::madness); steps.put(555, this::cure); steps.put(565, this::death); steps.put(575, () -> finished = true);
     }
     void tick() { now++; player.doTick(); if (steps.containsKey(now)) try { steps.get(now).run(); } catch (Throwable t) { t.printStackTrace(); check("no crash in step " + now + ": " + t, false); } }
 
@@ -80,7 +80,7 @@ class Stage3 {
     int[] ticks() { return new int[] {zombie.tickCount, far.tickCount, boss.tickCount, own.tickCount, other.tickCount}; }
     void slowStart() {
         zombie = spawn("zombie", 3); far = spawn("zombie", 27); boss = spawn("elder_guardian", -6); own = arrow(player); other = arrow(zombie); mind = body().humanity; body().use(player, Cyberware.Action.SANDEVISTAN);
-        check("one press switches the Sandevistan on", TimeSlow.find(player) != null && body().slowLeft == 160); check("you run 30% faster", Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.1 - 1.3) < 0.01);
+        check("one press switches the Sandevistan on", TimeSlow.find(player) != null && body().slowLeft == 260); check("you run 30% faster", Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.1 - 1.3) < 0.01);
         ((LivingEntity) zombie).hurtServer(level, level.damageSources().playerAttack(player), 1); ((LivingEntity) zombie).damageCooldownTime = 20;
     }
     void slowed() {
@@ -89,7 +89,7 @@ class Stage3 {
         check("slowed mobs can be hit again at normal pace", ((LivingEntity) zombie).damageCooldownTime == 0);
     }
     void slowOver() {
-check("stops by itself after 8 seconds, then waits 40 (" + body().slowWait + ")", TimeSlow.find(player) == null && body().slowLeft == 0 && body().slowWait > 780 && body().slowWait <= 800);
+check("stops by itself after 13 seconds, then waits 40 (" + body().slowWait + ")", TimeSlow.find(player) == null && body().slowLeft == 0 && body().slowWait > 780 && body().slowWait <= 800);
         check("a full use cost 6 Humanity (" + mind + " to " + body().humanity + ")", Math.abs(mind - 6 - body().humanity) < 0.1); int a = zombie.tickCount; zombie.tickCount = a; start = ticks();
         check("speed boost is gone", Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.1) < 0.001); body().use(player, Cyberware.Action.SANDEVISTAN); check("can't switch it on during the cooldown", TimeSlow.find(player) == null);
     }
@@ -98,7 +98,7 @@ check("stops by itself after 8 seconds, then waits 40 (" + body().slowWait + ")"
     }
     void switchedOff() {
         body().use(player, Cyberware.Action.SANDEVISTAN); check("a second press switches it off, and the wait is shorter (" + body().slowWait + ")", TimeSlow.find(player) == null && body().slowLeft == 0 && body().slowWait == 320);
-        check("only the time used was paid for (" + mind + " to " + body().humanity + ")", Math.abs(mind - 6 * 10 / 160F - body().humanity) < 0.01);
+        check("only the time used was paid for (" + mind + " to " + body().humanity + ")", Math.abs(mind - 6 * 10 / 260F - body().humanity) < 0.01);
         body().use(player, Cyberware.Action.SANDEVISTAN); check("then it has to cool down", TimeSlow.find(player) == null); for (Entity e : List.of(zombie, far, boss, own, other)) e.discard();
     }
     void saving() {

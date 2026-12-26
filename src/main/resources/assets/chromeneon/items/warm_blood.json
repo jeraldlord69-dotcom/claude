@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/warm_blood",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

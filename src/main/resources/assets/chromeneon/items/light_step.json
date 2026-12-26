@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/light_step",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

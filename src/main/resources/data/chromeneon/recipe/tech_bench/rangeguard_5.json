@@ -1,0 +1,33 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 2130,
+  "ticks": 480,
+  "costs": [
+    {
+      "item": "chromeneon:rangeguard_4",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 10
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "chromeneon:rangeguard_5",
+    "count": 1
+  }
+}

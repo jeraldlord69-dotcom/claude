@@ -156,6 +156,51 @@
           "type": "minecraft:killed_by_player"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:endless_loop"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:overclock"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_edge"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_frame"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cracked_firmware"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:redline"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hot_wire"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:big_warhead"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_debt"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:heavy_plate"
+        }
+      ]
     }
   ]
 }

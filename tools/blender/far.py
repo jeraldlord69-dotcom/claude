@@ -66,7 +66,7 @@ def light(p, u, share, angle, picture):
 
 def make(path):
     name = path[len(ROOT) + 1:-5]; parts = read(path); total = sum(len(x[2]) for x in parts); share = SHARE.get(name, min(1, max(.2, 320 / max(1, total)))); before = after = 0
-    picture = np.asarray(Image.open(sorted(x for x in glob.glob(f"{ROOT}/../textures/{name}*.png") if not x.endswith("mask.png"))[0]).convert("RGB")).max(2)
+    picture = np.asarray(Image.open(sorted(x for x in glob.glob(f"{ROOT}/../textures/mesh/{name}*.png") if not x.endswith("mask.png"))[0]).convert("RGB")).max(2)
     with open(path[:-5] + "_far.mesh", "wb") as w:
         w.write(struct.pack(">I", len(parts)))
         for bone, g, p, n, u in parts:

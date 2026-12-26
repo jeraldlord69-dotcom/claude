@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "implants",
+  "order": 1940,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:charcoal",
+      "count": 12
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 8
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:cataresist_1",
+    "count": 1
+  }
+}
