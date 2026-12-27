@@ -39,6 +39,11 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         var look = shown.look;
         pose.pushPose();
         model.root().translateAndRotate(pose);
+        if (look.shell() > 0) { // everything you wear is somewhere inside
+            lampguard(model, look.shell(), pose, out, light, overlay);
+            pose.popPose();
+            return;
+        }
         for (HumanoidArm side : HumanoidArm.values()) {
             boolean right = side == HumanoidArm.RIGHT;
             if (look.gorilla() + look.mantis() + look.wire() + look.launcher() > 0 || (look.kiln() & Look.FISTS) != 0) {
@@ -93,6 +98,19 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         pose.popPose();
     }
 
+    /** The metal Ashwing pulls together. When there isn't much of it, it only covers your chest and arms. */
+    private static void lampguard(PlayerModel model, int shell, PoseStack pose, SubmitNodeCollector out, int light, int overlay) {
+        for (ModelPart part : new ModelPart[] {model.body, model.head, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg}) {
+            if (shell < 2 && (part == model.head || part == model.rightLeg || part == model.leftLeg)) continue;
+            String name = part == model.body ? "body/lamp_chest" : part == model.head ? "body/lamp_head" : part == model.rightArm || part == model.leftArm ? "body/lamp_arm" : "body/lamp_leg";
+            pose.pushPose();
+            part.translateAndRotate(pose);
+            mirror(pose, part != model.leftArm && part != model.leftLeg);
+            BodyMesh.get(name).draw(pose, out, light, overlay, name, (piece, p) -> {});
+            pose.popPose();
+        }
+    }
+
     /** The second pair of arms: folded over the shoulders, and over your head in a cut. The joints are the same as on Sable Rook. */
     private static void cranes(Looks.Shown shown, AvatarRenderState state, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean right) {
         float way = right ? 1 : -1, sway = Mth.sin(state.ageInTicks * 0.05F + (right ? 0 : 2.1F)) * 4, t = Math.clamp((net.minecraft.util.Util.getMillis() - shown.struck) / 520F, 0, 1), cut = Mth.sin(t * Mth.PI);
@@ -134,6 +152,11 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** One arm, at the shoulder and pointing down. Also used for the arms you see yourself. */
     static void arm(Looks.Shown shown, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean right, float swing) {
+        if (shown.look.shell() > 0) {
+            mirror(pose, right);
+            BodyMesh.get("body/lamp_arm").draw(pose, out, light, overlay, "body/lamp_arm", (part, p) -> {});
+            return;
+        }
         if ((shown.look.kiln() & Look.FISTS) != 0) {
             String end = right ? "_r" : "_l";
             for (String part : new String[] {"pad", "fist"}) Boxes.get("kiln").draw(pose, out, part + end, "kiln", right ? -5 : 5, 2, 0, light, overlay);

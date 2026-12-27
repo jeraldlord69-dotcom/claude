@@ -943,5 +943,80 @@
     "sounds": [
       "chromeneon:perk/stick"
     ]
+  },
+  "guest.enter": {
+    "subtitle": "subtitles.chromeneon.guest.enter",
+    "sounds": [
+      "chromeneon:guest/enter"
+    ]
+  },
+  "guest.leave": {
+    "subtitle": "subtitles.chromeneon.guest.leave",
+    "sounds": [
+      "chromeneon:guest/leave"
+    ]
+  },
+  "guest.spark": {
+    "subtitle": "subtitles.chromeneon.guest.spark",
+    "sounds": [
+      "chromeneon:guest/spark"
+    ]
+  },
+  "guest.overdrive": {
+    "subtitle": "subtitles.chromeneon.guest.overdrive",
+    "sounds": [
+      "chromeneon:guest/overdrive"
+    ]
+  },
+  "guest.pull": {
+    "subtitle": "subtitles.chromeneon.guest.pull",
+    "sounds": [
+      "chromeneon:guest/pull"
+    ]
+  },
+  "guest.slam": {
+    "subtitle": "subtitles.chromeneon.guest.slam",
+    "sounds": [
+      "chromeneon:guest/slam"
+    ]
+  },
+  "guest.throw": {
+    "subtitle": "subtitles.chromeneon.guest.throw",
+    "sounds": [
+      "chromeneon:guest/throw"
+    ]
+  },
+  "guest.cut": {
+    "subtitle": "subtitles.chromeneon.guest.cut",
+    "sounds": [
+      "chromeneon:guest/cut"
+    ]
+  },
+  "guest.takeover": {
+    "subtitle": "subtitles.chromeneon.guest.takeover",
+    "sounds": [
+      "chromeneon:guest/takeover"
+    ]
+  },
+  "guest.build": {
+    "subtitle": "subtitles.chromeneon.guest.build",
+    "sounds": [
+      "chromeneon:guest/build"
+    ]
+  },
+  "guest.clang": {
+    "subtitle": "subtitles.chromeneon.guest.clang",
+    "sounds": [
+      "chromeneon:guest/clang_1",
+      "chromeneon:guest/clang_2"
+    ]
+  },
+  "guest.voice": {
+    "subtitle": "subtitles.chromeneon.guest.voice",
+    "sounds": [
+      "chromeneon:guest/voice_1",
+      "chromeneon:guest/voice_2",
+      "chromeneon:guest/voice_3"
+    ]
   }
 }

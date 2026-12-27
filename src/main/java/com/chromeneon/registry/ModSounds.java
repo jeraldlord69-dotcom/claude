@@ -64,6 +64,8 @@ public final class ModSounds {
             MATRON_IDLE = sound("mob.matron.idle"), MATRON_DEATH = sound("mob.matron.death"), QUAKE = sound("mob.keeper.quake"), MAGNET = sound("mob.keeper.magnet"), MARKED = sound("mob.keeper.marked"), MARK_BLAST = sound("mob.keeper.blast"), JOLT = sound("mob.keeper.jolt"), IAI = sound("mob.keeper.iai"), STANCE = sound("mob.keeper.stance"), SWEEP = sound("mob.keeper.sweep"), SHIELDED = sound("mob.keeper.shielded");
     public static final RegistryObject<SoundEvent> ROOK_IDLE = sound("mob.rook.idle"), ROOK_ARRIVES = sound("mob.rook.arrives"), ROOK_AIM = sound("mob.rook.aim"), ROOK_SHOT = sound("mob.rook.shot"), ROOK_CASTLE = sound("mob.rook.castle"), ROOK_SWAP = sound("mob.rook.swap"), ROOK_LANES = sound("mob.rook.lanes"), ROOK_DEATH = sound("mob.rook.death");
 
+    public static final RegistryObject<SoundEvent> GUEST_ENTER = sound("guest.enter"), GUEST_LEAVE = sound("guest.leave"), GUEST_SPARK = sound("guest.spark"), GUEST_OVERDRIVE = sound("guest.overdrive"), GUEST_PULL = sound("guest.pull"), GUEST_SLAM = sound("guest.slam"), GUEST_THROW = sound("guest.throw"), GUEST_CLANG = sound("guest.clang"), GUEST_CUT = sound("guest.cut"), GUEST_TAKEOVER = sound("guest.takeover"), GUEST_BUILD = sound("guest.build"), GUEST_VOICE = sound("guest.voice");
+
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));
     }

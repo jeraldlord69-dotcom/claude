@@ -78,6 +78,7 @@ public class CnClient {
             case "take" -> { for (int i = 1; i < w.length; i++) com.chromeneon.network.Network.learn(com.chromeneon.network.Network.TAKE, com.chromeneon.cyberware.Perk.valueOf(w[i]).ordinal()); }
             case "page" -> { try { var f = com.chromeneon.client.screen.SkillScreen.class.getDeclaredField("page"); f.setAccessible(true); f.setInt(null, Integer.parseInt(w[1])); } catch (Exception e) { e.printStackTrace(); } mc.gui.setScreen(new com.chromeneon.client.screen.SkillScreen()); }
             case "strike" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.STRIKE.getKey());
+            case "guest" -> { if (w.length > 1) com.chromeneon.network.Network.guest(com.chromeneon.network.Network.CALL, com.chromeneon.cyberware.Guest.Power.valueOf(w[1]).ordinal()); else net.minecraft.client.KeyMapping.click(com.chromeneon.client.GuestHud.MENU.getKey()); }
             case "dodge" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.DODGE.getKey());
             case "skills" -> mc.gui.setScreen(new com.chromeneon.client.screen.SkillScreen());
             case "parts" -> mc.gui.setScreen(new com.chromeneon.client.screen.GunScreen());

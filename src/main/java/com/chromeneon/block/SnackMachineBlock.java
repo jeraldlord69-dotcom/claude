@@ -34,6 +34,11 @@ public class SnackMachineBlock extends HorizontalDirectionalBlock {
         if (!held.is(Items.EMERALD)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         held.consume(1, player);
+        give(state, level, pos, player);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void give(BlockState state, Level level, BlockPos pos, Player player) {
         if (player instanceof net.minecraft.server.level.ServerPlayer someone) com.chromeneon.cyberware.Cyberware.giveGoal(someone, "snack", "bought");
         var random = level.getRandom();
         ItemStack out = switch (random.nextInt(12)) {
@@ -46,12 +51,12 @@ public class SnackMachineBlock extends HorizontalDirectionalBlock {
         };
         Block.popResourceFromFace(level, pos, state.getValue(FACING), out);
         level.playSound(null, pos, ModSounds.MAG_OUT.get(), SoundSource.BLOCKS, 0.7F, 0.8F);
-        return InteractionResult.SUCCESS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        player.sendOverlayMessage(Component.translatable("block.chromeneon.snack_machine.price").withColor(0x2EE6DA));
+        if (player instanceof net.minecraft.server.level.ServerPlayer someone && com.chromeneon.cyberware.Cyberware.of(someone).guest.snack(someone)) give(state, level, pos, player);
+        else player.sendOverlayMessage(Component.translatable("block.chromeneon.snack_machine.price").withColor(0x2EE6DA));
         return InteractionResult.SUCCESS;
     }
 }

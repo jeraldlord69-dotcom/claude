@@ -316,6 +316,7 @@ public class Rook extends Cyberpsycho {
 
     @Override
     protected void treasure(ServerLevel level) {
+        if (random.nextFloat() < 0.25F) spawnAtLocation(level, new ItemStack(ModItems.ASHWING_SHARD.get()));
         if (random.nextFloat() < LUCK) spawnAtLocation(level, new ItemStack(ModItems.IMPLANTS.get(ImplantType.ROOK_ARMS).getFirst().get()));
     }
 

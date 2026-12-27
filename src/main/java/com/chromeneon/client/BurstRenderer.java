@@ -87,6 +87,9 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 case LANE -> lane(s, pen);
                 case CASTLE -> castle(s, pen);
                 case MARK -> mark(s, pen);
+                case GUEST -> guest(s, pen);
+                case PULL -> pull(s, pen);
+                case SCRAP -> scrap(s, pen);
                 case ARMS -> {
                     cut(s, pen, 0, 0.8F, 1);
                     cut(s, pen, 0.1F, -0.8F, 1);
@@ -299,6 +302,49 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
             float a = Mth.TWO_PI * random(s, i), r = 0.45F + random(s, i + 50) * 0.5F, y = -0.9F + random(s, i + 100) * 1.4F + s.t * 0.9F, w = 0.02F + random(s, i + 150) * 0.03F;
             if (((int) (s.t * 12) + i) % 3 == 0) continue; // they flicker like characters on a screen
             pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, y, y + w * 2, w, i % 4 == 0 ? 0xFFFFFF : colour, fade, fade);
+        }
+    }
+
+    /** Warm dust that climbs around a body, and two rings that pass each other. */
+    private static void guest(State s, Pen pen) {
+        float fade = Math.min(1, (1 - s.t) * 1.8F) * s.strength;
+        for (int side = -1; side <= 1; side += 2) dashes(pen, 0.95F - 0.25F * Mth.sin(s.t * Mth.PI), side * (1 - 2 * s.t) * 1.1F, side * s.t * 4, 18, 0.05F, 0xFFC468, fade);
+        for (int i = 0; i < s.pieces * 3; i++) {
+            float a = Mth.TWO_PI * random(s, i) + s.t * 2.4F, r = 0.85F + random(s, i + 50) * 0.5F, y = -1 + random(s, i + 100) + s.t * (1.2F + random(s, i + 150)), w = 0.015F + random(s, i + 200) * 0.025F;
+            pen.upright(Mth.cos(a) * r, Mth.sin(a) * r, y, y + w * 3, w, i % 3 == 0 ? 0xFFF4D8 : 0xFFB04A, fade, fade * 0.3F);
+        }
+    }
+
+    /** Rings that keep falling into one point, and slivers that are dragged along with them. */
+    private static void pull(State s, Pen pen) {
+        float fade = Math.min(1, Math.min(s.t * 6, (1 - s.t) * 5)) * s.strength;
+        for (int i = 0; i < 3; i++) {
+            float q = Mth.frac(s.t * 2.6F + i / 3F), r = s.length * (1 - q) * (1 - q) + 0.15F;
+            ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, 0.05F + 0.22F * (1 - q), 0xFFA040, fade * q);
+            ring(pen, new Vector3f(), s.right, s.up, r * 0.75F, 0.04F + 0.16F * (1 - q), 0xFFD8A0, fade * q * 0.6F);
+        }
+        for (int i = 0; i < s.pieces * 2; i++) {
+            float q = Mth.frac(s.t * 3 + random(s, i)), a = Mth.TWO_PI * random(s, i + 40), h = random(s, i + 80) * 2 - 1, flat = Mth.sqrt(1 - h * h), r = s.length * (1 - q) * 0.9F;
+            Vector3f way = new Vector3f(Mth.cos(a) * flat, h, Mth.sin(a) * flat), side = new Vector3f(way.z, 0, -way.x);
+            if (side.lengthSquared() < 1e-4F) continue;
+            shard(pen, new Vector3f(way).mul(r + 0.1F), new Vector3f(way).mul(r + 0.9F), side.normalize(), 0.03F, 0xFFB04A, fade * q);
+        }
+        ring(pen, new Vector3f(), s.right, s.up, 0.25F + 0.35F * s.t, 0.4F, 0xFFB04A, fade * 0.6F);
+    }
+
+    /** A glowing lump of metal that tumbles along its line, with a tail of heat. */
+    private static void scrap(State s, Pen pen) {
+        float q = Math.min(1, s.age / com.chromeneon.cyberware.Guest.FLIGHT), past = Math.max(0, s.age - com.chromeneon.cyberware.Guest.FLIGHT) / 3;
+        Vector3f at = new Vector3f(s.ahead).mul(s.length * q), tail = new Vector3f(s.ahead).mul(s.length * Math.max(0, q - 0.3F));
+        if (past > 0) {
+            ring(pen, at, s.right, s.up, 0.2F + past * 1.1F, 0.4F, 0xFFA040, (1 - past) * s.strength);
+            return;
+        }
+        shard(pen, at, tail, s.right, 0.16F, 0xFF8A2C, 0.8F * s.strength);
+        shard(pen, at, tail, s.up, 0.16F, 0xFF8A2C, 0.8F * s.strength);
+        for (int i = 0; i < 4; i++) {
+            float w = 0.1F + random(s, i) * 0.12F, a = s.age * 0.9F + i * 1.7F, x = at.x + Mth.cos(a) * 0.12F, y = at.y + Mth.sin(a * 1.3F) * 0.12F, z = at.z + Mth.sin(a) * 0.12F;
+            pen.box(x - w, y - w, z - w, x + w, y + w, z + w, i == 0 ? 0xFFF0C8 : i == 1 ? 0xFFB04A : 0xC85A1E, 0.85F * s.strength);
         }
     }
 

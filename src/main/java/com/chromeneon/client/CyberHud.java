@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The implant keys, and the small readout in the bottom left corner: Humanity, and how ready each implant is. */
 public final class CyberHud {
-    private static final KeyMapping.Category KEYS = KeyMapping.Category.register(ChromeNeon.id("implants"));
+    static final KeyMapping.Category KEYS = KeyMapping.Category.register(ChromeNeon.id("implants"));
     public static final KeyMapping SCAN = new KeyMapping("key.chromeneon.scan", InputConstants.KEY_V, KEYS);
     public static final KeyMapping NIGHT = new KeyMapping("key.chromeneon.see_in_the_dark", InputConstants.KEY_J, KEYS); // was N, and a new name means your old setting doesn't bring that back
     public static final KeyMapping SANDEVISTAN = new KeyMapping("key.chromeneon.sandevistan", InputConstants.KEY_Z, KEYS);
@@ -109,6 +109,7 @@ public final class CyberHud {
             } else if (body.skills.has(com.chromeneon.cyberware.Perk.DASH, 2)) PerkHud.deny();
             else press(mc, body, Cyberware.Action.DODGE, ImplantType.KERENZIKOV, true);
         }
+        GuestHud.tick(mc, body);
         if (pressed(STRIKE)) Network.use(Cyberware.Action.STRIKE);
         if (pressed(BLADES)) press(mc, body, Cyberware.Action.BLADES, ImplantType.MANTIS_BLADES, false);
     }
@@ -117,7 +118,7 @@ public final class CyberHud {
      * True once for every time the key goes down. While a key is held, the game keeps reporting new presses,
      * which would switch an implant on and off over and over.
      */
-    private static boolean pressed(KeyMapping key) {
+    static boolean pressed(KeyMapping key) {
         boolean clicked = false;
         while (key.consumeClick()) clicked = true;
         boolean held = HELD.contains(key);
@@ -146,7 +147,7 @@ public final class CyberHud {
     static void draw(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Cyberware body = Cyberware.shown;
-        if (mc.player == null || mc.player.isSpectator() || !body.hasAny() && body.humanity >= Stats.FULL_HUMANITY && !body.psychosis) return;
+        if (mc.player == null || mc.player.isSpectator() || !body.hasAny() && !body.guest.carried && body.humanity >= Stats.FULL_HUMANITY && !body.psychosis) return;
         long now = Util.getMillis();
         float step = Math.min(200, now - drawnAt) / 1000F;
         drawnAt = now;
@@ -164,6 +165,7 @@ public final class CyberHud {
         float saved = body.left(ImplantType.SECOND_HEART) / 40F, healing = body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME;
         if (saved > 0) edges(g, 0xFF2844, saved * 0.75F);
         if (healing > 0) edges(g, 0xFF5A7A, Math.min(1, healing * 3) * Math.min(1, (1 - healing) * 6) * 0.22F);
+        if (body.guest.carried) GuestHud.edges(g, body.guest);
         if (body.psychosis) warning(g);
     }
 
@@ -223,6 +225,13 @@ public final class CyberHud {
         if (launcher != null) timed(g, body, ImplantType.PROJECTILE_LAUNCHER, launcher, 0, null);
         for (ImplantType quiet : new ImplantType[] {ImplantType.BIOMONITOR, ImplantType.REFLEX_TUNER, ImplantType.SELF_ICE, ImplantType.NANO_PLATING}) if (body.tier(quiet) != null && body.waiting(quiet) > 0) timed(g, body, quiet, body.tier(quiet), 0, null); // only while they rest
         if (deck != null) box(g, ImplantType.CYBERDECK, deck, 0, 0, 0, SANDEVISTAN);
+        if (body.guest.carried) {
+            var power = body.guest.chosen();
+            boolean knows = body.guest.knows(power);
+            int going = body.guest.left(power), rest = body.guest.rest(power);
+            box(g, null, AMBER, knows ? rest / (float) (power.rest + power.time) : 1, power.time == 0 ? 0 : going / (float) power.time, knows ? going > 0 ? going : rest : 0, GuestHud.CALL,
+                    (x, y) -> Neon.shape(g, GuestHud.sign(power), x + 3, y + 1.5F, SLOT - 6, SLOT - 6, GuestHud.AMBER));
+        }
     }
 
     /** Turning the wheel with the key for it held down goes through your quickhacks. Says whether it used the turn. */
@@ -303,7 +312,7 @@ public final class CyberHud {
     private static int across, rowUp; // from a right corner the boxes go to the left, and from a top corner new rows go down
 
     /** A coloured glow from the top and bottom of the screen. */
-    private static void edges(GuiGraphicsExtractor g, int colour, float alpha) {
+    static void edges(GuiGraphicsExtractor g, int colour, float alpha) {
         if (!ClientConfig.SCREEN_EFFECTS.get()) return;
         int strong = Math.clamp((int) (alpha * (ClientConfig.calm() ? 0.5F : 1) * 255), 0, 255) << 24 | colour, w = g.guiWidth(), h = g.guiHeight();
         g.fillGradient(0, 0, w, h / 3, strong, colour);
@@ -318,21 +327,29 @@ public final class CyberHud {
 
     /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. They line up beside each other, and start a new row before they reach the hotbar. */
     private static void box(GuiGraphicsExtractor g, ImplantType type, Tier tier, float wait, float running, int ticks, KeyMapping key) {
+        ItemStack stack = new ItemStack(ModItems.IMPLANTS.get(type).get(tier.ordinal()).get());
+        box(g, type, tier.colour, wait, running, ticks, key, (x, y) -> {
+            g.pose().pushMatrix();
+            g.pose().translate(x + SLOT / 2F, y + SLOT / 2F - 0.5F);
+            g.item(stack, -8, -8);
+            g.pose().popMatrix();
+        });
+    }
+
+    private static final int AMBER = 0xFFC468;
+    private interface Picture { void at(float x, float y); }
+    private static void box(GuiGraphicsExtractor g, ImplantType type, int tint, float wait, float running, int ticks, KeyMapping key, Picture picture) {
         if (Math.abs(boxX - boxLeft) + SLOT > boxRight) {
             boxX = boxLeft;
             boxY -= rowUp * (SLOT + 6);
         }
         float x = boxX, y = boxY;
         boxX += across * (SLOT + 4);
-        ItemStack stack = new ItemStack(ModItems.IMPLANTS.get(type).get(tier.ordinal()).get());
-        boolean no = denied == type && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
+        boolean no = type != null && denied == type && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
         if (no && !ClientConfig.calm()) x += Mth.sin((Util.getMillis() - deniedAt) * 0.06F) * 2;
-        int own = 0xFF000000 | tier.colour, edge = no ? Neon.RED : running > 0 ? 0xFFE8FFFD : waiting ? 0xFF3A4660 : Neon.fade(own, 0.85F);
+        int own = 0xFF000000 | tint, edge = no ? Neon.RED : running > 0 ? 0xFFE8FFFD : waiting ? 0xFF3A4660 : Neon.fade(own, 0.85F);
         Neon.frame(g, Neon.Frame.CHIP, x, y, SLOT, SLOT, 0xD80B0F19, edge, no ? 0x90FF4D5E : running > 0 ? Neon.fade(0xB02EE6DA, Neon.pulse(0.6F)) : waiting ? 0 : Neon.fade(own, 0.22F));
-        g.pose().pushMatrix();
-        g.pose().translate(x + SLOT / 2F, y + SLOT / 2F - 0.5F);
-        g.item(stack, -8, -8);
-        g.pose().popMatrix();
+        picture.at(x, y);
         g.nextStratum();
         if (waiting) Neon.box(g, x + 1, y + 1, SLOT - 2, SLOT - 2, 0xA80B0F19);
         if (running > 0 || waiting) {

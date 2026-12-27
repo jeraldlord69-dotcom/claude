@@ -151,6 +151,7 @@ public final class Quiet {
 
     /** Self-ICE stops one attack on your implants, and then has to rest. Says whether it did. */
     boolean ice(ServerPlayer player) {
+        if (body.guest.guards(player)) return true;
         Tier tier = body.tier(ImplantType.SELF_ICE);
         if (tier == null || body.waiting(ImplantType.SELF_ICE) > 0) return false;
         body.rest(ImplantType.SELF_ICE, tier);
@@ -516,6 +517,7 @@ public final class Quiet {
             if (event.getEntity() instanceof ServerPlayer player && event.getAdvancement().value().display().isPresent()) Cyberware.of(player).skills.gain(player, 60);
         });
         Deck.listen();
+        Guest.listen();
         net.minecraftforge.event.entity.living.LivingAttackEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent event) -> {
             Quiet hurt = of(event.getEntity());
             return hurt != null && hurt.avoids((ServerPlayer) event.getEntity(), event.getSource());

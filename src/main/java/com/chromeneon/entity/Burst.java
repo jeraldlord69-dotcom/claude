@@ -26,7 +26,9 @@ public class Burst extends Entity {
         /** The second pair of arms of a player strikes. */
         ARMS(9),
         /** A circle on the ground that fills up, and then goes off. Its size is how wide it is. */
-        MARK(44);
+        MARK(44),
+        /** For Ashwing: she moves in, everything is pulled together, and a lump of hot scrap flies as far as its size says. */
+        GUEST(26), PULL(32), SCRAP(9);
 
         public final int life; // in ticks
 

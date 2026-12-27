@@ -1,0 +1,70 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.ashwing",
+    "texture_width": 512,
+    "texture_height": 512,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     0,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "wing_l",
+     "pivot": [
+      0.7,
+      0,
+      -1
+     ],
+     "parent": "root",
+     "cubes": []
+    },
+    {
+     "name": "tail_l",
+     "pivot": [
+      0.7,
+      0,
+      1.5
+     ],
+     "parent": "root",
+     "cubes": []
+    },
+    {
+     "name": "wing_r",
+     "pivot": [
+      -0.7,
+      0,
+      -1
+     ],
+     "parent": "root",
+     "cubes": []
+    },
+    {
+     "name": "tail_r",
+     "pivot": [
+      -0.7,
+      0,
+      1.5
+     ],
+     "parent": "root",
+     "cubes": []
+    }
+   ]
+  }
+ ]
+}

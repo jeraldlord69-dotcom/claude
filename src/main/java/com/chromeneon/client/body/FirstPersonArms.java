@@ -42,9 +42,10 @@ public final class FirstPersonArms {
         float swing = mine ? player.getSwingAnimation(Minecraft.getInstance().gameRenderer.mainCamera().getCameraEntityPartialTicks(Minecraft.getInstance().getDeltaTracker())) : 0;
         pose.pushPose();
         implant(pose, right);
+        if (shown.look.shell() > 0) pose.scale(0.8F, 0.86F, 0.8F); // or you would see nothing else
         BodyLayer.arm(shown, pose, event.getNodeCollector(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, right, swing);
         pose.popPose();
-        return shown.look.gorilla() > 0;
+        return shown.look.gorilla() + shown.look.shell() > 0;
     }
 
     /** Draws both arms while blades are out, and the second arm for a pair of fists. */
@@ -54,8 +55,8 @@ public final class FirstPersonArms {
         if (player == null || player.isInvisible() || !event.getItemStack().isEmpty() || !player.getMainHandItem().isEmpty()) return false;
         Looks.Shown shown = Looks.get(player.getId());
         if (shown == null) return false;
-        boolean main = event.getHand() == InteractionHand.MAIN_HAND, blades = shown.look.mantis() > 0 && !shown.folded();
-        boolean wire = !blades && shown.look.wire() > 0;
+        boolean main = event.getHand() == InteractionHand.MAIN_HAND, blades = shown.look.mantis() > 0 && !shown.folded() && shown.look.shell() == 0;
+        boolean wire = !blades && shown.look.wire() > 0 && shown.look.shell() == 0;
         if (!blades && !wire && (main || shown.look.heavy() == 0)) return false;
         if (wire && !main && !BladeMoves.cutting(shown.cut())) return false; // the second hand only comes up to throw
         boolean right = main == (player.getMainArm() == HumanoidArm.RIGHT);

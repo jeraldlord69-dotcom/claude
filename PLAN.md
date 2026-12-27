@@ -272,8 +272,8 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings, Y the parts of the gun in your hand, U your attributes, perks and skills, and G is quick melee and finishers. All can be changed under Controls.
-For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
+V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings, Y the parts of the gun in your hand, U your attributes, perks and skills, G is quick melee and finishers, M is Ashwing and I her chosen power. All can be changed under Controls.
+For testing, with cheats on: `/cyberware humanity 15`, `/cyberware refresh` and `/cyberware ashwing 5`.
 
 ## Weapons
 
@@ -368,6 +368,28 @@ Press **U**. It works by the rules of Cyberpunk 2077 since its 2.0 update: the s
 | Engineer | Making things, grenades, rockets, bows and fitting implants | **5** 1.5 more armour; **10** Room for 5 more strain; **20** Grenades do 10% more damage and reach 10% further; **25** 2.5 more armour; **30** Room for 10 more strain; **40** Your grenades stun and blind 25% longer; **45** Medicine heals 15% more; **50** Implants are 10% stronger; **55** Bolts do 10% more damage; **60** Fury starts with an electric blast around you |
 
 What everything does is in `cyberware/Perks.java`, the rules are in `cyberware/Skills.java`, the trees in `cyberware/Perk.java`, the words in `tools/perk_texts.py` and the icons in `tools/perk_icons.py`. For testing with cheats: `/cyberware skills 60 40` sets the level and the rank of all skills.
+
+## Ashwing's shard (0.20.0)
+
+A mind of our own that lives on a shard: a moth made of warm lamplight. She has the kind of powers a rogue AI would have, but her name, look and words belong to this mod. Right click the shard to let her in. She hovers beside you, only you see and hear her, and she takes up **12 Humanity** while she stays. Everyone sees what she does. When you die she stays with you.
+
+- **M** opens her menu (or press 1 to 7 there), **I** uses the chosen power again. A right click in the menu chooses without using
+- She gets to know you by using her and by winning fights: Stranger, Lodger (60), Friend (170), Confidant (340), One Light (600). Each level opens something and makes everything 12% stronger
+- If your Humanity runs out she sends you into cyberpsychosis, and is gone until you use a Neuroblocker
+
+| Power | From | Humanity | Rest | What it does |
+|---|---|---|---|---|
+| Open Doors | Stranger | 8 | 45 s | 4 to 8 enemies within 16 blocks fight for you for 9 to 13 s. Bosses are stunned and lose their implants |
+| Overdrive | Stranger | 10 | 90 s | All implants ready (not the Second Heart), full RAM, 30% more damage for 12 s |
+| Magnet Storm | Lodger | 8 | 35 s | Lifts everyone within 7 blocks of where you look and throws them down: 12 damage, 16 to armoured ones. Items and experience fly to you |
+| Scrap Volley | Lodger | 6 | 22 s | Six lumps of scrap, 7 damage each |
+| Threefold | Friend | 8 | 32 s | Three cuts through three enemies, 9 and part of your weapon's damage. Nothing hurts you on the way |
+| My Turn | Confidant | 14 | 150 s | She fights with your body for 7 s, and you take a quarter of the damage |
+| Lampguard | One Light | 20 | 240 s | Half as big again for 25 s, with up to 11 more damage that hits everyone close, a third of the damage taken, and shaking ground when you land. Needs metal around or up to 12 iron ingots from your bag, or it stays thin |
+
+Without being asked she stops one attack on your implants every 40 s, and gets something out of a Snack Machine every 5 minutes.
+
+**Where**: Vesper Null's chest (25%), the other small bosses' chests (5%), Sable Rook (25%), and ancient cities, end cities and stronghold libraries (4%). It can't be made.
 
 ## Grenades, medicine and street food (stage 15, 0.18.0)
 
@@ -553,6 +575,7 @@ Press K, or open Mods, Chrome & Neon, Config. Three pages:
 - [x] 14. Street Cred, five skills and 30 perks (0.18.0)
 - [x] 15. Six grenades, medicine, boosters and street food (0.18.0)
 - [x] Levels, attributes and the five perk trees, like in Cyberpunk 2077, in place of the first skills (0.19.0)
+- [x] Ashwing's shard: an AI in your head with seven powers (0.20.0)
 - [ ] 16. Armour and clothes: street, netrunner and corporate
 - [ ] 17. More weapons: assault rifle, light machine gun, a charged rifle that shoots through walls, hammer, baton, throwing knives
 - [ ] 18. More enemies: netrunners, heavies, snipers, turrets, a walker

@@ -37,6 +37,12 @@ public final class ModEntities {
                     .clientTrackingRange(8).updateInterval(10)
                     .build(ENTITIES.key("time_field")));
 
+    public static final RegistryObject<EntityType<com.chromeneon.entity.Ashwing>> ASHWING = ENTITIES.register("ashwing",
+            () -> EntityType.Builder.<com.chromeneon.entity.Ashwing>of(com.chromeneon.entity.Ashwing::new, MobCategory.MISC)
+                    .sized(0.4F, 0.3F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(100000) // her own player's computer moves her
+                    .build(ENTITIES.key("ashwing")));
+
     public static final RegistryObject<EntityType<ChairSeat>> CHAIR_SEAT = ENTITIES.register("chair_seat",
             () -> EntityType.Builder.<ChairSeat>of(ChairSeat::new, MobCategory.MISC)
                     .sized(0.1F, 0.1F).noSummon().noLootTable().fireImmune().passengerAttachments(0F)

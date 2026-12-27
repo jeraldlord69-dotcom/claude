@@ -83,6 +83,8 @@ public final class ModItems {
         return ITEMS.register(name, () -> new com.chromeneon.item.GadgetItem(name, properties(name).stacksTo(drink ? 16 : 64).food(food.build(), how.build())));
     }
 
+    /** One of a kind: the shard with Ashwing on it. */
+    public static final RegistryObject<Item> ASHWING_SHARD = ITEMS.register("ashwing_shard", () -> new com.chromeneon.item.AshwingItem(properties("ashwing_shard").stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem("contract", false, properties("contract").stacksTo(1).rarity(Rarity.RARE)));
 

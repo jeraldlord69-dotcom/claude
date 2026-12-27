@@ -77,6 +77,20 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "chromeneon:ashwing_shard",
+          "weight": 10
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.25
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "chromeneon:datashard",
           "weight": 10
         }

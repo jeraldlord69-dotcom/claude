@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:ashwing_shard"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.ashwing.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.ashwing.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "carried": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "carried"
+    ]
+  ],
+  "parent": "chromeneon:main/vesper"
+}

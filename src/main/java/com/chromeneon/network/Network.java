@@ -31,6 +31,8 @@ public final class Network {
     private record Able(com.chromeneon.cyberware.Perks.Hands now) {}
     private record Rose(int level) {}
     private record Hacked(int target, int hack, int time) {}
+    private record Host(int what, int which) {}
+    private record Said(String line) {}
     private record Pinged(int[] who, int time) {}
 
     /** For the Deck message: slot a quickhack in from your bag, take one out, or choose the one to use. */
@@ -42,7 +44,10 @@ public final class Network {
     /** For the Learn message: a level of a perk, one back, a point for an attribute, everything of one tree back, and all attributes back to the start. */
     public static final int TAKE = 0, GIVE_BACK = 1, RAISE = 2, CLEAR = 3, RESET = 4;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(11).simpleChannel()
+    /** For the Host message: use one of Ashwing's powers, choose the one for the quick key, or take her out. */
+    public static final int CALL = 0, CHOOSE = 1, UNPLUG = 2;
+
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(12).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -59,9 +64,9 @@ public final class Network {
             .messageBuilder(Seen.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Seen message, FriendlyByteBuf out) -> {
                 Look look = message.look;
-                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis(), look.ankles(), look.wire(), look.launcher(), look.kiln()}) out.writeVarInt(n);
+                for (int n : new int[] {message.player, look.spine(), look.legs(), look.gorilla(), look.mantis(), look.ankles(), look.wire(), look.launcher(), look.kiln(), look.shell()}) out.writeVarInt(n);
                 out.writeBoolean(look.bladesOut()).writeBoolean(look.hidden()).writeBoolean(look.raging());
-            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean(), in.readBoolean())))
+            }).decoder(in -> new Seen(in.readVarInt(), new Look(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean(), in.readBoolean())))
             .consumerMainThread((message, context) -> com.chromeneon.client.body.Looks.receive(message.player, message.look)).add()
             .messageBuilder(Show.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Show message, FriendlyByteBuf out) -> out.writeNbt(message.body)).decoder(in -> new Show(in.readNbt()))
@@ -143,6 +148,19 @@ public final class Network {
             .messageBuilder(Pinged.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Pinged message, FriendlyByteBuf out) -> out.writeVarIntArray(message.who).writeVarInt(message.time)).decoder(in -> new Pinged(in.readVarIntArray(128), in.readVarInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.pinged(message.who, message.time)).add()
+            .messageBuilder(Host.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Host message, FriendlyByteBuf out) -> out.writeVarInt(message.what).writeVarInt(message.which)).decoder(in -> new Host(in.readVarInt(), in.readVarInt()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                if (player == null || !player.isAlive() || player.isSpectator()) return;
+                var guest = Cyberware.of(player).guest;
+                if (message.what == CALL) guest.use(player, message.which);
+                else if (message.what == CHOOSE) guest.chosen = Math.floorMod(message.which, com.chromeneon.cyberware.Guest.Power.values().length);
+                else guest.leave(player);
+            }).add()
+            .messageBuilder(Said.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Said message, FriendlyByteBuf out) -> out.writeUtf(message.line)).decoder(in -> new Said(in.readUtf(128)))
+            .consumerMainThread((message, context) -> com.chromeneon.client.GuestHud.said(message.line)).add()
             .build();
 
     /** Called once at start, so the channel exists before anyone joins. */
@@ -184,6 +202,11 @@ public final class Network {
 
     /** Tells a player where the enemies around them are. */
     public static void pinged(ServerPlayer player, int[] who, int time) { if (player.connection != null) CHANNEL.send(new Pinged(who, time), PacketDistributor.PLAYER.with(player)); }
+
+    /** Asks something of the mind you carry. */
+    public static void guest(int what, int which) { CHANNEL.send(new Host(what, which), PacketDistributor.SERVER.noArg()); }
+    /** She says something, and only you hear it. */
+    public static void said(ServerPlayer player, String line) { if (player.connection != null) CHANNEL.send(new Said(line), PacketDistributor.PLAYER.with(player)); }
 
     public static void leap(int target) { CHANNEL.send(new Leap(target), PacketDistributor.SERVER.noArg()); }
 

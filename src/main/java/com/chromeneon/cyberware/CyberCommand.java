@@ -24,6 +24,12 @@ public final class CyberCommand {
                             context.getSource().sendSuccess(() -> Component.translatable("commands.chromeneon.skills", IntegerArgument.getInteger(context, "level"), IntegerArgument.getInteger(context, "rank")), false);
                             return 1;
                         }))))
+                        .then(Commands.literal("ashwing").then(Commands.argument("level", IntegerArgument.integer(1, Guest.MOST)).executes(context -> {
+                            var player = context.getSource().getPlayerOrException();
+                            Cyberware.of(player).guest.know(player, IntegerArgument.getInteger(context, "level"));
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.chromeneon.ashwing", IntegerArgument.getInteger(context, "level")), false);
+                            return 1;
+                        })))
                         .then(Commands.literal("refresh").executes(context -> {
                             var player = context.getSource().getPlayerOrException();
                             Cyberware.of(player).refresh(player);

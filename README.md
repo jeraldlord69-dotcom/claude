@@ -34,6 +34,8 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![Pistol, shotgun, smart rifle and katana](docs/weapons.png)
 
+![Ashwing, the mind on a shard: beside you, her menu, and the Lampguard from inside](docs/ashwing.png)
+
 ![A tree of perks for each of five attributes](docs/skills.png)
 
 ![Grenades, medicine, boosters and street food](docs/supplies.png)

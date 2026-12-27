@@ -84,6 +84,8 @@ public final class Cyberware {
     public final Quiet quiet = new Quiet(this);
     /** Your level, attributes, perks, skills and Street Cred. */
     public final Skills skills = new Skills(this);
+    /** The mind on the shard you carry, if you do. */
+    public final Guest guest = new Guest(this);
     private Look sentLook;
     private boolean slowing; // the Sandevistan, until stopSlow has tidied up after it
     private int age, sentHumanity = -1;
@@ -192,8 +194,10 @@ public final class Cyberware {
     private int strain() {
         float all = 0;
         for (BodySystem system : BodySystem.values()) for (ItemStack stack : implants.get(system)) all += strain(system, stack);
-        return Math.round(all);
+        return Math.round(all) + (guest.carried ? Guest.STRAIN : 0);
     }
+    /** Whether your body can hold this much more strain. */
+    boolean roomFor(int more) { return Stats.FULL_HUMANITY + skills.perk.humanity() - strain() - more >= Stats.LOWEST_LIMIT - skills.perk.beyond(); }
     private float strain(BodySystem system, ItemStack stack) { return strain(stack) * skills.perk.strain(system); }
 
     /** How far an Edgerunner has gone past what a body can take. */
@@ -274,6 +278,7 @@ public final class Cyberware {
         tag.putInt("hack", hack);
         tag.putBoolean("slotted_hacks", true);
         tag.put("skills", skills.write());
+        tag.put("guest", guest.write());
         waits.forEach((type, ticks) -> tag.putInt("wait_" + type.id(), ticks));
         running.forEach((type, ticks) -> tag.putInt("left_" + type.id(), ticks));
         return tag;
@@ -303,6 +308,7 @@ public final class Cyberware {
         ram = tag.getFloatOr("ram", 0);
         hack = tag.getIntOr("hack", 0);
         skills.read(tag.getCompoundOrEmpty("skills"));
+        guest.read(tag.getCompoundOrEmpty("guest"));
         ItemStack deck = fitted(ImplantType.CYBERDECK);
         if (!deck.isEmpty() && !tag.getBooleanOr("slotted_hacks", false) && !deck.has(com.chromeneon.registry.ModData.HACKS.get())) { // a deck from before 0.13.0 keeps the hacks it had
             int tier = ((ImplantItem) deck.getItem()).tier.number();
@@ -332,6 +338,14 @@ public final class Cyberware {
         scanWait = Math.max(0, scanWait - ticks);
         leapWait = Math.max(0, leapWait - ticks);
         for (ImplantType type : List.copyOf(waits.keySet())) put(waits, type, waiting(type) - ticks);
+        changed = true;
+    }
+
+    /** Everything is ready at once and your deck is full, apart from the Second Heart: nobody gets that one back so easily. */
+    void wake() {
+        slowWait = scanWait = leapWait = 0;
+        waits.keySet().removeIf(type -> type != ImplantType.SECOND_HEART);
+        ram = ramLimit();
         changed = true;
     }
 
@@ -656,6 +670,7 @@ public final class Cyberware {
         countDown(waits);
         countDown(running);
         quiet.tick(player);
+        guest.tick(player);
         if (slowWait > 0 && --slowWait == 0) changed = true;
         Tier nerves = tier(ImplantType.SANDEVISTAN);
         if (slowLeft > 0 && nerves != null) {
@@ -705,6 +720,7 @@ public final class Cyberware {
         if (slowLeft > 0 && !endless()) slowLeft--;
         if (slowLeft > 0) slowUsed++;
         if (rageLeft > 0) rageLeft--;
+        guest.count();
         countDown(waits);
         countDown(running);
         ram = refill();
@@ -792,6 +808,7 @@ public final class Cyberware {
         running.clear();
         nightCharge = 9999;
         ram = ramLimit();
+        guest.refresh();
         psychosis = false;
         humanity = limit();
         Tier eyes = tier(ImplantType.KIROSHI);
@@ -822,6 +839,7 @@ public final class Cyberware {
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 of(player).save(player);
+                of(player).guest.gone();
                 TimeField.stop(player);
                 LOADED.remove(player.getUUID());
             }
@@ -841,6 +859,7 @@ public final class Cyberware {
                 copy.psychosis = copy.nightVision = false;
                 copy.slowLeft = copy.slowWait = copy.scanWait = copy.leapWait = copy.rageLeft = 0;
                 copy.running.clear();
+                copy.guest.died();
             }
             LOADED.put(after.getUUID(), new Loaded(after, copy));
             after.getPersistentData().put(SAVE_KEY, copy.write(after.registryAccess()));

@@ -572,6 +572,14 @@ public final class Deck {
     /** Knocks someone out for a moment, like a flash grenade does. Bosses shake it off much sooner. */
     public static void stun(ServerPlayer by, LivingEntity on, int ticks) { start(by, on, Hack.SONIC_SHOCK, 1).left = tough(on) ? Math.round(ticks * Hack.TOUGH_TIME) : ticks; }
 
+    /** Puts a hack on someone without a deck. Ashwing does this. */
+    static void force(ServerPlayer by, LivingEntity on, Hack hack, int ticks) {
+        Running next = start(by, on, hack, 1);
+        next.left = ticks;
+        Network.hacked(on, hack, ticks);
+        halo(by.level(), on, Hack.SOFT_TARGET);
+    }
+
     /** Whether its weapon doesn't work. */
     public static boolean glitched(LivingEntity mob) { return !RUNNING.isEmpty() && on(mob, Hack.WEAPON_GLITCH); }
     /** Whether its implants don't work. */
