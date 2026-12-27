@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:snack_machine"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.snack.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.snack.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "bought": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "bought"
+    ]
+  ],
+  "parent": "chromeneon:main/city"
+}

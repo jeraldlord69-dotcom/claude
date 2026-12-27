@@ -20,7 +20,11 @@ public class Burst extends Entity {
     public enum Kind {
         JUMP(12), PUNCH(12), CUT(9), LEAP(12), SLASH(8), SHOCK(9), REVIVE(18), RAGE(14), SLAM(14), PULSE(18), BLAST(12), FURNACE(20), GLINT(7),
         /** For quickhacks. Their tier says which group of hacks it is. */
-        HACK(16), HACK_WAVE(14), HACK_BLAST(16);
+        HACK(16), HACK_WAVE(14), HACK_BLAST(16),
+        /** For Sable Rook: his shot, a line on the ground that goes off, and two changing places. */
+        LINE(12), BEAM(14), LANE(66), CASTLE(18),
+        /** The second pair of arms of a player strikes. */
+        ARMS(9);
 
         public final int life; // in ticks
 
@@ -30,6 +34,9 @@ public class Burst extends Entity {
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Burst.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(Burst.class, EntityDataSerializers.INT);
 
+    /** How long, for the ones that are a line. */
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(Burst.class, EntityDataSerializers.FLOAT);
+
     /** Set on the player's own computer: runs once when a burst appears. */
     public static Consumer<Burst> onClientStart = burst -> {};
 
@@ -38,15 +45,19 @@ public class Burst extends Entity {
         noPhysics = true;
     }
 
-    public static void spawn(ServerLevel level, Kind kind, Tier tier, Vec3 at, float yaw, float pitch) {
+    public static void spawn(ServerLevel level, Kind kind, Tier tier, Vec3 at, float yaw, float pitch) { spawn(level, kind, tier, at, yaw, pitch, 1); }
+
+    public static void spawn(ServerLevel level, Kind kind, Tier tier, Vec3 at, float yaw, float pitch, float size) {
         Burst burst = new Burst(ModEntities.BURST.get(), level);
         burst.entityData.set(KIND, kind.ordinal());
         burst.entityData.set(TIER, tier.ordinal());
+        burst.entityData.set(SIZE, size);
         burst.snapTo(at.x, at.y, at.z, yaw, pitch);
         level.addFreshEntity(burst);
     }
 
     public Kind kind() { return Kind.values()[Math.clamp(entityData.get(KIND), 0, Kind.values().length - 1)]; }
+    public float size() { return entityData.get(SIZE); }
     public Tier tier() { return Tier.values()[Math.clamp(entityData.get(TIER), 0, 4)]; }
 
     @Override
@@ -57,7 +68,7 @@ public class Burst extends Entity {
             onClientStart.accept(this);
         }
     }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(KIND, 0).define(TIER, 0); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(KIND, 0).define(TIER, 0).define(SIZE, 1F); }
     @Override protected void readAdditionalSaveData(ValueInput in) {}
     @Override protected void addAdditionalSaveData(ValueOutput out) {}
     @Override public boolean shouldBeSaved() { return false; }

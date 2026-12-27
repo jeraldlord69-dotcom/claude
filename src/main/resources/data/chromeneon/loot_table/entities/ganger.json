@@ -56,11 +56,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     },
     {
       "rolls": 1,
@@ -80,21 +78,24 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance_with_enchanted_bonus",
-          "unenchanted_chance": 0.22,
-          "enchanted_chance": {
-            "type": "minecraft:linear",
-            "base": 0.27,
-            "per_level_above_first": 0.05
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
           },
-          "enchantment": "minecraft:looting"
-        }
-      ]
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.22,
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.27,
+              "per_level_above_first": 0.05
+            },
+            "enchantment": "minecraft:looting"
+          }
+        ]
+      }
     },
     {
       "rolls": 1,
@@ -114,21 +115,24 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance_with_enchanted_bonus",
-          "unenchanted_chance": 0.25,
-          "enchanted_chance": {
-            "type": "minecraft:linear",
-            "base": 0.29,
-            "per_level_above_first": 0.04
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
           },
-          "enchantment": "minecraft:looting"
-        }
-      ]
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.25,
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.29,
+              "per_level_above_first": 0.04
+            },
+            "enchantment": "minecraft:looting"
+          }
+        ]
+      }
     },
     {
       "rolls": 1,
@@ -148,21 +152,24 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance_with_enchanted_bonus",
-          "unenchanted_chance": 0.08,
-          "enchanted_chance": {
-            "type": "minecraft:linear",
-            "base": 0.12,
-            "per_level_above_first": 0.04
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
           },
-          "enchantment": "minecraft:looting"
-        }
-      ]
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.08,
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.12,
+              "per_level_above_first": 0.04
+            },
+            "enchantment": "minecraft:looting"
+          }
+        ]
+      }
     },
     {
       "rolls": 1,
@@ -182,21 +189,24 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance_with_enchanted_bonus",
-          "unenchanted_chance": 0.03,
-          "enchanted_chance": {
-            "type": "minecraft:linear",
-            "base": 0.04,
-            "per_level_above_first": 0.01
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
           },
-          "enchantment": "minecraft:looting"
-        }
-      ]
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.03,
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.04,
+              "per_level_above_first": 0.01
+            },
+            "enchantment": "minecraft:looting"
+          }
+        ]
+      }
     },
     {
       "rolls": 1,
@@ -242,15 +252,18 @@
           "name": "chromeneon:steady_grip"
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance",
-          "chance": 0.03
-        }
-      ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.03
+          }
+        ]
+      }
     },
     {
       "rolls": 1,
@@ -328,15 +341,18 @@
           "name": "chromeneon:hack_datamine"
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        },
-        {
-          "type": "minecraft:random_chance",
-          "chance": 0.04
-        }
-      ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          }
+        ]
+      }
     }
   ]
 }

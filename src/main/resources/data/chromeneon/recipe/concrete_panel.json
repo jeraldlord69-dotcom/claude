@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SNS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "chromeneon:concrete_panel",
+    "count": 8
+  }
+}

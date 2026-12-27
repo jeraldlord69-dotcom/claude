@@ -31,6 +31,7 @@ public final class ChromeNeon {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ChromeNeon(FMLJavaModLoadingContext context) {
+        context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER, com.chromeneon.config.WorldConfig.SPEC);
         var modBus = context.getModBusGroup();
         ModSounds.SOUNDS.register(modBus);
         ModData.TYPES.register(modBus);
@@ -44,6 +45,7 @@ public final class ChromeNeon {
         ModRecipes.SERIALIZERS.register(modBus);
         ModLoot.MODIFIERS.register(modBus);
         ModTabs.TABS.register(modBus);
+        com.chromeneon.world.CityStructure.TYPES.register(modBus);
         ModEntities.listen();
         Network.init();
         Cyberware.listen();

@@ -611,7 +611,7 @@ public final class Cyberware {
         if (psychosis) {
             if (!player.isCreative() && !player.isSpectator() && age % 60 == 0) {
                 play(player, ModSounds.GLITCH.get(), 0.7F);
-                if (player.getHealth() > healthFloor(player.level().getDifficulty())) player.hurtServer(player.level(), source(player, PSYCHOSIS_DAMAGE), 2);
+                if (com.chromeneon.config.WorldConfig.psychosisHurts() && player.getHealth() > healthFloor(player.level().getDifficulty())) player.hurtServer(player.level(), source(player, PSYCHOSIS_DAMAGE), 2);
             }
         } else if (humanity < limit() && slowLeft == 0 && rageLeft == 0) {
             humanity = Math.min(limit(), humanity + Stats.REST_PER_SECOND / 20);

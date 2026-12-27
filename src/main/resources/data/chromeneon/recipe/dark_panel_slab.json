@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "chromeneon:dark_panel"
+  },
+  "result": {
+    "id": "chromeneon:dark_panel_slab",
+    "count": 6
+  }
+}

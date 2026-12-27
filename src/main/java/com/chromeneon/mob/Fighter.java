@@ -30,7 +30,9 @@ public abstract class Fighter extends Monster {
         // The drone
         ZAP(26, 14),
         // The cyberpsycho
-        CUT_ONE(18, 9), CUT_TWO(18, 8), STAB(26, 13), SPRAY(44, 14), LEAP(40, 14), CHARGE(24, 18), DASH(13, 6), PULSE(44, 32), BREAK(46, 30);
+        CUT_ONE(18, 9), CUT_TWO(18, 8), STAB(26, 13), SPRAY(44, 14), LEAP(40, 14), CHARGE(24, 18), DASH(13, 6), PULSE(44, 32), BREAK(46, 30),
+        // Sable Rook
+        CUTS(46, 10), THRUST(30, 15), AIM(54, 38), FAN(30, 14), CASTLE(34, 20), LANES(74, 56), CALL(40, 24);
 
         public final int length, hit;
 
@@ -64,7 +66,7 @@ public abstract class Fighter extends Monster {
     protected void begin(Move move) {
         if (move != Move.NONE && !level().isClientSide()) { // some quickhacks take its weapon or its implants away
             if (com.chromeneon.cyberware.Deck.glitched(this) && move != Move.RELOAD && move != Move.BREAK) return;
-            if (com.chromeneon.cyberware.Deck.broken(this) && (move == Move.CHARGE || move == Move.PULSE || move == Move.LEAP || move == Move.DASH || move == Move.LUNGE)) return;
+            if (com.chromeneon.cyberware.Deck.broken(this) && (move == Move.CHARGE || move == Move.PULSE || move == Move.LEAP || move == Move.DASH || move == Move.LUNGE || move == Move.CASTLE || move == Move.LANES || move == Move.CALL)) return;
         }
         entityData.set(MOVE, (entityData.get(MOVE) / MOVES.length + 1) % 1000 * MOVES.length + move.ordinal());
         began = tickCount;
@@ -116,8 +118,15 @@ public abstract class Fighter extends Monster {
         return any;
     }
 
+    /** Easy or hard: they keep their health, and every hit counts for more or for less. */
+    @Override
+    public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return super.hurtServer(level, source, source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) ? amount : amount * com.chromeneon.config.WorldConfig.enemies().taken);
+    }
+
     protected boolean strike(ServerLevel level, LivingEntity target, float damage, double push) {
         var source = damageSources().mobAttack(this);
+        damage *= com.chromeneon.config.WorldConfig.enemies().dealt;
         if (!target.hurtServer(level, source, damage)) return false;
         Vec3 way = position().subtract(target.position());
         if (push > 0) target.knockback(push, way.x, way.z, source, damage);
@@ -129,7 +138,7 @@ public abstract class Fighter extends Monster {
         Vec3 way = at.subtract(from);
         double turn = random.nextFloat() * Mth.TWO_PI, away = spread * Math.sqrt(random.nextFloat());
         float yaw = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG), pitch = (float) (-Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG);
-        level.addFreshEntity(new Bullet(this, gun, from, Vec3.directionFromRotation(pitch + (float) (Math.sin(turn) * away), yaw + (float) (Math.cos(turn) * away)), damage, speed));
+        level.addFreshEntity(new Bullet(this, gun, from, Vec3.directionFromRotation(pitch + (float) (Math.sin(turn) * away), yaw + (float) (Math.cos(turn) * away)), damage * com.chromeneon.config.WorldConfig.enemies().dealt, speed));
     }
 
     /** Where to aim at someone who may be moving: a little ahead of them, but not perfectly. */

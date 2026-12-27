@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "NCN",
+    "NCN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "chromeneon:pipe",
+    "count": 8
+  }
+}

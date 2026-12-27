@@ -23,7 +23,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
 
     public static class State extends EntityRenderState {
         Burst.Kind kind = Burst.Kind.JUMP;
-        float t, size, strength; // t runs from 0 to 1
+        float t, size, strength, length, age; // t runs from 0 to 1
         int light, seed, pieces, group;
         final Vector3f ahead = new Vector3f(), right = new Vector3f(), up = new Vector3f();
     }
@@ -31,6 +31,12 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
     public BurstRenderer(EntityRendererProvider.Context context) { super(context); }
 
     @Override public State createRenderState() { return new State(); }
+
+    /** Some of them are long lines, so where they start says little about whether you can see them. */
+    @Override
+    public boolean shouldRender(Burst burst, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z, float partial) {
+        return burst.size() > 1 || super.shouldRender(burst, frustum, x, y, z, partial);
+    }
 
     @Override
     public void extractRenderState(Burst burst, State state, float partial) {
@@ -40,6 +46,8 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         state.light = LIGHTS[burst.tier().ordinal()];
         state.group = burst.tier().ordinal();
         state.size = state.kind == Burst.Kind.PUNCH ? Stats.waveReach(burst.tier()) : state.kind == Burst.Kind.SHOCK ? Stats.shockReach(burst.tier()) : 1;
+        state.length = burst.size();
+        state.age = burst.tickCount + partial;
         state.seed = burst.getId();
         state.strength = ClientConfig.calm() ? 0.45F : 1;
         state.pieces = ClientConfig.EFFECTS.get() == Effects.FULL ? 16 : ClientConfig.EFFECTS.get() == Effects.REDUCED ? 9 : 5;
@@ -74,6 +82,14 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 case BLAST -> blast(s, pen, 2.4F, 0xFFA040);
                 case FURNACE -> { blast(s, pen, 6, 0xFF7A20); slam(s, pen, 1.35F, 0xFF8A2C, 0xFFE0A0); }
                 case GLINT -> glint(s, pen);
+                case LINE -> bolt(pen, new Vector3f(), new Vector3f(s.ahead).mul(s.length), 0.03F, 0xFF4A5C, (0.5F + 0.5F * s.t) * s.strength);
+                case BEAM -> beam(s, pen);
+                case LANE -> lane(s, pen);
+                case CASTLE -> castle(s, pen);
+                case ARMS -> {
+                    cut(s, pen, 0, 0.8F, 1);
+                    cut(s, pen, 0.1F, -0.8F, 1);
+                }
                 case HACK -> hack(s, pen, GROUPS[s.group]);
                 case HACK_WAVE -> {
                     blast(s, pen, 4, GROUPS[s.group]);
@@ -175,7 +191,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
     }
 
     /** Two crossed strips, so a line looks equally thick from every side. */
-    private static void bolt(Pen pen, Vector3f a, Vector3f b, float w, int colour, float alpha) {
+    public static void bolt(Pen pen, Vector3f a, Vector3f b, float w, int colour, float alpha) {
         pen.quad(a.x, a.y - w, a.z, colour, alpha, a.x, a.y + w, a.z, colour, alpha, b.x, b.y + w, b.z, colour, alpha, b.x, b.y - w, b.z, colour, alpha);
         Vector3f side = new Vector3f(b).sub(a).cross(0, 1, 0);
         if (side.lengthSquared() < 1.0E-6F) return;
@@ -202,6 +218,55 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
         ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, 0.35F * size, colour, fade);
         ring(pen, new Vector3f(), s.right, s.up, r * 0.7F, 0.25F * size, colour, fade * 0.8F);
         ring(pen, new Vector3f(), s.ahead, s.up, r * 0.7F, 0.25F * size, 0xFFF0C8, fade * 0.6F);
+    }
+
+    /** His shot: a white line with a cold edge that thins out, and rings along it. */
+    private static void beam(State s, Pen pen) {
+        float fade = (1 - s.t) * (1 - s.t) * s.strength, wide = 0.22F * (1 - s.t) + 0.02F;
+        Vector3f end = new Vector3f(s.ahead).mul(s.length);
+        for (int i = 0; i < 2; i++) { // two crossed ribbons for the glow, and a hard line inside
+            Vector3f side = new Vector3f(i == 0 ? s.right : s.up).mul(wide * 2.4F);
+            pen.quad(-side.x, -side.y, -side.z, 0x9CC4FF, 0, 0, 0, 0, 0x9CC4FF, fade * 0.8F, end.x, end.y, end.z, 0x9CC4FF, fade * 0.8F, end.x - side.x, end.y - side.y, end.z - side.z, 0x9CC4FF, 0);
+            pen.quad(0, 0, 0, 0x9CC4FF, fade * 0.8F, side.x, side.y, side.z, 0x9CC4FF, 0, end.x + side.x, end.y + side.y, end.z + side.z, 0x9CC4FF, 0, end.x, end.y, end.z, 0x9CC4FF, fade * 0.8F);
+        }
+        bolt(pen, new Vector3f(), end, wide * 0.45F, 0xFFFFFF, fade);
+        for (float at = 0.6F; at < Math.min(s.length, 26); at += 3.2F) ring(pen, new Vector3f(s.ahead).mul(at), s.right, s.up, 0.15F + s.t * (0.8F - at * 0.02F), 0.08F, 0xC4DAFF, fade);
+    }
+
+    /** A line on the ground. It fills from its edges, and when it is full, light stands up out of it. */
+    private static void lane(State s, Pen pen) {
+        float wait = com.chromeneon.mob.Rook.LANES, half = 0.95F, full = Math.clamp(s.age / wait, 0, 1), after = Math.max(0, s.age - wait) / 9;
+        if (after >= 1) return;
+        Vector3f a = new Vector3f(s.ahead).mul(-s.length), b = new Vector3f(s.ahead).mul(s.length), side = new Vector3f(s.right).mul(half);
+        float strong = s.strength * (after > 0 ? 1 - after : Math.min(1, s.age / 6));
+        int colour = after > 0 ? 0xFFFFFF : Pen.mix(0x9CC4FF, 0xFF5A6A, full);
+        for (int i = -1; i <= 1; i += 2) { // both edges, and the fill that closes in on the middle
+            float in = 1 - full;
+            pen.quad(a.x + side.x * i, 0, a.z + side.z * i, colour, 0.75F * strong, b.x + side.x * i, 0, b.z + side.z * i, colour, 0.75F * strong,
+                    b.x + side.x * i * 0.9F, 0, b.z + side.z * i * 0.9F, colour, 0.75F * strong, a.x + side.x * i * 0.9F, 0, a.z + side.z * i * 0.9F, colour, 0.75F * strong);
+            pen.quad(a.x + side.x * i, 0, a.z + side.z * i, colour, 0.34F * strong, b.x + side.x * i, 0, b.z + side.z * i, colour, 0.34F * strong,
+                    b.x + side.x * i * in, 0, b.z + side.z * i * in, colour, 0.14F * strong, a.x + side.x * i * in, 0, a.z + side.z * i * in, colour, 0.14F * strong);
+            if (after > 0) {
+                float up = 0.6F + 3.4F * after;
+                pen.quad(a.x + side.x * i, 0, a.z + side.z * i, 0xC4DAFF, 0.8F * strong, b.x + side.x * i, 0, b.z + side.z * i, 0xC4DAFF, 0.8F * strong, b.x + side.x * i, up, b.z + side.z * i, 0xC4DAFF, 0, a.x + side.x * i, up, a.z + side.z * i, 0xC4DAFF, 0);
+            }
+        }
+    }
+
+    /** Two changing places: a square tower of light that shoots up around each of them. */
+    private static void castle(State s, Pen pen) {
+        float fade = (1 - s.t) * s.strength, up = 3.6F * (1 - (1 - s.t) * (1 - s.t)), r = 0.62F;
+        float[][] corners = {{-r, -r}, {r, -r}, {r, r}, {-r, r}};
+        for (int i = 0; i < 4; i++) {
+            float[] a = corners[i], b = corners[(i + 1) % 4];
+            pen.quad(a[0], 0, a[1], 0xDCE8FF, 0.55F * fade, b[0], 0, b[1], 0xDCE8FF, 0.55F * fade, b[0], up, b[1], 0x9CC4FF, 0, a[0], up, a[1], 0x9CC4FF, 0);
+            pen.upright(a[0], a[1], 0, up + 0.5F, 0.03F, 0xFFFFFF, fade, 0);
+            for (int n = 0; n < 2; n++) { // the battlements
+                float t = 0.14F + n * 0.46F, q = t + 0.26F, x0 = Mth.lerp(t, a[0], b[0]), z0 = Mth.lerp(t, a[1], b[1]), x1 = Mth.lerp(q, a[0], b[0]), z1 = Mth.lerp(q, a[1], b[1]);
+                pen.quad(x0, up, z0, 0xFFFFFF, fade * 0.8F, x1, up, z1, 0xFFFFFF, fade * 0.8F, x1, up + 0.3F, z1, 0xFFFFFF, fade * 0.8F, x0, up + 0.3F, z0, 0xFFFFFF, fade * 0.8F);
+            }
+        }
+        ring(pen, new Vector3f(0, 0.03F, 0), FLAT_X, FLAT_Z, 0.5F + s.t * 2.2F, 0.5F, 0xC4DAFF, fade);
     }
 
     /** Code taking hold of a body: rings of short dashes that turn against each other and close in, small squares rising, and one bright line that scans it from top to bottom. */

@@ -1,0 +1,316 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:berserk_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:second_heart_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:nano_plating_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reflex_tuner_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mechatronic_core_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:projectile_launcher_4",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:berserk_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:second_heart_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:nano_plating_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reflex_tuner_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mechatronic_core_5",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:projectile_launcher_5",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:endless_loop",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_edge",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_frame",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cracked_firmware",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:redline",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hot_wire",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:big_warhead",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_debt",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:heavy_plate",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_detonate_grenade",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_shutdown",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_system_collapse",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_meltdown",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cyberpsychosis",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_take_control",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_blackout",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_blackwall_gateway",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 20
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 20
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ancient_debris",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

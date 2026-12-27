@@ -1,0 +1,256 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 14,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "weight": 14,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 14,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 12
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:quartz",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:honey_bottle",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_pigstep",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_otherside",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:quick_relay",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:fine_edge",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:soft_lining",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:long_coil",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_step",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:backing_plate",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:spare_ram",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:warm_blood",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:wide_lens",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:steady_grip",
+          "weight": 10
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.45
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:adreno_trigger_1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:adreno_trigger_2",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_2",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_2",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_2",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:adreno_trigger_3",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_3",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_3",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_3",
+          "weight": 2
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.35
+      }
+    }
+  ]
+}

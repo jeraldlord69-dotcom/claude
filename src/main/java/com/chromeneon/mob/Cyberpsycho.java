@@ -120,12 +120,13 @@ public class Cyberpsycho extends Fighter {
 
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.world.entity.SpawnGroupData group) {
-        if (getClass() == Cyberpsycho.class && random.nextInt(LEGEND) == 0) { // the same luck for a spawn egg
+        if (getClass() == Cyberpsycho.class && reason != net.minecraft.world.entity.EntitySpawnReason.STRUCTURE && random.nextInt(LEGEND) == 0) { // the same luck for a spawn egg
             Kiln other = new Kiln(ModEntities.KILN.get(), level.getLevel());
             other.snapTo(getX(), getY(), getZ(), getYRot(), 0);
             level.addFreshEntity(other);
             discard();
         }
+        if (reason == net.minecraft.world.entity.EntitySpawnReason.STRUCTURE) setHomeTo(blockPosition(), 16); // the one at the top of the tower
         return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
@@ -181,6 +182,10 @@ public class Cyberpsycho extends Fighter {
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         speed.setBaseValue(raging > 0 ? 0.38 : hidden > 0 ? 0.35 : 0.3);
         bar.setProgress(getHealth() / getMaxHealth());
+        if (hasHome() && tickCount % 20 == 0) for (ServerPlayer player : level.players()) { // the one in the tower: no bar while you're still down in the street
+            if (isAlive() && player.distanceToSqr(this) < 26 * 26) bar.addPlayer(player);
+            else bar.removePlayer(player);
+        }
         setAggressive(getTarget() != null);
         if (!busy() && phaseFor(getHealth() / getMaxHealth()) > phase()) {
             begin(Move.BREAK);
@@ -216,7 +221,7 @@ public class Cyberpsycho extends Fighter {
             }
             if (!walking) getNavigation().stop();
             if (busy() || rest > 0) return;
-            choose(target, far, sees);
+            if (!plan(target, far, sees)) choose(target, far, sees);
         }
 
         private void choose(LivingEntity target, double far, boolean sees) {
@@ -251,6 +256,8 @@ public class Cyberpsycho extends Fighter {
         }
     }
 
+    /** For someone with moves of his own: picks one, and says that it did the choosing. */
+    protected boolean plan(LivingEntity target, double far, boolean sees) { return false; }
     /** Whether it uses its big power from the start. */
     protected boolean early() { return false; }
     /** What happens to someone after a hit from its arms. */
@@ -511,10 +518,15 @@ public class Cyberpsycho extends Fighter {
             bar.removeAllPlayers();
             sound(ModSounds.PSYCHO_BREAK.get(), 1.2F, 0.6F);
             if (getLastHurtByPlayer() == null) return;
-            Cyberware.goalNear(level, this, 48, "cyberpsycho", "beaten"); // everyone who was in the fight
-            for (ServerPlayer player : level.players()) if (player.distanceToSqr(this) < 48 * 48) Jobs.did(player, Job.Kind.CYBERPSYCHO, 1);
+            credit(level);
             treasure(level);
         }
+    }
+
+    /** Goals and jobs, for everyone who was in the fight. */
+    protected void credit(ServerLevel level) {
+        Cyberware.goalNear(level, this, 48, "cyberpsycho", "beaten");
+        for (ServerPlayer player : level.players()) if (player.distanceToSqr(this) < 48 * 48) Jobs.did(player, Job.Kind.CYBERPSYCHO, 1);
     }
 
     /** One of the implants it was wearing survives. */
@@ -544,7 +556,7 @@ public class Cyberpsycho extends Fighter {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        if (isAlive()) bar.addPlayer(player);
+        if (isAlive() && !hasHome()) bar.addPlayer(player);
     }
 
     @Override

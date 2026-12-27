@@ -32,6 +32,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 /** The jobs a player has taken, and how far they are. The server keeps them with the player, and sends a copy to their screen. */
 public final class Jobs {
     public static final int MOST = 3;
+    /** After this many jobs he tells you about Sable Rook. */
+    public static final int BIG = 9;
     private static final String SAVE_KEY = "chromeneon_jobs";
     private static final Codec<List<Job>> LIST = Job.CODEC.listOf();
     private record Loaded(ServerPlayer player, Jobs jobs) {}
@@ -86,10 +88,10 @@ public final class Jobs {
         RandomSource random = RandomSource.create(seed ^ player.getUUID().getLeastSignificantBits());
         List<Job.Kind> able = new ArrayList<>();
         Cyberware body = Cyberware.of(player);
-        for (Job.Kind kind : Job.Kind.values()) if (kind != Job.Kind.CYBERPSYCHO && able(kind, body)) able.add(kind);
+        for (Job.Kind kind : Job.Kind.values()) if (kind != Job.Kind.CYBERPSYCHO && kind != Job.Kind.ROOK && able(kind, body)) able.add(kind);
         offered = new ArrayList<>();
         for (int i = 0; i < 4 && !able.isEmpty(); i++) {
-            Job.Kind kind = i == 3 ? Job.Kind.CYBERPSYCHO : able.remove(random.nextInt(able.size()));
+            Job.Kind kind = i == 3 ? Job.Kind.CYBERPSYCHO : i == 2 && finished >= BIG ? Job.Kind.ROOK : able.remove(random.nextInt(able.size()));
             Job job = make(seed * 31 + i, kind, random, Math.min(3, finished / 3));
             if (!taken.contains(job.id())) offered.add(job);
         }
@@ -117,7 +119,7 @@ public final class Jobs {
             case HEADSHOTS, DEFLECT -> 6 + random.nextInt(6);
             case ARMS, SLOWED, RAGE -> 8 + random.nextInt(7);
             case HACKS -> 10 + random.nextInt(6);
-            case CYBERPSYCHO -> 1;
+            case CYBERPSYCHO, ROOK -> 1;
             case BRING -> switch (random.nextInt(3)) {
                 case 0 -> { bring = new ItemStack(ModItems.NEUROBLOCKER.get()); yield 2 + random.nextInt(3); }
                 case 1 -> { bring = new ItemStack(ModItems.PISTOL_ROUNDS.get()); yield 32; }
@@ -146,6 +148,11 @@ public final class Jobs {
                 if (extra == 0) pay.add(random.nextBoolean() ? augment(random, false) : hack(random, 1, 3));
                 else if (extra == 1) pay.add(new ItemStack(Items.DIAMOND, 1 + random.nextInt(2)));
                 else pay.add(new ItemStack(ModItems.SMART_ROUNDS.get(), 32));
+            }
+            case 4 -> {
+                pay.add(implant(random, 5));
+                pay.add(new ItemStack(Items.NETHERITE_INGOT, 2));
+                pay.add(hack(random, 4, 5));
             }
             default -> {
                 pay.add(implant(random, Math.min(4, 2 + random.nextInt(2) + trust / 3)));
@@ -182,6 +189,7 @@ public final class Jobs {
         taken.add(job.id());
         if (taken.size() > 24) taken.removeFirst();
         if (job.kind() == Job.Kind.CYBERPSYCHO) give(player, new ItemStack(ModItems.CONTRACT.get()));
+        if (job.kind() == Job.Kind.ROOK) give(player, new ItemStack(ModItems.BLACK_CONTRACT.get()));
         save(player);
         return true;
     }

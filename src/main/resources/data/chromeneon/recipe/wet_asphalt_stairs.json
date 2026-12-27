@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "chromeneon:wet_asphalt"
+  },
+  "result": {
+    "id": "chromeneon:wet_asphalt_stairs",
+    "count": 4
+  }
+}

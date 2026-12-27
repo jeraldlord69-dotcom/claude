@@ -62,6 +62,16 @@ def screen(name):
     mark = draw(sign); soft = np.asarray(Image.fromarray((mark * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(9))).astype(float) / 255; yy, xx = np.mgrid[0:n, 0:n]; line = ((xx % 22 == 0) | (yy % 22 == 0)) * .10 + (yy % 4 < 2) * .03; edge = np.clip(1 - np.minimum(np.minimum(xx, n - 1 - xx), np.minimum(yy, n - 1 - yy)) / 5, 0, 1)
     a = np.array(light, float); out = np.array((9, 12, 20), float) + a * (.10 + line + .55 * soft + .7 * edge)[..., None]; out = out * (1 - mark[..., None]) + (a * .72 + 255 * .28) * mark[..., None]; return Image.fromarray(np.concatenate([np.clip(out, 0, 255), np.full((n, n, 1), 255.)], 2).astype("uint8"), "RGBA")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import hack_icons
+def tower(d, w, h, r):
+    """The mark on the black contract: a tower with two narrow windows, on a board."""
+    c, p = (206, 226, 255, 255), (238, 242, 250, 255); d.rectangle([0, 0, w, h], fill=(12, 13, 20, 250)); n = w / 6
+    for i in range(6):
+        for j in range(7):
+            if (i + j) % 2: d.rectangle([i * n, j * n, (i + 1) * n, (j + 1) * n], fill=(22, 24, 34, 255))
+    x0, x1 = w * .28, w * .72; t = h * .16; d.polygon([(x0, t), (x0 + w * .1, t), (x0 + w * .1, t + h * .06), (w * .45, t + h * .06), (w * .45, t), (w * .55, t), (w * .55, t + h * .06), (x1 - w * .1, t + h * .06), (x1 - w * .1, t), (x1, t), (x1, t + h * .17), (w * .65, t + h * .22), (w * .68, h * .62), (w * .76, h * .70), (w * .24, h * .70), (w * .32, h * .62), (w * .35, t + h * .22), (x0, t + h * .17)], fill=p)
+    for x in (.42, .55): d.rectangle([w * x, h * .42, w * (x + .035), h * .54], fill=(12, 13, 20, 255))
+    d.rectangle([w * .12, h * .78, w * .88, h * .79], fill=c); glyphs(d, r, w * .14, h * .83, h * .08, 8, c)
+MAKE["rook"] = lambda t: lettering(300, 340, tower)
 MAKE.update({"screen": lambda t: screen(None), **{f"hack_{k}": (lambda t, k=k: screen(k)) for k in hack_icons.ICONS}})
 tiered = lambda n: n in ("iris", "pane", "comb")
 def make(name, t):

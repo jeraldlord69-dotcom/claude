@@ -599,5 +599,54 @@
     "sounds": [
       "chromeneon:hack/pick"
     ]
+  },
+  "mob.rook.idle": {
+    "subtitle": "subtitles.chromeneon.rook",
+    "sounds": [
+      "chromeneon:mob/rook_idle_1",
+      "chromeneon:mob/rook_idle_2"
+    ]
+  },
+  "mob.rook.arrives": {
+    "subtitle": "subtitles.chromeneon.rook.arrives",
+    "sounds": [
+      "chromeneon:mob/rook_arrives"
+    ]
+  },
+  "mob.rook.aim": {
+    "subtitle": "subtitles.chromeneon.rook.aim",
+    "sounds": [
+      "chromeneon:mob/rook_aim"
+    ]
+  },
+  "mob.rook.shot": {
+    "subtitle": "subtitles.chromeneon.rook.shot",
+    "sounds": [
+      "chromeneon:mob/rook_shot"
+    ]
+  },
+  "mob.rook.castle": {
+    "subtitle": "subtitles.chromeneon.rook.castle",
+    "sounds": [
+      "chromeneon:mob/rook_castle"
+    ]
+  },
+  "mob.rook.swap": {
+    "subtitle": "subtitles.chromeneon.rook.swap",
+    "sounds": [
+      "chromeneon:mob/rook_swap"
+    ]
+  },
+  "mob.rook.lanes": {
+    "subtitle": "subtitles.chromeneon.rook.lanes",
+    "sounds": [
+      "chromeneon:mob/rook_lanes"
+    ]
+  },
+  "mob.rook.death": {
+    "subtitle": "subtitles.chromeneon.rook",
+    "sounds": [
+      "chromeneon:mob/rook_death"
+    ]
   }
 }

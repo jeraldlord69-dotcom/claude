@@ -40,7 +40,7 @@ public class Ganger extends Fighter {
     private static final EntityDataAccessor<Integer> FACE = SynchedEntityData.defineId(Ganger.class, EntityDataSerializers.INT);
     public static final int FACES = 4;
     private static final EntityDataAccessor<Integer> GANG = SynchedEntityData.defineId(Ganger.class, EntityDataSerializers.INT);
-    public static final int GANGS = 3;
+    public static final int GANGS = 3, CORPORATE = 3; // and one that isn't a gang: the guards of the tower
     private static final int CALM_TIME = 24000; // none in the first day of a world, so your first night is an ordinary one
     private static final float ROUND = 3, ROUND_SPEED = 1.5F;
 
@@ -59,17 +59,26 @@ public class Ganger extends Fighter {
     /** Only at night, under the open sky, and never where even monsters stay away. */
     public static boolean maySpawn(EntityType<? extends Fighter> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkSurfaceMonstersSpawnRules(type, level, reason, pos, random)) return false;
-        return EntitySpawnReason.isSpawner(reason) || level.getLevel().getGameTime() > CALM_TIME && !level.getBiome(pos).is(Biomes.MUSHROOM_FIELDS);
+        return EntitySpawnReason.isSpawner(reason) || level.getLevel().getGameTime() > CALM_TIME && random.nextFloat() < com.chromeneon.config.WorldConfig.nights().chance && !level.getBiome(pos).is(Biomes.MUSHROOM_FIELDS);
     }
 
     public boolean gunner() { return entityData.get(GUNNER); }
     /** Which of the people in this gang it is. */
     public int face() { return Math.floorMod(entityData.get(FACE), FACES); }
-    public int gang() { return Math.floorMod(entityData.get(GANG), GANGS); }
+    public int gang() { return Math.floorMod(entityData.get(GANG), GANGS + 1); }
+    /** Better trained, better paid, better armoured. */
+    public boolean corporate() { return gang() == CORPORATE; }
+    @Override protected net.minecraft.network.chat.Component getTypeName() { return corporate() ? net.minecraft.network.chat.Component.translatable("entity.chromeneon.ganger.corporate") : super.getTypeName(); }
 
     public void dress(boolean gunner, int gang) {
         entityData.set(GUNNER, gunner);
         entityData.set(GANG, gang);
+        if (!corporate()) return;
+        boolean fresh = getHealth() >= getMaxHealth();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(44);
+        getAttribute(Attributes.ARMOR).setBaseValue(9);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(7.5);
+        if (fresh) setHealth(44);
     }
 
     private record Crew(int gang) implements SpawnGroupData {}
@@ -78,6 +87,10 @@ public class Ganger extends Fighter {
     @SuppressWarnings("deprecation")
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData group) {
         Crew crew = group instanceof Crew known ? known : new Crew(random.nextInt(GANGS));
+        if (reason == EntitySpawnReason.STRUCTURE) { // they live here: one gang to a building, and they don't stray far
+            crew = new Crew(gang());
+            setHomeTo(blockPosition(), 12);
+        }
         dress(random.nextFloat() < 0.4F, crew.gang);
         super.finalizeSpawn(level, difficulty, reason, group);
         return crew;
@@ -87,6 +100,7 @@ public class Ganger extends Fighter {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new Fight());
+        goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.8));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -142,7 +156,7 @@ public class Ganger extends Fighter {
                 int since = age - move.hit;
                 if (since >= 0 && since < 12 && since % 4 == 0 && target != null) {
                     Vec3 from = beside(0.9, 0.28, 1.42);
-                    shoot(level, Gun.PISTOL, from, ahead(target, from, ROUND_SPEED, 0.5F), ROUND, ROUND_SPEED, 4.5F);
+                    shoot(level, Gun.PISTOL, from, ahead(target, from, ROUND_SPEED, corporate() ? 0.8F : 0.5F), corporate() ? ROUND + 1 : ROUND, ROUND_SPEED, corporate() ? 3 : 4.5F);
                     sound(ModSounds.SMG_FIRE.get(), 0.9F, 1);
                 }
             }
@@ -171,6 +185,7 @@ public class Ganger extends Fighter {
             case RELOAD -> 8;
             default -> 16;
         };
+        if (corporate()) rest = rest * 2 / 3;
         if (move == Move.SLASH && rest == 0 && getTarget() != null && distanceTo(getTarget()) < 3.2F) begin(Move.BACKHAND); // sometimes there is a second cut
     }
 

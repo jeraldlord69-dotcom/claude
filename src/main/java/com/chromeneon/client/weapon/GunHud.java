@@ -159,7 +159,7 @@ public final class GunHud {
     private static void rounds(GuiGraphicsExtractor g, LocalPlayer player, ItemStack stack, Gun gun, Holding held, long now) {
         int loaded = Trigger.loaded(stack), spare = Gunner.carried(player, gun), own = 0xFF000000 | Moves.of(gun).light();
         boolean low = loaded <= Math.max(1, gun.magazine / 4), infinite = player.hasInfiniteMaterials();
-        float width = Math.clamp(g.guiWidth() / 2F - 91 - 14, 48, WIDE), right = g.guiWidth() - 7, left = right - width, bottom = g.guiHeight() - 6;
+        float width = Math.clamp(g.guiWidth() / 2F - 91 - 14, 48, WIDE), right = com.chromeneon.config.ClientConfig.HUD.get() && com.chromeneon.config.ClientConfig.HUD_CORNER.get() == com.chromeneon.config.ClientConfig.Corner.BOTTOM_RIGHT ? 7 + width : g.guiWidth() - 7, /* the implants are there: go to the other side */ left = right - width, bottom = g.guiHeight() - 6;
         int main = loaded == 0 ? Neon.fade(Neon.RED, Neon.pulse(0.5F)) : low ? 0xFFFFA23A : Neon.TEXT;
         Neon.fadeLeft(g, left - 26, bottom - 28, width + 33, 31, 0x90060910); // keeps it readable over bright ground
         // One mark for every round

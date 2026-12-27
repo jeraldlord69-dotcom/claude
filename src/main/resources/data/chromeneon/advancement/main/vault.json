@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:violet_neon_sign"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.vault.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.vault.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "opened": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "chromeneon:chests/tower_vault"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ],
+  "parent": "chromeneon:main/downtown"
+}

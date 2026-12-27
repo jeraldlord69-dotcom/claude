@@ -1,0 +1,194 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_contagion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_deadfall",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_leech",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_synapse_burnout",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_chain_lightning",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_detonate_grenade",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cyberware_malfunction",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_shutdown",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_memory_tap",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_request_backup",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_white_flag",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_system_collapse",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_meltdown",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 10,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:quartz",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 16
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:self_ice_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ex_disk_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ballistic_coprocessor_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_4",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:self_ice_4",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ex_disk_4",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ballistic_coprocessor_4",
+          "weight": 3
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      }
+    }
+  ]
+}

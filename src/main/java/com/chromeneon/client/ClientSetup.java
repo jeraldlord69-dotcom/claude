@@ -65,6 +65,7 @@ public final class ClientSetup {
         RENDERERS.register("security_drone", () -> (EntityRendererProvider<com.chromeneon.mob.SecurityDrone>) MobRenderers.OfDrone::new);
         RENDERERS.register("cyberpsycho", () -> (EntityRendererProvider<com.chromeneon.mob.Cyberpsycho>) MobRenderers.OfPsycho::new);
         RENDERERS.register("kiln", () -> (EntityRendererProvider<com.chromeneon.mob.Kiln>) MobRenderers.OfKiln::new);
+        RENDERERS.register("rook", () -> (EntityRendererProvider<com.chromeneon.mob.Rook>) MobRenderers.OfRook::new);
         RENDERERS.register("rocket", () -> (EntityRendererProvider<com.chromeneon.weapon.Rocket>) com.chromeneon.client.weapon.RocketRenderer::new);
         RENDERERS.register("fixer", () -> (EntityRendererProvider<com.chromeneon.mob.Fixer>) MobRenderers.OfFixer::new);
         RENDERERS.register(context.getModBusGroup());
@@ -81,7 +82,7 @@ public final class ClientSetup {
         ScanPulse.onClientTick = ScanHud::tick;
         TimeField.onClientTick = TimeFieldRenderer::record;
         com.chromeneon.cyberware.Quiet.hiddenOnScreen = player -> com.chromeneon.client.body.Looks.hidden(player.getId());
-        Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); };
+        Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); else if (burst.kind() == Burst.Kind.ARMS) Looks.struck(burst); };
         RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(CyberHud.SCAN);
             event.register(CyberHud.NIGHT);

@@ -136,13 +136,41 @@ public final class CyberHud {
         long now = Util.getMillis();
         float step = Math.min(200, now - drawnAt) / 1000F;
         drawnAt = now;
-        int left = 7, bottom = g.guiHeight() - 6;
-        // Never run into the hotbar, or the item in your other hand
-        int room = g.guiWidth() / 2 - 91 - 29 - left - 4, width = Math.clamp(room, 40, 104);
-        humanity(g, body, left, bottom - 9, width, step);
-        boxX = boxLeft = left;
-        boxY = bottom - 16 - SLOT;
-        boxRight = Math.max(left + 3 * (SLOT + 4), g.guiWidth() / 2F - 91 - 6);
+        float beat = body.slowLeft > 0 && body.endless() && body.freeTime() == 0 ? 1 - (Util.getMillis() % 1000) / 1000F : 0; // Endless Loop costs health now
+        if (ClientConfig.HUD.get()) {
+            float size = ClientConfig.HUD_SIZE.get() / 100F;
+            g.pose().pushMatrix();
+            g.pose().scale(size, size);
+            boxes(g, mc, body, g.guiWidth() / size, g.guiHeight() / size, size, step, beat);
+            g.pose().popMatrix();
+        }
+        if (beat > 0 && !ClientConfig.calm()) edges(g, 0xFF2844, beat * beat * 0.12F);
+        Tier deck = body.tier(ImplantType.CYBERDECK);
+        if (deck != null) deck(g, mc, body, deck);
+        float saved = body.left(ImplantType.SECOND_HEART) / 40F, healing = body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME;
+        if (saved > 0) edges(g, 0xFF2844, saved * 0.75F);
+        if (healing > 0) edges(g, 0xFF5A7A, Math.min(1, healing * 3) * Math.min(1, (1 - healing) * 6) * 0.22F);
+        if (body.psychosis) warning(g);
+    }
+
+    /** The implants and Humanity, in the corner you chose. Everything here is drawn at the size you chose, so wide and high are how much fits on the screen at that size. */
+    private static void boxes(GuiGraphicsExtractor g, Minecraft mc, Cyberware body, float wide, float high, float size, float step, float beat) {
+        ClientConfig.Corner corner = ClientConfig.HUD_CORNER.get();
+        float middle = wide / 2, hotbar = corner.top() ? 24 : (91 + 29 + 4) / size; // never run into the hotbar, or the item in your other hand
+        float width = Math.clamp(middle - hotbar - 7, 40, 104), edge = 7 / size;
+        float left = corner.right() ? wide - edge - width : edge, top = 6 / size;
+        if (corner == ClientConfig.Corner.TOP_RIGHT) { // the game shows potion effects there
+            boolean good = false, bad = false;
+            for (var effect : mc.player.getActiveEffects()) if (effect.showIcon()) { if (effect.getEffect().value().isBeneficial()) good = true; else bad = true; }
+            top += (bad ? 52 : good ? 26 : 0) / size;
+        }
+        humanity(g, body, left, corner.top() ? top + 1 : high - 15 / size, width, step);
+        rowUp = corner.top() ? -1 : 1;
+        across = corner.right() ? -1 : 1;
+        boxLeft = boxX = corner.right() ? wide - edge - SLOT : edge;
+        boxY = corner.top() ? top + 19 : high - 6 / size - 16 - SLOT;
+        boxRight = Math.max(3 * (SLOT + 4), middle - (corner.top() ? 40 : 97 / size) - edge);
+        Tier deck = body.tier(ImplantType.CYBERDECK);
         Tier eyes = body.tier(ImplantType.KIROSHI), nerves = body.tier(ImplantType.SANDEVISTAN);
         if (eyes != null) {
             float full = Stats.nightVision(eyes);
@@ -161,11 +189,7 @@ public final class CyberHud {
             boolean loop = running > 0 && body.endless(), endless = loop && body.freeTime() == 0; // past its normal time, where it costs health
             if (loop) running = Math.max(0.001F, body.freeTime() / (float) body.slowTime());
             box(g, ImplantType.SANDEVISTAN, nerves, wait, running, endless ? 0 : loop ? body.freeTime() : running > 0 ? body.slowLeft : body.slowWait, SANDEVISTAN);
-            if (endless) { // no number to count down, so a red pulse for every second it costs you
-                float beat = 1 - (Util.getMillis() % 1000) / 1000F;
-                Neon.box(g, x + 4, y + SLOT - 2.5F, SLOT - 6, 1.25F, Neon.mix(0xFF5A2030, Neon.RED, beat));
-                if (!ClientConfig.calm()) edges(g, 0xFF2844, beat * beat * 0.12F);
-            }
+            if (endless) Neon.box(g, x + 4, y + SLOT - 2.5F, SLOT - 6, 1.25F, Neon.mix(0xFF5A2030, Neon.RED, beat)); // no number to count down, so a red pulse for every second it costs you
         }
         Tier rage = body.tier(ImplantType.BERSERK);
         if (rage != null) box(g, ImplantType.BERSERK, rage, body.slowWaitFull == 0 ? 0 : body.slowWait / (float) body.slowWaitFull, body.rageLeft / (float) body.rageTime(), body.rageLeft > 0 ? body.rageLeft : body.slowWait, SANDEVISTAN);
@@ -178,16 +202,13 @@ public final class CyberHud {
         if (camo != null) timed(g, body, ImplantType.OPTICAL_CAMO, camo, body.left(ImplantType.OPTICAL_CAMO) / (float) body.camoTime(), CAMO);
         if (pump != null) timed(g, body, ImplantType.BLOOD_PUMP, pump, body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME, PUMP);
         if (heart != null) timed(g, body, ImplantType.SECOND_HEART, heart, 0, null);
-        Tier launcher = body.tier(ImplantType.PROJECTILE_LAUNCHER), kiln = body.tier(ImplantType.KILN_HEART), deck = body.tier(ImplantType.CYBERDECK);
+        Tier launcher = body.tier(ImplantType.PROJECTILE_LAUNCHER), kiln = body.tier(ImplantType.KILN_HEART);
         if (kiln != null) timed(g, body, ImplantType.KILN_HEART, kiln, 0, SANDEVISTAN);
         if (body.tier(ImplantType.KILN_FISTS) != null) box(g, ImplantType.KILN_FISTS, Tier.NETHERITE, 0, 0, 0, null);
+        if (body.tier(ImplantType.ROOK_ARMS) != null) timed(g, body, ImplantType.ROOK_ARMS, Tier.NETHERITE, 0, null);
         if (launcher != null) timed(g, body, ImplantType.PROJECTILE_LAUNCHER, launcher, 0, null);
         for (ImplantType quiet : new ImplantType[] {ImplantType.BIOMONITOR, ImplantType.REFLEX_TUNER, ImplantType.SELF_ICE, ImplantType.NANO_PLATING}) if (body.tier(quiet) != null && body.waiting(quiet) > 0) timed(g, body, quiet, body.tier(quiet), 0, null); // only while they rest
-        if (deck != null) deck(g, mc, body, deck);
-        float saved = body.left(ImplantType.SECOND_HEART) / 40F, healing = body.left(ImplantType.BLOOD_PUMP) / (float) Stats.PUMP_TIME;
-        if (saved > 0) edges(g, 0xFF2844, saved * 0.75F);
-        if (healing > 0) edges(g, 0xFF5A7A, Math.min(1, healing * 3) * Math.min(1, (1 - healing) * 6) * 0.22F);
-        if (body.psychosis) warning(g);
+        if (deck != null) box(g, ImplantType.CYBERDECK, deck, 0, 0, 0, SANDEVISTAN);
     }
 
     /** Turning the wheel with the key for it held down goes through your quickhacks. Says whether it used the turn. */
@@ -231,7 +252,6 @@ public final class CyberHud {
 
     /** The hack it is set to, its RAM as a row of small lights, and brackets around whoever it would hit. */
     private static void deck(GuiGraphicsExtractor g, Minecraft mc, Cyberware body, Tier deck) {
-        box(g, ImplantType.CYBERDECK, deck, 0, 0, 0, SANDEVISTAN);
         if (!mc.options.getCameraType().isFirstPerson()) return;
         com.chromeneon.cyberware.Hack hack = body.chosen();
         if (hack == null) return; // an empty deck
@@ -265,7 +285,8 @@ public final class CyberHud {
         Neon.shadowed(g, Neon.Type.SMALL, name, g.guiWidth() / 2F - wide / 2, g.guiHeight() / 2F - 20, colour);
     }
 
-    private static float boxX, boxY, boxLeft, boxRight; // where the next box goes
+    private static float boxX, boxY, boxLeft, boxRight; // where the next box goes, where a row starts, and how long a row may get
+    private static int across, rowUp; // from a right corner the boxes go to the left, and from a top corner new rows go down
 
     /** A coloured glow from the top and bottom of the screen. */
     private static void edges(GuiGraphicsExtractor g, int colour, float alpha) {
@@ -283,12 +304,12 @@ public final class CyberHud {
 
     /** One implant: its picture, a bar under it that fills as it gets ready, seconds left, and its key. They line up beside each other, and start a new row before they reach the hotbar. */
     private static void box(GuiGraphicsExtractor g, ImplantType type, Tier tier, float wait, float running, int ticks, KeyMapping key) {
-        if (boxX + SLOT > boxRight) {
+        if (Math.abs(boxX - boxLeft) + SLOT > boxRight) {
             boxX = boxLeft;
-            boxY -= SLOT + 6;
+            boxY -= rowUp * (SLOT + 6);
         }
         float x = boxX, y = boxY;
-        boxX += SLOT + 4;
+        boxX += across * (SLOT + 4);
         ItemStack stack = new ItemStack(ModItems.IMPLANTS.get(type).get(tier.ordinal()).get());
         boolean no = denied == type && Util.getMillis() - deniedAt < 350, waiting = wait > 0 && running <= 0;
         if (no && !ClientConfig.calm()) x += Mth.sin((Util.getMillis() - deniedAt) * 0.06F) * 2;
@@ -308,7 +329,7 @@ public final class CyberHud {
         if (ticks > 0) {
             Component time = Component.literal(ticks > 1980 ? (ticks + 1199) / 1200 + "m" : String.valueOf((ticks + 19) / 20));
             Neon.shadowed(g, Neon.Type.TITLE, time, x + SLOT / 2F - Neon.width(Neon.Type.TITLE, time) / 2F, y + 7, running > 0 ? 0xFFB8FFF8 : Neon.TEXT);
-        } else if (key != null) {
+        } else if (key != null && ClientConfig.HUD_KEYS.get()) {
             String name = key.getTranslatedKeyMessage().getString();
             Component word = Component.literal(name.length() > 3 ? name.substring(0, 3) : name);
             float wide = Neon.width(Neon.Type.SMALL, word);

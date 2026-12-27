@@ -18,7 +18,9 @@ public enum ImplantType {
     LIMBIC_SYSTEM(BodySystem.CORTEX), MECHATRONIC_CORE(BodySystem.CORTEX), SYNTHETIC_LUNGS(BodySystem.HEART), CATARESIST(BodySystem.IMMUNE), PAINDUCER(BodySystem.IMMUNE),
     TYROSINE_INJECTOR(BodySystem.NERVES), RANGEGUARD(BodySystem.SKIN), PROXISHIELD(BodySystem.SKIN), SPRING_JOINTS(BodySystem.SKELETON), MICROGENERATOR(BodySystem.HANDS), LIGAMENT_SYSTEM(BodySystem.LEGS),
     /** Parts of the Kiln Frame. There is only one version of each, and only its owner drops them. */
-    KILN_HEART(BodySystem.OPERATING_SYSTEM), KILN_FISTS(BodySystem.ARMS), KILN_STRIDERS(BodySystem.LEGS);
+    KILN_HEART(BodySystem.OPERATING_SYSTEM), KILN_FISTS(BodySystem.ARMS), KILN_STRIDERS(BodySystem.LEGS),
+    /** The second pair of arms on Sable Rook's back. */
+    ROOK_ARMS(BodySystem.SKELETON);
 
     public final BodySystem system;
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "GDG",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:glass_pane",
+    "G": "minecraft:glowstone_dust",
+    "D": "minecraft:yellow_dye"
+  },
+  "result": {
+    "id": "chromeneon:yellow_neon_tube",
+    "count": 8
+  }
+}

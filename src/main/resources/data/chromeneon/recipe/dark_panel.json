@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DDD",
+    "DND",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:cobbled_deepslate",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "chromeneon:dark_panel",
+    "count": 8
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "GDG",
+    "NNN"
+  ],
+  "key": {
+    "P": "minecraft:glass_pane",
+    "G": "minecraft:glowstone_dust",
+    "D": "minecraft:yellow_dye",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "chromeneon:yellow_neon_sign",
+    "count": 2
+  }
+}

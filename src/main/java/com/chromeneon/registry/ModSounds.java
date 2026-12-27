@@ -56,6 +56,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> JOB_DONE = sound("job.done"), HACK = sound("implant.cyberdeck.hack"), HACK_FAIL = sound("implant.cyberdeck.fail"), ROCKET_FIRE = sound("implant.launcher.fire"), ROCKET_BLAST = sound("implant.launcher.blast"), ICE = sound("implant.self_ice"), PLATING = sound("implant.nano_plating"),
             KILN_PUNCH = sound("implant.kiln.punch"), KILN_BLAST = sound("implant.kiln.blast"), AUGMENT_IN = sound("augment.in"), AUGMENT_OUT = sound("augment.out"), GENERATOR = sound("implant.microgenerator");
     public static final RegistryObject<SoundEvent> HACK_COMBAT = sound("hack.combat"), HACK_CONTROL = sound("hack.control"), HACK_COVERT = sound("hack.covert"), HACK_ULTIMATE = sound("hack.ultimate"), HACK_BLAST = sound("hack.blast"), HACK_BEEP = sound("hack.beep"), HACK_IN = sound("hack.in"), HACK_OUT = sound("hack.out"), HACK_PICK = sound("hack.pick");
+    public static final RegistryObject<SoundEvent> ROOK_IDLE = sound("mob.rook.idle"), ROOK_ARRIVES = sound("mob.rook.arrives"), ROOK_AIM = sound("mob.rook.aim"), ROOK_SHOT = sound("mob.rook.shot"), ROOK_CASTLE = sound("mob.rook.castle"), ROOK_SWAP = sound("mob.rook.swap"), ROOK_LANES = sound("mob.rook.lanes"), ROOK_DEATH = sound("mob.rook.death");
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ChromeNeon.id(name)));

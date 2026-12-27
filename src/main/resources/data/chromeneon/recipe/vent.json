@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NBN",
+    "BSB",
+    "NBN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "B": "minecraft:iron_bars",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "chromeneon:vent",
+    "count": 6
+  }
+}

@@ -23,6 +23,7 @@ public final class Looks {
         /** Folding out (0 to 1), the clock of the current cut, running and leaping (0 to 1), and steps taken. Each with its value a tick ago. */
         private final float[] now = {0, BladeMoves.CUT, 0, 0, 0}, before = now.clone();
         private float swingBefore = 1, leapLeft;
+        long struck = -10000; // when the arms on the back last struck, in milliseconds
         private int cuts;
         /** The current cut: which kind, and whether the right arm does it. */
         int kind;
@@ -107,6 +108,14 @@ public final class Looks {
         PLAYERS.forEach((id, shown) -> {
             if (level.getEntity(id) instanceof Player player) shown.tick(player);
         });
+    }
+
+    /** The arms on someone's back struck. They belong to whoever stands in the light. */
+    public static void struck(Burst burst) {
+        for (Player player : burst.level().players()) {
+            Shown shown = get(player.getId());
+            if (shown != null && (shown.look.kiln() & Look.ROOK) != 0 && player.distanceToSqr(burst) < 4) shown.struck = net.minecraft.util.Util.getMillis();
+        }
     }
 
     /** A leap leaves a burst of light where it started. Whoever stands in it is the one leaping. */

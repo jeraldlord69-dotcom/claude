@@ -41,12 +41,12 @@ public class ImplantItem extends Item implements GeoItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return super.getName(stack).copy().withColor(type.unique() ? 0xFF8A3C : tier.colour);
+        return super.getName(stack).copy().withColor(type == ImplantType.ROOK_ARMS ? 0xDCE8FF : type.unique() ? 0xFF8A3C : tier.colour);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept((type.unique() ? Component.translatable("implant.chromeneon.unique", type.system.title()) : Component.translatable("implant.chromeneon.tier", tier.number(), tier.title(), type.system.title())).withStyle(ChatFormatting.GRAY));
+        lines.accept((type.unique() ? Component.translatable(type == ImplantType.ROOK_ARMS ? "implant.chromeneon.unique.rook" : "implant.chromeneon.unique", type.system.title()) : Component.translatable("implant.chromeneon.tier", tier.number(), tier.title(), type.system.title())).withStyle(ChatFormatting.GRAY));
         switch (type) {
             case KIROSHI -> {
                 stat(lines, "scan_range", Stats.scanRange(tier));
@@ -293,6 +293,11 @@ public class ImplantItem extends Item implements GeoItem {
                 stat(lines, "damage", number(Stats.KILN_PUNCH));
                 stat(lines, "speed", number(Stats.KILN_SPEED));
                 stat(lines, "wave", number(Stats.KILN_WAVE));
+            }
+            case ROOK_ARMS -> {
+                about(lines);
+                stat(lines, "damage", number(Stats.ROOK_CUT));
+                stat(lines, "cooldown", number(Stats.ROOK_REST / 20F));
             }
             case KILN_STRIDERS -> {
                 about(lines);

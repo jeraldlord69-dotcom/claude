@@ -324,16 +324,55 @@ He has four jobs for you, and you can have three at a time. When one is done, ge
 
 Every three jobs you finish make the pay better, up to nine.
 
+### Sable Rook (0.15.0)
+
+After nine finished jobs every fixer also has a **black contract**. Use it outside at any time and the city's executioner comes: tall, slim, a long black coat, a white mask and four arms. 640 health, and 190 more for every extra player.
+
+- **Four cuts** in a row, the last one with all blades, and a long, narrow **thrust**: step aside
+- **The shot**: a thin line follows you, stands still, and then he fires along it. Move when it stops, or stand behind a wall
+- **Back flip** with a hand of thrown blades
+- **Castling**: he changes places with you
+- From two thirds of his health: **the board**. Rows and columns light up, so stand between them. Afterwards he is worn out for a moment and takes 35% more damage
+- He calls two drones, and his spare arms turn away almost half of all bullets while he isn't busy
+
+He leaves netherite, a nether star, diamonds, a strong quickhack, and about one time in three his **second pair of arms**: an implant that cuts whoever stands closest to you.
+
 ## World
 
-Still to come in stage 7. Gangers, drones and a cyberpsycho will also guard some of these.
+### Buildings (stage 7, 0.15.0)
 
-Small natural structures: noodle stand, back-alley clinic, drone relay, gang hideout. Building blocks: wet asphalt, concrete panels, vents, pipes, grates, glowing neon tubes and signs in six colours. Everything is craftable.
+Neon buildings stand on fairly flat land, about one every 600 blocks: a **noodle bar** (safe, with a fixer), a **street corner** (safe), a **clinic** with a Ripperdoc Chair (2 guards and a drone), a **drone relay** (3 drones, chest on top), a **gang hideout** (5 gangers) and **flats** with a ladder to the roof (3 gangers and a drone). Guards belong to the place: they stay near it, and don't come back once they are gone.
 
-## Settings
+### Downtown (stage 9, 0.15.0)
 
-Press K, or open Mods, Chrome & Neon, Config: reduce flashing, effect detail (full, reduced, minimal), screen effects on or off, and the damage counter on or off. The game's own "Hide Lightning Flashes" option also turns on reduced flashing.
-Still to come: HUD position and size.
+Rare, on flat ground: plains, savanna, desert, forests, taiga, badlands and meadows. A crossroad, streets with whatever buildings the world picks, and always one **corporate tower**. Noodle bars and gang hideouts sometimes hold a **City Map** to the nearest one.
+
+The tower has nine floors and one ladder. **Corporate Guards** (44 health, better armour, quicker and more accurate than gangers) hold every floor, and a cyberpsycho waits on the last. The chests get better on the way up: office, servers, lab, armoury, and the **vault** with an implant of tier 4 or 5, an augment with a price, strong quickhacks and netherite.
+
+### City blocks
+
+32 blocks, all made from vanilla materials, and all shown in the creative inventory:
+
+| Block | Made from |
+|---|---|
+| Wet Asphalt, Road Line | gravel and coal (yellow dye for the line) |
+| Concrete Panel | smooth stone and an iron nugget |
+| Dark Panel | cobbled deepslate and an iron nugget |
+| Shop Shutter, Vent, Steel Grate, Pipe, Antenna | iron, smooth stone, copper |
+| Warm and Cold City Window | glass panes, a torch and dye. Right click switches the light |
+| Snack Machine | iron, glass panes, a chest and redstone. Hold an emerald and right click |
+| Neon Tubes in 6 colours | glass panes, glowstone dust and dye. Right click turns them |
+| Neon Signs in 6 colours, 12 pictures | the same, and iron nuggets. Right click for the next picture, sneak for the one before |
+
+Asphalt and panels also come as slabs and stairs, panels as walls too, and a stonecutter cuts them.
+
+## Settings (stage 8, 0.15.0)
+
+Press K, or open Mods, Chrome & Neon, Config. Three pages:
+
+- **Effects**: reduce flashing, screen effects, effect detail (full, reduced, minimal), damage counter. The game's own "Hide Lightning Flashes" option also turns on reduced flashing
+- **Display**: the implant display on or off, its corner, its size (60% to 160%), and whether it shows the keys
+- **This world**: how tough enemies are (easy, normal, hard), how many gangers and drones come at night (none, few, normal), and whether cyberpsychosis costs health. These count for everyone in the world. On a server they are in `chromeneon-server.toml`
 
 ## Stages
 
@@ -349,8 +388,11 @@ Still to come: HUD position and size.
 - [x] Blocky, human characters, cyberpsychos with random implants, jobs instead of a shop, 13 more implants, Magnus Kiln, and no more materials of our own (0.11.0)
 - [x] Augments, 11 more implants, and a longer Sandevistan (0.12.0)
 - [x] 36 quickhacks to make, slot in and swap, decks with 2 to 8 slots, and a new screen for them (0.13.0). An Endless Loop is free for the Sandevistan's normal time
-- [ ] 7. World generation, neon signs, city blocks
-- [ ] 8. Polish: settings, performance, balance
+- [x] Sable Rook, the last boss (0.15.0)
+- [x] 7. Neon signs, city blocks, and buildings that generate with guards and loot (0.15.0)
+- [x] 8. The display can move and change size, settings for each world, and balance (0.15.0). Also fixed: gangers always dropped their rare things. An augment, a quickhack or an emerald is now as rare as it was meant to be
+- [x] 9. Downtown: a city the game puts together, with the corporate tower (0.15.0)
+- [x] 10. Final check of everything together (0.15.0): every stage's checks in one run, two players, Vulkan, an old world, and an audit for missing textures, names, sounds, recipes and loot
 
 Each stage is built, checked, saved here (code and finished jar), and tested in game before the next one starts.
 Numbers here are starting points and will change after play testing.

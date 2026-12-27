@@ -19,11 +19,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     },
     {
       "rolls": 1,
@@ -52,11 +50,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     },
     {
       "rolls": 1,
@@ -85,11 +81,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     },
     {
       "rolls": 1,
@@ -118,11 +112,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     },
     {
       "rolls": 1,
@@ -151,11 +143,9 @@
           ]
         }
       ],
-      "conditions": [
-        {
-          "type": "minecraft:killed_by_player"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
     }
   ]
 }

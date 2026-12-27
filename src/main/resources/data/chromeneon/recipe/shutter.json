@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "SSS",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "chromeneon:shutter",
+    "count": 6
+  }
+}

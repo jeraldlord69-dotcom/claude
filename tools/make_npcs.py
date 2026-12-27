@@ -191,6 +191,19 @@ def kiln():
         m.part("boot" + end, "shin" + end, 1.9 * s, 18, 0).box("boot" + end, "boot", -5 if s < 0 else 0, 17, -3, 5, 7, 6).part("thigh" + end, "leg" + end, 1.9 * s, 13, 0).box("thigh" + end, "bone2", -5 if s < 0 else 1, 12, -3, 4, 4, 6)
     return m
 
+def rook():
+    """Tall and narrow: a battlement for a collar, a coat in four strips, a lance, and a second pair of arms folded on his back like the legs of a crane."""
+    m = human(Model())
+    m.part("mask", "head", 0, -4, -4).box("mask", "mask", -4, -8, -5, 8, 9, 1, .15).part("collar", "body", 0, 1, 0).box("collar", "collar", -5, -4, -4, 10, 5, 8, .1)
+    for s, end in ((-1, "_r"), (1, "_l")):
+        a = -9 if s < 0 else 4
+        m.part("pad" + end, "arm" + end, 6 * s, 1, 0).box("pad" + end, "pad", a, -2, -3, 5, 3, 6, .1)
+        m.part("tail" + end, "hips", 2 * s, 11, 2).box("tail" + end, "tail", -4 if s < 0 else 0, 11, 1, 4, 12, 1, .15).part("side" + end, "hips", 4 * s, 11, 0).box("side" + end, "tail", -5 if s < 0 else 4, 11, -2, 1, 11, 4, .1)
+        m.part("arm2" + end, "body", 3 * s, 3, 3).box("arm2" + end, "crane", 3 * s - 1, 2, 2, 2, 11, 2).part("fore2" + end, "arm2" + end, 3 * s, 12, 3).box("fore2" + end, "crane", 3 * s - 1, 12, 2, 2, 9, 2, -.1).part("edge" + end, "fore2" + end, 3 * s, 20, 3).box("edge" + end, "edge", (-3 if s < 0 else 3) - (0 if s < 0 else 1), 20, 1, 1, 15, 3)
+    m.part("back", "body", 0, 4, 2).box("back", "hub", -3, 1, 2, 6, 6, 2)
+    m.part("lance", "fore_r", -6, 11, -1).box("lance", "lance", -7, 10, -22, 2, 2, 30).box("lance", "rail", -7, 9, -20, 2, 1, 14).box("lance", "point", -6, 10, -28, 1, 2, 6)
+    return m
+
 # ---- Clothes --------------------------------------------------------------------------------------------------------
 def jacket(cloth, shirt, light, style=0, sleeves=10):
     """An open jacket over a shirt, with thin lines of light."""
@@ -298,6 +311,25 @@ def gangers():
     for g, crew in enumerate(looks):
         for f, person in enumerate(crew): out[f"{g}_{f}"] = person
     return out
+def guards():
+    """The tower's own people: dark armour with white plates, and all of them look alike on purpose."""
+    L = (120, 226, 255); W, N = (222, 226, 234), (40, 44, 58)
+    def armour(side, x, y, z, layer):
+        if layer == "arm":
+            if y >= 10: return None
+            if y < 4: return lit(W, 1.05 if y == 0 else .82 if y == 3 else 1)
+            return (L, True) if y == 5 and side in ("left", "right", "front") else lit(W, .9) if y in (7, 8, 9) and side != "back" else N
+        if side in ("front", "back") and y < 7 and -3 <= x < 3:
+            if side == "front" and y == 2 and x in (-3, -2): return (L, True)
+            return lit(W, .8 if y == 6 or x in (-1, 0) and side == "front" else 1)
+        if y in (9, 10): return lit(N, 1.5) if x % 3 else lit(N, .7)
+        return N
+    def helmet(high):
+        def face(side, px, py, z):
+            if side == "front": return (L, True) if py == high and 0 < px < 7 else (24, 27, 38) if py in (high - 1, high + 1) else lit(W, .95 if py < 6 else .75)
+            return lit(W, .9 if py > 5 else 1) if side in ("left", "right", "top", "back") else None
+        return face
+    return {f"3_{i}": Person(skin, N, "bald", (120, 200, 230), armour, (50, 54, 70), (30, 33, 44), L, face=helmet(high), gloves=(34, 37, 48)) for i, (skin, high) in enumerate(((P2, 4), (P4, 3), (P1, 3), (P5, 4)))}
 def psychos():
     R = (255, 60, 70)
     return [Person(P1, (92, 66, 48), "short", R, shirt((226, 228, 234), (150, 40, 46), skin=P1), (52, 56, 76), (38, 34, 36), R, face=chrome_half(R), glow_eyes=True),                                   # someone from an office
@@ -326,6 +358,40 @@ def the_kiln():
         if side == "front" and (px, py) in ((6, 5), (6, 6), (7, 4), (2, 5)): return lit(P2, .7)
     return Person(P2, (150, 146, 144), "shaved", E, shirt((84, 60, 44), skin=P2, torn=False), (62, 52, 46), SOOT, E, face=scars, glow_eyes=True, beard=(172, 166, 160), things=things)
 
+def the_rook():
+    COLD, INK, IVORY, GREY = (206, 226, 255), (24, 25, 33), (232, 234, 240), (92, 97, 114)
+    cloth = lambda side, x, y, z: lit(INK, 1.35 if (x * 2 + z) % 7 == 0 else .85 if rnd(x, y, z, 21) < .12 else 1)
+    steel = lambda side, x, y, z: lit((58, 62, 76), 1.3 if (y + z) % 5 == 0 else .8 if rnd(x, y, z, 4) < .15 else 1)
+    def mask(side, x, y, z):   # plain ivory with two narrow slits, one crack, and nothing else
+        px, py = x + 4, y + 8
+        if side == "front":
+            if px in (2, 5) and 2 <= py <= 5: return (COLD, True)
+            if px in (1, 6) and py == 3 or px in (2, 5) and py in (1, 6): return (60, 64, 78)
+            if (px, py) in ((3, 0), (3, 1), (4, 7), (4, 8)): return (120, 124, 138)
+            if py == 8 and px in (0, 7) or py == 0 and px in (0, 7): return None
+            return lit(IVORY, 1 - .02 * py - (.05 if px in (0, 7) else 0))
+        return lit(IVORY, .8) if side != "back" else (40, 42, 52)
+    def collar(side, x, y, z):   # the top of a tower: every other block is missing
+        if side == "bottom": return None
+        if side == "top": return None
+        across = x if side in ("front", "back") else z
+        if y < -2 and (across + 20) % 4 >= 2: return None
+        if side == "front" and y < -1 and -3 <= x <= 2: return None
+        if y == 0: return (COLD, True) if (across + 20) % 4 < 2 else lit(INK, 1.5)
+        return lit(GREY, 1.15) if y == -4 else lit(INK, 1.25)
+    def crane(side, x, y, z): return (COLD, True) if y in (4, 14) and side != "front" else lit(GREY, 1.2) if y in (3, 5, 11, 12, 13) else steel(side, x, y, z)
+    def edge(side, x, y, z):
+        if z == 1 and side in ("left", "right", "front"): return (COLD, True) if y > 21 else IVORY
+        if y > 32 and z == 3: return None
+        return lit((150, 156, 174), 1 - .012 * (y - 20)) if z == 2 else lit((78, 82, 98), 1)
+    things = {"mask": mask, "collar": collar, "crane": crane, "edge": edge, "hub": lambda s, x, y, z: (COLD, True) if s == "back" and x in (-1, 0) and y in (3, 4) else lit(GREY, .9) if (x + y) % 3 else steel(s, x, y, z),
+              "pad": lambda s, x, y, z: lit(IVORY, .95) if y == -2 or s == "top" and (z in (-3, 2) or x in (-9, 8)) else lit(INK, 1.4) if y == -1 else lit(GREY, 1),
+              "tail": lambda s, x, y, z: IVORY if y == 22 and (x + z) % 2 == 0 else lit(GREY, 1) if y == 11 else cloth(s, x, y, z), "lance": lambda s, x, y, z: (COLD, True) if s in ("left", "right") and y == 11 and z % 6 in (0, 1) and z < -2 else IVORY if z in (4, 5, -3) else steel(s, x, y, z),
+              "rail": lambda s, x, y, z: IVORY if z in (-20, -7) else lit(GREY, 1.1), "point": lambda s, x, y, z: (COLD, True) if z < -26 or y == 10 and z % 2 == 0 else lit((190, 196, 212), 1)}
+    coat = lambda side, x, y, z: (COLD, True) if side == "front" and x == -1 and 2 <= y <= 9 and y % 2 == 0 else IVORY if side == "front" and x in (-2, 1) and y < 2 else lit(GREY, .9) if y == 10 else cloth(side, x, y, z)
+    top = lambda side, x, y, z, layer: (IVORY if layer == "arm" and y in (10, 11) else lit(INK, 1.25 if y == 4 and layer == "arm" else 1) if layer == "arm" else cloth(side, x, y, z))
+    return Person((70, 72, 84), (18, 18, 24), "back", COLD, top, (30, 31, 40), (20, 20, 27), COLD, face=lambda side, px, py, z: (30, 31, 40), coat=coat, things=things, gloves=(40, 42, 54))
+
 def write(kind, model, people):
     parts = [{"name": p["name"], **({"parent": p["parent"]} if p["parent"] else {}), "pivot": [p["pivot"][0], -p["pivot"][1], p["pivot"][2]], **({"boxes": p["boxes"]} if p["boxes"] else {})} for p in model.parts.values()]
     if kind: json.dump(parts, open(f"{OUT}/mesh/mob/{kind}.json", "w"))
@@ -333,7 +399,7 @@ def write(kind, model, people):
         im, glow = model.paint(person); im.save(f"{OUT}/textures/mob/{name}.png", optimize=True); glow.save(f"{OUT}/textures/mob/{name}_glowmask.png", optimize=True)
 
 if __name__ == "__main__":
-    crew = gangers()
+    crew = gangers() | guards()
     write("ganger_blade", ganger(False), {f"ganger_blade_{k}": p for k, p in crew.items()}); write("ganger_gun", ganger(True), {f"ganger_gun_{k}": p for k, p in crew.items()})
-    write("cyberpsycho", psycho(), {f"cyberpsycho_{i}": p for i, p in enumerate(psychos())}); write("fixer", fixer(), {f"fixer_{i}": p for i, p in enumerate(fixers())}); write("kiln", kiln(), {"kiln": the_kiln()})
+    write("cyberpsycho", psycho(), {f"cyberpsycho_{i}": p for i, p in enumerate(psychos())}); write("fixer", fixer(), {f"fixer_{i}": p for i, p in enumerate(fixers())}); write("kiln", kiln(), {"kiln": the_kiln()}); write("rook", rook(), {"rook": the_rook()})
     print("people made")

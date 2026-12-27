@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chromeneon:concrete_panel",
+  "result": {
+    "id": "chromeneon:concrete_panel_stairs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chromeneon:dark_panel",
+  "result": {
+    "id": "chromeneon:dark_panel_wall"
+  }
+}

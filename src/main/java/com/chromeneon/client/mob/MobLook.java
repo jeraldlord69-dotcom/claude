@@ -13,6 +13,9 @@ public class MobLook extends LivingEntityRenderState {
     public boolean raging;
     public int gang, phase = 1, doing, seed;
     public float lean, roll;
+    /** Sable Rook: worn out, and the line he aims along, counted from his feet. */
+    public boolean open;
+    public net.minecraft.world.phys.Vec3 tip, aim;
 
     /** Whether a cyberpsycho has this implant. */
     public boolean has(com.chromeneon.cyberware.ImplantType type) { return (kit & 1 << type.ordinal()) != 0; }

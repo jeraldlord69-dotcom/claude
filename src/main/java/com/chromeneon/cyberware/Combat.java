@@ -201,6 +201,32 @@ public final class Combat {
         }
     }
 
+    /** The arms on your back pick the closest enemy in reach, with no help from you. */
+    void secondPair(ServerPlayer player) {
+        if (player.isSpectator() || !player.isAlive()) return;
+        LivingEntity prey = null;
+        for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(Stats.ROOK_REACH, 1.5, Stats.ROOK_REACH))) {
+            if (!Quiet.mayHurt(player, near) || !com.chromeneon.weapon.SmartAim.isEnemy(near) || near.distanceTo(player) > Stats.ROOK_REACH + near.getBbWidth() * 0.5 || !player.hasLineOfSight(near)) continue;
+            if (prey == null || near.distanceToSqr(player) < prey.distanceToSqr(player)) prey = near;
+        }
+        if (prey == null) return;
+        body.rest(ImplantType.ROOK_ARMS, Tier.NETHERITE);
+        float edge = body.edge(ImplantType.ROOK_ARMS);
+        if (body.has(ImplantType.ROOK_ARMS, Augment.BLOOD_EDGE)) Cyberware.pay(player, Augment.BLOOD_PRICE);
+        Vec3 way = prey.position().subtract(player.position());
+        float yaw = (float) (net.minecraft.util.Mth.atan2(-way.x, way.z) * net.minecraft.util.Mth.RAD_TO_DEG);
+        Burst.spawn(player.level(), Burst.Kind.ARMS, Tier.IRON, player.position().add(0, 1.2, 0), yaw, 0);
+        Cyberware.play(player, ModSounds.KATANA_CUT.get(), 0.7F);
+        spreading = true; // not a punch of your own, so nothing that follows one
+        try {
+            prey.damageCooldownTime = 0;
+            prey.hurtServer(player.level(), player.damageSources().playerAttack(player), Stats.ROOK_CUT * edge);
+            prey.damageCooldownTime = 0;
+        } finally {
+            spreading = false;
+        }
+    }
+
     void rocket(ServerPlayer player) {
         Tier tier = ready(player, ImplantType.PROJECTILE_LAUNCHER);
         if (tier == null || body.waiting(ImplantType.PROJECTILE_LAUNCHER) > 0) return;

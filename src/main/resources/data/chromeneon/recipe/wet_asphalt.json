@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:gravel",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "chromeneon:wet_asphalt",
+    "count": 8
+  }
+}

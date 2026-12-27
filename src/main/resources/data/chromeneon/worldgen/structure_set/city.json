@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 207720771,
+    "exclusion_zone": {
+      "chunk_count": 5,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "chromeneon:noodle_bar",
+      "weight": 5
+    },
+    {
+      "structure": "chromeneon:street_corner",
+      "weight": 4
+    },
+    {
+      "structure": "chromeneon:clinic",
+      "weight": 3
+    },
+    {
+      "structure": "chromeneon:relay",
+      "weight": 3
+    },
+    {
+      "structure": "chromeneon:hideout",
+      "weight": 4
+    },
+    {
+      "structure": "chromeneon:flats",
+      "weight": 3
+    }
+  ]
+}

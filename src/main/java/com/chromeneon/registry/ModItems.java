@@ -59,7 +59,9 @@ public final class ModItems {
     public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());
 
     public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem(properties("contract").stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem("contract", false, properties("contract").stacksTo(1).rarity(Rarity.RARE)));
+
+    public static final RegistryObject<Item> BLACK_CONTRACT = ITEMS.register("black_contract", () -> new ContractItem("black_contract", true, properties("black_contract").stacksTo(1).rarity(Rarity.EPIC)));
 
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
@@ -87,10 +89,12 @@ public final class ModItems {
         }
         for (Augment augment : Augment.values()) AUGMENTS.put(augment, ITEMS.register(augment.id(), () -> new AugmentItem(augment, properties(augment.id()).stacksTo(16).rarity(augment.priced ? Rarity.RARE : Rarity.UNCOMMON))));
         for (Hack hack : Hack.values()) HACKS.put(hack, ITEMS.register("hack_" + hack.id(), () -> new QuickhackItem(hack, properties("hack_" + hack.id()).stacksTo(16).rarity(hack.group == Hack.Group.ULTIMATE ? Rarity.EPIC : hack.from > 2 ? Rarity.RARE : Rarity.UNCOMMON))));
+        ModBlocks.CITY.forEach((name, block) -> ITEMS.register(name, () -> new net.minecraft.world.item.BlockItem(block.get(), new Item.Properties().setId(ITEMS.key(name)).useBlockDescriptionPrefix())));
         egg("ganger", ModEntities.GANGER);
         egg("security_drone", ModEntities.SECURITY_DRONE);
         egg("cyberpsycho", ModEntities.CYBERPSYCHO);
         egg("kiln", ModEntities.KILN);
+        egg("rook", ModEntities.ROOK);
         egg("fixer", ModEntities.FIXER);
     }
 

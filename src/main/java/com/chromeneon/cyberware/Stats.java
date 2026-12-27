@@ -216,6 +216,9 @@ public final class Stats {
     public static final float KILN_PUNCH = 15, KILN_SPEED = 0.95F, KILN_KNOCKBACK = 3.5F, KILN_WAVE = 3.6F, KILN_REACH = 0.8F;
     public static final int KILN_BURN = 5; // seconds a full punch sets things on fire
     public static final float KILN_GUARD = 0.20F, KILN_BLAST = 14, KILN_BLAST_REACH = 6.5F;
+    // The arms on Sable Rook's back: they strike by themselves
+    public static final float ROOK_CUT = 9, ROOK_REACH = 3.6F;
+    public static final int ROOK_REST = 50;
     public static final int KILN_REST = 600, KILN_STEP_LANDING = 14;
 
     // Humanity and medicine
@@ -276,6 +279,7 @@ public final class Stats {
             case KILN_HEART -> 30;
             case KILN_FISTS -> 24;
             case KILN_STRIDERS -> 12;
+            case ROOK_ARMS -> 26;
         };
     }
 
@@ -403,6 +407,7 @@ public final class Stats {
             case REFLEX_TUNER -> ticks(REFLEX_REST[t.ordinal()]);
             case NANO_PLATING -> ticks(NANO_REST[t.ordinal()]);
             case KILN_HEART -> KILN_REST;
+            case ROOK_ARMS -> ROOK_REST;
             default -> 0;
         };
     }

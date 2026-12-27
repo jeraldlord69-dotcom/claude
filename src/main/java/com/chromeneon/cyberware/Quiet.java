@@ -84,6 +84,7 @@ public final class Quiet {
         ache(player);
         breathe(player);
         if (body.tier(ImplantType.KILN_HEART) != null && player.isOnFire()) player.clearFire();
+        if (body.tier(ImplantType.ROOK_ARMS) != null && body.waiting(ImplantType.ROOK_ARMS) == 0 && age % 3 == 0 && !body.psychosis) body.combat.secondPair(player);
         Tier filter = body.tier(ImplantType.DETOXIFIER);
         if (filter != null) detox(player, filter);
         else if (!cleaned.isEmpty()) cleaned.clear();

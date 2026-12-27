@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "chromeneon:item/black_contract",
+  "model": {
+   "type": "geckolib:geckolib"
+  }
+ }
+}

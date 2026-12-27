@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GYG",
+    "GCG",
+    "GYG"
+  ],
+  "key": {
+    "G": "minecraft:gravel",
+    "C": "minecraft:coal",
+    "Y": "minecraft:yellow_dye"
+  },
+  "result": {
+    "id": "chromeneon:road_line",
+    "count": 6
+  }
+}

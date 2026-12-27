@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "chromeneon:concrete_panel"
+  },
+  "result": {
+    "id": "chromeneon:concrete_panel_stairs",
+    "count": 4
+  }
+}

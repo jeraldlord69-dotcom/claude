@@ -74,6 +74,13 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             Boxes.get("kiln").draw(pose, out, "furnace", "kiln", 0, 0, 0, light, overlay);
             pose.popPose();
         }
+        if ((look.kiln() & Look.ROOK) != 0) {
+            pose.pushPose();
+            model.body.translateAndRotate(pose);
+            Boxes.get("rook").draw(pose, out, "back", "rook", 0, 0, 0, light, overlay);
+            for (int side = 0; side < 2; side++) cranes(shown, state, pose, out, light, overlay, side == 0);
+            pose.popPose();
+        }
         if (look.spine() > 0) {
             pose.pushPose();
             model.body.translateAndRotate(pose);
@@ -82,6 +89,25 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             pose.scale(0.4F, 0.4F, 0.4F);
             BodyMesh.get("item/sandevistan").draw(pose, out, light, overlay, "item/sandevistan_" + look.spine(), (part, p) -> {});
             pose.popPose();
+        }
+        pose.popPose();
+    }
+
+    /** The second pair of arms: folded over the shoulders, and over your head in a cut. The joints are the same as on Sable Rook. */
+    private static void cranes(Looks.Shown shown, AvatarRenderState state, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean right) {
+        float way = right ? 1 : -1, sway = Mth.sin(state.ageInTicks * 0.05F + (right ? 0 : 2.1F)) * 4, t = Math.clamp((net.minecraft.util.Util.getMillis() - shown.struck) / 520F, 0, 1), cut = Mth.sin(t * Mth.PI);
+        String end = right ? "_r" : "_l";
+        pose.pushPose();
+        pose.scale(0.86F, 0.86F, 0.86F);
+        float[][] joints = {{-3 * way, 3, 3}, {-3 * way, 12, 3}, {-3 * way, 20, 3}};
+        float[] turns = {Mth.lerp(cut, 148 + sway, 288), Mth.lerp(cut, 64 - sway, 12), Mth.lerp(cut, 86 + sway, 4)};
+        String[] names = {"arm2", "fore2", "edge"};
+        for (int i = 0; i < 3; i++) {
+            float[] at = joints[i], before = i == 0 ? new float[3] : joints[i - 1];
+            pose.translate((at[0] - before[0]) / 16, (at[1] - before[1]) / 16, (at[2] - before[2]) / 16);
+            if (i == 0) pose.rotateDegrees(Axis.ZP, way * Mth.lerp(cut, 20, -8));
+            pose.rotateDegrees(Axis.XP, turns[i]);
+            Boxes.get("rook").draw(pose, out, names[i] + end, "rook", at[0], at[1], at[2], light, overlay);
         }
         pose.popPose();
     }

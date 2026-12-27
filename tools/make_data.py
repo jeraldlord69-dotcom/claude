@@ -1,5 +1,6 @@
 """Recipes, drops, world generation, loot and goals. This is the file to edit for balance. Run: python3 tools/make_data.py"""
 import json, os, re
+import city
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src/main/resources")
 CN, MC = "chromeneon:", "minecraft:"
 def dump(path, data):
@@ -33,6 +34,20 @@ shaped("smart_rounds", ["QR", "CG"], {"Q": "quartz", "R": "redstone", "C": "copp
 blueprint("ripperdoc_chair", "gear", 12, {"iron_ingot": 8, "copper_ingot": 8, "redstone": 8, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
 blueprint("neuroblocker", "gear", 6, {"glass_bottle": 3, "golden_carrot": 2, "amethyst_shard": 2, "redstone": 4}, CN + "neuroblocker", 3)
 blueprint("burner_phone", "gear", 8, {"iron_ingot": 4, "gold_ingot": 2, "redstone": 8, "amethyst_shard": 2, "paper": 1}, CN + "burner_phone")
+
+# The city: paving, panels, neon. Slabs, stairs and walls are cut from the full block, like all others
+B_ = "building"
+shaped("wet_asphalt", ["GGG", "GCG", "GGG"], {"G": "gravel", "C": "coal"}, 8, "gravel", B_); shaped("road_line", ["GYG", "GCG", "GYG"], {"G": "gravel", "C": "coal", "Y": "yellow_dye"}, 6, "yellow_dye", B_)
+shaped("concrete_panel", ["SSS", "SNS", "SSS"], {"S": "smooth_stone", "N": "iron_nugget"}, 8, "smooth_stone", B_); shaped("dark_panel", ["DDD", "DND", "DDD"], {"D": "cobbled_deepslate", "N": "iron_nugget"}, 8, "cobbled_deepslate", B_)
+shaped("shutter", ["NNN", "SSS", "NNN"], {"N": "iron_nugget", "S": "smooth_stone"}, 6, "smooth_stone", B_); shaped("vent", ["NBN", "BSB", "NBN"], {"N": "iron_nugget", "B": "iron_bars", "S": "smooth_stone"}, 6, "iron_bars", B_)
+shaped("steel_grate", ["BB", "BB"], {"B": "iron_bars"}, 4, "iron_bars", B_); shaped("pipe", ["NCN", "NCN", "NCN"], {"N": "iron_nugget", "C": "copper_ingot"}, 8, "copper_ingot", B_); shaped("antenna", ["R", "B", "I"], {"R": "redstone", "B": "iron_bars", "I": "iron_ingot"}, 3, "iron_bars", B_)
+for tone, dye in (("warm", "orange_dye"), ("cold", "light_blue_dye")): shaped(tone + "_window", ["NGN", "GTG", "NDN"], {"N": "iron_nugget", "G": "glass_pane", "T": "torch", "D": dye}, 4, "glass_pane", B_)
+shaped("snack_machine", ["IGI", "ICI", "IRI"], {"I": "iron_ingot", "G": "glass_pane", "C": "chest", "R": "redstone"}, 1, "iron_ingot", B_)
+for colour, (_, _, dye) in city.NEON.items(): shaped(colour + "_neon_tube", ["PPP", "GDG", "PPP"], {"P": "glass_pane", "G": "glowstone_dust", "D": dye}, 8, "glowstone_dust", B_); shaped(colour + "_neon_sign", ["PPP", "GDG", "NNN"], {"P": "glass_pane", "G": "glowstone_dust", "D": dye, "N": "iron_nugget"}, 2, "glowstone_dust", B_)
+for full, (_, wall) in city.FAMILIES.items():
+    for kind, pattern, count in (("slab", ["###"], 6), ("stairs", ["#  ", "## ", "###"], 4)) + ((("wall", ["###", "###"], 6),) if wall else ()):
+        shaped(f"{full}_{kind}", pattern, {"#": CN + full}, count, CN + full, B_)
+        cn(f"recipe/{full}_{kind}_cut", {"type": "minecraft:stonecutting", "ingredient": CN + full, "result": {"id": f"{CN}{full}_{kind}", **({"count": 2} if kind == "slab" else {})}})
 
 # Each tier is an upgrade: it uses up the tier below it
 def tiers(name, prices, seconds):
@@ -398,11 +413,16 @@ def drops_self(name, condition=None):
     if condition: pool["condition"] = {"type": "minecraft:all_of", "terms": [pool["condition"], condition]}
     cn(f"loot_table/blocks/{name}", {"type": "minecraft:block", "pools": [pool], "random_sequence": f"chromeneon:blocks/{name}"})
 drops_self("tech_bench")
+for n in city.NAMES:
+    if not n.endswith("_slab"): drops_self(n)
+    else: cn(f"loot_table/blocks/{n}", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n, "modifier": [{"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": CN + n, "state": {"type": "double"}}, "count": 2}, {"type": "minecraft:explosion_decay"}]}]}], "random_sequence": f"chromeneon:blocks/{n}"})
 drops_self("ripperdoc_chair", {"type": "minecraft:match_block", "blocks": CN + "ripperdoc_chair", "state": {"part": "foot"}})
 
 # ---- Tags ----------------------------------------------------------------------------------------------------------
 def tag(space, kind, name, values): dump(f"data/{space}/tags/{kind}/{name}.json", {"values": values})
-tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ("tech_bench", "ripperdoc_chair")])
+tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ("tech_bench", "ripperdoc_chair")] + [CN + n for n in city.NAMES if "neon" not in n])
+for kind in ("slab", "stairs", "wall"):
+    for of in ("block", "item"): tag("minecraft", of, kind if kind == "stairs" else kind + "s", [CN + n for n in city.NAMES if n.endswith("_" + kind)])
 tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding", "painducer")])
 tag("minecraft", "damage_type", "bypasses_effects", [CN + "painducer"])   # armour and potions already had their say about the hit itself
 for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
@@ -411,28 +431,75 @@ for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecra
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
 tag("minecraft", "item", "swords", [CN + "katana"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
-tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln"])
+tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln", CN + "rook"])
 
-tag("chromeneon", "entity_type", "has_chrome", [CN + b for b in ("ganger", "security_drone", "cyberpsycho", "kiln")] + [MC + "iron_golem"])   # a Mechatronic Core hits these harder
+tag("chromeneon", "entity_type", "has_chrome", [CN + b for b in ("ganger", "security_drone", "cyberpsycho", "kiln", "rook")] + [MC + "iron_golem"])   # a Mechatronic Core hits these harder
 
 # ---- The people of the city: where they appear, and what they carry -------------------------------------------------
 # For comparison: a zombie or a skeleton has a weight of 90 to 100. Ganger.java adds that they need the open sky, and skips the first day
 cn("forge/biome_modifier/gangers", {"type": "forge:add_spawns", "biomes": "#minecraft:is_overworld", "spawners": [
     {"weight": 40, "type": CN + "ganger", "count": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}}, {"weight": 12, "type": CN + "security_drone", "count": 1}]})
 def carries(name, *pools): cn(f"loot_table/entities/{name}", {"type": "minecraft:entity", "pools": [p for p in pools]})
+def only(when): return {} if not when else {"condition": when[0] if len(when) == 1 else {"type": "minecraft:all_of", "terms": when}}   # loot tables know "condition", never "conditions": that one is silently ignored
 def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
     """One thing it may drop. Looting adds up to one more of it for each level, and a little chance."""
     n = {"type": "minecraft:uniform", "min": low, "max": high}; mods = [{"type": "minecraft:set_count", "count": n}] + ([{"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}] if looting else [])
     when = ([{"type": "minecraft:killed_by_player"}] if killed else []) + ([{"type": "minecraft:random_chance_with_enchanted_bonus", "unenchanted_chance": chance, "enchanted_chance": {"type": "minecraft:linear", "base": chance + extra, "per_level_above_first": extra}, "enchantment": "minecraft:looting"}] if chance < 1 else [])
-    return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **({"conditions": when} if when else {})}
+    return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **only(when)}
 carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01),
-    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}]},
-    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t <= 2], "conditions": [{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .04}]})
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}])},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t <= 2], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .04}])})
 carries("security_drone", drop("redstone", 1, 3, killed=False), drop("iron_nugget", 2, 5), drop("copper_ingot", 1, 3), drop("quartz", 1, 2, .4, looting=False, extra=.1))
 # It also drops one of the implants it was wearing: see Cyberpsycho.java
 carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]}, {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if 3 <= t <= 4]})
 # The parts of his frame are in Kiln.java
 carries("kiln", drop("netherite_ingot", 1, 1, looting=False), drop("netherite_scrap", 2, 3), drop("diamond", 6, 10), drop("emerald", 20, 32), drop("magma_cream", 4, 8))
+# His second pair of arms is in Rook.java
+carries("rook", drop("netherite_ingot", 2, 3, looting=False), drop("nether_star", 1, 1, looting=False), drop("echo_shard", 4, 7), drop("diamond", 10, 16), drop("emerald", 28, 44), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t >= 4 and n != "blackwall_gateway"]})
+
+# ---- The buildings: where they stand, and what is in their chests. How they are built is in make_buildings.py ----------
+# spacing: one place to look in every 18 x 18 chunks, and never closer than 7 chunks. A village has 34 and 8.
+# reach and steepest: how far around it the ground has to be dry, with at most this many blocks of difference. See CityStructure.java
+PLACES = {"noodle_bar": 5, "street_corner": 4, "clinic": 3, "relay": 3, "hideout": 4, "flats": 3}
+tag("chromeneon", "worldgen/biome", "has_buildings", [MC + b for b in ("plains", "sunflower_plains", "snowy_plains", "desert", "savanna", "savanna_plateau", "meadow", "forest", "birch_forest", "flower_forest", "taiga", "snowy_taiga", "badlands", "cherry_grove", "pale_garden", "dark_forest")])
+for n in PLACES:
+    cn(f"worldgen/template_pool/{n}", {"elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": CN + n, "processors": {"processors": []}, "projection": "rigid"}}], "fallback": "minecraft:empty"})
+    cn(f"worldgen/structure/{n}", {"type": "chromeneon:city", "reach": 7, "steepest": 7, "biomes": "#chromeneon:has_buildings", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + n, "size": 1, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+cn("worldgen/structure_set/city", {"placement": {"type": "minecraft:random_spread", "spacing": 18, "separation": 7, "salt": 207720771, "exclusion_zone": {"chunk_count": 5, "other_set": "minecraft:villages"}}, "structures": [{"structure": CN + n, "weight": w} for n, w in PLACES.items()]})
+# Downtown: a crossroad, streets with buildings along them, and always one tower. First what may follow a piece, and how often
+PIECES = {"crossroad": {"crossroad": 1}, "street": {"street_1": 1, "street_2": 1}, "avenue": {"avenue": 1}, "end": {"end_1": 1, "end_2": 1}, "tower": {"tower": 1},
+          "lot": {"flats": 5, "club": 3, "market": 3, "warehouse": 3, "hideout": 3, "noodle_bar": 3, "clinic": 2, "parking": 2, "relay": 2}}
+for n, pieces in PIECES.items(): cn(f"worldgen/template_pool/downtown/{n}", {"elements": [{"weight": w, "element": {"element_type": "minecraft:single_pool_element", "location": CN + p, "processors": {"processors": []}, "projection": "rigid"}} for p, w in pieces.items()], "fallback": "minecraft:empty"})
+tag("chromeneon", "worldgen/biome", "has_downtown", [MC + b for b in ("plains", "sunflower_plains", "snowy_plains", "desert", "savanna", "badlands", "meadow", "forest", "birch_forest", "flower_forest", "taiga", "snowy_taiga")])
+cn("worldgen/structure/downtown", {"type": "chromeneon:city", "reach": 30, "steepest": 16, "biomes": "#chromeneon:has_downtown", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + "downtown/crossroad", "size": 5, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 112, "use_expansion_hack": False})
+cn("worldgen/structure_set/downtown", {"placement": {"type": "minecraft:random_spread", "spacing": 23, "separation": 11, "salt": 1188207743, "exclusion_zone": {"chunk_count": 8, "other_set": "minecraft:villages"}}, "structures": [{"structure": CN + "downtown", "weight": 1}]})
+tag("chromeneon", "worldgen/structure", "city", [CN + n for n in PLACES] + [CN + "downtown"]); tag("chromeneon", "worldgen/structure", "on_city_maps", [CN + "downtown"])
+def city_map(chance): return {"rolls": 1, **only([{"type": "minecraft:random_chance", "chance": chance}]), "entries": [{"type": "minecraft:item", "name": "minecraft:filled_map", "modifier": [{"type": "minecraft:exploration_map", "destination": "#chromeneon:on_city_maps", "decoration": "minecraft:red_x", "zoom": 2, "search_radius": 40, "skip_existing_chunks": False}, {"type": "minecraft:set_name", "name": {"translate": "item.chromeneon.city_map", "italic": False}, "target": "item_name"}, {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]}]}
+def one(item, low=1, high=1, weight=10): return {"type": "minecraft:item", "name": mc(item), "weight": weight, **({"modifier": {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}} if high > 1 else {})}
+def pool(low, high, *entries, chance=None): return {"rolls": low if low == high else {"type": "minecraft:uniform", "min": low, "max": high}, "entries": list(entries), **only([{"type": "minecraft:random_chance", "chance": chance}] if chance else [])}
+def holds(name, *pools): cn(f"loot_table/chests/{name}", {"type": "minecraft:chest", "pools": list(pools)})
+fits = lambda tiers_, names: [one(f"{CN}{n}_{t}", weight=w) for t, w in tiers_.items() for n in names]
+hacks = lambda low, high: [one(f"{CN}hack_{n}") for n, t in HACK_FROM.items() if low <= t <= high]
+augments = lambda pricey: [one(CN + n) for n, a in AUGMENTS.items() if bool(a[4]) == pricey]
+AMMO = [one(CN + "pistol_rounds", 8, 20), one(CN + "shotgun_shells", 4, 10, 7), one(CN + "smart_rounds", 6, 14, 4)]; TRADE = [one("emerald", 2, 5), one("gold_ingot", 1, 4), one("iron_ingot", 2, 6, 14), one("copper_ingot", 4, 10, 14), one("redstone", 4, 12, 14), one("quartz", 3, 8), one("amethyst_shard", 2, 5, 7)]
+SMALL = ("kiroshi", "reinforced_tendons", "titanium_bones", "biomonitor", "subdermal_armor", "smart_link", "lynx_paws", "detoxifier")
+holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2), city_map(.6))
+holds("street", pool(2, 4, *TRADE), pool(1, 1, *AMMO, chance=.5), pool(1, 1, one(CN + "cyan_neon_sign"), one(CN + "magenta_neon_sign"), one(CN + "yellow_neon_sign"), chance=.4))
+holds("clinic", pool(1, 1, one(CN + "neuroblocker", 1, 3)), pool(3, 5, one("glass_bottle", 2, 4), one("golden_carrot", 1, 3), one("golden_apple", weight=4), *TRADE), pool(1, 1, *fits({1: 10, 2: 4}, SMALL), chance=.55), pool(1, 1, *augments(False), chance=.3))
+holds("relay", pool(3, 5, one("redstone", 6, 16, 16), one("copper_ingot", 5, 12), one("quartz", 4, 10), one("gold_ingot", 2, 5), one("diamond", 1, 2, 4)), pool(1, 1, *hacks(1, 3), chance=.8), pool(1, 1, *hacks(2, 4), chance=.25), pool(1, 1, *fits({1: 10, 2: 4}, ("cyberdeck", "self_ice", "ex_disk")), chance=.3))
+holds("hideout_garage", pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO))
+holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35), city_map(.5))
+holds("flat", pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
+holds("flat_top", pool(3, 5, *TRADE, one("diamond", 1, 3, 8)), pool(1, 1, one(CN + "neuroblocker", 1, 2), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, ("kerenzikov", "blood_pump", "second_heart", *SMALL)), chance=.35), pool(1, 1, *hacks(2, 4), chance=.4), pool(1, 1, *augments(True), chance=.12))
+
+holds("club", pool(3, 5, *TRADE, one("honey_bottle", 1, 3), one("music_disc_pigstep", weight=1), one("music_disc_otherside", weight=1)), pool(1, 1, *augments(False), chance=.45), pool(1, 1, *fits({1: 8, 2: 6, 3: 2}, ("adreno_trigger", "optical_camo", "kerenzikov", "lynx_paws")), chance=.35))
+# The tower gets better with every floor
+CORP = ("sandevistan", "berserk", "cyberdeck", "optical_camo", "kerenzikov", "second_heart", "nano_plating", "reflex_tuner", "mechatronic_core", "projectile_launcher")
+holds("tower_office", pool(3, 5, *TRADE, one("diamond", 1, 2, 8)), pool(1, 1, *hacks(1, 3), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, SMALL), chance=.4))
+holds("tower_servers", pool(2, 3, *hacks(3, 4)), pool(3, 5, one("redstone", 10, 24), one("quartz", 6, 16), one("gold_ingot", 3, 8), one("diamond", 1, 3)), pool(1, 1, *fits({3: 10, 4: 3}, ("cyberdeck", "self_ice", "ex_disk", "ballistic_coprocessor")), chance=.5))
+holds("tower_lab", pool(2, 3, one(CN + "neuroblocker", 2, 4)), pool(1, 1, *fits({3: 10, 4: 4}, CORP + SMALL)), pool(1, 2, *augments(False)), pool(1, 1, *augments(True), chance=.3))
+holds("tower_armoury", pool(3, 4, one(CN + "pistol_rounds", 16, 40), one(CN + "shotgun_shells", 8, 20), one(CN + "smart_rounds", 12, 30)), pool(1, 1, one(CN + "shotgun"), one(CN + "smart_rifle", weight=6), one(CN + "katana", weight=6), chance=.6), pool(2, 3, one("iron_ingot", 6, 14), one("diamond", 1, 3), one("golden_apple", 1, 2)))
+holds("tower_vault", pool(1, 1, *fits({4: 10, 5: 4}, CORP)), pool(1, 1, *augments(True)), pool(1, 2, *hacks(4, 5)), pool(1, 1, one("netherite_ingot", 1, 2)), pool(4, 6, one("diamond", 4, 9), one("emerald", 8, 20), one("gold_ingot", 8, 20), one("enchanted_golden_apple", weight=2), one("netherite_scrap", 1, 3), one("ancient_debris", 1, 2)))
 
 # ---- Loot added to chests and mobs ----------------------------------------------------------------------------------
 LOOT = []
@@ -495,7 +562,14 @@ goal("security_drone", "smart_rounds", "ganger", "Out of Signal", "Knock a secur
 goal("fixer", "burner_phone", "tech_bench", "I Know a Guy", "Finish a job for the fixer", when={"trigger": "minecraft:impossible"}, got="dealt")  # given by Fixer.java
 goal("trusted", "contract", "fixer", "On Speed Dial", "Finish ten jobs. The fixer pays people he trusts a lot better", frame="goal", when={"trigger": "minecraft:impossible"}, got="trusted")  # given by Jobs.java
 goal("kiln", "kiln_heart", "cyberpsycho", "Put Out the Fire", "Bring down Magnus Kiln. One cyberpsycho in a thousand is him", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Kiln.java
+goal("rook", "black_contract", "trusted", "Checkmate", "Bring down Sable Rook", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Rook.java
 goal("cyberpsycho", "contract", "fixer", "Flatlined", "Bring down a cyberpsycho", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Cyberpsycho.java
+
+goal("city", "cyan_neon_sign", "tech_bench", "The Lights Are On", "Find a neon building out in the world", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": "#chromeneon:city"}}}}}, got="found")
+goal("hideout", "magenta_neon_sign", "city", "Unwelcome Guest", "Walk into a gang hideout", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": CN + "hideout"}}}}}, got="found")
+goal("downtown", "warm_window", "city", "Downtown", "Find the big city. Noodle bars and hideouts sometimes have a map to it", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": CN + "downtown"}}}}}, got="found")
+goal("vault", "violet_neon_sign", "downtown", "Top Floor", "Open the vault at the top of the tower", frame="challenge", when={"trigger": "minecraft:player_generates_container_loot", "conditions": {"loot_tables": CN + "chests/tower_vault"}}, got="opened")
+goal("snack", "snack_machine", "city", "Dinner Is Served", "Buy something from a Snack Machine", when={"trigger": "minecraft:impossible"}, got="bought")  # given by SnackMachineBlock.java
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
            "nerves": ("Nervous System", "Reflexes"), "skin": ("Skin", "Armour under the armour"), "operating_system": ("Operating System", "One big power, like a Sandevistan"), "skeleton": ("Skeleton", "Tougher bones"),
@@ -505,12 +579,12 @@ SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and
 JOBS = {"gangers": ("Clean Streets", "Take down %s gangers. They come out at night"), "drones": ("No-Fly Zone", "Knock %s security drones out of the sky"), "guns": ("Loud and Clear", "Take down %s monsters with a gun"), "headshots": ("Steady Hand", "Land %s headshots on monsters"),
         "katana": ("The Old Way", "Cut down %s monsters with a Katana"), "deflect": ("Return to Sender", "Send %s arrows or bullets back with a Katana"), "bring": ("Special Delivery", "Bring me %s x %s"), "scan": ("Eyes Everywhere", "Find %s enemies with a Kiroshi scan"),
         "arms": ("Bare Knuckle", "Take down %s monsters with your implanted arms"), "slowed": ("Blink and You Miss It", "Take down %s monsters while your Sandevistan runs"), "hacks": ("Remote Work", "Use %s hacks on someone"), "rockets": ("Special Effects", "Blow up %s monsters with rockets"),
-        "rage": ("Anger Management", "Take down %s monsters while Berserk runs"), "cyberpsycho": ("Cyberpsycho Sighting", "Use the contract outside and end it. Come prepared")}
+        "rage": ("Anger Management", "Take down %s monsters while Berserk runs"), "cyberpsycho": ("Cyberpsycho Sighting", "Use the contract outside and end it. Come prepared"), "rook": ("Sable Rook", "The one who closes accounts. Use the black contract outside, with your best gear")}
 
 # ---- Text -----------------------------------------------------------------------------------------------------------
 path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path)); text = {k: v for k, v in text.items() if not k.startswith(("gui.chromeneon.", "block.chromeneon.", "item.chromeneon.", "advancements.", "item.chromeneon.datashard", "hud.chromeneon.missing", "hud.chromeneon.scan"))}; text.update(LANG); text.update({
     "entity.chromeneon.ganger": "Ganger", "entity.chromeneon.security_drone": "Security Drone", "entity.chromeneon.cyberpsycho": "Cyberpsycho", "entity.chromeneon.fixer": "Fixer", "entity.chromeneon.fixer.insulted": "The fixer remembers that. He is gone",
-    **{f"item.chromeneon.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in (("ganger", "Ganger"), ("security_drone", "Security Drone"), ("cyberpsycho", "Cyberpsycho"), ("fixer", "Fixer"), ("kiln", "Magnus Kiln"))},
+    **{f"item.chromeneon.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in (("ganger", "Ganger"), ("security_drone", "Security Drone"), ("cyberpsycho", "Cyberpsycho"), ("fixer", "Fixer"), ("kiln", "Magnus Kiln"), ("rook", "Sable Rook"))},
     "item.chromeneon.burner_phone": "Burner Phone", "item.chromeneon.burner_phone.about": "Right click to call the fixer. He picks up once every 2 minutes", "item.chromeneon.burner_phone.calling": "It rings. Someone is on their way", "item.chromeneon.burner_phone.already": "The fixer is already nearby",
     "item.chromeneon.burner_phone.here": "The fixer is here", "item.chromeneon.burner_phone.no_room": "There is no room here for the fixer. Try somewhere more open",
     "item.chromeneon.contract": "Cyberpsycho Contract", "item.chromeneon.contract.about": "Right click outside to start the hunt. Come prepared: it will find you", "item.chromeneon.contract.peaceful": "Nobody is hunting on Peaceful", "item.chromeneon.contract.inside": "Start this one outside, under the open sky",
@@ -541,8 +615,9 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "hud.chromeneon.hack.none": "No quickhacks in your deck. Press %s", "hud.chromeneon.hack.you": "%s hacked you: %s", "hud.chromeneon.hack.tough": "%s doesn't work on them", "implant.chromeneon.deck_menu": "%s: slot in quickhacks", "implant.chromeneon.deck_slots": "Quickhacks: %s of %s",
     "subtitles.chromeneon.hack.blast": "Something blows up", "subtitles.chromeneon.hack.beep": "Something beeps", "subtitles.chromeneon.hack.slot": "A chip clicks into place",
     "hud.chromeneon.hack.nobody": "Nobody to hack. Look at someone", "hud.chromeneon.hack.ram": "Not enough RAM for %s", "hud.chromeneon.ice": "Self-ICE stopped an attack", "hud.chromeneon.hacked": "Your implants overheat",
-    "entity.chromeneon.kiln": "Magnus Kiln", "entity.chromeneon.rocket": "Rocket", "item.chromeneon.kiln_heart": "Kiln Heart", "item.chromeneon.kiln_fists": "Kiln Fists", "item.chromeneon.kiln_striders": "Kiln Striders",
-    **{f"implant.chromeneon.name.{k}": v for k, v in (("kiln_heart", "Kiln Heart"), ("kiln_fists", "Kiln Fists"), ("kiln_striders", "Kiln Striders"))}, "implant.chromeneon.unique": "Part of the Kiln Frame, goes in: %s", "implant.chromeneon.about.kiln_heart": "%s: opens the furnace and burns everyone around you. Fire doesn't hurt you",
+    "entity.chromeneon.kiln": "Magnus Kiln", "entity.chromeneon.rook": "Sable Rook", "item.chromeneon.rook_arms": "Rook's Second Pair", "item.chromeneon.black_contract": "Black Contract", "item.chromeneon.black_contract.about": "Right click outside, and Sable Rook comes for you. Bring your best gear", "item.chromeneon.black_contract.found": "Sable Rook accepts. Coming from the %s", "implant.chromeneon.unique.rook": "Taken from Sable Rook, goes in: %s", "implant.chromeneon.about.rook_arms": "Two arms on your back that cut the closest enemy by themselves",
+    "subtitles.chromeneon.rook": "Sable Rook speaks", "subtitles.chromeneon.rook.arrives": "A cold bell rings", "subtitles.chromeneon.rook.aim": "Something takes aim", "subtitles.chromeneon.rook.shot": "A lance fires", "subtitles.chromeneon.rook.castle": "Three notes ring", "subtitles.chromeneon.rook.swap": "Two places change", "subtitles.chromeneon.rook.lanes": "The ground lights up", "entity.chromeneon.rocket": "Rocket", "item.chromeneon.kiln_heart": "Kiln Heart", "item.chromeneon.kiln_fists": "Kiln Fists", "item.chromeneon.kiln_striders": "Kiln Striders",
+    **{f"implant.chromeneon.name.{k}": v for k, v in (("rook_arms", "Rook's Second Pair"), ("kiln_heart", "Kiln Heart"), ("kiln_fists", "Kiln Fists"), ("kiln_striders", "Kiln Striders"))}, "implant.chromeneon.unique": "Part of the Kiln Frame, goes in: %s", "implant.chromeneon.about.kiln_heart": "%s: opens the furnace and burns everyone around you. Fire doesn't hurt you",
     "implant.chromeneon.about.kiln_fists": "Slow, burning punches that knock down a crowd. They need empty hands", "implant.chromeneon.about.kiln_striders": "You climb a whole block without jumping, and long falls end in a shockwave", "implant.chromeneon.furnace": "Up to %s damage within %s blocks",
     "implant.chromeneon.about.cyberdeck": "%s: hack the enemy you look at", "implant.chromeneon.deck_next": "%s + %s: choose the next hack", "implant.chromeneon.ram": "%s RAM, %s comes back every second", "implant.chromeneon.hack_power": "Hacks at %s%% power", "implant.chromeneon.has_hack": "  %s (%s RAM)",
     "implant.chromeneon.about.projectile_launcher": "%s with an empty hand: fires a rocket. It never breaks blocks", "implant.chromeneon.rocket": "%s damage within %s blocks", "implant.chromeneon.about.self_ice": "Stops one hack, pulse or bad effect", "implant.chromeneon.rests": "Ready again after %s s",
@@ -603,6 +678,14 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "hud.chromeneon.missing.reinforced_tendons": "You need Reinforced Tendons for that", "hud.chromeneon.missing.gorilla_arms": "You need Gorilla Arms for that", "hud.chromeneon.missing.mantis_blades": "You need Mantis Blades for that",
     "subtitles.chromeneon.tendons": "Tendons snap", "subtitles.chromeneon.gorilla": "Steel fist slams", "subtitles.chromeneon.blades": "Blades unfold", "subtitles.chromeneon.blades.in": "Blades fold away", "subtitles.chromeneon.cut": "Blades cut", "subtitles.chromeneon.leap": "Someone leaps",
     "key.category.chromeneon.implants": "Chrome & Neon", "key.chromeneon.scan": "Scan (Kiroshi Optics)", "key.chromeneon.night_vision": "Night vision (Kiroshi Optics)", "key.chromeneon.sandevistan": "Sandevistan, Berserk, Cyberdeck", "key.chromeneon.settings": "Effect settings",
+    "settings.chromeneon.tab.effects": "Effects", "settings.chromeneon.tab.display": "Display", "settings.chromeneon.tab.world": "This world",
+    "settings.chromeneon.hud": "Implant display", "settings.chromeneon.hud.about": "Shows your implants, how ready they are, and your Humanity", "settings.chromeneon.hud_corner": "Corner", "settings.chromeneon.hud_corner.about": "Where the implant display sits on your screen",
+    "settings.chromeneon.hud_corner.bottom_left": "Bottom left", "settings.chromeneon.hud_corner.top_left": "Top left", "settings.chromeneon.hud_corner.top_right": "Top right", "settings.chromeneon.hud_corner.bottom_right": "Bottom right",
+    "settings.chromeneon.hud_size": "Size", "settings.chromeneon.hud_size.about": "How big the implant display is", "settings.chromeneon.hud_keys": "Show keys", "settings.chromeneon.hud_keys.about": "Shows in each box which key uses that implant",
+    "settings.chromeneon.enemies": "Enemies", "settings.chromeneon.enemies.about": "How tough gangers, drones, cyberpsychos and bosses are", "settings.chromeneon.enemies.easy": "Easy", "settings.chromeneon.enemies.normal": "Normal", "settings.chromeneon.enemies.hard": "Hard",
+    "settings.chromeneon.nights": "Nights", "settings.chromeneon.nights.about": "How many gangers and drones come out at night", "settings.chromeneon.nights.off": "None", "settings.chromeneon.nights.few": "Few", "settings.chromeneon.nights.normal": "Normal",
+    "settings.chromeneon.psychosis_hurts": "Cyberpsychosis hurts", "settings.chromeneon.psychosis_hurts.about": "When off, losing your mind no longer costs health",
+    "settings.chromeneon.world.none": "Open a world first. These settings are kept for each world separately", "settings.chromeneon.world.mine": "These count for everyone who plays in this world", "settings.chromeneon.world.theirs": "Only the owner of this server can change these, in its chromeneon-server.toml file",
     "settings.chromeneon.title": "Chrome & Neon settings", "settings.chromeneon.reduce_flashing": "Reduce flashing", "settings.chromeneon.reduce_flashing.about": "Removes flicker, glitches, shaking and zoom kicks. Colours stay, but nothing jumps around",
     "settings.chromeneon.effects": "Effect detail", "settings.chromeneon.effects.about": "How many lights and sparks to draw. Lower it if the game feels slow", "settings.chromeneon.effects.full": "Full", "settings.chromeneon.effects.reduced": "Reduced", "settings.chromeneon.effects.minimal": "Minimal",
     "settings.chromeneon.screen_effects": "Screen effects", "settings.chromeneon.screen_effects.about": "Colour, blur and glitch effects over the whole screen, and the frame around a scan",
@@ -616,7 +699,8 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "subtitles.chromeneon.sandevistan.start": "Time slows down", "subtitles.chromeneon.sandevistan.end": "Time speeds up", "subtitles.chromeneon.ready": "Implant ready", "subtitles.chromeneon.optics": "Optics switch", "subtitles.chromeneon.surgery": "Surgery",
     "subtitles.chromeneon.neuroblocker": "Neuroblocker hisses", "subtitles.chromeneon.psychosis": "A mind breaks", "subtitles.chromeneon.glitch": "Static crackles",
     "gui.chromeneon.chair.title": "Cyberware", "gui.chromeneon.chair.empty": "Empty", "gui.chromeneon.chair.hint": "Drag to turn", **{k: v for name, (title, about) in SYSTEMS.items() for k, v in ((f"cyberware.chromeneon.{name}", title), (f"cyberware.chromeneon.{name}.about", about))},
-    "entity.chromeneon.chair_seat": "Ripperdoc Chair",
+    **{f"block.chromeneon.{n}": t for n, t in city.NAMES.items()}, "block.chromeneon.snack_machine.price": "One emerald, please. Hold it and right click",
+    "entity.chromeneon.chair_seat": "Ripperdoc Chair", "entity.chromeneon.ganger.corporate": "Corporate Guard", "item.chromeneon.city_map": "City Map",
     "subtitles.chromeneon.bench.work": "Tech Bench welds", "subtitles.chromeneon.bench.done": "Tech Bench finishes", "subtitles.chromeneon.chair.sit": "Ripperdoc Chair lowers"})
 json.dump(text, open(path, "w"), indent=2)
 path = f"{ROOT}/assets/chromeneon/sounds.json"; s = json.load(open(path)); one = lambda f, sub=None: {**({"subtitle": f"subtitles.chromeneon.{sub}"} if sub else {}), "sounds": [CN + f]}

@@ -108,9 +108,13 @@ public final class MobRenderers {
             for (int i = 0; i < along.length; i++) shine[i] = i / (along.length - 1F);
         }
 
+        /** When it starts to cut. */
+        float from(MobLook s) { return switch (s.move) { case SLASH, BACKHAND, CUT_ONE, CUT_TWO, DASH -> s.move.hit - 3; case LUNGE, STAB -> s.move.hit - 1; default -> 1000; }; }
+        int colour(MobLook s) { return s.phase > 0 && !part.equals("blade") ? s.gang == 0 && part.equals("reel_r") ? 0xFF7A3C : 0xFF2A44 : GANG_LIGHTS[s.gang]; }
+
         @Override
         public void submit(PoseStack pose, SubmitNodeCollector out, int light, MobLook s, float yRot, float xRot) {
-            float from = switch (s.move) { case SLASH, BACKHAND, CUT_ONE, CUT_TWO, DASH -> s.move.hit - 3; case LUNGE, STAB -> s.move.hit - 1; default -> 1000; }, to = from + 8;
+            float from = from(s), to = from + 8;
             if (s.gunner || s.sinceMove < from || s.sinceMove > to + length || s.isInvisible || s.simple) return;
             float strength = Math.min(1, (s.sinceMove - from) / 1.5F) * Math.clamp((to + length - s.sinceMove) / 4, 0, 1) * (s.calm ? 0.25F : 0.6F);
             int steps = ClientConfig.EFFECTS.get() == Effects.FULL ? 14 : 7;
@@ -126,7 +130,7 @@ public final class MobRenderers {
                 pose.popPose();
             }
             model.setupAnim(s);
-            Flash.ribbon(out, lines, s.phase > 0 && !part.equals("blade") ? s.gang == 0 && part.equals("reel_r") ? 0xFF7A3C : 0xFF2A44 : GANG_LIGHTS[s.gang], strength, shine);
+            Flash.ribbon(out, lines, colour(s), strength, shine);
         }
     }
 
@@ -277,6 +281,59 @@ public final class MobRenderers {
         }
 
         @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(com.chromeneon.mob.Kiln.SIZE, com.chromeneon.mob.Kiln.SIZE, com.chromeneon.mob.Kiln.SIZE); }
+    }
+
+    public static class OfRook extends Base<com.chromeneon.mob.Rook> {
+        public OfRook(EntityRendererProvider.Context context) {
+            super(context, new RookModel(), 0.6F);
+            addLayer(new Blade(this, true));
+            addLayer(new Blade(this, false));
+        }
+
+        /** Pale light behind the blades on his back. */
+        private static class Blade extends Trail {
+            private final boolean right;
+
+            Blade(RenderLayerParent<MobLook, MeshModel> owner, boolean right) {
+                super(owner, right ? "edge_r" : "edge_l", 3.6F, new Vector3f(0, 2, -1), new Vector3f(0, 8, -1), new Vector3f(0, 15, -1));
+                this.right = right;
+            }
+
+            @Override
+            float from(MobLook s) {
+                if (s.move != Move.CUTS) return 1000;
+                for (int beat : right ? new int[] {35, 24, 10} : new int[] {35, 17}) if (s.sinceMove >= beat - 3) return beat - 3;
+                return 1000;
+            }
+
+            @Override int colour(MobLook s) { return 0xD6E4FF; }
+        }
+
+        @Override String skin(MobLook s) { return "rook"; }
+
+        @Override
+        public void extractRenderState(com.chromeneon.mob.Rook mob, MobLook s, float partial) {
+            super.extractRenderState(mob, s, partial);
+            s.phase = mob.phase();
+            s.open = mob.open();
+            s.tip = s.aim = null;
+            if (s.move != Move.AIM || s.sinceMove < 5 || s.sinceMove > Move.AIM.hit - 11) return;
+            var way = net.minecraft.world.phys.Vec3.directionFromRotation(mob.getXRot(partial), mob.getYHeadRot());
+            s.tip = mob.tip().subtract(mob.position());
+            s.aim = s.tip.add(way.scale(mob.reach(mob.tip(), way)));
+        }
+
+        /** The thin line that follows you while he takes aim. */
+        @Override
+        public void submit(MobLook s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+            super.submit(s, pose, out, camera);
+            if (s.aim == null) return;
+            float strong = Math.min(1, (s.sinceMove - 5) / 8) * (s.calm ? 0.35F : 0.6F);
+            Vector3f a = s.tip.toVector3f(), b = s.aim.toVector3f();
+            out.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> com.chromeneon.client.BurstRenderer.bolt(new com.chromeneon.client.Pen(p, buffer), a, b, 0.012F, 0xFF5A6A, strong));
+        }
+
+        @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(com.chromeneon.mob.Rook.SIZE, com.chromeneon.mob.Rook.SIZE, com.chromeneon.mob.Rook.SIZE); }
     }
 
     public static class OfFixer extends Base<Fixer> {

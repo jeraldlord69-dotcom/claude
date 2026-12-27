@@ -38,11 +38,21 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![A shot](docs/pistol.png) | ![Rounds steering to a target](docs/smart-rifle.png) | ![A cut](docs/katana.png) |
 
+![Downtown at night](docs/downtown.png)
+
+![Its streets](docs/downtown-street.png)
+
+![Inside the corporate tower: the lab, and the vault](docs/tower.png)
+
+![Neon signs: 12 pictures in 6 colours](docs/neon-signs.png)
+
 ![The people of the city](docs/people.png)
 
 | Three cyberpsychos, and Magnus Kiln | Jobs from the fixer |
 |---|---|
 | ![No two are the same](docs/cyberpsycho.png) | ![The job board](docs/fixer.png) |
+
+![Sable Rook, the last boss](docs/sable-rook.png)
 
 **Contains flashing effects.** Press K in the game to turn them down.
 
@@ -73,6 +83,9 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_npcs.py` makes the characters: their boxes, skins and visible implants. `tools/make_people.py` makes their voices, sounds and spawn eggs. How they move is in `client/mob`, how they fight is in `mob`, and the jobs are in `mob/Jobs.java`
 - `tools/make_quickhacks.py` makes the quickhacks' files and sounds, `tools/hack_icons.py` holds their little pictures, and `tools/blender/quickhacks.py` puts those on the chips (run it after `paint.py`)
 - `tools/make_more.py` and `tools/make_extra.py` make the item files and sounds of the implants from 0.11.0 and 0.12.0, and of the augments
+- `tools/make_city.py` draws the city blocks and signs, `tools/make_buildings.py` builds the buildings block by block, and `tools/city.py` lists their names. Where they appear and what their chests hold is in `make_data.py`, and `world/CityStructure.java` checks the ground
+- `tools/make_rook.py` makes Sable Rook's sounds and item files
+- `tools/checks/audit.py` looks for missing textures, names, sounds, recipes and loot
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client
 
 ## Credits

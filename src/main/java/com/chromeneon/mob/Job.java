@@ -12,10 +12,10 @@ import net.minecraft.world.item.Items;
 
 /** One job from the fixer: what to do, how often, how far you are, and what it pays. */
 public record Job(long id, Kind kind, int goal, int done, ItemStack bring, List<ItemStack> pay) {
-    /** Everything here is something you do with this mod. need: how hard it is, from 1 to 3. */
+    /** Everything here is something you do with this mod. need: how hard it is, from 1 to 4. */
     public enum Kind {
         GANGERS(1), DRONES(2), GUNS(1), HEADSHOTS(2), KATANA(1), DEFLECT(2), BRING(1),
-        SCAN(1), ARMS(2), SLOWED(2), HACKS(2), ROCKETS(2), RAGE(2), CYBERPSYCHO(3);
+        SCAN(1), ARMS(2), SLOWED(2), HACKS(2), ROCKETS(2), RAGE(2), CYBERPSYCHO(3), ROOK(4);
 
         public final int level;
 
@@ -39,6 +39,7 @@ public record Job(long id, Kind kind, int goal, int done, ItemStack bring, List<
                 case ROCKETS -> implant("PROJECTILE_LAUNCHER");
                 case RAGE -> implant("BERSERK");
                 case CYBERPSYCHO -> ModItems.CONTRACT.get();
+                case ROOK -> ModItems.BLACK_CONTRACT.get();
             };
         }
 
