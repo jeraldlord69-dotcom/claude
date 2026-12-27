@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "weapons",
+  "order": 3100,
+  "ticks": 140,
+  "costs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:muzzle_brake",
+    "count": 1
+  }
+}

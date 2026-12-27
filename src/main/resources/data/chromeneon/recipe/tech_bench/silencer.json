@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "weapons",
+  "order": 3090,
+  "ticks": 180,
+  "costs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:silencer",
+    "count": 1
+  }
+}

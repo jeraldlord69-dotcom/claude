@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:revolver"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.revolver.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.revolver.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:revolver"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/pistol"
+}

@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:red_dot"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.gun_part.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.gun_part.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chromeneon:red_dot",
+              "chromeneon:long_scope",
+              "chromeneon:silencer",
+              "chromeneon:muzzle_brake",
+              "chromeneon:long_barrel",
+              "chromeneon:big_magazine",
+              "chromeneon:quick_magazine",
+              "chromeneon:laser_pointer",
+              "chromeneon:foregrip",
+              "chromeneon:hot_chamber",
+              "chromeneon:cold_chamber",
+              "chromeneon:live_wire"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/pistol"
+}

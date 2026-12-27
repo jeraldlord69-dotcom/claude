@@ -31,6 +31,7 @@ shaped("neuroblocker", [" A ", "RCR", " B "], {"A": "amethyst_shard", "R": "reds
 shaped("pistol_rounds", ["C", "G"], {"C": "copper_ingot", "G": "gunpowder"}, 8, "gunpowder", "equipment")
 shaped("shotgun_shells", ["N", "P", "G"], {"N": "iron_nugget", "P": "paper", "G": "gunpowder"}, 4, "gunpowder", "equipment")
 shaped("smart_rounds", ["QR", "CG"], {"Q": "quartz", "R": "redstone", "C": "copper_ingot", "G": "gunpowder"}, 12, "gunpowder", "equipment")
+shaped("heavy_rounds", ["I", "C", "G"], {"I": "iron_ingot", "C": "copper_ingot", "G": "gunpowder"}, 4, "gunpowder", "equipment")
 blueprint("ripperdoc_chair", "gear", 12, {"iron_ingot": 8, "copper_ingot": 8, "redstone": 8, "leather": 4, "diamond": 2}, CN + "ripperdoc_chair")
 blueprint("neuroblocker", "gear", 6, {"glass_bottle": 3, "golden_carrot": 2, "amethyst_shard": 2, "redstone": 4}, CN + "neuroblocker", 3)
 blueprint("burner_phone", "gear", 8, {"iron_ingot": 4, "gold_ingot": 2, "redstone": 8, "amethyst_shard": 2, "paper": 1}, CN + "burner_phone")
@@ -404,9 +405,28 @@ blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redston
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
 blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
 blueprint("katana", "weapons", 20, {"diamond": 5, "iron_ingot": 8, "blaze_rod": 2, "leather": 4, "netherite_scrap": 1}, CN + "katana")
+blueprint("smg", "weapons", 14, {"iron_ingot": 14, "copper_ingot": 8, "redstone": 10, "gold_ingot": 3, "piston": 1}, CN + "smg")
+blueprint("revolver", "weapons", 12, {"iron_ingot": 14, "gold_ingot": 4, "copper_ingot": 4, "flint": 4, "leather": 2}, CN + "revolver")
+blueprint("sniper", "weapons", 24, {"iron_ingot": 18, "gold_ingot": 6, "diamond": 5, "quartz": 8, "spyglass": 1, "netherite_scrap": 1}, CN + "sniper")
 blueprint("pistol_rounds", "weapons", 3, {"gunpowder": 2, "copper_ingot": 2}, CN + "pistol_rounds", 24)
 blueprint("shotgun_shells", "weapons", 3, {"gunpowder": 2, "paper": 2, "iron_nugget": 2}, CN + "shotgun_shells", 10)
 blueprint("smart_rounds", "weapons", 4, {"gunpowder": 2, "copper_ingot": 2, "quartz": 2, "redstone": 2}, CN + "smart_rounds", 32)
+blueprint("heavy_rounds", "weapons", 3, {"gunpowder": 3, "copper_ingot": 2, "iron_ingot": 1}, CN + "heavy_rounds", 10)
+# What can be fitted to guns: title, seconds, price, what it does, what that costs you. The numbers are in weapon/Build.java
+ATTACHMENTS = {
+    "red_dot": ("Red Dot Sight", 6, {"iron_ingot": 4, "glass_pane": 2, "redstone": 4}, "Shots stray 40% less while you aim", "No downside"),
+    "long_scope": ("Long Scope", 9, {"iron_ingot": 4, "copper_ingot": 4, "spyglass": 1, "amethyst_shard": 2}, "Zooms in 3 times, and rounds stay strong 20% further", "You see little of what is around you"),
+    "silencer": ("Silencer", 9, {"iron_ingot": 6, "leather": 2, "copper_ingot": 2}, "Quiet. Keeps you hidden, and 40% more to someone who isn't after you", "10% less damage"),
+    "muzzle_brake": ("Muzzle Brake", 7, {"iron_ingot": 6, "flint": 4, "gold_ingot": 1}, "40% less recoil, and shots stray 20% less", "No downside"),
+    "long_barrel": ("Long Barrel", 9, {"iron_ingot": 8, "gold_ingot": 2, "quartz": 2}, "10% more damage, and rounds stay strong 40% further", "Shots from the hip stray 25% more"),
+    "big_magazine": ("Big Magazine", 8, {"iron_ingot": 6, "copper_ingot": 4, "piston": 1}, "Holds half as many rounds again", "Reloading takes 20% longer"),
+    "quick_magazine": ("Quick Magazine", 8, {"iron_ingot": 4, "slime_ball": 2, "redstone": 4}, "Reloading takes 35% less time", "No downside"),
+    "laser_pointer": ("Laser Pointer", 6, {"iron_ingot": 3, "redstone": 6, "amethyst_shard": 2}, "Shots from the hip stray 45% less", "No downside"),
+    "foregrip": ("Foregrip", 5, {"iron_ingot": 3, "leather": 3, "stick": 2}, "25% less recoil, and your aim holds longer when you keep shooting", "No downside"),
+    "hot_chamber": ("Hot Chamber", 14, {"blaze_powder": 6, "magma_cream": 2, "iron_ingot": 4, "diamond": 1}, "Every hit sets fire for 4 seconds", "15% less damage"),
+    "cold_chamber": ("Cold Chamber", 14, {"packed_ice": 4, "amethyst_shard": 4, "iron_ingot": 4, "diamond": 1}, "Every hit slows down for 2.5 seconds", "15% less damage"),
+    "live_wire": ("Live Wire", 14, {"lightning_rod": 1, "copper_ingot": 8, "redstone": 8, "diamond": 2}, "A spark jumps to one more enemy within 5 blocks", "15% less damage")}
+for name, (_, seconds, price, _, _) in ATTACHMENTS.items(): blueprint(name, "weapons", seconds, price, CN + name)
 
 # ---- What blocks drop ----------------------------------------------------------------------------------------------
 def drops_self(name, condition=None):
@@ -432,7 +452,7 @@ tag("minecraft", "damage_type", "bypasses_effects", [CN + "painducer"])   # armo
 for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
 cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
 for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding", "painducer"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
-GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle")]
+GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle", "smg", "revolver", "sniper")]
 tag("minecraft", "item", "swords", [CN + "katana"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
 tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln", CN + "rook"])
@@ -452,7 +472,8 @@ def drop(item, low, high, chance=1.0, killed=True, looting=True, extra=.04):
     return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mc(item), "modifier": mods}], **only(when)}
 carries("ganger", drop("gunpowder", 0, 2, killed=False), drop("iron_nugget", 1, 4), drop("emerald", 1, 1, .22, looting=False, extra=.05), drop(CN + "pistol_rounds", 3, 8, .25, looting=False), drop("gold_ingot", 1, 1, .08, looting=False), drop(CN + "neuroblocker", 1, 1, .03, looting=False, extra=.01),
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if not a[4]], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}])},
-    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t <= 2], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .04}])})
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t <= 2], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .04}])},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n in ATTACHMENTS if not n.endswith(("chamber", "wire"))], **only([{"type": "minecraft:killed_by_player"}, {"type": "minecraft:random_chance", "chance": .03}])})
 carries("security_drone", drop("redstone", 1, 3, killed=False), drop("iron_nugget", 2, 5), drop("copper_ingot", 1, 3), drop("quartz", 1, 2, .4, looting=False, extra=.1))
 # It also drops one of the implants it was wearing: see Cyberpsycho.java
 carries("cyberpsycho", drop("netherite_scrap", 1, 1, looting=False), drop("diamond", 1, 3), drop("gold_ingot", 4, 8), drop("emerald", 6, 12), drop(CN + "smart_rounds", 16, 32), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]}, {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if 3 <= t <= 4]})
@@ -484,14 +505,15 @@ def holds(name, *pools): cn(f"loot_table/chests/{name}", {"type": "minecraft:che
 fits = lambda tiers_, names: [one(f"{CN}{n}_{t}", weight=w) for t, w in tiers_.items() for n in names]
 hacks = lambda low, high: [one(f"{CN}hack_{n}") for n, t in HACK_FROM.items() if low <= t <= high]
 augments = lambda pricey: [one(CN + n) for n, a in AUGMENTS.items() if bool(a[4]) == pricey]
-AMMO = [one(CN + "pistol_rounds", 8, 20), one(CN + "shotgun_shells", 4, 10, 7), one(CN + "smart_rounds", 6, 14, 4)]; TRADE = [one("emerald", 2, 5), one("gold_ingot", 1, 4), one("iron_ingot", 2, 6, 14), one("copper_ingot", 4, 10, 14), one("redstone", 4, 12, 14), one("quartz", 3, 8), one("amethyst_shard", 2, 5, 7)]
+PARTS = lambda chambers: [one(CN + n) for n in ATTACHMENTS if n in ("hot_chamber", "cold_chamber", "live_wire") or not chambers]
+AMMO = [one(CN + "pistol_rounds", 8, 20), one(CN + "heavy_rounds", 4, 9, 5), one(CN + "shotgun_shells", 4, 10, 7), one(CN + "smart_rounds", 6, 14, 4)]; TRADE = [one("emerald", 2, 5), one("gold_ingot", 1, 4), one("iron_ingot", 2, 6, 14), one("copper_ingot", 4, 10, 14), one("redstone", 4, 12, 14), one("quartz", 3, 8), one("amethyst_shard", 2, 5, 7)]
 SMALL = ("kiroshi", "reinforced_tendons", "titanium_bones", "biomonitor", "subdermal_armor", "smart_link", "lynx_paws", "detoxifier")
 holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2))
 holds("street", pool(2, 4, *TRADE), pool(1, 1, *AMMO, chance=.5), pool(1, 1, one(CN + "cyan_neon_sign"), one(CN + "magenta_neon_sign"), one(CN + "yellow_neon_sign"), chance=.4))
 holds("clinic", pool(1, 1, one(CN + "neuroblocker", 1, 3)), pool(3, 5, one("glass_bottle", 2, 4), one("golden_carrot", 1, 3), one("golden_apple", weight=4), *TRADE), pool(1, 1, *fits({1: 10, 2: 4}, SMALL), chance=.55), pool(1, 1, *augments(False), chance=.3))
 holds("relay", pool(3, 5, one("redstone", 6, 16, 16), one("copper_ingot", 5, 12), one("quartz", 4, 10), one("gold_ingot", 2, 5), one("diamond", 1, 2, 4)), pool(1, 1, *hacks(1, 3), chance=.8), pool(1, 1, *hacks(2, 4), chance=.25), pool(1, 1, *fits({1: 10, 2: 4}, ("cyberdeck", "self_ice", "ex_disk")), chance=.3))
-holds("hideout_garage", pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO))
-holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
+holds("hideout_garage", pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO), pool(1, 1, *PARTS(False), chance=.2))
+holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "smg", weight=4), one(CN + "revolver", weight=3), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *PARTS(False), chance=.4), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
 holds("flat", pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
 holds("flat_top", pool(3, 5, *TRADE, one("diamond", 1, 3, 8)), pool(1, 1, one(CN + "neuroblocker", 1, 2), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, ("kerenzikov", "blood_pump", "second_heart", *SMALL)), chance=.35), pool(1, 1, *hacks(2, 4), chance=.4), pool(1, 1, *augments(True), chance=.12))
 
@@ -501,7 +523,7 @@ CORP = ("sandevistan", "berserk", "cyberdeck", "optical_camo", "kerenzikov", "se
 holds("tower_office", pool(3, 5, *TRADE, one("diamond", 1, 2, 8)), pool(1, 1, *hacks(1, 3), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, SMALL), chance=.4))
 holds("tower_servers", pool(2, 3, *hacks(3, 4)), pool(3, 5, one("redstone", 10, 24), one("quartz", 6, 16), one("gold_ingot", 3, 8), one("diamond", 1, 3)), pool(1, 1, *fits({3: 10, 4: 3}, ("cyberdeck", "self_ice", "ex_disk", "ballistic_coprocessor")), chance=.5))
 holds("tower_lab", pool(2, 3, one(CN + "neuroblocker", 2, 4)), pool(1, 1, *fits({3: 10, 4: 4}, CORP + SMALL)), pool(1, 2, *augments(False)), pool(1, 1, *augments(True), chance=.3))
-holds("tower_armoury", pool(3, 4, one(CN + "pistol_rounds", 16, 40), one(CN + "shotgun_shells", 8, 20), one(CN + "smart_rounds", 12, 30)), pool(1, 1, one(CN + "shotgun"), one(CN + "smart_rifle", weight=6), one(CN + "katana", weight=6), chance=.6), pool(2, 3, one("iron_ingot", 6, 14), one("diamond", 1, 3), one("golden_apple", 1, 2)))
+holds("tower_armoury", pool(3, 4, one(CN + "pistol_rounds", 16, 40), one(CN + "shotgun_shells", 8, 20), one(CN + "smart_rounds", 12, 30), one(CN + "heavy_rounds", 8, 16)), pool(1, 1, *PARTS(False)), pool(1, 1, one(CN + "sniper", weight=3), one(CN + "smg"), one(CN + "revolver"), one(CN + "shotgun"), one(CN + "smart_rifle", weight=6), one(CN + "katana", weight=6), chance=.6), pool(2, 3, one("iron_ingot", 6, 14), one("diamond", 1, 3), one("golden_apple", 1, 2)))
 holds("tower_vault", pool(1, 1, *fits({4: 10, 5: 4}, CORP)), pool(1, 1, *augments(True)), pool(1, 2, *hacks(4, 5)), pool(1, 1, one("netherite_ingot", 1, 2)), pool(4, 6, one("diamond", 4, 9), one("emerald", 8, 20), one("gold_ingot", 8, 20), one("enchanted_golden_apple", weight=2), one("netherite_scrap", 1, 3), one("ancient_debris", 1, 2)))
 
 # ---- Loot added to chests and mobs ----------------------------------------------------------------------------------
@@ -549,6 +571,10 @@ goal("best_implant", "kiroshi_5", "sandevistan", "Legend of the City", "Make any
 goal("pistol", "pistol", "tech_bench", "Say Hello", "Make a Pistol. Don't forget the rounds")
 goal("shotgun", "shotgun", "pistol", "Mind the Door", "Make a Shotgun")
 goal("smart_rifle", "smart_rifle", "pistol", "Point and Relax", "Make a Smart Rifle, and let the rounds do the aiming")
+goal("smg", "smg", "pistol", "Quantity Over Quality", "Make a Submachine Gun")
+goal("revolver", "revolver", "pistol", "Six Good Reasons", "Make a Revolver")
+goal("sniper", "sniper", "smart_rifle", "From Another Postcode", "Make a Sniper Rifle", frame="goal")
+goal("gun_part", "red_dot", "pistol", "Bolted On", "Get something you can fit to a gun", when=any_of(*[CN + n for n in ATTACHMENTS]))
 goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
@@ -636,6 +662,13 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.weapons": "Weapons", "gui.chromeneon.tech_bench.tab.gear": "Gear",
     "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
     "item.chromeneon.pistol": "Pistol", "item.chromeneon.shotgun": "Shotgun", "item.chromeneon.smart_rifle": "Smart Rifle", "item.chromeneon.katana": "Katana",
+    "item.chromeneon.smg": "Submachine Gun", "item.chromeneon.revolver": "Revolver", "item.chromeneon.sniper": "Sniper Rifle", "item.chromeneon.heavy_rounds": "Heavy Rounds",
+    "weapon.chromeneon.about.smg": "Hold to spray. Strong up close, and always hungry", "weapon.chromeneon.about.revolver": "Six slow, heavy shots. Aim for the head", "weapon.chromeneon.about.sniper": "Goes through one enemy and into the next. Useless without aiming",
+    "weapon.chromeneon.fit": "%s: fit sights, silencers and more", "key.chromeneon.gun_parts": "Fit parts to a gun", "hud.chromeneon.no_gun": "Hold a gun first",
+    "attachment.chromeneon.kind": "Gun part, %s", "attachment.chromeneon.how": "Hold a gun and press %s to fit it", **{k: v for n, (title, _, _, about, price) in ATTACHMENTS.items() for k, v in ((f"item.chromeneon.{n}", title), (f"attachment.chromeneon.{n}", about), (f"attachment.chromeneon.{n}.price", price))},
+    "gui.chromeneon.gun.title": "Gun parts", **{f"gui.chromeneon.gun.place.{k}": v for k, v in (("sight", "Sight"), ("muzzle", "Muzzle"), ("magazine", "Magazine"), ("below", "Below"), ("chamber", "Chamber"))}, "gui.chromeneon.gun.none": "Nothing fits",
+    **{f"gui.chromeneon.gun.{k}": v for k, v in (("damage", "Damage"), ("rounds", "Rounds"), ("range", "Range"), ("reload", "Reload"), ("recoil", "Recoil"), ("hip", "Spread, hip"), ("aimed", "Spread, aimed"), ("on", "Fitted. Click to take it off"), ("fit", "Click to fit it"), ("wrong", "Doesn't fit this gun"), ("make", "You have none. Make it at a Tech Bench, Weapons"))},
+    "subtitles.chromeneon.silenced": "Silenced gun fires", "subtitles.chromeneon.fit": "Part clicks into place",
     "item.chromeneon.pistol_rounds": "Pistol Rounds", "item.chromeneon.shotgun_shells": "Shotgun Shells", "item.chromeneon.smart_rounds": "Smart Rounds", "entity.chromeneon.bullet": "Bullet",
     "weapon.chromeneon.about.pistol": "Steady and simple. Rounds skip off walls at flat angles", "weapon.chromeneon.about.shotgun": "Deadly up close, harmless far away. You can shoot before it is full", "weapon.chromeneon.about.smart_rifle": "Its rounds steer towards the enemy in the brackets",
     "weapon.chromeneon.about.katana": "Hold %s to guard: arrows and bullets fly back where you look", "weapon.chromeneon.guard": "Guarding blocks %s%% of damage from the front",
@@ -713,7 +746,7 @@ s.update({"block.tech_bench.work": one("block/bench_work", "bench.work"), "block
     "implant.tendons.jump": one("implant/tendon_jump", "tendons"), "implant.gorilla.punch": one("implant/gorilla_punch", "gorilla"), "implant.mantis.out": one("implant/mantis_out", "blades"), "implant.mantis.in": one("implant/mantis_in", "blades.in"), "implant.mantis.cut": one("implant/mantis_cut", "cut"), "implant.mantis.leap": one("implant/mantis_leap", "leap"),
     "implant.optics.on": one("implant/optics_on", "optics"), "implant.optics.off": one("implant/optics_off", "optics"), "implant.fit": one("implant/fit", "surgery"), "implant.remove": one("implant/remove", "surgery"),
     "item.neuroblocker.use": one("item/neuroblocker_use", "neuroblocker"), "humanity.psychosis": one("implant/psychosis", "psychosis"), "humanity.glitch": one("implant/glitch", "glitch")})
-s.update({"weapon.pistol.fire": one("weapon/pistol_fire", "gunshot"), "weapon.shotgun.fire": one("weapon/shotgun_fire", "gunshot"), "weapon.smart_rifle.fire": one("weapon/smart_fire", "gunshot"), "weapon.dry": one("weapon/dry", "dry"), "weapon.smart_rifle.lock": one("weapon/smart_lock"),
+s.update({"weapon.pistol.fire": one("weapon/pistol_fire", "gunshot"), "weapon.shotgun.fire": one("weapon/shotgun_fire", "gunshot"), "weapon.smart_rifle.fire": one("weapon/smart_fire", "gunshot"), "weapon.smg.fire": one("weapon/smg_fire", "gunshot"), "weapon.revolver.fire": one("weapon/revolver_fire", "gunshot"), "weapon.sniper.fire": one("weapon/sniper_fire", "gunshot"), "weapon.silenced": one("weapon/silenced", "silenced"), "weapon.bolt": one("weapon/bolt", "reload"), "weapon.cylinder": one("weapon/cylinder", "reload"), "weapon.fit": one("weapon/fit", "fit"), "weapon.dry": one("weapon/dry", "dry"), "weapon.smart_rifle.lock": one("weapon/smart_lock"),
     "weapon.magazine.out": one("weapon/mag_out", "reload"), "weapon.magazine.in": one("weapon/mag_in", "reload"), "weapon.rack": one("weapon/rack", "reload"), "weapon.shell": one("weapon/shell_in", "reload"), "weapon.pump": one("weapon/pump", "reload"),
     "weapon.bullet.hit": one("weapon/bullet_hit", "bullet"), "weapon.bullet.ricochet": one("weapon/ricochet", "ricochet"), "weapon.hit": one("weapon/hit"), "weapon.headshot": one("weapon/headshot"),
     "weapon.katana.swing": one("weapon/katana_swing", "katana"), "weapon.katana.cut": one("weapon/katana_cut", "katana.hit"), "weapon.katana.block": one("weapon/katana_block", "katana.block"), "weapon.katana.deflect": one("weapon/katana_deflect", "katana.block"), "weapon.katana.draw": one("weapon/katana_draw", "katana.draw")})

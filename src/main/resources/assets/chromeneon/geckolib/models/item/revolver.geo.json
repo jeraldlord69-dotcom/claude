@@ -1,0 +1,95 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.revolver",
+    "texture_width": 256,
+    "texture_height": 256,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     0,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "frame",
+     "pivot": [
+      0,
+      0,
+      1
+     ],
+     "cubes": []
+    },
+    {
+     "name": "trigger",
+     "pivot": [
+      0,
+      -0.7,
+      0.8
+     ],
+     "parent": "frame",
+     "cubes": []
+    },
+    {
+     "name": "grip",
+     "pivot": [
+      0,
+      0.4,
+      3.8
+     ],
+     "parent": "frame",
+     "rotation": [
+      14,
+      0,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "hammer",
+     "pivot": [
+      0,
+      1.8,
+      4.3
+     ],
+     "parent": "frame",
+     "cubes": []
+    },
+    {
+     "name": "crane",
+     "pivot": [
+      1.0,
+      -0.55,
+      -3
+     ],
+     "parent": "frame",
+     "cubes": []
+    },
+    {
+     "name": "cylinder",
+     "pivot": [
+      0,
+      1.25,
+      -0.8
+     ],
+     "parent": "crane",
+     "cubes": []
+    },
+    {
+     "name": "shell",
+     "pivot": [
+      0,
+      1.25,
+      4
+     ],
+     "parent": "frame",
+     "cubes": []
+    }
+   ]
+  }
+ ]
+}

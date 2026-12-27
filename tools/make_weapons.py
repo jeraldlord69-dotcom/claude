@@ -174,7 +174,7 @@ def casing():
 def flashes():
     """The burst of light at a muzzle: a white hot middle, ragged tongues around it, and a coloured edge. Two shapes for every gun."""
     n = 96; yy, xx = np.mgrid[0:n, 0:n]; u, v = (xx + .5) / n * 2 - 1, (yy + .5) / n * 2 - 1; d, a = np.hypot(u, v), np.arctan2(v, u)
-    for name, light, tongues in (("pistol", (255, 190, 84), 5), ("shotgun", (255, 146, 58), 8), ("smart_rifle", (70, 240, 222), 4)):
+    for name, light, tongues in (("pistol", (255, 190, 84), 5), ("shotgun", (255, 146, 58), 8), ("smart_rifle", (70, 240, 222), 4), ("smg", (255, 120, 190), 5), ("revolver", (255, 160, 70), 7), ("sniper", (205, 228, 255), 6)):
         for k in range(2):
             rnd = np.random.default_rng(len(name) * 7 + k); reach = np.full((n, n), .26)
             for i in range(tongues):
@@ -184,11 +184,12 @@ def flashes():
 
 
 def ammunition():
-    for name, spots in (("pistol_rounds", ((5.0, 9.6), (8.2, 7.2), (11.2, 9.9))), ("shotgun_shells", ((5.0, 9.4), (10.6, 8.4))), ("smart_rounds", ((4.6, 9.4), (8.0, 7.4), (11.4, 9.4)))):
+    for name, spots in (("pistol_rounds", ((5.0, 9.6), (8.2, 7.2), (11.2, 9.9))), ("shotgun_shells", ((5.0, 9.4), (10.6, 8.4))), ("smart_rounds", ((4.6, 9.4), (8.0, 7.4), (11.4, 9.4))), ("heavy_rounds", ((5.4, 9.6), (10.2, 8.0)))):
         m = BakedModel(name, seed=71, density=6)
         for i, (x, z) in enumerate(spots):
             if name == "pistol_rounds": m.rod((x, z), 1.35, 1.6, 2.1, metal(BRASS), n=5); m.rod((x, z), 1.15, 2.1, 2.5, metal(tint(BRASS, .6)), n=5); m.rod((x, z), 1.3, 2.5, 9.2, metal(BRASS), n=5); m.rod((x, z), 1.12, 9.2, 11.0, metal((206, 128, 84)), n=5); m.rod((x, z), .78, 11.0, 12.3, metal((216, 140, 96)), n=5)
             elif name == "shotgun_shells": m.rod((x, z), 2.35, 1.4, 1.9, metal(BRASS), n=6); m.rod((x, z), 2.15, 1.9, 4.8, metal(BRASS), n=6); m.rod((x, z), 2.05, 4.8, 12.4, metal(RED), n=6); m.rod((x, z), 1.7, 12.35, 12.6, metal(tint(RED, .6)), n=6); m.rod((x, z), 2.08, 6.6, 6.9, flat(EMBER), n=6, glow=12)
+            elif name == "heavy_rounds": m.rod((x, z), 1.9, 1.2, 1.8, metal(BRASS), n=6); m.rod((x, z), 1.6, 1.8, 2.3, metal(tint(BRASS, .6)), n=6); m.rod((x, z), 1.85, 2.3, 9.4, metal(BRASS), n=6); m.rod((x, z), 1.4, 9.4, 10.4, metal(BRASS), n=6); m.rod((x, z), 1.3, 10.4, 12.6, metal(SOFT), n=6); m.rod((x, z), .8, 12.6, 14.2, metal(SOFT), n=6); m.rod((x, z), 1.88, 3.4, 3.8, flat(EMBER), n=6, glow=12)
             else:
                 m.rod((x, z), 1.2, 1.6, 7.0, metal(GUN), n=5); m.rod((x, z), 1.0, 7.0, 7.5, flat(TEAL), n=5, glow=15); m.rod((x, z), 1.12, 7.5, 10.4, metal(SOFT), n=5); m.rod((x, z), .72, 10.4, 12.0, metal(SOFT), n=5); m.rod((x, z), .34, 12.0, 12.9, flat(TEAL), n=3, glow=15)
                 for a in (0, 90): m.box((x - 1.7, 1.8, z - .12), (x + 1.7, 4.2, z + .12), metal(BLACK), turn=((x, 3, z), (0, a + 20, 0)))

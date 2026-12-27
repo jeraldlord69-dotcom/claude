@@ -43,20 +43,23 @@ public class GunItem extends Item implements GeoItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         lines.accept(Component.translatable("weapon.chromeneon.about." + gun.id()).withColor(0xE8F4FF));
-        stat(lines, "loaded", loaded(stack), gun.magazine);
-        if (gun.pellets > 1) stat(lines, "pellets", gun.pellets, number(gun.damage));
-        else stat(lines, "damage", number(gun.damage));
+        Build build = Build.of(stack);
+        stat(lines, "loaded", loaded(stack), build.magazine());
+        if (gun.pellets > 1) stat(lines, "pellets", gun.pellets, number(gun.damage * build.damage()));
+        else stat(lines, "damage", number(gun.damage * build.damage()));
         stat(lines, "rate", number(Math.round(200F / gun.wait) / 10F));
-        stat(lines, "range", gun.full);
-        if (gun == Gun.PISTOL) stat(lines, "headshot", Math.round((Gun.HEADSHOT - 1) * 100));
+        stat(lines, "range", Math.round(gun.full * build.reach()));
+        if (gun.headshot > 1) stat(lines, "headshot", Math.round((gun.headshot - 1) * 100));
+        for (Attachment part : build.parts()) lines.accept(Component.literal("+ ").append(part.title()).withColor(part.colour));
         lines.accept(Component.translatable("weapon.chromeneon.uses", gun.ammo().getName(new ItemStack(gun.ammo()))).withColor(0x9AA8BE));
         lines.accept(Component.translatable("weapon.chromeneon.keys", Component.keybind("key.attack"), Component.keybind("key.use"), Component.keybind("key.chromeneon.reload")).withColor(0x9AA8BE));
+        lines.accept(Component.translatable("weapon.chromeneon.fit", Component.keybind("key.chromeneon.gun_parts")).withColor(0x9AA8BE));
     }
 
     private static void stat(Consumer<Component> lines, String key, Object... values) { lines.accept(Component.translatable("weapon.chromeneon." + key, values).withColor(0x7FD8D2)); }
-    static String number(float value) { return value == (int) value ? String.valueOf((int) value) : String.valueOf(value); }
+    static String number(float value) { return Math.abs(value - Math.round(value)) < 0.05F ? String.valueOf(Math.round(value)) : String.valueOf(Math.round(value * 10) / 10F); }
 
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
-    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider(gun.id(), gun.id())); }
+    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider(gun.id(), gun.id(), gun)); }
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
 }

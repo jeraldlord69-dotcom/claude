@@ -119,6 +119,19 @@
         },
         {
           "type": "minecraft:item",
+          "name": "chromeneon:heavy_rounds",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
           "name": "chromeneon:shotgun_shells",
           "weight": 7,
           "modifier": {

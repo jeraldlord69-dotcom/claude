@@ -4,8 +4,10 @@ import com.chromeneon.client.screen.Neon;
 import com.chromeneon.client.screen.Shape;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.registry.ModSounds;
+import com.chromeneon.weapon.Attachment;
 import com.chromeneon.weapon.Gun;
 import com.chromeneon.weapon.Gunner;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -72,7 +74,8 @@ public final class GunHud {
         drawnAt = now;
         if (gun == Gun.SMART_RIFLE) target(g, mc, delta.getGameTimeDeltaPartialTick(false), step, now);
         else shownTarget = null;
-        if (mc.options.getCameraType().isFirstPerson()) crosshair(g, mc, player, gun, held, step, now);
+        if (mc.options.getCameraType().isFirstPerson() && held.build != null && held.build.scoped() && held.aim() > 0.8F) scope(g, held, now);
+        else if (mc.options.getCameraType().isFirstPerson()) crosshair(g, mc, player, gun, held, step, now);
         rounds(g, player, stack, gun, held, now);
     }
 
@@ -84,7 +87,7 @@ public final class GunHud {
         float open = (float) (Math.tan(Trigger.spread(player, gun) * Mth.DEG_TO_RAD) / Math.tan(view / 2)) * y + 2.5F + 3 * Math.max(0, 1 - (now - firedAt) / 140F);
         gap = Neon.ease(gap, open, 16, step);
         float lines = busy * (gun == Gun.SHOTGUN ? 1 - 0.4F * aim : 1 - aim);
-        int dot = Neon.fade(WHITE, 0.9F * busy), line = Neon.fade(WHITE, 0.85F * lines), shade = Neon.fade(0xFF05070C, 0.55F * lines);
+        int dot = held.build != null && held.build.has(Attachment.LASER_POINTER) ? 0xFFFF3040 : Neon.fade(WHITE, 0.9F * busy), line = Neon.fade(WHITE, 0.85F * lines), shade = Neon.fade(0xFF05070C, 0.55F * lines);
         if (lines > 0.03F) {
             if (gun == Gun.SHOTGUN) { // a broken ring, as wide as the pellets spread
                 for (int i = 0; i < 4; i++) arc(g, x, y, gap, i * Mth.HALF_PI + 0.42F, i * Mth.HALF_PI + Mth.HALF_PI - 0.42F, line);
@@ -115,6 +118,42 @@ public final class GunHud {
                 float sx = i % 2 == 0 ? 1 : -1, sy = i < 2 ? 1 : -1;
                 Neon.line(g, x + sx * from, y + sy * from, x + sx * to, y + sy * to, hitKind == 0 ? 1 : 1.4F, colour);
             }
+        }
+    }
+
+    private static final net.minecraft.resources.Identifier SCOPE = com.chromeneon.ChromeNeon.id("textures/gui/scope.png");
+
+    /** What you see through a scope: a round picture, thin lines, and marks that open while your aim settles. */
+    private static void scope(GuiGraphicsExtractor g, Holding held, long now) {
+        float shown = Math.clamp((held.aim() - 0.8F) / 0.12F, 0, 1), w = g.guiWidth(), h = g.guiHeight(), size = h * 0.98F, kick = ClientConfig.calm() ? 0 : Math.max(0, 1 - held.fired() / 9), x = w / 2, y = h / 2 - kick * kick * h * 0.05F, r = size / 2;
+        int dark = Neon.fade(0xFF020306, shown), light = 0xFF000000 | Moves.of(held.gun).light(), line = Neon.fade(0xFF0A0D14, 0.85F * shown);
+        Neon.box(g, 0, 0, x - r, h, dark);
+        Neon.box(g, x + r, 0, w - x - r, h, dark);
+        if (y - r > 0) Neon.box(g, x - r, 0, size, y - r, dark);
+        if (y + r < h) Neon.box(g, x - r, y + r, size, h - y - r, dark);
+        g.pose().pushMatrix();
+        g.pose().translate(x - r, y - r);
+        g.pose().scale(size / 256);
+        g.blit(GuiPipeline.TEXTURED, SCOPE, 0, 0, 0, 0, 256, 256, 256, 256, Neon.fade(0xFFFFFFFF, shown));
+        g.pose().popMatrix();
+        float open = 7 + 26 * (1 - Moves.smooth((held.fired() - 4) / 20)) * (held.fired() > 60 ? 0 : 1), end = r * 0.93F;
+        for (int s = -1; s <= 1; s += 2) {
+            Neon.box(g, s < 0 ? x - end : x + open, y - 0.3F, end - open, 0.6F, line);
+            Neon.box(g, x - 0.3F, s < 0 ? y - end : y + open, 0.6F, end - open, line);
+            Neon.box(g, s < 0 ? x - end : x + r * 0.5F, y - 1, end - r * 0.5F, 2, line);
+            for (int i = 1; i <= 4; i++) Neon.box(g, x + s * (open + i * 9) - 0.3F, y - 2, 0.6F, 4, line);
+        }
+        Neon.box(g, x - 0.3F, y + r * 0.5F, 0.6F, end - r * 0.5F, line);
+        for (int i = 1; i <= 5; i++) Neon.box(g, x - 3 + i * 0.3F, y + open + i * 9 - 0.3F, 6 - i * 0.6F, 0.6F, line);
+        Neon.box(g, x - 0.7F, y - 0.7F, 1.4F, 1.4F, Neon.fade(0xFFFF3040, shown));
+        Neon.light(g, x, y, 4, Neon.fade(0x90FF3040, shown));
+        var far = Minecraft.getInstance().player.pick(160, 1, false);
+        String away = far.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? "---" : Math.round(far.getLocation().distanceTo(Minecraft.getInstance().player.getEyePosition())) + " m";
+        Neon.text(g, Neon.Type.SMALL, away, x + r * 0.22F, y + r * 0.30F, Neon.fade(light, 0.9F * shown));
+        float since = (now - hitAt) / 260F;
+        if (since < 1) for (int i = 0; i < 4; i++) {
+            float sx = i % 2 == 0 ? 1 : -1, sy = i < 2 ? 1 : -1;
+            Neon.line(g, x + sx * 5, y + sy * 5, x + sx * 11, y + sy * 11, 1.4F, Neon.fade(hitKind == 2 ? Neon.RED : hitKind == 1 ? Neon.YELLOW : WHITE, 1 - since * since));
         }
     }
 
@@ -158,14 +197,15 @@ public final class GunHud {
 
     private static void rounds(GuiGraphicsExtractor g, LocalPlayer player, ItemStack stack, Gun gun, Holding held, long now) {
         int loaded = Trigger.loaded(stack), spare = Gunner.carried(player, gun), own = 0xFF000000 | Moves.of(gun).light();
-        boolean low = loaded <= Math.max(1, gun.magazine / 4), infinite = player.hasInfiniteMaterials();
+        int full_ = held.build == null ? gun.magazine : held.build.magazine();
+        boolean low = loaded <= Math.max(1, full_ / 4), infinite = player.hasInfiniteMaterials();
         float width = Math.clamp(g.guiWidth() / 2F - 91 - 14, 48, WIDE), right = com.chromeneon.config.ClientConfig.HUD.get() && com.chromeneon.config.ClientConfig.HUD_CORNER.get() == com.chromeneon.config.ClientConfig.Corner.BOTTOM_RIGHT ? 7 + width : g.guiWidth() - 7, /* the implants are there: go to the other side */ left = right - width, bottom = g.guiHeight() - 6;
         int main = loaded == 0 ? Neon.fade(Neon.RED, Neon.pulse(0.5F)) : low ? 0xFFFFA23A : Neon.TEXT;
         Neon.fadeLeft(g, left - 26, bottom - 28, width + 33, 31, 0x90060910); // keeps it readable over bright ground
         // One mark for every round
-        float space = gun.magazine > 16 ? 0.75F : 1.25F, wide = (width - space * (gun.magazine - 1)) / gun.magazine, tall = 4;
+        float space = full_ > 32 ? 0.5F : full_ > 16 ? 0.75F : 1.25F, wide = (width - space * (full_ - 1)) / full_, tall = 4;
         float t = held.reloading() ? Math.clamp(held.reloaded() / held.reloadTime(), 0, 1) : 0;
-        for (int i = 0; i < gun.magazine; i++) {
+        for (int i = 0; i < full_; i++) {
             boolean full = i < loaded;
             Neon.box(g, left + i * (wide + space), bottom - tall, wide, tall, full ? low ? main : own : 0xC0202A3E);
         }

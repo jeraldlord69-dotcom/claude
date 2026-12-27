@@ -509,7 +509,7 @@ public final class Quiet {
             if (by instanceof ServerPlayer player) {
                 Quiet quiet = of(player);
                 quiet.fighting(player);
-                quiet.reveal(player);
+                if (!(event.getSource().getDirectEntity() instanceof com.chromeneon.weapon.Bullet round && round.silent())) quiet.reveal(player);
                 if (event.getSource().is(DamageTypes.PLAYER_ATTACK) && quiet.body.tier(ImplantType.DENSE_MARROW) != null) player.causeFoodExhaustion(Stats.MARROW_HUNGER);
             }
         });

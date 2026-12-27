@@ -7,6 +7,7 @@ import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
+import com.chromeneon.weapon.Build;
 import com.chromeneon.weapon.Gun;
 import com.chromeneon.weapon.GunItem;
 import com.chromeneon.weapon.Gunner;
@@ -63,7 +64,7 @@ public final class Trigger {
         });
         ViewportEvent.ComputeFov.BUS.addListener((ViewportEvent.ComputeFov event) -> {
             Holding own = mine();
-            if (own != null && own.gun != null) event.setFOV(event.getFOV() * (1 - Moves.of(own.gun).zoom() * own.aim()));
+            if (own != null && own.gun != null) event.setFOV(event.getFOV() * (1 - (own.build == null ? 0 : Moves.zoom(own.build)) * own.aim()));
         });
         Trigger.reload = reload;
     }
@@ -148,7 +149,7 @@ public final class Trigger {
     }
 
     private static void load(LocalPlayer player, Gun gun) {
-        if (loaded(player.getMainHandItem()) >= gun.magazine || mine() == null || mine().reloading()) return;
+        if (loaded(player.getMainHandItem()) >= Build.of(player.getMainHandItem()).magazine() || mine() == null || mine().reloading()) return;
         if (Gunner.carried(player, gun) == 0) {
             player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.no_ammo", gun.ammo().getName(new ItemStack(gun.ammo())))));
             return;
@@ -181,17 +182,18 @@ public final class Trigger {
             settle = 12;
         }
         wait += gun.wait;
+        Build build = Build.of(player.getMainHandItem());
         own.fire(player);
-        heat = Math.min(1.4F, heat + (gun == Gun.PISTOL ? 0.35F : gun.automatic ? 0.13F : 0.2F));
+        heat = Math.min(1.4F, heat + build.heat());
         Moves.Grip grip = Moves.of(gun);
         boolean calm = ClientConfig.calm();
         float side = player.getRandom().nextFloat() * 2 - 1, steady = aiming ? 0.75F : 1;
-        steady *= com.chromeneon.cyberware.Cyberware.shown.recoil();
+        steady *= com.chromeneon.cyberware.Cyberware.shown.recoil() * build.recoil();
         kick += grip.view() * steady * (calm ? 0.25F : 1);
         roll += calm ? 0 : side * grip.view() * 0.45F * steady;
         climb += grip.climb() * steady;
         player.setYRot(player.getYRot() + side * grip.climb() * 0.35F * steady);
-        if (gun != Gun.SHOTGUN) Casings.eject(own); // the shotgun does it when you work the pump
+        if (gun != Gun.SHOTGUN && gun != Gun.SNIPER) Casings.eject(own); // these do it when you work the pump or the bolt
         GunHud.fired();
     }
 
@@ -223,8 +225,14 @@ public final class Trigger {
         if (target != null && target != before) GunHud.locked();
     }
 
+    /** How much slower the mouse turns you while you look through a scope. */
+    public static double turning() {
+        Holding own = mine();
+        return own == null || own.build == null || own.gun == null || !own.build.scoped() ? 1 : 1 - Moves.zoom(own.build) * own.aim() * 0.92;
+    }
+
     /** How far shots may stray right now, in degrees. The server works it out the same way. */
     static float spread(LocalPlayer player, Gun gun) {
-        return (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        return Build.of(player.getMainHandItem()).spread(aiming) * (1 + heat) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
     }
 }

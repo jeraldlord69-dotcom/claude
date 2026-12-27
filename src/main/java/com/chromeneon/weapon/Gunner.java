@@ -30,6 +30,7 @@ public final class Gunner {
     private static final int DRAW = 6; // ticks before a gun you just took out can shoot
 
     private Gun gun;
+    private Build build; // the gun with what is fitted to it, as it is right now
     private int slot = -1, missing;
     private float wait, reload, heat; // heat: shooting fast makes you less accurate
     private int shellsIn;
@@ -55,6 +56,7 @@ public final class Gunner {
             slot = now;
             wait = Math.max(wait, DRAW);
         }
+        build = Build.of(player.getMainHandItem());
         wait = Math.max(0, wait - time);
         heat = Math.max(0, heat - 0.09F * time);
         if (reload <= 0) return;
@@ -72,16 +74,16 @@ public final class Gunner {
     /** Puts rounds in when their moment in the reload comes. */
     private void load(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        float done = gun.reloadTime(missing) - reload;
+        float done = build.reloadTime(missing) - reload;
         if (gun == Gun.SHOTGUN) {
             int in = Math.clamp((int) ((done - Gun.SHELL_START) / Gun.SHELL_EACH + 0.35F), 0, missing);
             while (shellsIn < in) {
                 shellsIn++;
-                if (take(player, 1) == 1) GunItem.load(stack, Math.min(gun.magazine, GunItem.loaded(stack) + 1));
+                if (take(player, 1) == 1) GunItem.load(stack, Math.min(build.magazine(), GunItem.loaded(stack) + 1));
             }
-        } else if (shellsIn == 0 && done >= gun.reload * Gun.LOADED_AT) {
+        } else if (shellsIn == 0 && done >= build.reload() * Gun.LOADED_AT) {
             shellsIn = 1;
-            GunItem.load(stack, GunItem.loaded(stack) + take(player, gun.magazine - GunItem.loaded(stack)));
+            GunItem.load(stack, GunItem.loaded(stack) + take(player, build.magazine() - GunItem.loaded(stack)));
         }
     }
 
@@ -118,10 +120,12 @@ public final class Gunner {
 
     public void reload(ServerPlayer player) {
         if (gun == null || reload > 0 || !player.isAlive() || player.isSpectator()) return;
+        build = Build.of(player.getMainHandItem());
+        if (build == null || build.gun() != gun) return;
         int loaded = GunItem.loaded(player.getMainHandItem());
-        missing = Math.min(gun.magazine - loaded, carried(player, gun));
+        missing = Math.min(build.magazine() - loaded, carried(player, gun));
         if (missing <= 0) return;
-        reload = gun.reloadTime(missing);
+        reload = build.reloadTime(missing);
         shellsIn = 0;
         Network.act(player, Act.RELOAD, missing, true);
     }
@@ -149,26 +153,63 @@ public final class Gunner {
         }
         if (!player.hasInfiniteMaterials()) GunItem.load(stack, loaded - 1);
         wait += gun.wait;
+        build = Build.of(stack);
         pitch = Math.clamp(pitch, -90, 90);
-        float spread = (aiming ? gun.aimedSpread : gun.spread) * (1 + heat) * Cyberware.of(player).recoil() * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
-        heat = Math.min(1.4F, heat + (gun == Gun.PISTOL ? 0.35F : gun.automatic ? 0.13F : 0.2F));
+        float spread = build.spread(aiming) * (1 + heat) * Cyberware.of(player).recoil() * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        heat = Math.min(1.4F, heat + build.heat());
         Cyberware body = Cyberware.of(player);
-        body.quiet.reveal(player);
+        if (!build.silent()) body.quiet.reveal(player);
         LivingEntity target = gun == Gun.SMART_RIFLE ? SmartAim.find(player, yaw, pitch, aiming, body.tier(ImplantType.SMART_LINK)) : null;
         Tier chip = body.tier(gun == Gun.SMART_RIFLE ? ImplantType.SMART_LINK : ImplantType.BALLISTIC_COPROCESSOR);
         var random = player.getRandom();
         Tier shock = charged ? body.tier(ImplantType.MICROGENERATOR) : null;
-        boolean[] used = {false}; // one shock for all pellets of a shell together
+        boolean[] used = {false, false}; // one shock, and one spark of a Live Wire, for all pellets of a shell together
         charged = false;
         for (int i = 0; i < gun.pellets; i++) {
             // Evenly over a round patch, so a shotgun's pellets don't all end up in the middle
             double turn = random.nextFloat() * Mth.TWO_PI, away = spread * Math.sqrt(random.nextFloat());
             Vec3 way = Vec3.directionFromRotation(pitch + (float) (Math.sin(turn) * away), yaw + (float) (Math.cos(turn) * away));
-            player.level().addFreshEntity(new Bullet(player, gun, way, target, chip).charge(shock, used));
+            player.level().addFreshEntity(new Bullet(player, gun, way, target, chip).from(build).charge(shock, used));
         }
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         player.resetLastActionTime();
         Network.act(player, Act.FIRE, 0, false);
+    }
+
+    // ---- Fitting parts ----
+
+    /** Fits an attachment from your bag to the gun in your hand. What was in its place comes back. */
+    public void fit(ServerPlayer player, int bag) {
+        ItemStack held = player.getMainHandItem();
+        var inventory = player.getInventory();
+        if (Gun.of(held) == null || bag < 0 || bag >= inventory.getContainerSize() || !(inventory.getItem(bag).getItem() instanceof com.chromeneon.item.AttachmentItem item) || !item.part.fits(Gun.of(held)) || Attachment.in(held).contains(item.part)) return;
+        stop(player);
+        inventory.getItem(bag).shrink(1);
+        Attachment before = item.part.fit(held);
+        if (before != null) inventory.placeItemBackInInventory(new ItemStack(com.chromeneon.registry.ModItems.ATTACHMENTS.get(before).get()), net.minecraft.util.Prediction.SERVER_ONLY);
+        spare(player, held);
+        play(player, com.chromeneon.registry.ModSounds.FIT_PART.get(), 0.8F, 1);
+    }
+
+    /** Takes one off again. */
+    public void takeOff(ServerPlayer player, int part) {
+        ItemStack held = player.getMainHandItem();
+        if (Gun.of(held) == null || part < 0 || part >= Attachment.values().length || !Attachment.in(held).contains(Attachment.values()[part])) return;
+        stop(player);
+        var parts = new java.util.ArrayList<>(Attachment.in(held));
+        parts.remove(Attachment.values()[part]);
+        Attachment.put(held, parts);
+        player.getInventory().placeItemBackInInventory(new ItemStack(com.chromeneon.registry.ModItems.ATTACHMENTS.get(Attachment.values()[part]).get()), net.minecraft.util.Prediction.SERVER_ONLY);
+        spare(player, held);
+        play(player, com.chromeneon.registry.ModSounds.FIT_PART.get(), 0.8F, 0.8F);
+    }
+
+    /** Rounds that no longer fit in the magazine go back into the bag. */
+    private static void spare(ServerPlayer player, ItemStack held) {
+        int over = GunItem.loaded(held) - Build.of(held).magazine();
+        if (over <= 0) return;
+        GunItem.load(held, GunItem.loaded(held) - over);
+        if (!player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(Gun.of(held).ammo(), over), net.minecraft.util.Prediction.SERVER_ONLY);
     }
 
     public static void play(ServerPlayer player, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {

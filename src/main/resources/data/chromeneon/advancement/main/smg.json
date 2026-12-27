@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:smg"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.smg.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.smg.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:smg"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/pistol"
+}

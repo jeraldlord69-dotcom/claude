@@ -6,6 +6,7 @@ import com.chromeneon.client.weapon.Moves.Grip;
 import com.chromeneon.client.weapon.Moves.Hold;
 import com.chromeneon.config.ClientConfig;
 import com.chromeneon.config.ClientConfig.Effects;
+import com.chromeneon.weapon.Build;
 import com.chromeneon.weapon.Gun;
 import com.chromeneon.weapon.KatanaItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -66,9 +67,9 @@ public final class FirstPersonWeapon {
     // ---- Guns ----
 
     /** Where a gun is held: right, up, towards you, and three angles. */
-    static float[] place(Grip grip, float aim, float run) {
+    static float[] place(Grip grip, float sight, float aim, float run) {
         float[] place = new float[6];
-        for (int i = 0; i < 6; i++) place[i] = Mth.lerp(aim, Mth.lerp(run, grip.hip()[i], grip.run()[i]), i == 1 ? -(grip.sight() - grip.hand().y) * grip.size() / 16 : grip.aimed()[i]);
+        for (int i = 0; i < 6; i++) place[i] = Mth.lerp(aim, Mth.lerp(run, grip.hip()[i], grip.run()[i]), i == 1 ? -(sight - grip.hand().y) * grip.size() / 16 : grip.aimed()[i]);
         return place;
     }
 
@@ -78,8 +79,10 @@ public final class FirstPersonWeapon {
 
     private static void gun(Drawing d, Gun gun, Holding h, ItemStack stack) {
         Grip grip = Moves.of(gun);
+        Build build = Build.of(stack);
+        if (build.scoped() && h.aim() > 0.8F) return; // you see the picture in the scope instead
         float aim = h.aim(), run = h.run(), age = h.fired(), kick = age > 60 ? 0 : Moves.recoil(age, h.left) * (ClientConfig.calm() ? 0.6F : 1), steady = 1 - 0.75F * aim;
-        float[] at = place(grip, aim, run);
+        float[] at = place(grip, Fittings.sight(build), aim, run);
         at[0] += steady * (0.004F * Mth.sin(d.time * 0.052F) + run * 0.02F * Mth.sin(d.time * 0.62F));
         at[1] += steady * (0.005F * Mth.sin(d.time * 0.081F) + run * 0.018F * Mth.abs(Mth.cos(d.time * 0.62F))) - d.away * 0.62F;
         at[2] += grip.back() * kick * (1 - 0.3F * aim);
@@ -88,7 +91,7 @@ public final class FirstPersonWeapon {
         at[4] += d.away * 18;
 
         // What the parts and the other hand do
-        float slide = Moves.slide(age), drop = 0, pump = gun == Gun.SHOTGUN ? Moves.pump(age) : 0, shell = 0;
+        float slide = Moves.slide(age), drop = 0, pump = gun == Gun.SHOTGUN ? Moves.pump(age) : 0, open = 0, bolt = gun == Gun.SNIPER ? Moves.part(age, Moves.BOLT_FROM, Moves.BOLT_TO) : 0;
         Vector3f other = new Vector3f(grip.support()), inHand = null;
         float follow = 0;
         if (gun == Gun.PISTOL && Trigger.loaded(stack) == 0 && !h.reloading() && h != STILL) slide = Math.max(slide, 0.85F); // it stays open when it is empty
@@ -111,14 +114,18 @@ public final class FirstPersonWeapon {
                     other = other.lerp(loader, in);
                 }
             } else {
-                boolean small = gun == Gun.PISTOL;
-                add = (small ? Moves.PISTOL_BODY : Moves.RIFLE_BODY).at(t);
-                drop = (small ? Moves.PISTOL_MAGAZINE : Moves.RIFLE_MAGAZINE).one(t);
-                float[] hand = (small ? Moves.PISTOL_HAND : Moves.RIFLE_HAND).at(t);
+                boolean small = gun == Gun.PISTOL, turning = gun == Gun.REVOLVER;
+                add = (small ? Moves.PISTOL_BODY : turning ? Moves.REVOLVER_BODY : Moves.RIFLE_BODY).at(t);
+                drop = turning ? 0 : (small ? Moves.PISTOL_MAGAZINE : Moves.RIFLE_MAGAZINE).one(t);
+                float[] hand = (small ? Moves.PISTOL_HAND : turning ? Moves.REVOLVER_HAND : gun == Gun.SMG ? Moves.SMG_HAND : gun == Gun.SNIPER ? Moves.SNIPER_HAND : Moves.RIFLE_HAND).at(t);
                 other = new Vector3f(hand[0], hand[1], hand[2]);
-                follow = hand[3];
+                if (turning) {
+                    open = Moves.REVOLVER_OPEN.one(t);
+                    if (t > 0.35F && t < 0.645F) inHand = other;
+                } else follow = hand[3];
+                if (gun == Gun.SNIPER) bolt = Moves.part(t, 0.70F, 0.98F);
                 float back = Moves.PISTOL_SLIDE.one(t);
-                slide = small && t < 0.86F && h.empty ? 0.85F : back;
+                if (!turning && gun != Gun.SNIPER) slide = small && t < 0.86F && h.empty ? 0.85F : back;
             }
             for (int i = 0; i < 6; i++) at[i] += add[i];
         }
@@ -128,9 +135,20 @@ public final class FirstPersonWeapon {
         }
         other.z += pump * 2.2F;
 
+        // The hand that shoots also works the bolt of the sniper rifle
+        Vector3f main = new Vector3f(grip.hand());
+        float[] handle = Moves.BOLT.at(bolt);
+        if (bolt > 0 && bolt < 1) {
+            Vector3f knob = new Vector3f(2.35F, -1.55F, 0).rotateZ(Moves.HANDLE_UP * Mth.DEG_TO_RAD * handle[0]).add(8.35F, 10.0F, 13.0F + Moves.BOLT_BACK * handle[1]);
+            main.lerp(knob, Moves.smooth(bolt / 0.14F) * (1 - Moves.smooth((bolt - 0.9F) / 0.1F)));
+            at[3] += 3 * Mth.sin(Mth.PI * bolt) * steady;
+            at[5] -= 5 * Mth.sin(Mth.PI * bolt) * steady;
+        }
+
         Matrix4f frame = new Matrix4f().translation(at[0], at[1], at[2]).rotateY(at[4] * Mth.DEG_TO_RAD).rotateX(at[3] * Mth.DEG_TO_RAD).rotateZ(at[5] * Mth.DEG_TO_RAD);
         int light = Flash.lit(age) ? 0xF000F0 : d.light; // the flash lights up the gun and your hands
-        float back = slide, out = drop, pulled = pump;
+        float back = slide, out = drop, pulled = pump, swung = open, longer = Fittings.length(build.parts()), snap = gun == Gun.REVOLVER ? 1 - Moves.smooth((age - 3) / 7) : 0, turned = (h.shots - 1 + Moves.smooth(age / 3.5F)) * 60;
+        boolean stop = build.parts().stream().noneMatch(part -> part.place == com.chromeneon.weapon.Attachment.Place.BELOW);
         Vector3f loose = inHand;
         PoseStack pose = d.pose;
         pose.pushPose();
@@ -138,16 +156,30 @@ public final class FirstPersonWeapon {
         pose.pushPose();
         pose.scale(grip.size(), grip.size(), grip.size());
         pose.translate((8 - grip.hand().x) / 16, (8 - grip.hand().y) / 16, (8 - grip.hand().z) / 16);
+        Fittings.draw(pose, d.out, light, OverlayTexture.NO_OVERLAY, gun, build.parts(), slide * 2.3F);
         pose.scale(-1, -1, 1); // the models are kept the way bodies are drawn, upside down
         BodyMesh.get("item/" + gun.id()).draw(pose, d.out, light, OverlayTexture.NO_OVERLAY, "item/" + gun.id(), (part, p) -> {
             switch (part) {
                 case "slide" -> p.translate(0, 0, back * 2.3F / 16);
-                case "bolt" -> p.translate(0, 0, back * 2.6F / 16);
-                case "magazine" -> p.translate(0, out / 16, 0);
+                case "bolt" -> {
+                    if (gun == Gun.SNIPER) {
+                        p.translate(0, 0, handle[1] * Moves.BOLT_BACK / 16);
+                        p.rotateDegrees(Axis.ZP, handle[0] * Moves.HANDLE_UP);
+                    } else p.translate(0, 0, back * 2.6F / 16);
+                }
+                case "magazine" -> {
+                    p.translate(0, out / 16, 0);
+                    p.scale(1, longer, 1);
+                }
+                case "crane" -> p.rotateDegrees(Axis.ZP, swung * Moves.SWING);
+                case "cylinder" -> p.rotateDegrees(Axis.ZP, -turned);
+                case "hammer" -> p.rotateDegrees(Axis.XP, snap * 46 - 30);
+                case "stop" -> { if (!stop) p.scale(0, 0, 0); }
                 case "pump" -> p.translate(0, 0, pulled * 2.2F / 16);
                 case "trigger" -> p.translate(0, 0, (age < 2.5F ? 0.35F : 0) / 16);
                 case "shell" -> {
                     if (loose == null) p.scale(0, 0, 0);
+                    else if (gun == Gun.REVOLVER) p.translate(-(loose.x - 8) / 16, -(loose.y - 8.5F) / 16, (loose.z - 13.4F) / 16);
                     else p.translate(-(loose.x - 7.8F) / 16, -(loose.y - 5.4F) / 16, (loose.z - 10.6F) / 16);
                 }
                 default -> {}
@@ -155,15 +187,15 @@ public final class FirstPersonWeapon {
         });
         pose.popPose();
         if (age < Flash.LIFE) {
-            Vector3f muzzle = new Vector3f(grip.muzzle()).sub(grip.hand()).mul(grip.size() / 16);
+            Vector3f muzzle = Fittings.muzzle(build).sub(grip.hand()).mul(grip.size() / 16);
             pose.pushPose();
             pose.translate(muzzle.x, muzzle.y, muzzle.z);
-            Flash.muzzle(pose, d.out, gun, gun == Gun.SHOTGUN ? 0.42F : gun == Gun.PISTOL ? 0.25F : 0.23F, age, h.shots);
+            Flash.muzzle(pose, d.out, gun, (gun == Gun.SHOTGUN || gun == Gun.SNIPER ? 0.42F : gun == Gun.REVOLVER ? 0.36F : gun == Gun.PISTOL ? 0.25F : gun == Gun.SMG ? 0.20F : 0.23F) * (build.silent() ? 0.35F : 1), age, h.shots);
             pose.popPose();
         }
         pose.popPose();
 
-        arm(d, true, spot(frame, grip, grip.hand().x, grip.hand().y, grip.hand().z), RIGHT_ELBOW.lerp(WIDE_ELBOW, Math.clamp(-at[5] / 26, 0, 1), new Vector3f()), light); // out of the way while the gun is turned over
+        arm(d, true, spot(frame, grip, main.x, main.y, main.z), RIGHT_ELBOW.lerp(WIDE_ELBOW, Math.clamp(-at[5] / 26, 0, 1), new Vector3f()), light); // out of the way while the gun is turned over
         // Reaching over the top of the gun, the arm comes in from the side so it doesn't fill your view
         arm(d, false, spot(frame, grip, other.x, other.y, other.z), LEFT_ELBOW.lerp(OVER_ELBOW, Moves.smooth(Moves.part(other.y, 8.5F, 11.5F)), new Vector3f()), light);
         if (h != STILL) Casings.draw(pose, d.out, light, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));

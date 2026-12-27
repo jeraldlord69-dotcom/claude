@@ -59,10 +59,10 @@ public final class Carried {
             if (h.run() < 0.5F) set(other, pose[0] + look * follow - 6, (pose[1] + 62) * side + chest * Mth.RAD_TO_DEG, 0);
             return;
         }
-        boolean small = h.gun == Gun.PISTOL;
+        boolean small = h.gun.small();
         // Up when aiming, reloading or shooting, otherwise lowered
         float age = h.fired(), up = Math.max(h.aim(), Math.max(h.reloading() ? 0.55F : 0, 1 - Moves.part(age, 34, 44)));
-        float kick = age > 40 ? 0 : Moves.recoil(age, h.left) * (h.gun == Gun.SHOTGUN ? 13 : small ? 9 : 2.5F);
+        float kick = age > 40 ? 0 : Moves.recoil(age, h.left) * (h.gun == Gun.SHOTGUN ? 13 : h.gun == Gun.REVOLVER ? 16 : h.gun == Gun.SNIPER ? 11 : small ? 9 : 2.5F);
         float away = h.reloading() ? h.gun == Gun.SHOTGUN ? 0.4F + 0.35F * Mth.sin(h.reloaded() / Gun.SHELL_EACH * Mth.TWO_PI) : HAND_AWAY.one(h.reloaded() / h.reloadTime()) : 0;
         float pump = h.gun == Gun.SHOTGUN && !h.reloading() ? Moves.pump(age) : 0;
         set(arm, Mth.lerp(up, small ? -58 : -50, -90) + look * Mth.lerp(up, 0.35F, 1) - kick, Mth.lerp(up, turn * 0.5F - side * (small ? 8 : 26), turn), 0);
@@ -101,13 +101,13 @@ public final class Carried {
             float age = h.fired();
             if (age >= Flash.LIFE) return;
             Moves.Grip grip = Moves.of(h.gun);
-            Vector3f at = new Vector3f(grip.muzzle()).sub(8, 8, 8).mul(grip.carriedSize()).add(grip.carried()).div(16);
+            Vector3f at = (h.build == null ? new Vector3f(grip.muzzle()) : Fittings.muzzle(h.build)).sub(8, 8, 8).mul(grip.carriedSize()).add(grip.carried()).div(16);
             pose.pushPose();
             model.root().translateAndRotate(pose);
             arm.translateAndRotate(pose);
             toHand(pose, side);
             pose.translate(at.x * side, at.y, at.z);
-            Flash.muzzle(pose, out, h.gun, h.gun == Gun.SHOTGUN ? 0.55F : h.gun == Gun.PISTOL ? 0.34F : 0.32F, age, h.shots);
+            Flash.muzzle(pose, out, h.gun, (h.gun == Gun.SHOTGUN || h.gun == Gun.SNIPER ? 0.55F : h.gun == Gun.REVOLVER ? 0.46F : h.gun == Gun.PISTOL ? 0.34F : h.gun == Gun.SMG ? 0.28F : 0.32F) * (h.build != null && h.build.silent() ? 0.35F : 1), age, h.shots);
             pose.popPose();
             return;
         }

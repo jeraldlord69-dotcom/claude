@@ -41,7 +41,8 @@ final class Casings {
         Effects detail = ClientConfig.EFFECTS.get();
         if (detail == Effects.MINIMAL || FLYING.size() > (detail == Effects.FULL ? 10 : 4)) return;
         Moves.Grip grip = Moves.of(who.gun);
-        float[] place = FirstPersonWeapon.place(grip, who.aim(), 0);
+        if (who.gun == Gun.REVOLVER) return; // its cases stay in the cylinder
+        float[] place = FirstPersonWeapon.place(grip, grip.sight(), who.aim(), 0);
         FLYING.add(new Casing(who.gun, new Vector3f(grip.port()).sub(grip.hand()).mul(grip.size() / 16).add(place[0], place[1], place[2])));
     }
 
@@ -61,9 +62,10 @@ final class Casings {
             pose.translate(at.x, at.y, at.z);
             pose.rotateDegrees(Axis.YP, c.tilt * 0.2F + (c.age + partial) * c.spin * 0.6F);
             pose.rotateDegrees(Axis.XP, (c.age + partial) * c.spin);
-            float size = c.gun == Gun.SHOTGUN ? 0.56F : 0.46F;
+            float size = c.gun == Gun.SHOTGUN ? 0.56F : c.gun == Gun.SNIPER ? 0.66F : c.gun == Gun.SMG ? 0.38F : 0.46F;
+            String kind = (c.gun == Gun.SHOTGUN || c.gun == Gun.SMART_RIFLE ? c.gun : Gun.PISTOL).id();
             pose.scale(size, size, size);
-            BodyMesh.get("item/casing").draw(pose, out, light, OverlayTexture.NO_OVERLAY, "item/casing", (part, p) -> { if (!part.equals(c.gun.id())) p.scale(0, 0, 0); });
+            BodyMesh.get("item/casing").draw(pose, out, light, OverlayTexture.NO_OVERLAY, "item/casing", (part, p) -> { if (!part.equals(kind)) p.scale(0, 0, 0); });
             pose.popPose();
         }
     }

@@ -2,6 +2,7 @@ package com.chromeneon.client.weapon;
 
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.registry.ModSounds;
+import com.chromeneon.weapon.Build;
 import com.chromeneon.weapon.Gun;
 import com.chromeneon.weapon.GunItem;
 import com.chromeneon.weapon.Gunner;
@@ -27,6 +28,7 @@ public final class Holding {
     private int cuts;
     private Item item;
     Gun gun;
+    Build build; // the gun and what is fitted to it
     boolean katana, aiming, empty; // empty: the reload started without a single round left
     int missing, kind, shots;
     float left; // what was left of the last kick when the next one came
@@ -42,7 +44,7 @@ public final class Holding {
     float guard() { return Moves.smooth(at(GUARD)); }
     boolean reloading() { return now[RELOAD] >= 0; }
     float sinceShot() { return now[FIRED]; }
-    float reloadTime() { return gun == null ? 1 : gun.reloadTime(missing); }
+    float reloadTime() { return build == null ? 1 : build.reloadTime(missing); }
 
     static Holding get(int player) { return PLAYERS.get(player); }
     static Holding of(Player player) { return PLAYERS.computeIfAbsent(player.getId(), id -> new Holding()); }
@@ -75,6 +77,7 @@ public final class Holding {
             start(OUT, 0);
             left = 0;
         }
+        if (gun != null) build = Build.of(player.getMainHandItem());
         if (gun == null && !katana) return;
         for (int i : new int[] {FIRED, CUT, STRUCK, OUT}) now[i] = Math.min(NEVER, now[i] + time);
         boolean fast = player.isSprinting() && player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance() > 0.1 * time && !player.isSwimming();
@@ -94,6 +97,10 @@ public final class Holding {
             sound(player, ModSounds.PUMP.get(), 0.7F, 1);
             if (player == Minecraft.getInstance().player) Casings.eject(this);
         }
+        if (gun == Gun.SNIPER && now[RELOAD] < 0) {
+            if (passed(FIRED, Moves.BOLT_FROM)) sound(player, ModSounds.BOLT.get(), 0.75F, 1);
+            if (passed(FIRED, 14) && player == Minecraft.getInstance().player) Casings.eject(this);
+        }
         if (now[RELOAD] < 0) return;
         reloadBefore = now[RELOAD];
         now[RELOAD] += time;
@@ -101,11 +108,15 @@ public final class Holding {
         if (gun == Gun.SHOTGUN) {
             for (int i = 0; i < missing; i++) if (reaches(Gun.SHELL_START + Gun.SHELL_EACH * (i + 0.55F))) sound(player, ModSounds.SHELL_IN.get(), 0.7F, 0.95F + 0.04F * i);
             if (reaches(all - Gun.SHELL_END)) sound(player, ModSounds.PUMP.get(), 0.7F, 1);
+        } else if (gun == Gun.REVOLVER) {
+            if (reaches(all * 0.09F)) sound(player, ModSounds.CYLINDER.get(), 0.7F, 1.1F);
+            if (reaches(all * 0.60F)) sound(player, ModSounds.SHELL_IN.get(), 0.8F, 0.85F);
+            if (reaches(all * 0.76F)) sound(player, ModSounds.CYLINDER.get(), 0.8F, 0.85F);
         } else {
             boolean small = gun == Gun.PISTOL;
             if (reaches(all * 0.13F)) sound(player, ModSounds.MAG_OUT.get(), 0.7F, small ? 1.1F : 0.92F);
             if (reaches(all * 0.62F)) sound(player, ModSounds.MAG_IN.get(), 0.8F, small ? 1.1F : 0.9F);
-            if (reaches(all * 0.79F)) sound(player, ModSounds.RACK.get(), 0.75F, small ? 1.1F : 0.92F);
+            if (reaches(all * 0.79F)) sound(player, gun == Gun.SNIPER ? ModSounds.BOLT.get() : ModSounds.RACK.get(), 0.75F, small ? 1.1F : 0.92F);
         }
         if (now[RELOAD] >= all) {
             now[RELOAD] = -1;
@@ -140,8 +151,12 @@ public final class Holding {
             case PISTOL -> ModSounds.PISTOL_FIRE.get();
             case SHOTGUN -> ModSounds.SHOTGUN_FIRE.get();
             case SMART_RIFLE -> ModSounds.SMART_FIRE.get();
+            case SMG -> ModSounds.SMG_SHOT.get();
+            case REVOLVER -> ModSounds.REVOLVER_FIRE.get();
+            case SNIPER -> ModSounds.SNIPER_FIRE.get();
         };
-        sound(player, sound, gun == Gun.SMART_RIFLE ? 1.6F : 2.6F, 0.96F + 0.08F * player.getRandom().nextFloat()); // loud sounds carry further
+        if (build != null && build.silent()) sound(player, ModSounds.SILENCED_FIRE.get(), 0.6F, (gun == Gun.SNIPER ? 0.8F : 1) + 0.06F * player.getRandom().nextFloat());
+        else sound(player, sound, gun == Gun.SMART_RIFLE ? 1.6F : gun == Gun.SMG ? 2 : gun == Gun.SNIPER ? 5 : 2.6F, 0.96F + 0.08F * player.getRandom().nextFloat()); // loud sounds carry further
     }
 
     void stopReload() { start(RELOAD, -1); }

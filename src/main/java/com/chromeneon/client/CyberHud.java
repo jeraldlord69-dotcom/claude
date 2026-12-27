@@ -42,6 +42,7 @@ public final class CyberHud {
     public static final KeyMapping RELOAD = new KeyMapping("key.chromeneon.reload", InputConstants.KEY_R, KEYS);
 
     public static final KeyMapping HACKS = new KeyMapping("key.chromeneon.quickhacks", InputConstants.KEY_N, KEYS);
+    public static final KeyMapping PARTS = new KeyMapping("key.chromeneon.gun_parts", InputConstants.KEY_Y, KEYS);
     public static final KeyMapping HACK_WHEEL = new KeyMapping("key.chromeneon.hack_wheel", InputConstants.KEY_LALT, KEYS);
 
     private static final int SLOT = 22;
@@ -82,6 +83,10 @@ public final class CyberHud {
         if (pressed(HACKS)) {
             if (body.tier(ImplantType.CYBERDECK) == null) mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.missing.cyberdeck")));
             else mc.gui.setScreen(new com.chromeneon.client.screen.QuickhackScreen());
+        }
+        if (pressed(PARTS)) {
+            if (com.chromeneon.weapon.Gun.of(mc.player.getMainHandItem()) == null) mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.no_gun")));
+            else mc.gui.setScreen(new com.chromeneon.client.screen.GunScreen());
         }
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);

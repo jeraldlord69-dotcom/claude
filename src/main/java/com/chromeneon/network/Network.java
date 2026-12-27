@@ -26,6 +26,7 @@ public final class Network {
     private record Work(CompoundTag jobs) {}
     private record Damage(int target, float amount, int kind) {}
     private record Deck(int what, int a, int b) {}
+    private record Fit(int what, int which) {}
     private record Hacked(int target, int hack, int time) {}
     private record Pinged(int[] who, int time) {}
 
@@ -35,7 +36,7 @@ public final class Network {
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(8).simpleChannel()
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(9).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -95,6 +96,14 @@ public final class Network {
                 else if (message.what == SLOT_OUT) body.hackOut(player, message.a);
                 else body.pick(player, message.a);
             }).add()
+            .messageBuilder(Fit.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Fit message, FriendlyByteBuf out) -> out.writeVarInt(message.what).writeVarInt(message.which)).decoder(in -> new Fit(in.readVarInt(), in.readVarInt()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                if (player == null || !player.isAlive() || player.isSpectator()) return;
+                if (message.what == SLOT_IN) Gunner.of(player).fit(player, message.which);
+                else Gunner.of(player).takeOff(player, message.which);
+            }).add()
             .messageBuilder(Hacked.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Hacked message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeVarInt(message.hack).writeVarInt(message.time)).decoder(in -> new Hacked(in.readVarInt(), in.readVarInt(), in.readVarInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.receive(message.target, message.hack, message.time)).add()
@@ -123,6 +132,9 @@ public final class Network {
 
     /** Tells a player how much damage one of their hits did. */
     static void damage(ServerPlayer player, Entity target, float amount, int kind) { if (player.connection != null) CHANNEL.send(new Damage(target.getId(), amount, kind), PacketDistributor.PLAYER.with(player)); }
+
+    /** Fits an attachment from this place in your bag to the gun you hold, or takes this one off. */
+    public static void fit(int what, int which) { CHANNEL.send(new Fit(what, which), PacketDistributor.SERVER.noArg()); }
 
     public static void deck(int what, int a, int b) { CHANNEL.send(new Deck(what, a, b), PacketDistributor.SERVER.noArg()); }
 

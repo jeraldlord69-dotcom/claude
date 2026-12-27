@@ -4,6 +4,6 @@
   "package": "com.chromeneon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ServerLevelMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin", "ProjectileMixin", "NamespacedWrapperMixin", "LivingEntityMixin"],
-  "client": ["ClientLevelMixin", "LevelExtractorMixin", "SoundEngineMixin", "LocalPlayerMixin", "EntityRendererMixin", "CameraMixin", "MinecraftMixin", "AvatarRendererMixin", "PlayerModelMixin", "DynamicAtlasAllocatorMixin"],
+  "client": ["ClientLevelMixin", "LevelExtractorMixin", "SoundEngineMixin", "LocalPlayerMixin", "EntityRendererMixin", "CameraMixin", "MinecraftMixin", "AvatarRendererMixin", "PlayerModelMixin", "DynamicAtlasAllocatorMixin", "MouseHandlerMixin"],
   "injectors": {"defaultRequire": 1}
 }

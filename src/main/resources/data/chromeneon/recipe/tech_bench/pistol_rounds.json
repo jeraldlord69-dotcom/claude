@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "weapons",
-  "order": 3000,
+  "order": 3030,
   "ticks": 60,
   "costs": [
     {

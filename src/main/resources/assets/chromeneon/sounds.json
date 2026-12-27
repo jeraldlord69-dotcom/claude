@@ -677,5 +677,47 @@
     "sounds": [
       "chromeneon:bike/hit"
     ]
+  },
+  "weapon.smg.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/smg_fire"
+    ]
+  },
+  "weapon.revolver.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/revolver_fire"
+    ]
+  },
+  "weapon.sniper.fire": {
+    "subtitle": "subtitles.chromeneon.gunshot",
+    "sounds": [
+      "chromeneon:weapon/sniper_fire"
+    ]
+  },
+  "weapon.silenced": {
+    "subtitle": "subtitles.chromeneon.silenced",
+    "sounds": [
+      "chromeneon:weapon/silenced"
+    ]
+  },
+  "weapon.bolt": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/bolt"
+    ]
+  },
+  "weapon.cylinder": {
+    "subtitle": "subtitles.chromeneon.reload",
+    "sounds": [
+      "chromeneon:weapon/cylinder"
+    ]
+  },
+  "weapon.fit": {
+    "subtitle": "subtitles.chromeneon.fit",
+    "sounds": [
+      "chromeneon:weapon/fit"
+    ]
   }
 }

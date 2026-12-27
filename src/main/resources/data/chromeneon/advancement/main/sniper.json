@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:sniper"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.sniper.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.sniper.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chromeneon:sniper"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/smart_rifle"
+}

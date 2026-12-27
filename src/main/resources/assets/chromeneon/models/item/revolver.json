@@ -1,0 +1,122 @@
+{
+ "gui_light": "front",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    -90.0,
+    62.0,
+    90.0
+   ],
+   "translation": [
+    1.17,
+    -0.32,
+    0
+   ],
+   "scale": [
+    0.678,
+    0.678,
+    0.678
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    -90.0,
+    62.0,
+    90.0
+   ],
+   "translation": [
+    1.17,
+    -0.32,
+    0
+   ],
+   "scale": [
+    0.678,
+    0.678,
+    0.678
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.0,
+    -1.9
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.0,
+    -1.9
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.0,
+    -1.9
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.0,
+    -1.9
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  }
+ }
+}

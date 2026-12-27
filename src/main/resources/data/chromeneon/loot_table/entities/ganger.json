@@ -353,6 +353,59 @@
           }
         ]
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:red_dot"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:long_scope"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:silencer"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:muzzle_brake"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:long_barrel"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:big_magazine"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:quick_magazine"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:laser_pointer"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:foregrip"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.03
+          }
+        ]
+      }
     }
   ]
 }

@@ -39,7 +39,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> MANTIS_CUT = sound("implant.mantis.cut");
     public static final RegistryObject<SoundEvent> MANTIS_LEAP = sound("implant.mantis.leap");
 
-    public static final RegistryObject<SoundEvent> PISTOL_FIRE = sound("weapon.pistol.fire"), SHOTGUN_FIRE = sound("weapon.shotgun.fire"), SMART_FIRE = sound("weapon.smart_rifle.fire");
+    public static final RegistryObject<SoundEvent> PISTOL_FIRE = sound("weapon.pistol.fire"), SHOTGUN_FIRE = sound("weapon.shotgun.fire"), SMART_FIRE = sound("weapon.smart_rifle.fire"), SMG_SHOT = sound("weapon.smg.fire"), REVOLVER_FIRE = sound("weapon.revolver.fire"), SNIPER_FIRE = sound("weapon.sniper.fire"), SILENCED_FIRE = sound("weapon.silenced");
+    public static final RegistryObject<SoundEvent> BOLT = sound("weapon.bolt"), CYLINDER = sound("weapon.cylinder"), FIT_PART = sound("weapon.fit");
     public static final RegistryObject<SoundEvent> DRY_FIRE = sound("weapon.dry"), SMART_LOCK = sound("weapon.smart_rifle.lock");
     public static final RegistryObject<SoundEvent> MAG_OUT = sound("weapon.magazine.out"), MAG_IN = sound("weapon.magazine.in"), RACK = sound("weapon.rack"), SHELL_IN = sound("weapon.shell"), PUMP = sound("weapon.pump");
     public static final RegistryObject<SoundEvent> BULLET_HIT = sound("weapon.bullet.hit"), RICOCHET = sound("weapon.bullet.ricochet"), HIT_MARK = sound("weapon.hit"), HEADSHOT = sound("weapon.headshot");

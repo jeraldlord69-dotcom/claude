@@ -5,6 +5,7 @@ import com.chromeneon.cyberware.Augment;
 import com.chromeneon.cyberware.Hack;
 import com.chromeneon.cyberware.ImplantType;
 import com.chromeneon.cyberware.Tier;
+import com.chromeneon.item.AttachmentItem;
 import com.chromeneon.item.AugmentItem;
 import com.chromeneon.item.ContractItem;
 import com.chromeneon.item.DatashardItem;
@@ -13,6 +14,7 @@ import com.chromeneon.item.QuickhackItem;
 import com.chromeneon.item.ImplantItem;
 import com.chromeneon.item.MachineItem;
 import com.chromeneon.item.NeuroblockerItem;
+import com.chromeneon.weapon.Attachment;
 import com.chromeneon.weapon.Gun;
 import com.chromeneon.weapon.GunItem;
 import com.chromeneon.weapon.KatanaItem;
@@ -52,11 +54,16 @@ public final class ModItems {
     public static final RegistryObject<Item> NEUROBLOCKER = ITEMS.register("neuroblocker",
             () -> new NeuroblockerItem(properties("neuroblocker").stacksTo(16)));
 
-    public static final RegistryObject<Item> PISTOL = gun(Gun.PISTOL), SHOTGUN = gun(Gun.SHOTGUN), SMART_RIFLE = gun(Gun.SMART_RIFLE);
+    public static final RegistryObject<Item> PISTOL = gun(Gun.PISTOL), SHOTGUN = gun(Gun.SHOTGUN), SMART_RIFLE = gun(Gun.SMART_RIFLE), SMG = gun(Gun.SMG), REVOLVER = gun(Gun.REVOLVER), SNIPER = gun(Gun.SNIPER);
     public static final RegistryObject<Item> KATANA = ITEMS.register("katana", () -> new KatanaItem(properties("katana").rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PISTOL_ROUNDS = item("pistol_rounds", new Item.Properties());
     public static final RegistryObject<Item> SHOTGUN_SHELLS = item("shotgun_shells", new Item.Properties());
     public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());
+    public static final RegistryObject<Item> HEAVY_ROUNDS = item("heavy_rounds", new Item.Properties());
+
+    /** What can be fitted to guns. */
+    public static final Map<Attachment, RegistryObject<Item>> ATTACHMENTS = new EnumMap<>(Attachment.class);
+    static { for (Attachment part : Attachment.values()) ATTACHMENTS.put(part, ITEMS.register(part.id(), () -> new AttachmentItem(part, properties(part.id()).stacksTo(16).rarity(part.place == Attachment.Place.CHAMBER ? Rarity.RARE : Rarity.UNCOMMON)))); }
 
     public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem("contract", false, properties("contract").stacksTo(1).rarity(Rarity.RARE)));
@@ -112,7 +119,7 @@ public final class ModItems {
     }
 
     private static RegistryObject<Item> gun(Gun gun) {
-        return ITEMS.register(gun.id(), () -> new GunItem(gun, properties(gun.id()).rarity(gun == Gun.SMART_RIFLE ? Rarity.RARE : Rarity.UNCOMMON)
+        return ITEMS.register(gun.id(), () -> new GunItem(gun, properties(gun.id()).rarity(gun == Gun.SMART_RIFLE || gun == Gun.SNIPER ? Rarity.RARE : Rarity.UNCOMMON)
                 .durability(gun.durability).enchantable(10).repairable(ItemTags.IRON_TOOL_MATERIALS)));
     }
 

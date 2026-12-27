@@ -2,6 +2,9 @@
   "values": [
     "chromeneon:pistol",
     "chromeneon:shotgun",
-    "chromeneon:smart_rifle"
+    "chromeneon:smart_rifle",
+    "chromeneon:smg",
+    "chromeneon:revolver",
+    "chromeneon:sniper"
   ]
 }

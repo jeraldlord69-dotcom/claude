@@ -39,10 +39,10 @@ public class BulletRenderer extends EntityRenderer<Bullet, BulletRenderer.State>
         super.extractRenderState(bullet, state, partial);
         state.line.clear();
         Gun gun = bullet.gun();
-        float length = gun == Gun.SMART_RIFLE ? 4.5F : gun == Gun.SHOTGUN ? 1.8F : 3.2F;
-        state.colour = Moves.of(gun).light();
-        state.width = gun == Gun.SHOTGUN ? 0.018F : gun == Gun.PISTOL ? 0.028F : 0.032F;
-        state.strength = ClientConfig.calm() ? 0.6F : 1;
+        float length = gun == Gun.SMART_RIFLE ? 4.5F : gun == Gun.SHOTGUN ? 1.8F : gun == Gun.SNIPER ? 14 : gun == Gun.SMG ? 2.4F : 3.2F;
+        state.colour = bullet.carries() == null ? Moves.of(gun).light() : bullet.carries().colour;
+        state.width = gun == Gun.SHOTGUN ? 0.018F : gun == Gun.PISTOL ? 0.028F : gun == Gun.SMG ? 0.02F : gun == Gun.REVOLVER || gun == Gun.SNIPER ? 0.042F : 0.032F;
+        state.strength = (ClientConfig.calm() ? 0.6F : 1) * (gun == Gun.SMG ? 0.75F : 1);
         if (bullet.spent && bullet.gone > 0) return;
         Vec3 now = bullet.getPosition(partial), last = now;
         double flown = bullet.travelled() - bullet.position().distanceTo(now), left = Math.min(length, flown);

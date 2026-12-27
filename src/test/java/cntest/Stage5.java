@@ -35,7 +35,7 @@ class Stage5 {
     void put(ServerPlayer p, float x, float z, float yaw, float pitch) { spots.put(p, new float[] {x, z, yaw, pitch}); p.absSnapTo(base.getX() + 0.5 + x, base.getY(), base.getZ() + 0.5 + z, yaw, pitch); }
     Mob mob(EntityType<? extends Mob> type, double x, double z) { var m = type.create(level, EntitySpawnReason.COMMAND); m.setNoAi(true); m.setPersistenceRequired(); m.snapTo(base.getX() + 0.5 + x, base.getY(), base.getZ() + 0.5 + z, 180, 0); m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100); m.setHealth(100); m.getAttribute(Attributes.ARMOR).setBaseValue(0); level.addFreshEntity(m); return m; }
     void hold(ServerPlayer p, ItemStack stack) { p.setItemInHand(InteractionHand.MAIN_HAND, stack); }
-    ItemStack gun(Gun g, int rounds) { var s = new ItemStack(switch (g) { case PISTOL -> ModItems.PISTOL.get(); case SHOTGUN -> ModItems.SHOTGUN.get(); case SMART_RIFLE -> ModItems.SMART_RIFLE.get(); }); GunItem.load(s, rounds); return s; }
+    ItemStack gun(Gun g, int rounds) { var s = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(com.chromeneon.ChromeNeon.id(g.id()))); GunItem.load(s, rounds); return s; }
     /** Shoots straight at a height on a mob, with a steady hand. */
     void shoot(Entity at, double height) { var g = Gunner.of(a); g.aim(a, true); var way = at.position().add(0, height, 0).subtract(a.getEyePosition()); g.fire(a, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))); }
     int loaded() { return GunItem.loaded(a.getMainHandItem()); }

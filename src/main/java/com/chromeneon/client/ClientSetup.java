@@ -98,6 +98,7 @@ public final class ClientSetup {
             event.register(CyberHud.CAMO);
             event.register(CyberHud.HACKS);
             event.register(CyberHud.HACK_WHEEL);
+            event.register(CyberHud.PARTS);
         });
         ImplantMoves.listen();
         net.minecraftforge.client.event.InputEvent.MouseScrollingEvent.BUS.addListener((net.minecraftforge.client.event.InputEvent.MouseScrollingEvent event) -> CyberHud.wheel(event.getDeltaY()));

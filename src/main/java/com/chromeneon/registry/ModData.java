@@ -3,6 +3,7 @@ package com.chromeneon.registry;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.cyberware.Augment;
 import com.chromeneon.cyberware.Hack;
+import com.chromeneon.weapon.Attachment;
 import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -26,6 +27,10 @@ public final class ModData {
     /** The quickhacks in a Cyberdeck. */
     public static final RegistryObject<DataComponentType<List<Hack>>> HACKS = TYPES.register("hacks",
             () -> DataComponentType.<List<Hack>>builder().persistent(Hack.CODEC.listOf()).networkSynchronized(Hack.STREAM.apply(ByteBufCodecs.list())).build());
+
+    /** What is fitted to a gun. */
+    public static final RegistryObject<DataComponentType<List<Attachment>>> ATTACHMENTS = TYPES.register("attachments",
+            () -> DataComponentType.<List<Attachment>>builder().persistent(Attachment.CODEC.listOf()).networkSynchronized(Attachment.STREAM.apply(ByteBufCodecs.list())).build());
 
     /** How full the battery of a bike is, from 0 to 1000. */
     public static final RegistryObject<DataComponentType<Integer>> CHARGE = TYPES.register("charge",

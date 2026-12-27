@@ -40,11 +40,16 @@ public class Bullet extends Projectile {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ChromeNeon.id("bullet"));
     private static final EntityDataAccessor<Integer> GUN = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
+    /** What a chamber put into this round: its attachment counted from 1, or 0. */
+    private static final EntityDataAccessor<Integer> CARRIES = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     /** The tier of the implant in the shooter's hands that helps this round, or 0. */
     private static final EntityDataAccessor<Integer> CHIP = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final int LIFE = 60;
 
     private float own = -1; // what a round of someone who isn't a player does, or -1
+    private float strength = 1, reach = 1;
+    private boolean silent;
+    private final java.util.Set<Integer> through = new java.util.HashSet<>(); // who a sniper round has already gone through
     private double travelled;
     private int bounces;
     /** On screen only: where it has been in the last few ticks, newest first, and whether it has hit something and waits for the server to take it away. */
@@ -77,6 +82,20 @@ public class Bullet extends Projectile {
         xRotO = getXRot();
     }
 
+    /** The changes from what is fitted to the gun. */
+    Bullet from(Build build) {
+        strength = build.damage();
+        reach = build.reach();
+        silent = build.silent();
+        entityData.set(CARRIES, build.chamber() == null ? 0 : build.chamber().ordinal() + 1);
+        return this;
+    }
+
+    /** What a chamber put into this round, or null. */
+    public Attachment carries() { int part = entityData.get(CARRIES); return part < 1 || part > Attachment.values().length ? null : Attachment.values()[part - 1]; }
+    /** A quiet hit doesn't give away someone who is hidden. */
+    public boolean silent() { return silent; }
+
     private Tier shock;
     private boolean[] shocked;
 
@@ -90,7 +109,7 @@ public class Bullet extends Projectile {
     /** Crooks don't stop each other's rounds, so a group can fight side by side. */
     @Override
     protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && !(getOwner() instanceof com.chromeneon.mob.Fighter crook && target instanceof LivingEntity mob && !crook.hates(mob));
+        return super.canHitEntity(target) && !through.contains(target.getId()) && !(getOwner() instanceof com.chromeneon.mob.Fighter crook && target instanceof LivingEntity mob && !crook.hates(mob));
     }
 
     public Gun gun() { return Gun.values()[Math.clamp(entityData.get(GUN), 0, Gun.values().length - 1)]; }
@@ -115,7 +134,7 @@ public class Bullet extends Projectile {
             gone++;
             return;
         }
-        if (server && (tickCount > LIFE || travelled > gun().weakest * 1.5)) {
+        if (server && (tickCount > LIFE || travelled > gun().weakest * 1.5 * reach)) {
             discard();
             return;
         }
@@ -129,7 +148,7 @@ public class Bullet extends Projectile {
         if (hit.getType() == HitResult.Type.MISS || hit instanceof BlockHitResult block && bounce(block)) return;
         if (!server) {
             // Katanas turn bullets, so wait and see what the server says about a player
-            if (!(hit instanceof EntityHitResult struck && struck.getEntity() instanceof net.minecraft.world.entity.player.Player)) spent = true;
+            if (!(hit instanceof EntityHitResult struck && (gun() == Gun.SNIPER || struck.getEntity() instanceof net.minecraft.world.entity.player.Player))) spent = true;
             return;
         }
         if (ForgeEventFactory.onProjectileImpact(this, hit)) return;
@@ -153,7 +172,7 @@ public class Bullet extends Projectile {
     /** Pistol rounds skip off a wall once if they hit it at a flat angle. A Ballistic Coprocessor makes that happen much more often, for shotguns too, and finds someone to bounce to. */
     private boolean bounce(BlockHitResult hit) {
         Tier chip = gun() == Gun.SMART_RIFLE ? null : chip();
-        if (gun() != Gun.PISTOL && chip == null || bounces >= (chip == null ? 1 : Stats.bounces(chip)) || hit.isWorldBorderHit() || level().getBlockState(hit.getBlockPos()).isAir()) return false;
+        if (gun() == Gun.SNIPER || gun() != Gun.PISTOL && chip == null || bounces >= (chip == null ? 1 : Stats.bounces(chip)) || hit.isWorldBorderHit() || level().getBlockState(hit.getBlockPos()).isAir()) return false;
         Vec3 way = getDeltaMovement(), out = hit.getDirection().getUnitVec3();
         double into = -way.normalize().dot(out);
         if (into > Math.sin(Math.toRadians(chip == null ? 20 : Stats.bounceAngle(chip)))) return false; // too steep
@@ -202,26 +221,56 @@ public class Bullet extends Projectile {
         if (!(level() instanceof ServerLevel server)) return;
         Entity target = hit.getEntity(), owner = getOwner();
         Gun gun = gun();
-        boolean head = own < 0 && gun == Gun.PISTOL && target instanceof LivingEntity && target.getBbHeight() > 1 && getY() > target.getEyeY() - target.getBbHeight() * 0.1;
+        boolean head = own < 0 && gun.headshot > 1 && target instanceof LivingEntity && target.getBbHeight() > 1 && getY() > target.getEyeY() - target.getBbHeight() * 0.1;
         var source = new DamageSource(server.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), this, owner);
         Tier chip = chip();
         float power = chip == null ? 1 : gun == Gun.SMART_RIFLE ? 1 + Stats.linkPower(chip) : bounces > 0 ? 1 + Stats.bouncePower(chip) : 1;
         DamageCounter.strong = head;
-        boolean hurt = target.hurtServer(server, source, (own >= 0 ? own : gun.damageAt(travelled)) * power * (head ? Gun.HEADSHOT : 1));
+        boolean hurt = target.hurtServer(server, source, (own >= 0 ? own : gun.damageAt(travelled / reach) * strength) * power * (head ? gun.headshot : 1) * (surprised(target) ? Build.SURPRISE : 1) * (through.isEmpty() ? 1 : 0.7F));
         DamageCounter.strong = false;
         if (hurt && target instanceof LivingEntity mob) {
             Vec3 way = getDeltaMovement();
-            float push = gun == Gun.SHOTGUN ? travelled < 6 ? 0.16F : 0.04F : gun == Gun.PISTOL ? 0.18F : 0.06F;
+            float push = gun == Gun.SHOTGUN ? travelled < 6 ? 0.16F : 0.04F : gun == Gun.PISTOL ? 0.18F : gun == Gun.REVOLVER ? 0.4F : gun == Gun.SNIPER ? 0.55F : gun == Gun.SMG ? 0.03F : 0.06F;
             mob.knockback(push, -way.x, -way.z, source, gun.damage);
             if (shock != null && !shocked[0] && owner instanceof ServerPlayer shooter) {
                 shocked[0] = true;
                 com.chromeneon.cyberware.Quiet.discharge(shooter, mob, shock);
             }
+            if (carries() != null) carry(server, mob, source);
             server.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 3, 0.05, 0.05, 0.05, 0.12);
             if (owner instanceof ServerPlayer shooter && head && mob instanceof net.minecraft.world.entity.monster.Enemy) com.chromeneon.mob.Jobs.did(shooter, com.chromeneon.mob.Job.Kind.HEADSHOTS, 1);
             if (owner instanceof ServerPlayer shooter) Network.hit(shooter, !mob.isAlive() ? 2 : head ? 1 : 0);
         }
-        discard();
+        if (gun == Gun.SNIPER && target instanceof LivingEntity && through.isEmpty()) through.add(target.getId()); // it goes on to whoever stands behind
+        else discard();
+    }
+
+    private boolean surprised(Entity target) { return silent && target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() != getOwner(); }
+
+    /** Sets fire, slows down, or lets a spark jump to one more enemy. */
+    private void carry(ServerLevel server, LivingEntity mob, DamageSource source) {
+        switch (carries()) {
+            case HOT_CHAMBER -> {
+                mob.igniteForSeconds(Build.BURNS);
+                server.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 4, 0.08, 0.08, 0.08, 0.03);
+            }
+            case COLD_CHAMBER -> {
+                mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, Build.COLD_TIME, 1, false, false), getOwner());
+                server.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 5, 0.12, 0.12, 0.12, 0.03);
+            }
+            case LIVE_WIRE -> {
+                if (shocked != null && shocked.length > 1 && shocked[1] || !(getOwner() instanceof ServerPlayer shooter)) return; // one spark for all pellets of a shell
+                LivingEntity next = null;
+                for (LivingEntity near : server.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(Build.JUMPS)))
+                    if (near != mob && near != shooter && near.isAlive() && SmartAim.isEnemy(near) && com.chromeneon.cyberware.Quiet.mayHurt(shooter, near) && near.distanceTo(mob) <= Build.JUMPS && (next == null || near.distanceTo(mob) < next.distanceTo(mob))) next = near;
+                if (next == null) return;
+                if (shocked != null && shocked.length > 1) shocked[1] = true;
+                next.hurtServer(server, source, gun().damage * gun().pellets * strength * Build.JUMP_PART);
+                Vec3 from = SmartAim.middle(mob), way = SmartAim.middle(next).subtract(from);
+                for (int i = 0; i <= 8; i++) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x + way.x * i / 8, from.y + way.y * i / 8, from.z + way.z * i / 8, 1, 0.05, 0.05, 0.05, 0.02);
+            }
+            default -> {}
+        }
     }
 
     @Override
@@ -236,7 +285,7 @@ public class Bullet extends Projectile {
         discard();
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(GUN, 0).define(TARGET, -1).define(CHIP, 0); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(GUN, 0).define(TARGET, -1).define(CHIP, 0).define(CARRIES, 0); }
     @Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); }
     @Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); }
     @Override public boolean shouldBeSaved() { return false; }
