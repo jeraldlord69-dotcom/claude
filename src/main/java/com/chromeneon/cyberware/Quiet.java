@@ -64,7 +64,7 @@ public final class Quiet {
 
     Quiet(Cyberware body) { this.body = body; }
 
-    private record Fitted(Tier bones, Tier skin, Tier marrow, boolean rage, boolean rush, Tier rotors, Tier paws, Tier lungs, Tier joints, Tier dig, Tier run, float speed, float armor, float health, ServerPlayer player) {}
+    private record Fitted(Tier bones, Tier skin, Tier marrow, boolean rage, boolean rush, Tier rotors, Tier paws, Tier lungs, Tier joints, Tier dig, Tier run, float speed, float armor, float health, float inSkin, float inBones, float elsewhere, ServerPlayer player) {}
 
     // ---- Every tick --------------------------------------------------------------------------------------------------
 
@@ -97,12 +97,12 @@ public final class Quiet {
                 body.tier(ImplantType.SYNTHETIC_LUNGS), body.tier(ImplantType.SPRING_JOINTS), body.tier(ImplantType.TYROSINE_INJECTOR), body.tier(ImplantType.LIGAMENT_SYSTEM),
                 body.count(Augment.LIGHT_FRAME) * Augment.FRAME_SPEED + body.count(Augment.LIGHT_STEP) * Augment.STEP_SPEED + body.count(Augment.HEAVY_PLATE) * Augment.PLATE_SPEED,
                 body.count(Augment.HEAVY_PLATE) * Augment.PLATE_ARMOR + body.count(Augment.BACKING_PLATE) * Augment.BACKING_ARMOR,
-                body.count(Augment.LIGHT_FRAME) * Augment.FRAME_HEALTH + body.count(Augment.BLOOD_DEBT) * Augment.DEBT_HEALTH + body.count(Augment.WARM_BLOOD) * Augment.BLOOD_HEALTH, player);
+                body.count(Augment.LIGHT_FRAME) * Augment.FRAME_HEALTH + body.count(Augment.BLOOD_DEBT) * Augment.DEBT_HEALTH + body.count(Augment.WARM_BLOOD) * Augment.BLOOD_HEALTH, body.skills.perk.power(ImplantType.SUBDERMAL_ARMOR), body.skills.perk.power(ImplantType.TITANIUM_BONES), body.skills.perk.power(ImplantType.MICROROTORS), player);
         if (Objects.equals(now, fitted)) return;
         fitted = now;
         // Saved with the player, unlike the others: the game cuts your health down to the usual 20 when it loads you
         var health = player.getAttribute(Attributes.MAX_HEALTH);
-        if (health != null && bones != null) health.addOrReplacePermanentModifier(new AttributeModifier(BONES, Stats.bonesHealth(bones), Operation.ADD_VALUE));
+        if (health != null && bones != null) health.addOrReplacePermanentModifier(new AttributeModifier(BONES, Stats.bonesHealth(bones) * now.inBones, Operation.ADD_VALUE));
         else if (health != null) health.removeModifier(BONES);
         if (health != null && now.health != 0) health.addOrReplacePermanentModifier(new AttributeModifier(AUGMENTS, now.health, Operation.ADD_VALUE));
         else if (health != null) health.removeModifier(AUGMENTS);
@@ -113,14 +113,14 @@ public final class Quiet {
         set(player, Attributes.KNOCKBACK_RESISTANCE, JOINTS, now.joints == null ? 0 : Stats.jointsStand(now.joints), Operation.ADD_VALUE);
         set(player, Attributes.FALL_DAMAGE_MULTIPLIER, JOINTS, now.joints == null ? 0 : -Stats.jointsFall(now.joints), Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.BLOCK_BREAK_SPEED, DIG, now.dig == null ? 0 : Stats.tyrosineDig(now.dig), Operation.ADD_MULTIPLIED_BASE);
-        set(player, Attributes.MOVEMENT_SPEED, RUN, now.run == null ? 0 : Stats.ligamentSpeed(now.run), Operation.ADD_MULTIPLIED_BASE);
+        set(player, Attributes.MOVEMENT_SPEED, RUN, now.run == null ? 0 : Stats.ligamentSpeed(now.run) * now.elsewhere, Operation.ADD_MULTIPLIED_BASE);
         set(player, Attributes.STEP_HEIGHT, RUN, now.run != null && now.run.number() >= Stats.LIGAMENT_STEP_TIER ? 0.5 : 0, Operation.ADD_VALUE);
-        set(player, Attributes.ARMOR, SKIN, skin == null ? 0 : Stats.skinArmor(skin), Operation.ADD_VALUE);
-        set(player, Attributes.ARMOR_TOUGHNESS, SKIN, skin == null ? 0 : Stats.skinToughness(skin), Operation.ADD_VALUE);
-        set(player, Attributes.ATTACK_DAMAGE, MARROW, marrow == null ? 0 : Stats.marrowPower(marrow), Operation.ADD_MULTIPLIED_TOTAL);
+        set(player, Attributes.ARMOR, SKIN, skin == null ? 0 : Stats.skinArmor(skin) * now.inSkin, Operation.ADD_VALUE);
+        set(player, Attributes.ARMOR_TOUGHNESS, SKIN, skin == null ? 0 : Stats.skinToughness(skin) * now.inSkin, Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_DAMAGE, MARROW, marrow == null ? 0 : Stats.marrowPower(marrow) * now.inBones, Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.ATTACK_DAMAGE, RAGE, raging ? Stats.ragePower(rage) : 0, Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.KNOCKBACK_RESISTANCE, RAGE, raging ? 0.5 : 0, Operation.ADD_VALUE);
-        set(player, Attributes.ATTACK_SPEED, ROTORS, now.rotors == null ? 0 : Stats.rotorsSpeed(now.rotors), Operation.ADD_MULTIPLIED_TOTAL);
+        set(player, Attributes.ATTACK_SPEED, ROTORS, now.rotors == null ? 0 : Stats.rotorsSpeed(now.rotors) * now.elsewhere, Operation.ADD_MULTIPLIED_TOTAL);
         set(player, Attributes.SNEAKING_SPEED, PAWS, now.paws == null ? 0 : Stats.lynxSneak(now.paws), Operation.ADD_VALUE);
         set(player, Attributes.MOVEMENT_SPEED, RUSH, rushing ? Stats.adrenoSpeed(rush) : 0, Operation.ADD_MULTIPLIED_BASE);
     }
@@ -165,7 +165,7 @@ public final class Quiet {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() == null || source.getEntity() == player || player.damageCooldownTime > 0) return false;
         Tier plating = body.tier(ImplantType.NANO_PLATING), fiber = body.tier(ImplantType.NEOFIBER);
         boolean flying = source.is(DamageTypeTags.IS_PROJECTILE);
-        if (body.skills.avoids(player, source)) {
+        if (body.skills.perk.avoids(player, source)) {
             Cyberware.play(player, ModSounds.PLATING.get(), 0.5F);
             return true;
         }
@@ -329,16 +329,21 @@ public final class Quiet {
         Tier tier = body.tier(ImplantType.BLOOD_PUMP);
         if (tier == null || body.waiting(ImplantType.BLOOD_PUMP) > 0 || player.getHealth() >= player.getMaxHealth()) return;
         body.run(ImplantType.BLOOD_PUMP, Stats.PUMP_TIME);
-        body.rest(ImplantType.BLOOD_PUMP, tier);
+        body.rest(ImplantType.BLOOD_PUMP, Math.round(body.fullRest(ImplantType.BLOOD_PUMP, tier) * body.skills.perk.medicineRest(false)));
+        body.skills.perk.medicated(player);
         Cyberware.play(player, ModSounds.PUMP_BLOOD.get(), 0.8F);
     }
 
     /** The jump to the side happens on the player's own computer. This adds the moment of slowed time. */
     void dodge(ServerPlayer player) {
         Tier tier = body.tier(ImplantType.KERENZIKOV);
-        if (tier == null || body.waiting(ImplantType.KERENZIKOV) > 0) return;
+        boolean dashed = body.skills.perk.dash(player);
+        if (tier == null || body.waiting(ImplantType.KERENZIKOV) > 0) {
+            if (dashed) Cyberware.play(player, ModSounds.DODGE.get(), 0.45F);
+            return;
+        }
         body.rest(ImplantType.KERENZIKOV, tier);
-        if (body.slowLeft == 0) TimeField.keep(player, tier, Math.round(Stats.dodgeTime(tier) * body.lasting(ImplantType.KERENZIKOV)), TimeField.KERENZIKOV);
+        if (body.slowLeft == 0) TimeField.keep(player, tier, Math.round(Stats.dodgeTime(tier) * body.lasting(ImplantType.KERENZIKOV) * body.skills.perk.dodgeTime(player)), TimeField.KERENZIKOV);
         body.used(player, ImplantType.KERENZIKOV);
         player.causeFoodExhaustion(0.3F);
         Cyberware.play(player, ModSounds.DODGE.get(), 0.7F);
@@ -386,6 +391,9 @@ public final class Quiet {
         Cyberware.play(player, ModSounds.HIGH_JUMP.get(), 0.8F);
         Burst.spawn(player.level(), Burst.Kind.JUMP, tier, player.position().add(0, 0.1, 0), player.getYRot(), 0);
     }
+
+    /** Whether you hit someone or were hit in the last few seconds. */
+    boolean fighting() { return age - lastFight < 160; }
 
     // ---- By themselves -----------------------------------------------------------------------------------------------
 
@@ -485,6 +493,28 @@ public final class Quiet {
 
     public static void listen() {
         DamageCounter.listen();
+        net.minecraftforge.event.entity.living.ShieldBlockEvent.BUS.addListener((net.minecraftforge.event.entity.living.ShieldBlockEvent event) -> {
+            Quiet quiet = of(event.getEntity());
+            if (quiet != null && event.getBlockedDamage() > 0) quiet.body.skills.perk.blocked((ServerPlayer) event.getEntity(), event.getDamageSource());
+        });
+        net.minecraftforge.event.entity.player.ArrowLooseEvent.BUS.addListener((net.minecraftforge.event.entity.player.ArrowLooseEvent event) -> {
+            Quiet quiet = of(event.getEntity());
+            if (quiet != null && event.hasAmmo()) quiet.body.skills.perk.looses((ServerPlayer) event.getEntity(), event.getCharge());
+        });
+        net.minecraftforge.event.entity.EntityJoinLevelEvent.BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent event) -> {
+            if (event.getEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && arrow.getOwner() instanceof ServerPlayer player) of(player).body.skills.perk.arrow(player, arrow);
+        });
+        // A perk draws bows faster. Both sides count, so both sides do it
+        net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Tick.BUS.addListener((net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Tick event) -> {
+            if (!(event.getEntity() instanceof Player player) || !(event.getItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem)) return;
+            Skills skills = Skills.of(player);
+            float more = skills == null ? 0 : skills.perk.hands.draw() - 1;
+            int gone = event.getItem().getUseDuration(player) - event.getDuration();
+            if (more > 0 && event.getDuration() > 1 && (int) (gone * more / (1 + more)) > (int) ((gone - 1) * more / (1 + more))) event.setDuration(event.getDuration() - 1);
+        });
+        net.minecraftforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent.BUS.addListener((net.minecraftforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && event.getAdvancement().value().display().isPresent()) Cyberware.of(player).skills.gain(player, 60);
+        });
         Deck.listen();
         net.minecraftforge.event.entity.living.LivingAttackEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent event) -> {
             Quiet hurt = of(event.getEntity());
@@ -492,9 +522,9 @@ public final class Quiet {
         });
         LivingHurtEvent.BUS.addListener((LivingHurtEvent event) -> {
             Quiet hurt = of(event.getEntity());
-            if (hurt != null && !aching && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setAmount(hurt.body.skills.soften((ServerPlayer) event.getEntity(), event.getSource(), hurt.soften((ServerPlayer) event.getEntity(), event.getSource(), event.getAmount())));
+            if (hurt != null && !aching && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setAmount(hurt.body.skills.perk.soften((ServerPlayer) event.getEntity(), event.getSource(), hurt.soften((ServerPlayer) event.getEntity(), event.getSource(), event.getAmount())));
             Quiet hitter = event.getSource().getEntity() == event.getEntity() ? null : of(event.getSource().getEntity());
-            if (hitter != null) event.setAmount(hitter.body.skills.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getSource(), hitter.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getAmount())));
+            if (hitter != null) event.setAmount(hitter.body.skills.perk.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getSource(), hitter.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getAmount())));
         });
         net.minecraftforge.event.entity.living.LivingExperienceDropEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) -> {
             Quiet killer = of(event.getAttackingPlayer());
@@ -508,10 +538,10 @@ public final class Quiet {
             Entity by = event.getSource().getEntity();
             DamageCounter.count(event);
             if (!(by instanceof LivingEntity) || by == victim) return;
-            if (by instanceof ServerPlayer player) of(player).body.skills.practise(player, victim, event.getSource(), event.getAmount());
+            if (by instanceof ServerPlayer player) of(player).body.skills.perk.landed(player, victim, event.getSource(), event.getAmount());
             if (victim instanceof ServerPlayer player) {
                 Quiet quiet = of(player);
-                quiet.body.skills.suffered(player, event.getAmount());
+                quiet.body.skills.perk.suffered(player, event.getAmount());
                 quiet.fighting(player);
                 quiet.reflexes(player, event.getAmount());
                 if (!shocking) quiet.shock(player);
@@ -519,7 +549,7 @@ public final class Quiet {
             if (by instanceof ServerPlayer player) {
                 Quiet quiet = of(player);
                 quiet.fighting(player);
-                if (!(event.getSource().getDirectEntity() instanceof com.chromeneon.weapon.Bullet round && round.silent())) quiet.reveal(player);
+                if (!(event.getSource().getDirectEntity() instanceof com.chromeneon.weapon.Bullet round && round.silent()) && !quiet.body.skills.perk.staysHidden(player)) quiet.reveal(player);
                 if (event.getSource().is(DamageTypes.PLAYER_ATTACK) && quiet.body.tier(ImplantType.DENSE_MARROW) != null) player.causeFoodExhaustion(Stats.MARROW_HUNGER);
             }
         });
@@ -528,7 +558,7 @@ public final class Quiet {
             if (victim instanceof ServerPlayer player && of(player).revive(player, event.getSource())) return true;
             if (event.getSource().getEntity() instanceof ServerPlayer player && player != victim) {
                 of(player).killed(player, victim);
-                of(player).body.skills.killed(player, victim, event.getSource());
+                of(player).body.skills.perk.killed(player, victim, event.getSource());
             }
             return false;
         });
@@ -538,7 +568,7 @@ public final class Quiet {
             Tier paws = quiet == null ? null : quiet.body.tier(ImplantType.LYNX_PAWS);
             if (paws != null) event.modifyVisibility(Stats.lynxSeen(paws));
             if (event.getLookingEntity() != null && com.chromeneon.weapon.Grenade.hides(event.getEntity(), event.getLookingEntity())) event.modifyVisibility(0);
-            if (quiet != null) event.modifyVisibility(quiet.body.skills.seen((ServerPlayer) event.getEntity()));
+            if (quiet != null) event.modifyVisibility(quiet.body.skills.perk.seen((ServerPlayer) event.getEntity()));
         });
         LivingChangeTargetEvent.BUS.addListener((LivingChangeTargetEvent event) -> {
             if (event.getNewTarget() != null && (Deck.ignores(event.getEntity(), event.getNewTarget()) || com.chromeneon.weapon.Grenade.hides(event.getNewTarget(), event.getEntity()))) return true;

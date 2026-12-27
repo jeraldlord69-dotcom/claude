@@ -74,6 +74,11 @@ public class CnClient {
             case "settings" -> mc.gui.setScreen(new com.chromeneon.client.screen.SettingsScreen(null));
             case "point" -> { double f = mc.getWindow().getGuiScale(); var h = mc.mouseHandler; try { for (var n : new String[] {"xpos", "ypos"}) { var fl = net.minecraft.client.MouseHandler.class.getDeclaredField(n); fl.setAccessible(true); fl.setDouble(h, Double.parseDouble(w[n.equals("xpos") ? 1 : 2]) * f); } } catch (ReflectiveOperationException e) { System.out.println("[CNCLIENT] " + e); } }
             case "guiscale" -> { mc.options.guiScale().set(Integer.parseInt(w[1])); mc.resizeGui(); }
+            case "raise" -> { for (int i = 0; i < Integer.parseInt(w[2]); i++) com.chromeneon.network.Network.learn(com.chromeneon.network.Network.RAISE, com.chromeneon.cyberware.Trait.valueOf(w[1]).ordinal()); }
+            case "take" -> { for (int i = 1; i < w.length; i++) com.chromeneon.network.Network.learn(com.chromeneon.network.Network.TAKE, com.chromeneon.cyberware.Perk.valueOf(w[i]).ordinal()); }
+            case "page" -> { try { var f = com.chromeneon.client.screen.SkillScreen.class.getDeclaredField("page"); f.setAccessible(true); f.setInt(null, Integer.parseInt(w[1])); } catch (Exception e) { e.printStackTrace(); } mc.gui.setScreen(new com.chromeneon.client.screen.SkillScreen()); }
+            case "strike" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.STRIKE.getKey());
+            case "dodge" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.DODGE.getKey());
             case "skills" -> mc.gui.setScreen(new com.chromeneon.client.screen.SkillScreen());
             case "parts" -> mc.gui.setScreen(new com.chromeneon.client.screen.GunScreen());
             case "hacks" -> net.minecraft.client.KeyMapping.click(com.chromeneon.client.CyberHud.HACKS.getKey());

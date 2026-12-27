@@ -28,7 +28,7 @@ public final class ScreenEffects {
 
     static void tick() {
         var player = Minecraft.getInstance().player;
-        boolean running = player != null && TimeSlow.find(player) != null;
+        boolean running = player != null && TimeSlow.find(player) != null && TimeSlow.find(player).kind() != TimeField.FOCUS;
         // Caught in someone else's slowed time: the same picture, but gentler
         TimeField held = player == null || running ? null : TimeSlow.heldBy(player);
         if (held != null && held != lastHeld && held.owner() != null && held.kind() == TimeField.SANDEVISTAN) player.sendOverlayMessage(Component.translatable("hud.chromeneon.slowed_by", held.owner().getDisplayName()).withColor(0x18F0E0));
@@ -54,7 +54,7 @@ public final class ScreenEffects {
     public static List<Identifier> with(List<Identifier> already) {
         int strain = strain();
         var player = Minecraft.getInstance().player;
-        boolean raging = Cyberware.shown.rageLeft > 0, hidden = Cyberware.shown.left(ImplantType.OPTICAL_CAMO) > 0;
+        boolean raging = Cyberware.shown.rageLeft > 0 || Cyberware.shown.skills.perk.hands.fury(), hidden = Cyberware.shown.left(ImplantType.OPTICAL_CAMO) > 0;
         if (slow <= 0 && strain == 0 && !raging && !hidden || !ClientConfig.SCREEN_EFFECTS.get() || player == null || player.isDeadOrDying()) return already;
         var all = new ArrayList<>(already);
         boolean calm = ClientConfig.calm();

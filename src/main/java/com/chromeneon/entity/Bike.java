@@ -78,6 +78,8 @@ public class Bike extends VehicleEntity {
     public boolean boosting() { return entityData.get(BOOST); }
     /** How fast it goes right now, in blocks a tick, as everyone can see it. */
     public float pace() { return moved; }
+    /** Whether it goes through a bend at speed. */
+    public boolean drifting() { return Math.abs(speed) > 0.3F && Math.abs(turned) > 2.5F; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -303,11 +305,16 @@ public class Bike extends VehicleEntity {
             if (hit instanceof Player other && (!(rider instanceof Player me) || !me.canHarmPlayer(other))) continue;
             if (rider != null && hit.isAlliedTo(rider)) continue;
             DamageSource source = rider instanceof Player player ? damageSources().playerAttack(player) : damageSources().flyIntoWall();
-            if (!hit.hurtServer(level, source, (float) Math.min(12, (far - 0.2) * 14))) continue;
+            if (!hit.hurtServer(level, source, (float) Math.min(12, (far - 0.2) * 14) * (rider instanceof Player me && com.chromeneon.cyberware.Skills.has(me, com.chromeneon.cyberware.Perk.FURY_ROAD) ? 1.5F : 1))) continue;
             hit.push(way.x * 0.9, 0.28, way.z * 0.9);
             hit.needsSync = true;
             level.playSound(null, hit.getX(), hit.getY(), hit.getZ(), ModSounds.BIKE_HIT.get(), SoundSource.PLAYERS, 0.8F, 1.1F);
         }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return super.hurtServer(level, source, getControllingPassenger() instanceof Player rider && com.chromeneon.cyberware.Skills.has(rider, com.chromeneon.cyberware.Perk.GEARHEAD) ? amount * 0.67F : amount);
     }
 
     @Override public boolean causeFallDamage(double far, float how, DamageSource source) { return super.causeFallDamage(Math.max(0, far - 4), how * 0.5F, source); } // springs

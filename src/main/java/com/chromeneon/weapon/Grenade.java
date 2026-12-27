@@ -247,17 +247,19 @@ public class Grenade extends Projectile implements ItemSupplier {
 
     private void each(ServerLevel level, Vec3 at, Consumer<LivingEntity> what) {
         Entity owner = getOwner();
-        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(kind().reach + 1))) {
-            if (near == owner || !near.isAlive() || far(at, near) > kind().reach || owner instanceof Fighter crook && !crook.hates(near) || owner instanceof ServerPlayer player && !Quiet.mayHurt(player, near) || !clear(near)) continue;
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(reach() + 1))) {
+            if (near == owner || !near.isAlive() || far(at, near) > reach() || owner instanceof Fighter crook && !crook.hates(near) || owner instanceof ServerPlayer player && !Quiet.mayHurt(player, near) || !clear(near)) continue;
             what.accept(near);
         }
     }
 
+    /** A perk makes a player's own reach further. */
+    private float reach() { return kind().reach * (getOwner() instanceof ServerPlayer player ? Cyberware.of(player).skills.perk.blastReach() : 1); }
     private static double far(Vec3 at, LivingEntity near) { return Math.max(0, near.position().add(0, near.getBbHeight() * 0.5, 0).distanceTo(at) - near.getBbWidth() * 0.5); }
 
     private void strike(ServerLevel level, Vec3 at, LivingEntity near, float damage, float push) {
         var source = damageSources().explosion(this, getOwner());
-        float hurt = (float) (damage * (1 - 0.6 * far(at, near) / kind().reach)) * (getOwner() instanceof Fighter ? com.chromeneon.config.WorldConfig.enemies().dealt * 0.6F : 1);
+        float hurt = (float) (damage * (1 - 0.6 * far(at, near) / reach())) * (getOwner() instanceof Fighter ? com.chromeneon.config.WorldConfig.enemies().dealt * 0.6F : 1);
         near.damageCooldownTime = 0;
         if (!near.hurtServer(level, source, hurt) || push <= 0) return;
         Vec3 way = at.subtract(near.position());
@@ -265,6 +267,7 @@ public class Grenade extends Projectile implements ItemSupplier {
     }
 
     private void stun(LivingEntity near, int ticks) {
+        if (getOwner() instanceof ServerPlayer player) ticks = Math.round(ticks * Cyberware.of(player).skills.perk.stunTime());
         if (getOwner() instanceof ServerPlayer player && !(near instanceof ServerPlayer)) Deck.stun(player, near, ticks);
         near.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, false), getOwner());
         near.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2, false, false), getOwner());

@@ -21,7 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-/** The first scanner. Its job has moved to the Kiroshi Optics, so it is only a keepsake now. */
+/** A Perk Shard: reading it is one more perk point. It was the very first thing in this mod, a scanner. */
 public class DatashardItem extends Item implements GeoItem {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -32,7 +32,11 @@ public class DatashardItem extends Item implements GeoItem {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer server) server.sendSystemMessage(Component.translatable("item.chromeneon.datashard.retired"), true);
+        if (player instanceof ServerPlayer reader) {
+            com.chromeneon.cyberware.Cyberware.of(reader).skills.shard(reader);
+            reader.sendOverlayMessage(Component.translatable("item.chromeneon.datashard.read").withColor(0xFCE83A));
+            reader.getItemInHand(hand).consume(1, reader);
+        }
         return InteractionResult.CONSUME;
     }
 

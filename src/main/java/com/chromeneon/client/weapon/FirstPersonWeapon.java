@@ -89,6 +89,14 @@ public final class FirstPersonWeapon {
         at[3] += grip.kick() * kick * (1 - 0.62F * aim) + steady * 0.5F * Mth.sin(d.time * 0.063F) - d.away * 34;
         at[5] += kick * (h.shots % 2 == 0 ? 2.2F : -2.2F) * steady + run * 3 * Mth.sin(d.time * 0.62F);
         at[4] += d.away * 18;
+        float bash = h.bash(); // the butt of the gun swings across your view
+        if (bash > 0) {
+            at[0] -= 0.20F * bash;
+            at[1] += 0.10F * bash;
+            at[2] -= 0.30F * bash;
+            at[4] += 62 * bash;
+            at[5] += 24 * bash;
+        }
 
         // What the parts and the other hand do
         float slide = Moves.slide(age), drop = 0, pump = gun == Gun.SHOTGUN ? Moves.pump(age) : 0, open = 0, bolt = gun == Gun.SNIPER ? Moves.part(age, Moves.BOLT_FROM, Moves.BOLT_TO) : 0;

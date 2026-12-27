@@ -68,6 +68,12 @@ public final class ModEntities {
                     .clientTrackingRange(8).updateInterval(2)
                     .build(ENTITIES.key("grenade")));
 
+    public static final RegistryObject<EntityType<com.chromeneon.weapon.ThrownKnife>> THROWN_KNIFE = ENTITIES.register("thrown_knife",
+            () -> EntityType.Builder.<com.chromeneon.weapon.ThrownKnife>of(com.chromeneon.weapon.ThrownKnife::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(4)
+                    .build(ENTITIES.key("thrown_knife")));
+
     /** Two seats, a little behind the middle. Its size is that of a player, so it fits wherever you do. */
     public static final RegistryObject<EntityType<com.chromeneon.entity.Bike>> BIKE = ENTITIES.register("bike",
             () -> EntityType.Builder.<com.chromeneon.entity.Bike>of(com.chromeneon.entity.Bike::new, MobCategory.MISC)

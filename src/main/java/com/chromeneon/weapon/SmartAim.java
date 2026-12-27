@@ -1,6 +1,7 @@
 package com.chromeneon.weapon;
 
 import com.chromeneon.cyberware.Quiet;
+import com.chromeneon.cyberware.Skills;
 import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.Tier;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,17 +17,25 @@ public final class SmartAim {
     private static final float ON_PURPOSE = 2.5F; // animals, villagers and players are only chosen when you point right at them
 
     public static LivingEntity find(Player shooter, float yaw, float pitch, boolean aiming, Tier link) {
-        int range = Gun.SMART_RANGE + Stats.linkRange(link);
-        float cone = (aiming ? Gun.SMART_CONE_AIMED : Gun.SMART_CONE) + Stats.linkCone(link);
-        return find(shooter, yaw, pitch, range, cone);
+        return other(shooter, yaw, pitch, aiming, link, null);
     }
 
-    public static LivingEntity find(Player shooter, float yaw, float pitch, int range, float cone) {
+    /** The best one besides this one. */
+    public static LivingEntity other(Player shooter, float yaw, float pitch, boolean aiming, Tier link, LivingEntity not) {
+        Skills skills = Skills.of(shooter);
+        int range = Gun.SMART_RANGE + Stats.linkRange(link);
+        float cone = (aiming ? Gun.SMART_CONE_AIMED : Gun.SMART_CONE) + Stats.linkCone(link);
+        return skills == null ? find(shooter, yaw, pitch, range, cone, not) : find(shooter, yaw, pitch, Math.round(range * skills.perk.lockRange()), cone * skills.perk.lockCone(), not);
+    }
+
+    public static LivingEntity find(Player shooter, float yaw, float pitch, int range, float cone) { return find(shooter, yaw, pitch, range, cone, null); }
+
+    private static LivingEntity find(Player shooter, float yaw, float pitch, int range, float cone, LivingEntity not) {
         Vec3 eye = shooter.getEyePosition(), look = Vec3.directionFromRotation(pitch, yaw);
         LivingEntity best = null;
         double least = Double.MAX_VALUE;
         for (LivingEntity mob : shooter.level().getEntitiesOfClass(LivingEntity.class, shooter.getBoundingBox().inflate(range))) {
-            if (mob == shooter || !mob.isAlive() || mob.isSpectator() || !mob.isPickable() || mob instanceof ArmorStand || shooter.isAlliedTo(mob) || mob.isInvisibleTo(shooter)) continue;
+            if (mob == shooter || mob == not || !mob.isAlive() || mob.isSpectator() || !mob.isPickable() || mob instanceof ArmorStand || shooter.isAlliedTo(mob) || mob.isInvisibleTo(shooter)) continue;
             if (mob instanceof OwnableEntity pet && pet.getOwner() == shooter || mob instanceof Player other && Quiet.hidden(other)) continue;
             Vec3 way = middle(mob).subtract(eye);
             double far = way.length();

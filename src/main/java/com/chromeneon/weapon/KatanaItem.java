@@ -3,6 +3,7 @@ package com.chromeneon.weapon;
 import com.chromeneon.ChromeNeon;
 import com.chromeneon.client.ImplantItemRenderer;
 import com.chromeneon.entity.Burst;
+import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.network.Network;
 import com.chromeneon.registry.ModSounds;
@@ -38,7 +39,6 @@ public class KatanaItem extends Item implements GeoItem {
     /** A diamond sword does 7 damage 1.6 times a second, a netherite one 8. */
     public static final float DAMAGE = 7, SPEED = 1.8F, GUARD = 0.5F;
     private static final ToolMaterial STEEL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1700, 8, 3, 14, ItemTags.DIAMOND_TOOL_MATERIALS);
-    private static final double FRONT = 0.25; // about 75 degrees to each side
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     /** Which model it has, and the part of a blow that still gets through a guard. */
@@ -61,7 +61,7 @@ public class KatanaItem extends Item implements GeoItem {
     public static boolean deflects(ServerPlayer player, Projectile shot) {
         if (!guarding(player)) return false;
         Vec3 way = shot.getDeltaMovement();
-        if (way.lengthSqr() < 1.0E-4 || way.normalize().dot(player.getLookAngle()) > -FRONT) return false; // only what comes from the front
+        if (way.lengthSqr() < 1.0E-4 || way.normalize().dot(player.getLookAngle()) > -Cyberware.of(player).skills.perk.guardFront()) return false; // only what comes from the front
         deflect(player, shot);
         return true;
     }

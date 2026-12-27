@@ -22,8 +22,8 @@ public final class Holding {
     private static final float NEVER = 1000;
 
     /** Clocks in ticks: since the last shot, through a reload, through a cut, since a deflected hit, since the weapon was taken out. Then how far aiming, running and guarding are, from 0 to 1. */
-    private static final int FIRED = 0, RELOAD = 1, CUT = 2, STRUCK = 3, OUT = 4, AIM = 5, RUN = 6, GUARD = 7;
-    private final float[] now = {NEVER, -1, NEVER, NEVER, 0, 0, 0, 0}, before = now.clone();
+    private static final int FIRED = 0, RELOAD = 1, CUT = 2, STRUCK = 3, OUT = 4, AIM = 5, RUN = 6, GUARD = 7, BASH = 8;
+    private final float[] now = {NEVER, -1, NEVER, NEVER, 0, 0, 0, 0, NEVER}, before = now.clone();
     private float swingBefore = 1, reloadBefore = -1;
     private int cuts;
     private Item item;
@@ -31,6 +31,7 @@ public final class Holding {
     Build build; // the gun and what is fitted to it
     boolean katana, aiming, empty; // empty: the reload started without a single round left
     int missing, kind, shots;
+    private float quick = 1; // how much faster than usual this reload goes
     float left; // what was left of the last kick when the next one came
 
     private float at(int i) { return Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), before[i], now[i]); }
@@ -38,6 +39,8 @@ public final class Holding {
     float reloaded() { return at(RELOAD); }
     float cut() { return at(CUT); }
     float struck() { return at(STRUCK); }
+    /** How far a strike with the gun is out, from 0 to 1. */
+    float bash() { float t = at(BASH) / 8; return t >= 1 ? 0 : t < 0.3F ? Moves.smooth(t / 0.3F) : 1 - Moves.smooth((t - 0.3F) / 0.7F); }
     float out() { return at(OUT); }
     float aim() { return Moves.smooth(at(AIM)); }
     float run() { return Moves.smooth(at(RUN)); }
@@ -79,7 +82,7 @@ public final class Holding {
         }
         if (gun != null) build = Build.of(player.getMainHandItem());
         if (gun == null && !katana) return;
-        for (int i : new int[] {FIRED, CUT, STRUCK, OUT}) now[i] = Math.min(NEVER, now[i] + time);
+        for (int i : new int[] {FIRED, CUT, STRUCK, OUT, BASH}) now[i] = Math.min(NEVER, now[i] + time);
         boolean fast = player.isSprinting() && player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance() > 0.1 * time && !player.isSwimming();
         ease(AIM, aiming && !reloading() || aiming && gun == Gun.SHOTGUN && now[RELOAD] < 1, 0.24F * time);
         ease(RUN, fast && !aiming && !reloading() && now[FIRED] > 8 && !Moves.cutting(now[CUT]), 0.16F * time);
@@ -103,7 +106,7 @@ public final class Holding {
         }
         if (now[RELOAD] < 0) return;
         reloadBefore = now[RELOAD];
-        now[RELOAD] += time;
+        now[RELOAD] += time * quick;
         float all = reloadTime();
         if (gun == Gun.SHOTGUN) {
             for (int i = 0; i < missing; i++) if (reaches(Gun.SHELL_START + Gun.SHELL_EACH * (i + 0.55F))) sound(player, ModSounds.SHELL_IN.get(), 0.7F, 0.95F + 0.04F * i);
@@ -180,11 +183,13 @@ public final class Holding {
             case FIRE -> who.fire(player);
             case DRY -> sound(player, ModSounds.DRY_FIRE.get(), 0.6F, 1);
             case RELOAD -> {
-                who.missing = count;
+                who.missing = count & 255;
+                who.quick = Math.max(0.5F, (count >> 8) / 100F);
                 who.empty = GunItem.loaded(player.getMainHandItem()) == 0;
                 who.start(RELOAD, 0);
             }
             case STOP -> who.stopReload();
+            case BASH -> who.start(BASH, 0);
             case AIM -> who.aiming = true;
             case LOWER -> who.aiming = false;
             default -> {}

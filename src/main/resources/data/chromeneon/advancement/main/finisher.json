@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:still_blade"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.finisher.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.finisher.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "finished": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "finished"
+    ]
+  ],
+  "parent": "chromeneon:main/perk"
+}

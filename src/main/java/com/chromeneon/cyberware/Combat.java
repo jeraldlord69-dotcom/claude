@@ -35,7 +35,7 @@ public final class Combat {
 
     private final Cyberware body;
     private Object fitted; // which numbers the player has now
-    private float strength; // how far the last attack had recharged, from 0 to 1
+    float strength; // how far the last attack had recharged, from 0 to 1
     private LivingEntity prey;
     private int leaping;
 
@@ -230,7 +230,8 @@ public final class Combat {
     void rocket(ServerPlayer player) {
         Tier tier = ready(player, ImplantType.PROJECTILE_LAUNCHER);
         if (tier == null || body.waiting(ImplantType.PROJECTILE_LAUNCHER) > 0) return;
-        body.rest(ImplantType.PROJECTILE_LAUNCHER, tier);
+        int rest = Math.round(body.fullRest(ImplantType.PROJECTILE_LAUNCHER, tier) * (body.skills.has(Perk.DOOMLAUNCHER) ? 0.8F : 1));
+        body.rest(ImplantType.PROJECTILE_LAUNCHER, body.skills.perk.spareRocket(rest) ? 10 : rest);
         body.used(player, ImplantType.PROJECTILE_LAUNCHER);
         boolean big = body.has(ImplantType.PROJECTILE_LAUNCHER, Augment.BIG_WARHEAD);
         Vec3 look = player.getLookAngle(), side = Vec3.directionFromRotation(0, player.getYRot() + 90).scale(player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 0.32 : -0.32);
@@ -244,6 +245,7 @@ public final class Combat {
 
     boolean leap(ServerPlayer player, int id) {
         Tier tier = ready(player, ImplantType.MANTIS_BLADES);
+        if (tier == null) return lunge(player, id);
         if (tier == null || body.leapWait > 0 || player.isPassenger() || player.isSpectator() || !player.isAlive()) return false;
         if (!(player.level().getEntity(id) instanceof LivingEntity target) || target == player || !target.isAlive() || target.isSpectator()) return false;
         if (player.distanceTo(target) > Stats.leapRange(tier) + 2 || !player.hasLineOfSight(target)) return false;
@@ -262,10 +264,32 @@ public final class Combat {
         return true;
     }
 
+    /** Flash and Thunderclap: with any other blade, a cut at someone a little too far away takes you there. */
+    private boolean lunge(ServerPlayer player, int id) {
+        Perks perk = body.skills.perk;
+        if (!body.skills.has(Perk.FLASH_AND_THUNDERCLAP) || perk.holding(player) != Perks.Way.BLADE || perk.stamina < 15 || prey != null || player.isPassenger() || player.isSpectator() || !player.isAlive()) return false;
+        if (!(player.level().getEntity(id) instanceof LivingEntity target) || !Quiet.mayHurt(player, target) || target.distanceTo(player) > LUNGE + 1 || !player.hasLineOfSight(target)) return false;
+        prey = target;
+        leaping = 12;
+        lunging = true;
+        perk.stamina -= 15;
+        perk.dashed = 0;
+        Vec3 way = target.position().subtract(player.position());
+        double far = way.horizontalDistance(), push = Math.max(0, far - 1) / 3.6;
+        player.setDeltaMovement(way.x / Math.max(far, 0.01) * push, Math.clamp(way.y / 5 + 0.16, 0.1, 0.6), way.z / Math.max(far, 0.01) * push);
+        player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        player.resetFallDistance();
+        Cyberware.play(player, ModSounds.MANTIS_LEAP.get(), 0.6F);
+        return true;
+    }
+    public static final float LUNGE = 7;
+    private boolean lunging;
+
     /** Follows a leap until the blades reach their target. */
     private void chase(ServerPlayer player, Tier tier) {
-        if (tier == null || --leaping <= 0 || !prey.isAlive() || prey.level() != player.level() || !player.isAlive()) {
+        if (tier == null && !lunging || --leaping <= 0 || !prey.isAlive() || prey.level() != player.level() || !player.isAlive()) {
             prey = null;
+            lunging = false;
             return;
         }
         player.resetFallDistance();
@@ -273,15 +297,20 @@ public final class Combat {
         LivingEntity target = prey;
         prey = null;
         strength = 1;
-        for (InteractionHand hand : InteractionHand.values()) player.swing(hand, SwingAnimation.DEFAULT, true);
-        target.hurtServer(player.level(), player.damageSources().playerAttack(player), Stats.bladeDamage(tier) * edge() * Stats.LEAP_BONUS);
+        for (InteractionHand hand : InteractionHand.values()) if (hand == InteractionHand.MAIN_HAND || !lunging) player.swing(hand, SwingAnimation.DEFAULT, true);
+        target.hurtServer(player.level(), player.damageSources().playerAttack(player), lunging ? (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) : Stats.bladeDamage(tier) * edge() * Stats.LEAP_BONUS);
+        lunging = false;
         player.setDeltaMovement(player.getDeltaMovement().multiply(0.1, 0.3, 0.1));
         player.connection.send(new ClientboundSetEntityMotionPacket(player));
     }
 
     public static void listen() {
         AttackEntityEvent.BUS.addListener((AttackEntityEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) Cyberware.of(player).combat.strength = player.getAttackStrengthScale(0.5F);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                Cyberware body = Cyberware.of(player);
+                body.combat.strength = player.getAttackStrengthScale(0.5F);
+                body.skills.perk.swings(player, body.combat.strength);
+            }
         });
         LivingDamageEvent.BUS.addListener((LivingDamageEvent event) -> {
             if (spreading || event.getAmount() <= 0 || !event.getSource().is(DamageTypes.PLAYER_ATTACK)) return;

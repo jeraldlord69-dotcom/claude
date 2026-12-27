@@ -18,10 +18,10 @@ public final class CyberCommand {
                             context.getSource().sendSuccess(() -> Component.translatable("commands.chromeneon.humanity", Math.round(body.humanity), body.limit()), false);
                             return (int) body.humanity;
                         })))
-                        .then(Commands.literal("skills").then(Commands.argument("level", IntegerArgument.integer(0, Skill.MOST)).then(Commands.argument("cred", IntegerArgument.integer(0, Skills.MOST_CRED)).executes(context -> {
+                        .then(Commands.literal("skills").then(Commands.argument("level", IntegerArgument.integer(1, Skills.MOST_LEVEL)).then(Commands.argument("rank", IntegerArgument.integer(0, Skill.MOST)).executes(context -> {
                             var player = context.getSource().getPlayerOrException();
-                            Cyberware.of(player).skills.set(player, IntegerArgument.getInteger(context, "level"), IntegerArgument.getInteger(context, "cred"));
-                            context.getSource().sendSuccess(() -> Component.translatable("commands.chromeneon.skills", IntegerArgument.getInteger(context, "level"), IntegerArgument.getInteger(context, "cred")), false);
+                            Cyberware.of(player).skills.set(player, IntegerArgument.getInteger(context, "level"), IntegerArgument.getInteger(context, "rank"));
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.chromeneon.skills", IntegerArgument.getInteger(context, "level"), IntegerArgument.getInteger(context, "rank")), false);
                             return 1;
                         }))))
                         .then(Commands.literal("refresh").executes(context -> {

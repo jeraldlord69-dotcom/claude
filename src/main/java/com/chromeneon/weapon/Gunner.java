@@ -2,6 +2,9 @@ package com.chromeneon.weapon;
 
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Perk;
+import com.chromeneon.cyberware.Perks;
+import com.chromeneon.cyberware.Skills;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.cyberware.TimeSlow;
 import com.chromeneon.network.Network;
@@ -24,7 +27,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
  */
 public final class Gunner {
     /** What everyone nearby gets to see and hear. */
-    public enum Act { FIRE, DRY, RELOAD, STOP, AIM, LOWER, DEFLECT }
+    public enum Act { FIRE, DRY, RELOAD, STOP, AIM, LOWER, DEFLECT, BASH }
 
     private static final Map<UUID, Gunner> ALL = new HashMap<>();
     private static final int DRAW = 6; // ticks before a gun you just took out can shoot
@@ -34,6 +37,7 @@ public final class Gunner {
     private int slot = -1, missing;
     private float wait, reload, heat; // heat: shooting fast makes you less accurate
     private int shellsIn;
+    private float quick = 1; // how much faster a perk makes this reload
     private boolean aiming, charged; // charged: a Microgenerator filled the first round after a reload
 
     public static Gunner of(ServerPlayer player) { return ALL.computeIfAbsent(player.getUUID(), id -> new Gunner()); }
@@ -54,7 +58,7 @@ public final class Gunner {
             if (aiming) aim(player, false);
             gun = held;
             slot = now;
-            wait = Math.max(wait, DRAW);
+            wait = Math.max(wait, draws(player));
         }
         build = Build.of(player.getMainHandItem());
         wait = Math.max(0, wait - time);
@@ -64,7 +68,7 @@ public final class Gunner {
             stop(player);
             return;
         }
-        reload = Math.max(0, reload - time);
+        reload = Math.max(0, reload - time * quick);
         load(player);
         if (reload > 0) return;
         wait = Math.max(wait, 1);
@@ -115,6 +119,7 @@ public final class Gunner {
         on &= gun != null;
         if (on == aiming) return;
         aiming = on;
+        if (on) Cyberware.of(player).skills.perk.aims(player);
         Network.act(player, on ? Act.AIM : Act.LOWER, 0, false);
     }
 
@@ -127,7 +132,8 @@ public final class Gunner {
         if (missing <= 0) return;
         reload = build.reloadTime(missing);
         shellsIn = 0;
-        Network.act(player, Act.RELOAD, missing, true);
+        quick = Cyberware.of(player).skills.perk.reloading(player);
+        Network.act(player, Act.RELOAD, missing | Math.round(quick * 100) << 8, true);
     }
 
     private void stop(ServerPlayer player) {
@@ -152,14 +158,21 @@ public final class Gunner {
             return;
         }
         if (!player.hasInfiniteMaterials()) GunItem.load(stack, loaded - 1);
-        wait += gun.wait;
+        Perks perk = Cyberware.of(player).skills.perk;
+        float rate = perk.hands.rate();
+        wait += gun.wait / (rate > 1.01F ? rate * 1.06F : rate); // your own game may be a moment ahead, so there is a little room
+        perk.shoots(player, gun, aiming);
         build = Build.of(stack);
         pitch = Math.clamp(pitch, -90, 90);
-        float spread = build.spread(aiming) * (1 + heat) * Cyberware.of(player).recoil() * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        float spread = build.spread(aiming) * (1 + heat) * Cyberware.of(player).recoil() * perk.spread() * (player.isSprinting() && !Skills.has(player, Perk.MULTITASKER) ? 1.6F : player.isCrouching() ? 0.75F : 1);
         heat = Math.min(1.4F, heat + build.heat());
         Cyberware body = Cyberware.of(player);
         if (!build.silent()) body.quiet.reveal(player);
         LivingEntity target = build.steers() ? SmartAim.find(player, yaw, pitch, aiming, gun == Gun.SMART_RIFLE ? body.tier(ImplantType.SMART_LINK) : null) : null;
+        if (target != null && perk.secondTarget() && (shots++ & 1) == 1) {
+            LivingEntity other = SmartAim.other(player, yaw, pitch, aiming, gun == Gun.SMART_RIFLE ? body.tier(ImplantType.SMART_LINK) : null, target);
+            if (other != null) target = other;
+        }
         Tier chip = body.tier(gun == Gun.SMART_RIFLE ? ImplantType.SMART_LINK : ImplantType.BALLISTIC_COPROCESSOR);
         var random = player.getRandom();
         Tier shock = charged ? body.tier(ImplantType.MICROGENERATOR) : null;
@@ -174,6 +187,37 @@ public final class Gunner {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         player.resetLastActionTime();
         Network.act(player, Act.FIRE, 0, false);
+    }
+
+    // ---- With perks ----
+
+    private int shots;
+
+    /** Ticks before a gun you just took out can shoot. */
+    public static int draws(net.minecraft.world.entity.player.Player player) { return Skills.has(player, Perk.QUICK_DRAW) ? DRAW - 3 : Skills.has(player, Perk.SPICE_OF_LIFE) || Skills.has(player, Perk.SUBMACHINE_FUN) ? DRAW - 2 : DRAW; }
+
+    /** Fills the gun you just took out. */
+    public void refill(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        Build now = Build.of(stack);
+        if (now == null) return;
+        gun = now.gun();
+        int missing = now.magazine() - GunItem.loaded(stack);
+        if (missing > 0) GunItem.load(stack, GunItem.loaded(stack) + take(player, missing));
+    }
+
+    /** Puts part of a magazine back, for nothing. */
+    public void topUp(ServerPlayer player, float part) {
+        ItemStack stack = player.getMainHandItem();
+        Build now = Build.of(stack);
+        if (now != null) GunItem.load(stack, Math.min(now.magazine(), GunItem.loaded(stack) + Math.max(1, Math.round(now.magazine() * part))));
+    }
+
+    /** Striking with the gun gets in the way of shooting and loading. */
+    public void bash(ServerPlayer player) {
+        stop(player);
+        wait = Math.max(wait, 10);
+        Network.act(player, Act.BASH, 0, true);
     }
 
     // ---- Fitting parts ----

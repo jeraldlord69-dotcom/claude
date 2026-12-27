@@ -1,153 +1,195 @@
 package com.chromeneon.cyberware;
 
-import com.chromeneon.ChromeNeon;
 import com.chromeneon.mob.*;
-import com.chromeneon.network.DamageCounter;
 import com.chromeneon.registry.ModSounds;
-import com.chromeneon.weapon.Bullet;
-import com.chromeneon.weapon.Gun;
-import com.chromeneon.weapon.KatanaItem;
-import com.chromeneon.weapon.Rocket;
-import java.util.EnumSet;
-import java.util.Set;
-import net.minecraft.core.Holder;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
 
 /**
- * What you have learned. Skills go up by using them, and Street Cred by winning fights and finishing jobs.
- * Every level of Street Cred is a point for a perk. It is part of your body's data, so your own game knows it too, and you keep it when you die.
+ * Your level, attributes, perks, skills and Street Cred. Every level is one point for an attribute and one for a perk, like in Cyberpunk 2077.
+ * It is part of your body's data, so your own game knows it too, and you keep it when you die. What the perks do is in Perks.
  */
 public final class Skills {
-    /** The highest Street Cred, and the levels it takes to start over. */
-    public static final int MOST_CRED = 25, FORGET_PRICE = 10;
-    private static final Identifier PERKS = ChromeNeon.id("perks");
-    private static final int WIND_REST = 60, BLOOD_TIME = 200, BLOOD_MOST = 5, RHYTHM_AT = 6;
+    public static final int MOST_LEVEL = 60, MOST_CRED = 50;
 
-    // How strong the perks are
-    public static final float THICK = 0.06F, STUBBORN = 0.25F, STUBBORN_BELOW = 1 / 3F, WIND = 2, KNUCKLES = 0.12F, SHELLS = 0.15F, WEIGHT = 6, FEET = 0.06F, LANDING = 0.5F, SIDESTEP = 0.12F, RECOVERY = 0.8F,
-            SALVAGE = 0.2F, BENCH = 0.5F, CHROME = 12, BUS = 1.2F, LOOK_REST = 0.6F, ROOTS = 1.25F, ACCESS = 1.2F, STEPS = 0.5F, BREATH = 0.8F, HEAD = 0.12F, BLOOD = 0.04F, FINISH = 0.2F, FINISH_BELOW = 0.3F, FIRST = 0.4F;
-    public static final int MEMORY = 2, CODE = 2, LOOK_RANGE = 8;
+    private int level = 1, cred, shards;
+    private float progress, credProgress;
+    private final int[] traits = new int[Trait.values().length], ranks = new int[Skill.values().length];
+    private final float[] practice = new float[ranks.length];
+    private final Map<Perk, Integer> perks = new EnumMap<>(Perk.class);
+    private boolean traitsReset; // attributes can be placed anew only once
+    public final Perks perk;
 
-    private final int[] levels = new int[Skill.values().length];
-    private final float[] progress = new float[levels.length];
-    private int cred;
-    private float credProgress;
-    private final Set<Perk> perks = EnumSet.noneOf(Perk.class);
-
-    /** Only the tests set this: nobody learns anything, so their numbers stay the same. */
+    /** Only the tests set this: nobody learns or tires, so their numbers stay the same. */
     static boolean paused;
-
-    // Only while you play
     private boolean news;
-    private int windRest, bloodLeft, blood, streak;
-    private ServerPlayer shaped;
+
+    Skills(Cyberware body) {
+        perk = new Perks(this, body);
+        java.util.Arrays.fill(traits, Trait.LEAST);
+    }
+
+    /** The skills of this player, on the server or on their own screen. Null for others on your screen, because your game doesn't know theirs. */
+    public static Skills of(Player player) {
+        if (player instanceof ServerPlayer known) return Cyberware.of(known).skills;
+        return player != null && player.isLocalPlayer() ? Cyberware.shown.skills : null;
+    }
+    public static boolean has(Player player, Perk perk) { return has(player, perk, 1); }
+    public static boolean has(Player player, Perk perk, int level) { Skills skills = of(player); return skills != null && skills.has(perk, level); }
 
     // ---- Reading -----------------------------------------------------------------------------------------------------
 
-    public int level(Skill skill) { return levels[skill.ordinal()]; }
+    public int level() { return level; }
     /** How far you are to the next level, from 0 to 1. */
-    public float part(Skill skill) { return level(skill) >= Skill.MOST ? 1 : progress[skill.ordinal()] / Skill.price(level(skill)); }
+    public float levelPart() { return level >= MOST_LEVEL ? 1 : progress / levelPrice(level); }
+    public static int levelPrice(int level) { return 50 + 14 * level; }
     public int cred() { return cred; }
     public float credPart() { return cred >= MOST_CRED ? 1 : credProgress / credPrice(cred); }
-    public static int credPrice(int level) { return 30 + 12 * level; }
-    public boolean has(Perk perk) { return perks.contains(perk); }
-    /** Points you haven't spent yet. */
-    public int points() { return cred - perks.stream().mapToInt(Perk::price).sum(); }
-    public boolean can(Perk perk) { return !has(perk) && level(perk.skill) >= perk.from && points() >= perk.price(); }
-    public boolean any() { return cred > 0 || credProgress > 0 || java.util.Arrays.stream(levels).sum() > 0; }
-    public int spent() { return perks.size(); }
-    private float with(Perk perk, float factor) { return has(perk) ? factor : 1; }
+    public static int credPrice(int cred) { return 25 + 6 * cred; }
+    public int trait(Trait trait) { return traits[trait.ordinal()]; }
+    /** How far an attribute is above where everyone starts. */
+    int above(Trait trait) { return trait(trait) - Trait.LEAST; }
+    public int rank(Skill skill) { return ranks[skill.ordinal()]; }
+    public boolean rank(Skill skill, int from) { return rank(skill) >= from; }
+    public float part(Skill skill) { return rank(skill) >= Skill.MOST ? 1 : practice[skill.ordinal()] / Skill.price(rank(skill)); }
+    public int level(Perk perk) { return perks.getOrDefault(perk, 0); }
+    public boolean has(Perk perk) { return level(perk) > 0; }
+    public boolean has(Perk perk, int from) { return level(perk) >= from; }
 
-    float restPart() { return with(Perk.QUICK_RECOVERY, RECOVERY); }
-    float recoil() { return with(Perk.STEADY_BREATH, BREATH); }
-    float refill() { return with(Perk.FAST_BUS, BUS); }
-    float scanRest() { return with(Perk.LONG_LOOK, LOOK_REST); }
-    /** Extra blocks for your eyes, RAM for your deck, and Humanity. */
-    int outlines() { return has(Perk.LONG_LOOK) ? LOOK_RANGE : 0; }
-    int ram() { return has(Perk.SPARE_MEMORY) ? MEMORY : 0; }
-    int humanity() { return has(Perk.BUILT_FOR_CHROME) ? (int) CHROME : 0; }
-    /** How much stronger your quickhacks are, and how much longer they last. */
-    float hackPower() { return (1 + level(Skill.INTELLIGENCE) * Skill.EACH) * with(Perk.ROOT_ACCESS, ACCESS); }
-    float hackTime() { return with(Perk.DEEP_ROOTS, ROOTS); }
+    /** Points you haven't spent yet. */
+    public int perkPoints() {
+        int all = level - 1 + shards;
+        for (int rank : ranks) all += (rank >= Skill.POINT ? 1 : 0) + (rank >= Skill.SECOND_POINT ? 1 : 0);
+        return all - spent();
+    }
+    public int spent() { return perks.values().stream().mapToInt(i -> i).sum(); }
+    public int spent(Trait trait) { return perks.entrySet().stream().filter(e -> e.getKey().trait == trait).mapToInt(Map.Entry::getValue).sum(); }
+    public int traitPoints() {
+        int all = Trait.START_POINTS + level - 1;
+        for (Trait trait : Trait.values()) all -= above(trait);
+        return all;
+    }
+    public boolean canReset() { return !traitsReset && traitPoints() < Trait.START_POINTS + level - 1; }
+
+    /** Whether its attribute is high enough and everything below it is complete. */
+    public boolean open(Perk perk) { return trait(perk.trait) >= perk.from() && perk.needs().stream().allMatch(below -> level(below) >= below.levels); }
+    public boolean can(Perk perk) { return level(perk) < perk.levels && open(perk) && perkPoints() > 0; }
+    /** Whether you can give back a level of it: nothing above may still stand on it. */
+    public boolean canReturn(Perk perk) { return has(perk) && perks.keySet().stream().noneMatch(other -> has(other) && other.needs().contains(perk)); }
+    public boolean canRaise(Trait trait) { return trait(trait) < Trait.MOST && traitPoints() > 0; }
 
     // ---- Saving ------------------------------------------------------------------------------------------------------
 
     CompoundTag write() {
         var tag = new CompoundTag();
-        for (Skill skill : Skill.values()) {
-            tag.putInt(skill.id(), level(skill));
-            tag.putFloat(skill.id() + "_part", progress[skill.ordinal()]);
-        }
+        tag.putInt("level", level);
+        tag.putFloat("level_part", progress);
         tag.putInt("cred", cred);
         tag.putFloat("cred_part", credProgress);
-        for (Perk perk : perks) tag.putBoolean("perk_" + perk.id(), true);
+        tag.putInt("shards", shards);
+        tag.putBoolean("traits_reset", traitsReset);
+        for (Trait trait : Trait.values()) tag.putInt("trait_" + trait.id(), trait(trait));
+        for (Skill skill : Skill.values()) {
+            tag.putInt(skill.id(), rank(skill));
+            tag.putFloat(skill.id() + "_part", practice[skill.ordinal()]);
+        }
+        perks.forEach((perk, much) -> tag.putInt("perk_" + perk.id(), much));
         return tag;
     }
 
     void read(CompoundTag tag) {
-        for (Skill skill : Skill.values()) {
-            levels[skill.ordinal()] = Math.clamp(tag.getIntOr(skill.id(), 0), 0, Skill.MOST);
-            progress[skill.ordinal()] = tag.getFloatOr(skill.id() + "_part", 0);
-        }
         cred = Math.clamp(tag.getIntOr("cred", 0), 0, MOST_CRED);
         credProgress = tag.getFloatOr("cred_part", 0);
         perks.clear();
-        for (Perk perk : Perk.values()) if (tag.getBooleanOr("perk_" + perk.id(), false)) perks.add(perk);
+        if (!tag.contains("level")) { // from 0.18.0, where Street Cred gave the points and there were 20 levels to each skill
+            level = 1 + cred;
+            String[] before = {"cool", "intelligence", "reflexes", "body", "tech"};
+            for (int i = 0; i < ranks.length; i++) ranks[i] = Math.clamp(tag.getIntOr(before[i], 0) * 3L, 0, Skill.MOST);
+            return;
+        }
+        level = Math.clamp(tag.getIntOr("level", 1), 1, MOST_LEVEL);
+        progress = tag.getFloatOr("level_part", 0);
+        shards = tag.getIntOr("shards", 0);
+        traitsReset = tag.getBooleanOr("traits_reset", false);
+        for (Trait trait : Trait.values()) traits[trait.ordinal()] = Math.clamp(tag.getIntOr("trait_" + trait.id(), Trait.LEAST), Trait.LEAST, Trait.MOST);
+        for (Skill skill : Skill.values()) {
+            ranks[skill.ordinal()] = Math.clamp(tag.getIntOr(skill.id(), 0), 0, Skill.MOST);
+            practice[skill.ordinal()] = tag.getFloatOr(skill.id() + "_part", 0);
+        }
+        for (Perk perk : Perk.values()) {
+            int much = Math.clamp(tag.getIntOr("perk_" + perk.id(), 0), 0, perk.levels);
+            if (much > 0) perks.put(perk, much);
+        }
     }
 
     // ---- Learning ----------------------------------------------------------------------------------------------------
 
+    private static boolean learns(ServerPlayer player) { return !paused && !player.isCreative() && !player.isSpectator(); }
+
+    /** Experience towards the next level. */
+    public void gain(ServerPlayer player, float amount) {
+        if (!learns(player) || amount <= 0 || level >= MOST_LEVEL) return;
+        progress += amount;
+        news = true;
+        int before = level;
+        while (level < MOST_LEVEL && progress >= levelPrice(level)) progress -= levelPrice(level++);
+        if (level == before) return;
+        if (level >= MOST_LEVEL) {
+            progress = 0;
+            Cyberware.giveGoal(player, "legend", "earned");
+        }
+        tell(player, Component.translatable("hud.chromeneon.level", level, Component.keybind("key.chromeneon.skills")), 0xFCE83A, ModSounds.CRED_UP.get());
+        com.chromeneon.network.Network.rose(player, level);
+    }
+
     /** Practice with a skill. */
     public void learn(ServerPlayer player, Skill skill, float amount) {
         int i = skill.ordinal();
-        if (paused || amount <= 0 || levels[i] >= Skill.MOST || player.isCreative() || player.isSpectator()) return;
-        progress[i] += amount;
+        if (!learns(player) || amount <= 0 || ranks[i] >= Skill.MOST) return;
+        practice[i] += amount;
         news = true;
-        int before = levels[i];
-        while (levels[i] < Skill.MOST && progress[i] >= Skill.price(levels[i])) progress[i] -= Skill.price(levels[i]++);
-        if (levels[i] == before) return;
-        if (levels[i] >= Skill.MOST) {
-            progress[i] = 0;
+        int before = ranks[i];
+        while (ranks[i] < Skill.MOST && practice[i] >= Skill.price(ranks[i])) practice[i] -= Skill.price(ranks[i]++);
+        if (ranks[i] == before) return;
+        if (ranks[i] >= Skill.MOST) {
+            practice[i] = 0;
             Cyberware.giveGoal(player, "mastered", "learned");
         }
-        boolean opens = Perk.of(skill).stream().anyMatch(perk -> perk.from > before && perk.from <= levels[i]);
-        tell(player, Component.translatable(opens ? "hud.chromeneon.skill.opens" : "hud.chromeneon.skill", skill.title(), levels[i]), skill.colour, ModSounds.SKILL_UP.get());
+        int gift = ranks[i] / Skill.STEP * Skill.STEP;
+        if (gift <= before) { // nothing new, so only a quiet note
+            Cyberware.of(player).changed = true;
+            return;
+        }
+        changed(player);
+        tell(player, Component.translatable("hud.chromeneon.skill", skill.title(), gift, skill.gift(gift)), skill.trait.colour, ModSounds.SKILL_UP.get());
     }
 
     /** People talk about what you did. */
     public void earn(ServerPlayer player, float amount) {
-        if (paused || amount <= 0 || cred >= MOST_CRED || player.isCreative() || player.isSpectator()) return;
+        if (!learns(player) || amount <= 0 || cred >= MOST_CRED) return;
         credProgress += amount;
         news = true;
         int before = cred;
         while (cred < MOST_CRED && credProgress >= credPrice(cred)) credProgress -= credPrice(cred++);
         if (cred == before) return;
         if (cred >= 5) Cyberware.giveGoal(player, "cred", "earned");
-        if (cred >= MOST_CRED) {
-            credProgress = 0;
-            Cyberware.giveGoal(player, "legend", "earned");
-        }
-        tell(player, Component.translatable("hud.chromeneon.cred", cred, points(), Component.keybind("key.chromeneon.skills")), 0xFCE83A, ModSounds.CRED_UP.get());
+        if (cred >= MOST_CRED) credProgress = 0;
+        tell(player, Component.translatable("hud.chromeneon.cred", cred), 0x7FD8FF, ModSounds.SKILL_UP.get());
+    }
+
+    /** A Perk Shard. */
+    public void shard(ServerPlayer player) {
+        shards++;
+        changed(player);
+        Cyberware.play(player, ModSounds.PERK.get(), 0.8F);
     }
 
     private void tell(ServerPlayer player, Component text, int colour, SoundEvent sound) {
@@ -156,169 +198,92 @@ public final class Skills {
         Cyberware.of(player).changed = true;
     }
 
-    /** Spends points on a perk. */
+    // ---- Spending ----------------------------------------------------------------------------------------------------
+
+    /** Spends a point on a level of a perk. */
     public boolean take(ServerPlayer player, Perk perk) {
         if (!can(perk)) return false;
-        perks.add(perk);
+        perks.merge(perk, 1, Integer::sum);
         changed(player);
         Cyberware.play(player, ModSounds.PERK.get(), 0.8F);
         Cyberware.giveGoal(player, "perk", "learned");
+        if (perk.row == 3) Cyberware.giveGoal(player, "last_row", "learned");
         return true;
     }
 
-    /** Gives all points back for some experience levels. */
-    public boolean forget(ServerPlayer player) {
-        if (perks.isEmpty() || !player.hasInfiniteMaterials() && player.experienceLevel < FORGET_PRICE) return false;
-        if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-FORGET_PRICE);
-        perks.clear();
+    /** Gives a level of a perk back for its point. Free, and at any time. */
+    public boolean giveBack(ServerPlayer player, Perk perk) {
+        if (!canReturn(perk)) return false;
+        if (level(perk) > 1) perks.put(perk, level(perk) - 1);
+        else perks.remove(perk);
+        changed(player);
+        Cyberware.play(player, ModSounds.HACK_OUT.get(), 0.7F);
+        return true;
+    }
+
+    /** Gives back everything in one tree. */
+    public boolean clear(ServerPlayer player, Trait trait) {
+        if (spent(trait) == 0) return false;
+        perks.keySet().removeIf(perk -> perk.trait == trait);
         changed(player);
         Cyberware.play(player, ModSounds.HACK_OUT.get(), 0.8F);
         return true;
     }
 
-    /** For the test command. */
-    void set(ServerPlayer player, int level, int cred) {
-        java.util.Arrays.fill(levels, Math.clamp(level, 0, Skill.MOST));
-        java.util.Arrays.fill(progress, 0);
-        this.cred = Math.clamp(cred, 0, MOST_CRED);
-        credProgress = 0;
-        if (points() < 0) perks.clear();
-        perks.removeIf(perk -> level(perk.skill) < perk.from);
+    public boolean raise(ServerPlayer player, Trait trait) {
+        if (!canRaise(trait)) return false;
+        traits[trait.ordinal()]++;
+        changed(player);
+        Cyberware.play(player, ModSounds.FIT_PART.get(), 0.7F);
+        return true;
+    }
+
+    /** All attributes back to the start, and with them the perks. Only once. */
+    public boolean reset(ServerPlayer player) {
+        if (!canReset()) return false;
+        java.util.Arrays.fill(traits, Trait.LEAST);
+        perks.clear();
+        traitsReset = true;
+        changed(player);
+        Cyberware.play(player, ModSounds.HACK_OUT.get(), 1);
+        return true;
+    }
+
+    /** For the test command: this level, all skills at this rank, and everything to spend again. */
+    void set(ServerPlayer player, int level, int rank) {
+        this.level = Math.clamp(level, 1, MOST_LEVEL);
+        progress = 0;
+        shards = 0;
+        traitsReset = false;
+        perks.clear();
+        java.util.Arrays.fill(traits, Trait.LEAST);
+        java.util.Arrays.fill(ranks, Math.clamp(rank, 0, Skill.MOST));
+        java.util.Arrays.fill(practice, 0);
         changed(player);
     }
 
     private void changed(ServerPlayer player) {
-        shaped = null;
-        shape(player);
         Cyberware body = Cyberware.of(player);
+        body.settle(player);
+        perk.shape(player);
         body.humanity = Math.min(body.humanity, body.limit());
         body.changed = true;
     }
 
-    // ---- Every tick --------------------------------------------------------------------------------------------------
-
     void tick(ServerPlayer player, int age) {
-        if (windRest > 0) windRest--;
-        if (bloodLeft > 0 && --bloodLeft == 0) blood = 0;
-        if (shaped != player) shape(player);
+        perk.tick(player);
         if (news && age % 20 == 0) {
             news = false;
             Cyberware.of(player).changed = true;
         }
     }
 
-    /** Perks that change the body itself. */
-    private void shape(ServerPlayer player) {
-        shaped = player;
-        set(player, Attributes.MAX_HEALTH, has(Perk.HEAVYWEIGHT) ? WEIGHT : 0, AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.MOVEMENT_SPEED, has(Perk.LIGHT_FEET) ? FEET : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
-    }
+    // ---- What things are worth ---------------------------------------------------------------------------------------
 
-    private static void set(ServerPlayer player, Holder<Attribute> attribute, double extra, AttributeModifier.Operation how) {
-        var value = player.getAttribute(attribute);
-        if (value == null) return;
-        if (extra == 0) value.removeModifier(PERKS);
-        else value.addOrUpdateTransientModifier(new AttributeModifier(PERKS, extra, how));
-    }
-
-    // ---- In a fight --------------------------------------------------------------------------------------------------
-
-    /** Which skill a hit belongs to, or null. */
-    public static Skill of(ServerPlayer player, DamageSource source) {
-        var with = source.getDirectEntity();
-        if (with instanceof Bullet bullet) return switch (bullet.gun()) {
-            case SHOTGUN -> Skill.BODY;
-            case SMG -> Skill.REFLEXES;
-            case SMART_RIFLE -> Skill.INTELLIGENCE;
-            case PISTOL, REVOLVER, SNIPER -> Skill.COOL;
-        };
-        if (with instanceof Rocket || with instanceof com.chromeneon.weapon.Grenade) return Skill.TECH;
-        if (source.is(DamageTypes.LIGHTNING_BOLT)) return Skill.INTELLIGENCE; // quickhacks
-        if (source.is(DamageTypeTags.IS_PROJECTILE)) return Skill.COOL;
-        if (with != player || !source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MACE_SMASH)) return null;
-        ItemStack held = player.getMainHandItem();
-        Cyberware body = Cyberware.of(player);
-        if (held.getItem() instanceof KatanaItem || held.is(ItemTags.SWORDS) || held.is(ItemTags.SPEARS)) return Skill.REFLEXES;
-        if (held.isEmpty() && (body.tier(ImplantType.MANTIS_BLADES) != null && body.bladesOut || body.tier(ImplantType.MONOWIRE) != null)) return Skill.REFLEXES;
-        return Skill.BODY;
-    }
-
-    private static boolean blade(ServerPlayer player, DamageSource source) { return source.getDirectEntity() == player && of(player, source) == Skill.REFLEXES; }
-
-    /** A hit on you, after your implants. */
-    float soften(ServerPlayer player, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.IS_FALL)) return amount * with(Perk.CAT_LANDING, LANDING);
-        amount *= with(Perk.THICK_SKIN, 1 - THICK);
-        if (has(Perk.STUBBORN) && player.getHealth() < player.getMaxHealth() * STUBBORN_BELOW) amount *= 1 - STUBBORN;
-        if (blood > 0) amount *= 1 - BLOOD * blood;
-        return amount;
-    }
-
-    /** Whether you step out of the way. */
-    boolean avoids(ServerPlayer player, DamageSource source) { return has(Perk.SIDESTEP) && source.is(DamageTypeTags.IS_PROJECTILE) && player.getRandom().nextFloat() < SIDESTEP; }
-
-    /** A hit of yours, after your implants. */
-    float strengthen(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
-        if (player.hasEffect(com.chromeneon.registry.ModEffects.RED_HAZE.getHolder().orElseThrow())) amount *= 1 + com.chromeneon.item.SupplyItem.HAZE_POWER;
-        Skill skill = of(player, source);
-        if (skill == null) return amount;
-        if (!source.is(DamageTypes.LIGHTNING_BOLT)) amount *= 1 + level(skill) * Skill.EACH; // a quickhack has it already
-        if (source.getDirectEntity() instanceof Bullet bullet) {
-            if (bullet.gun() == Gun.SHOTGUN) amount *= with(Perk.BUCKSHOT, 1 + SHELLS);
-            if (DamageCounter.strong) amount *= with(Perk.HEADHUNTER, 1 + HEAD);
-            if (has(Perk.RHYTHM) && bullet.gun().automatic && ++streak >= RHYTHM_AT) {
-                streak = 0;
-                amount *= 2;
-                DamageCounter.lucky(player, victim);
-            }
-        } else if (skill == Skill.BODY) amount *= with(Perk.HARD_KNUCKLES, 1 + KNUCKLES);
-        if (has(Perk.FINISHER) && victim.getHealth() < victim.getMaxHealth() * FINISH_BELOW) amount *= 1 + FINISH;
-        if (has(Perk.FIRST_STRIKE) && victim instanceof Mob mob && mob.getTarget() != player && mob.getLastHurtByMob() != player) amount *= 1 + FIRST;
-        return amount;
-    }
-
-    /** After a hit really did something. */
-    void practise(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
-        if (!(victim instanceof Enemy)) return;
-        Skill skill = of(player, source);
-        if (skill == null) return;
-        amount = Math.min(amount, victim.getHealth());
-        learn(player, skill, amount);
-        if (DamageCounter.strong && skill != Skill.COOL) learn(player, Skill.COOL, amount * 0.5F);
-        if (skill == Skill.INTELLIGENCE && source.getDirectEntity() instanceof Bullet) learn(player, Skill.REFLEXES, amount * 0.35F);
-    }
-
-    /** You learn from getting hit, too. */
-    void suffered(ServerPlayer player, float amount) { learn(player, Skill.BODY, Math.min(amount, player.getHealth()) * 1.5F); }
-
-    void killed(ServerPlayer player, LivingEntity victim, DamageSource source) {
-        earn(player, worth(victim));
-        if (!(victim instanceof Enemy)) return;
-        if (player.isCrouching()) learn(player, Skill.COOL, 8);
-        if (has(Perk.SECOND_WIND) && windRest == 0 && player.getHealth() < player.getMaxHealth()) {
-            windRest = WIND_REST;
-            player.heal(WIND);
-            Cyberware.play(player, ModSounds.KILL_HEAL.get(), 0.4F);
-        }
-        if (has(Perk.MOMENTUM) && blade(player, source)) player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 1, false, false, true));
-        if (has(Perk.COLD_BLOOD)) {
-            blood = Math.min(BLOOD_MOST, blood + 1);
-            bloodLeft = BLOOD_TIME;
-        }
-        if (has(Perk.SALVAGED_CODE) && Deck.hacked(player, victim)) {
-            Cyberware body = Cyberware.of(player);
-            body.ram = Math.min(body.ramLimit(), body.ram + CODE);
-            body.changed = true;
-        }
-        if (has(Perk.SCAVENGER) && player.getRandom().nextFloat() < SALVAGE) victim.spawnAtLocation(player.level(), scrap(player));
-    }
-
-    /** What is left in the pockets, or the wreck. */
-    private static ItemStack scrap(ServerPlayer player) {
-        Item[] kinds = {Items.IRON_INGOT, Items.COPPER_INGOT, Items.REDSTONE, Items.GOLD_NUGGET, Items.GUNPOWDER, Items.QUARTZ};
-        int which = player.getRandom().nextInt(kinds.length);
-        return new ItemStack(kinds[which], which == 0 ? 1 : 1 + player.getRandom().nextInt(3));
+    void beat(ServerPlayer player, LivingEntity victim) {
+        float worth = worth(victim);
+        earn(player, worth);
+        if (victim instanceof Enemy) gain(player, victim.getMaxHealth() * 0.5F + worth * 3);
     }
 
     /** How much people talk about beating someone. */
@@ -334,15 +299,10 @@ public final class Skills {
         };
     }
 
-    // ---- At the Tech Bench -------------------------------------------------------------------------------------------
-
-    /** What the bench gives back at once, in place of half the price. */
-    public static boolean lucky(ServerPlayer player) { return Cyberware.of(player).skills.has(Perk.LUCKY_SALVAGE) && player.getRandom().nextFloat() < SALVAGE; }
-    public static boolean isAmmo(ItemStack stack) { for (Gun gun : Gun.values()) if (stack.is(gun.ammo())) return true; return false; }
     /** Making something teaches you more the longer it takes. */
-    public static void made(ServerPlayer player, int ticks) { Cyberware.of(player).skills.learn(player, Skill.TECH, 6 + ticks / 4F); }
-
-    /** Someone sneaking with soft steps is noticed from half as far. */
-    float seen(ServerPlayer player) { return has(Perk.SOFT_STEPS) && player.isCrouching() ? STEPS : 1; }
-
+    public static void made(ServerPlayer player, int ticks) {
+        Skills skills = Cyberware.of(player).skills;
+        skills.learn(player, Skill.ENGINEER, 6 + ticks / 4F);
+        skills.gain(player, 4 + ticks / 12F);
+    }
 }

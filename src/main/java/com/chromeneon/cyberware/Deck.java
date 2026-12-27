@@ -57,6 +57,27 @@ public final class Deck {
         }
     }
     private static final List<Running> RUNNING = new ArrayList<>();
+
+    /** A hack on its way into someone. The ones for the same enemy wait for each other. */
+    private static final class Upload {
+        final ServerPlayer by;
+        final LivingEntity on;
+        final Hack hack;
+        final float power;
+        final int price;
+        int left = -1;
+
+        Upload(ServerPlayer by, LivingEntity on, Hack hack, float power, int price) {
+            this.by = by;
+            this.on = on;
+            this.hack = hack;
+            this.power = power;
+            this.price = price;
+        }
+    }
+    private static final List<Upload> UPLOADS = new ArrayList<>();
+    /** Who a player has found with a Ping or a scan, and until when. */
+    private static final java.util.Map<java.util.UUID, java.util.Map<Integer, Long>> FOUND = new java.util.HashMap<>();
     private static boolean echo; // a hit from Feedback Loop, which must not start another one
 
     private Deck() {}
@@ -65,8 +86,15 @@ public final class Deck {
 
     /** Who a hack would hit. Your screen and the server use the same rule. */
     public static LivingEntity target(Player player, Tier deck) {
-        LivingEntity found = SmartAim.find(player, player.getYRot(), player.getXRot(), Stats.deckReach(deck), CONE);
+        LivingEntity found = SmartAim.find(player, player.getYRot(), player.getXRot(), Stats.deckReach(deck) * (far(player) ? 2 : 1), CONE);
         return found instanceof Fixer || found instanceof Player other && !player.canHarmPlayer(other) ? null : found;
+    }
+
+    /** Set by the client when the game starts: whether your own Overclock runs. */
+    public static java.util.function.BooleanSupplier overclockedHere = () -> false;
+    private static boolean far(Player player) {
+        Skills skills = Skills.of(player);
+        return skills != null && skills.rank(Skill.NETRUNNER, 60) && (player instanceof ServerPlayer ? on(player, Hack.OVERCLOCK) : overclockedHere.getAsBoolean());
     }
 
     /** Bosses can be hurt and slowed down, but their minds are too strong to be switched off or taken over. */
@@ -91,10 +119,16 @@ public final class Deck {
         LivingEntity target = hack.alone() ? player : target(player, deck);
         if (target == null) return no(player, "nobody", hack);
         if (tough(target) && mindOnly(hack) || target != player && target instanceof Player && forMobs(hack)) return no(player, "tough", hack);
-        float missing = Math.max(0, hack.ram - body.ram);
-        if (missing > 0 && (!on(player, Hack.OVERCLOCK) || player.getHealth() <= Math.ceil(missing) * Hack.OVERCLOCK_PRICE)) return no(player, "ram", hack);
-        body.ram = Math.max(0, body.ram - hack.ram);
-        float price = (float) Math.ceil(missing) * Hack.OVERCLOCK_PRICE + (body.has(ImplantType.CYBERDECK, Augment.HOT_WIRE) ? Augment.HOT_PRICE : 0) + (hack == Hack.BLACKWALL_GATEWAY ? Hack.WALL_PRICE : 0);
+        Perks perk = body.skills.perk;
+        boolean own = hack == Hack.OVERCLOCK && perk.ownOverclock();
+        if (own && perk.overclockRest > 0) return no(player, "rest", hack);
+        List<Upload> before = UPLOADS.stream().filter(u -> u.by == player && u.on == target).toList();
+        if (before.size() >= perk.queue()) return no(player, "busy", hack);
+        int ram = perk.close(perk.price(hack, target, target != player && count(player, target) > 0, pinged(player, target), before.size(), before.stream().noneMatch(u -> u.hack.group == hack.group)), hack.alone() ? 100 : player.distanceTo(target));
+        float missing = Math.max(0, ram - body.ram), blood = Hack.OVERCLOCK_PRICE * perk.bloodPrice();
+        if (missing > 0 && (!on(player, Hack.OVERCLOCK) || player.getHealth() <= Math.ceil(missing) * blood)) return no(player, "ram", hack);
+        body.ram = Math.max(0, body.ram - ram);
+        float price = (float) Math.ceil(missing) * blood + (body.has(ImplantType.CYBERDECK, Augment.HOT_WIRE) ? Augment.HOT_PRICE : 0) + (hack == Hack.BLACKWALL_GATEWAY ? Hack.WALL_PRICE : 0);
         if (price > 0) Cyberware.pay(player, price);
         ServerLevel level = player.level();
         Cyberware.play(player, sound(hack), 0.8F);
@@ -108,10 +142,89 @@ public final class Deck {
                 other.sendOverlayMessage(Component.translatable("hud.chromeneon.hack.you", player.getDisplayName(), hack.title()).withColor(hack.group.colour));
             }
         }
-        if (target != player) halo(level, target, hack);
-        body.skills.learn(player, Skill.INTELLIGENCE, hack.ram * 3);
-        run(player, body, target, hack, Stats.deckPower(deck) * body.skills.hackPower());
+        body.skills.learn(player, Skill.NETRUNNER, hack.ram * 1.5F);
+        float power = Stats.deckPower(deck) * perk.hackPower(player, target, hack, before.size());
+        if (own) {
+            perk.overclockRest = Perks.OVERCLOCK_REST;
+            perk.overclocked(player);
+        }
+        if (target == player || Skills.paused) {
+            if (target != player) halo(level, target, hack);
+            run(player, body, target, hack, power);
+            return true;
+        }
+        UPLOADS.add(new Upload(player, target, hack, power, ram));
+        body.queued = (int) UPLOADS.stream().filter(u -> u.by == player).count() - 1;
         return true;
+    }
+
+    private static void upload() {
+        for (Upload u : List.copyOf(UPLOADS)) {
+            if (!UPLOADS.contains(u)) continue;
+            Cyberware body = Cyberware.of(u.by);
+            if (!u.on.isAlive() || u.on.isRemoved() || u.by.isRemoved() || !u.by.isAlive() || u.by.level() != u.on.level()) {
+                UPLOADS.remove(u);
+                if (u.by.isAlive() && !u.by.isRemoved() && body.skills.has(Perk.DATA_RECYCLER)) {
+                    body.ram = Math.min(body.ramLimit(), body.ram + u.price * 0.8F);
+                    body.changed = true;
+                }
+            } else {
+                List<Upload> same = UPLOADS.stream().filter(other -> other.by == u.by && other.on == u.on).toList();
+                if (same.getFirst() != u) continue; // not its turn yet
+                if (u.left < 0) {
+                    int place = Math.min(2, count(u.by, u.on) > 0 && same.size() == 1 ? 1 : 0);
+                    u.left = Math.max(1, body.skills.perk.upload(u.hack, place, same.size()));
+                    Network.hacked(u.on, u.hack, -u.left);
+                }
+                if (--u.left > 0) continue;
+                UPLOADS.remove(u);
+                halo(u.by.level(), u.on, u.hack);
+                Cyberware.play(u.by, sound(u.hack), 0.4F);
+                run(u.by, body, u.on, u.hack, u.power);
+                if (body.skills.perk.spills(u.by)) enemies(u.by, u.on, 8).stream().findFirst().ifPresent(near -> {
+                    line(u.by.level(), SmartAim.middle(u.on), SmartAim.middle(near), u.hack);
+                    run(u.by, body, near, u.hack, u.power);
+                });
+                body.skills.perk.traced(u.by, u.on);
+            }
+            body.queued = Math.max(0, (int) UPLOADS.stream().filter(other -> other.by == u.by).count() - 1);
+        }
+    }
+
+    // ---- Asked by the perks ------------------------------------------------------------------------------------------
+
+    /** How many quickhacks of this player work on someone. */
+    static int count(ServerPlayer by, LivingEntity on) {
+        int many = 0;
+        for (Running r : RUNNING) if (r.on == on && r.by == by) many++;
+        return many;
+    }
+    /** The RAM of all of them. */
+    static int cost(ServerPlayer by, LivingEntity on) {
+        int all = 0;
+        for (Running r : RUNNING) if (r.on == on && r.by == by) all += r.hack.ram;
+        return all;
+    }
+    /** How many still wait to go through. */
+    static int waiting(ServerPlayer by, LivingEntity on) { return (int) UPLOADS.stream().filter(u -> u.by == by && u.on == on).count(); }
+    static boolean pinged(ServerPlayer by, LivingEntity on) {
+        var found = FOUND.get(by.getUUID());
+        return found != null && found.getOrDefault(on.getId(), 0L) > by.level().getGameTime();
+    }
+    /** A scan found these. */
+    static void noticed(ServerPlayer player, int found) {
+        if (found > 0) find(player, player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(Stats.scanRange(Cyberware.of(player).tier(ImplantType.KIROSHI))), mob -> mob.isAlive() && SmartAim.isEnemy(mob)), 200);
+    }
+    private static void find(ServerPlayer player, List<LivingEntity> who, int ticks) {
+        var found = FOUND.computeIfAbsent(player.getUUID(), id -> new java.util.HashMap<>());
+        long until = player.level().getGameTime() + ticks;
+        found.values().removeIf(old -> old < until - ticks);
+        for (LivingEntity one : who) found.put(one.getId(), until);
+    }
+    /** Something comes back to whoever tried to jam you. */
+    static void answer(ServerPlayer player, LivingEntity on) {
+        line(player.level(), player.getEyePosition(), SmartAim.middle(on), Hack.SHORT_CIRCUIT);
+        hurt(player, on, Hack.SHORT * Stats.deckPower(Cyberware.of(player).tier(ImplantType.CYBERDECK)));
     }
 
     private static SoundEvent sound(Hack hack) {
@@ -174,6 +287,7 @@ public final class Deck {
                 puff(level, target, ParticleTypes.ELECTRIC_SPARK, 16, 0.3);
             }
             case PING -> {
+                find(player, level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(Hack.PING_REACH), mob -> mob.isAlive() && SmartAim.isEnemy(mob)), hack.time);
                 Network.pinged(player, level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(Hack.PING_REACH), mob -> mob.isAlive() && SmartAim.isEnemy(mob)).stream().mapToInt(LivingEntity::getId).limit(128).toArray(), hack.time);
                 Burst.spawn(level, Burst.Kind.HACK_WAVE, group(hack), player.position().add(0, 0.1, 0), 0, 0);
             }
@@ -217,7 +331,7 @@ public final class Deck {
     private static Running start(ServerPlayer by, LivingEntity on, Hack hack, float power) {
         int time = hack == Hack.REBOOT_OPTICS ? Math.round(hack.time * power) : hack.time;
         if ((tough(on) || on instanceof Player && on != by) && hack.group != Hack.Group.COMBAT && hack != Hack.MELTDOWN && hack != Hack.BLACKWALL_GATEWAY && hack != Hack.SOFT_TARGET) time = Math.round(time * Hack.TOUGH_TIME);
-        time = Math.round(time * Cyberware.of(by).skills.hackTime());
+        time = Math.round(time * Cyberware.of(by).skills.perk.hackTime(by, on, hack));
         RUNNING.removeIf(r -> r.on == on && r.hack == hack);
         Running next = new Running(by, on, hack, power, time);
         RUNNING.add(next);
@@ -229,9 +343,6 @@ public final class Deck {
         }
         return next;
     }
-
-    /** Whether a quickhack of this player works on someone right now. */
-    static boolean hacked(ServerPlayer by, LivingEntity on) { return RUNNING.stream().anyMatch(r -> r.on == on && r.by == by); }
 
     private static void send(ServerPlayer by, LivingEntity on, Hack hack, float power, Vec3 place) {
         Running next = start(by, on, hack, power);
@@ -505,6 +616,7 @@ public final class Deck {
 
     static void listen() {
         TickEvent.ServerTickEvent.Post.BUS.addListener((TickEvent.ServerTickEvent.Post event) -> {
+            if (!UPLOADS.isEmpty()) upload();
             if (RUNNING.isEmpty()) return;
             for (Running r : List.copyOf(RUNNING)) {
                 if (!RUNNING.contains(r)) continue;

@@ -901,5 +901,47 @@
     "sounds": [
       "chromeneon:supply/boost"
     ]
+  },
+  "perk.finisher": {
+    "subtitle": "subtitles.chromeneon.finisher",
+    "sounds": [
+      "chromeneon:perk/finisher"
+    ]
+  },
+  "perk.obliterate": {
+    "subtitle": "subtitles.chromeneon.obliterate",
+    "sounds": [
+      "chromeneon:perk/obliterate"
+    ]
+  },
+  "perk.bash": {
+    "subtitle": "subtitles.chromeneon.bash",
+    "sounds": [
+      "chromeneon:perk/bash"
+    ]
+  },
+  "perk.slide": {
+    "subtitle": "subtitles.chromeneon.slide",
+    "sounds": [
+      "chromeneon:perk/slide"
+    ]
+  },
+  "perk.bolt": {
+    "subtitle": "subtitles.chromeneon.bolt",
+    "sounds": [
+      "chromeneon:perk/bolt"
+    ]
+  },
+  "weapon.knife.throw": {
+    "subtitle": "subtitles.chromeneon.knife.throw",
+    "sounds": [
+      "chromeneon:perk/throw"
+    ]
+  },
+  "weapon.knife.stick": {
+    "subtitle": "subtitles.chromeneon.knife.stick",
+    "sounds": [
+      "chromeneon:perk/stick"
+    ]
   }
 }

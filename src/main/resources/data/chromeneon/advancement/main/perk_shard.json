@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:datashard"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.perk_shard.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.perk_shard.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chromeneon:datashard"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/perk"
+}

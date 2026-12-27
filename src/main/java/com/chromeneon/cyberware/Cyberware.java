@@ -46,7 +46,7 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
  */
 public final class Cyberware {
     /** What a player can switch on with a key. */
-    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN, BLADES, AIR_JUMP, LEFT_PUNCH, PUMP, DODGE, CAMO, HIGH_JUMP, NEXT_HACK, ROCKET }
+    public enum Action { SCAN, NIGHT_VISION, SANDEVISTAN, BLADES, AIR_JUMP, LEFT_PUNCH, PUMP, DODGE, CAMO, HIGH_JUMP, NEXT_HACK, ROCKET, SLIDE, STRIKE }
 
     private static final String SAVE_KEY = "chromeneon_cyberware";
     private static final Identifier RUN_BONUS = ChromeNeon.id("sandevistan");
@@ -78,11 +78,12 @@ public final class Cyberware {
     /** What a Cyberdeck has left to work with, and which of its slotted quickhacks it is set to. */
     public float ram;
     public int hack;
+    int queued;                                  // quickhacks that wait to go through
     int airJumps;                                // since the last time on the ground
     final Combat combat = new Combat(this);
     public final Quiet quiet = new Quiet(this);
-    /** Street Cred, skills and perks. */
-    public final Skills skills = new Skills();
+    /** Your level, attributes, perks, skills and Street Cred. */
+    public final Skills skills = new Skills(this);
     private Look sentLook;
     private boolean slowing; // the Sandevistan, until stopSlow has tidied up after it
     private int age, sentHumanity = -1;
@@ -90,7 +91,7 @@ public final class Cyberware {
 
     public Cyberware() {
         for (BodySystem system : BodySystem.values()) {
-            ItemStack[] slots = new ItemStack[system.slots];
+            ItemStack[] slots = new ItemStack[system.slots + 1]; // the last one only counts with a perk that opens it
             Arrays.fill(slots, ItemStack.EMPTY);
             implants.put(system, slots);
         }
@@ -136,27 +137,27 @@ public final class Cyberware {
 
     /** What is left of an implant's waiting time. */
     public float restPart(ImplantType type) {
-        return (has(type, Augment.OVERCLOCK) ? Augment.OVERCLOCK_REST : 1) * (has(type, Augment.QUICK_RELAY) ? Augment.RELAY_REST : 1) * (has(type, Augment.BIG_WARHEAD) ? Augment.WARHEAD_REST : 1) * skills.restPart();
+        return (has(type, Augment.OVERCLOCK) ? Augment.OVERCLOCK_REST : 1) * (has(type, Augment.QUICK_RELAY) ? Augment.RELAY_REST : 1) * (has(type, Augment.BIG_WARHEAD) ? Augment.WARHEAD_REST : 1) * skills.perk.restPart();
     }
 
     /** How much longer an implant keeps going. */
-    public float lasting(ImplantType type) { return (has(type, Augment.LONG_COIL) ? Augment.COIL_TIME : 1) * (has(type, Augment.REDLINE) ? Augment.REDLINE_TIME : 1); }
+    public float lasting(ImplantType type) { return skills.perk.lasting() * (has(type, Augment.LONG_COIL) ? Augment.COIL_TIME : 1) * (has(type, Augment.REDLINE) ? Augment.REDLINE_TIME : 1); }
     /** How much more it heals. */
-    float healing(ImplantType type) { return has(type, Augment.BLOOD_DEBT) ? Augment.DEBT_HEAL : 1; }
+    float healing(ImplantType type) { return skills.perk.power(type) * (has(type, Augment.BLOOD_DEBT) ? Augment.DEBT_HEAL : 1); }
     /** How much harder implanted arms hit. */
-    public float edge(ImplantType type) { return 1 + (has(type, Augment.BLOOD_EDGE) ? Augment.BLOOD_POWER : 0) + (has(type, Augment.FINE_EDGE) ? Augment.FINE_POWER : 0); }
+    public float edge(ImplantType type) { return skills.perk.power(type) + (has(type, Augment.BLOOD_EDGE) ? Augment.BLOOD_POWER : 0) + (has(type, Augment.FINE_EDGE) ? Augment.FINE_POWER : 0); }
     /** What is left of recoil and spread. */
-    public float recoil() { return Stats.recoilLeft(tier(ImplantType.SHOCK_ABSORBER)) * (count(Augment.STEADY_GRIP) > 0 ? Augment.GRIP_LEFT : 1) * skills.recoil(); }
+    public float recoil() { return Stats.recoilLeft(tier(ImplantType.SHOCK_ABSORBER)) * (count(Augment.STEADY_GRIP) > 0 ? Augment.GRIP_LEFT : 1) * skills.perk.recoil(); }
     /** How far away enemies are outlined. */
-    public int outlines() { return tier(ImplantType.KIROSHI) == null ? 0 : Stats.scanRange(tier(ImplantType.KIROSHI)) + (has(ImplantType.KIROSHI, Augment.WIDE_LENS) ? Augment.LENS_RANGE : 0) + skills.outlines(); }
+    public int outlines() { return tier(ImplantType.KIROSHI) == null ? 0 : Stats.scanRange(tier(ImplantType.KIROSHI)) + (has(ImplantType.KIROSHI, Augment.WIDE_LENS) ? Augment.LENS_RANGE : 0); }
 
     /** The full waiting time of an implant, with everything that is slotted into it. */
     public int fullRest(ImplantType type, Tier tier) { return Math.round(Stats.rest(type, tier) * restPart(type)); }
-    public int scanRest() { return Math.round(Stats.scanCooldown(tier(ImplantType.KIROSHI)) * restPart(ImplantType.KIROSHI) * skills.scanRest()); }
+    public int scanRest() { return Math.round(Stats.scanCooldown(tier(ImplantType.KIROSHI)) * restPart(ImplantType.KIROSHI)); }
     public int leapRest() { return Math.round(Stats.leapCooldown(tier(ImplantType.MANTIS_BLADES)) * restPart(ImplantType.MANTIS_BLADES)); }
     public int slowTime() { return tier(ImplantType.SANDEVISTAN) == null ? 1 : Math.round(Stats.slowTime(tier(ImplantType.SANDEVISTAN)) * lasting(ImplantType.SANDEVISTAN)); }
     public int rageTime() { return tier(ImplantType.BERSERK) == null ? 1 : Math.round(Stats.rageTime(tier(ImplantType.BERSERK)) * lasting(ImplantType.BERSERK)); }
-    public int camoTime() { return tier(ImplantType.OPTICAL_CAMO) == null ? 1 : Math.round(Stats.camoTime(tier(ImplantType.OPTICAL_CAMO)) * lasting(ImplantType.OPTICAL_CAMO)); }
+    public int camoTime() { return tier(ImplantType.OPTICAL_CAMO) == null ? 1 : Math.round(skills.perk.camoTime() * Stats.camoTime(tier(ImplantType.OPTICAL_CAMO)) * lasting(ImplantType.OPTICAL_CAMO)); }
     /** With an Endless Loop: ticks of normal time left, before it starts to cost you health. */
     public int freeTime() { return Math.max(0, slowTime() - slowUsed); }
     public boolean endless() { return has(ImplantType.SANDEVISTAN, Augment.ENDLESS_LOOP); }
@@ -170,7 +171,10 @@ public final class Cyberware {
     }
 
     /** Called whenever an implant with a waiting time is used. */
-    void used(ServerPlayer player, ImplantType type) { if (has(type, Augment.OVERCLOCK)) pay(player, Augment.OVERCLOCK_PRICE); }
+    void used(ServerPlayer player, ImplantType type) {
+        if (has(type, Augment.OVERCLOCK)) pay(player, Augment.OVERCLOCK_PRICE);
+        if (type.system == BodySystem.OPERATING_SYSTEM) skills.perk.used(player);
+    }
 
     public boolean hasAny() {
         return implants.values().stream().flatMap(Arrays::stream).anyMatch(s -> !s.isEmpty());
@@ -180,22 +184,67 @@ public final class Cyberware {
 
     /** The most Humanity you can have with these implants. */
     public int limit() {
-        int strain = implants.values().stream().flatMap(Arrays::stream).mapToInt(Cyberware::strain).sum();
-        return Math.clamp(Stats.FULL_HUMANITY + skills.humanity() - strain, 0, Stats.FULL_HUMANITY);
+        int raw = Stats.FULL_HUMANITY + skills.perk.humanity() - strain();
+        return Math.clamp(raw, skills.perk.beyond() > 0 ? Stats.LOWEST_LIMIT : 0, Stats.FULL_HUMANITY);
+    }
+
+    /** The strain of everything you have fitted. */
+    private int strain() {
+        float all = 0;
+        for (BodySystem system : BodySystem.values()) for (ItemStack stack : implants.get(system)) all += strain(system, stack);
+        return Math.round(all);
+    }
+    private float strain(BodySystem system, ItemStack stack) { return strain(stack) * skills.perk.strain(system); }
+
+    /** How far an Edgerunner has gone past what a body can take. */
+    public int over() { return skills.perk.beyond() == 0 ? 0 : Math.max(0, Stats.LOWEST_LIMIT - (Stats.FULL_HUMANITY + skills.perk.humanity() - strain())); }
+
+    /** How many slots you can use in this part of the body. Some perks open one more. */
+    public int slots(BodySystem system) { return system.slots + skills.perk.room(system); }
+    boolean full(BodySystem system) {
+        for (int i = 0; i < system.slots; i++) if (get(system, i).isEmpty()) return false;
+        return true;
+    }
+    boolean everySystem() { return implants.values().stream().allMatch(slots -> Arrays.stream(slots).anyMatch(stack -> !stack.isEmpty())); }
+
+    /** After giving a perk back: takes out what no longer has a slot, or what your body can't hold without it. */
+    void settle(ServerPlayer player) {
+        for (BodySystem system : BodySystem.values()) for (int i = slots(system); i < implants.get(system).length; i++) out(player, system, i);
+        for (int guard = 0; guard < 30 && Stats.FULL_HUMANITY + skills.perk.humanity() - strain() < Stats.LOWEST_LIMIT - skills.perk.beyond(); guard++) {
+            BodySystem worst = null;
+            int at = 0;
+            for (BodySystem system : BodySystem.values()) for (int i = 0; i < slots(system); i++) if (!get(system, i).isEmpty() && (worst == null || strain(system, get(system, i)) < strain(worst, get(worst, at)))) {
+                worst = system;
+                at = i;
+            }
+            if (worst == null) return;
+            out(player, worst, at);
+        }
+    }
+
+    private void out(ServerPlayer player, BodySystem system, int slot) {
+        ItemStack stack = get(system, slot);
+        if (stack.isEmpty()) return;
+        implants.get(system)[slot] = ItemStack.EMPTY;
+        giveBack(player, stack);
+        if (tier(ImplantType.KIROSHI) == null) setNightVision(player, false);
+        if (tier(ImplantType.MANTIS_BLADES) == null) bladesOut = false;
+        quiet.removed(player);
+        stopSlow(player);
     }
 
     /** What your limit would become with this implant in this slot. */
     public int limitWith(BodySystem system, int slot, ItemStack stack) {
-        int all = implants.values().stream().flatMap(Arrays::stream).mapToInt(Cyberware::strain).sum() - strain(get(system, slot)) + strain(stack);
-        return Math.min(Stats.FULL_HUMANITY, Stats.FULL_HUMANITY + skills.humanity() - all);
+        int all = Math.round(strain() - strain(system, get(system, slot)) + strain(system, stack));
+        return Math.min(Stats.FULL_HUMANITY, Stats.FULL_HUMANITY + skills.perk.humanity() - all);
     }
 
     /** Whether this implant may go in this slot. */
     public boolean fits(BodySystem system, int slot, ItemStack stack) {
-        if (slot < 0 || slot >= system.slots || !(stack.getItem() instanceof ImplantItem implant) || implant.type.system != system) return false;
+        if (slot < 0 || slot >= slots(system) || !(stack.getItem() instanceof ImplantItem implant) || implant.type.system != system) return false;
         ItemStack[] slots = implants.get(system);
         for (int i = 0; i < slots.length; i++) if (i != slot && slots[i].getItem() instanceof ImplantItem other && other.type == implant.type) return false;
-        return limitWith(system, slot, stack) >= Stats.LOWEST_LIMIT;
+        return limitWith(system, slot, stack) >= Stats.LOWEST_LIMIT - skills.perk.beyond();
     }
 
     // ---- Saving and sending ------------------------------------------------------------------------------------------
@@ -286,6 +335,13 @@ public final class Cyberware {
         changed = true;
     }
 
+    /** Takes a part of its waiting time off one implant. */
+    void hurry(ImplantType type, float part) {
+        if (waiting(type) == 0) return;
+        put(waits, type, Math.round(waiting(type) - fullRest(type, tier(type) == null ? Tier.COPPER : tier(type)) * part));
+        changed = true;
+    }
+
     private static void countDown(Map<ImplantType, Integer> map) {
         map.replaceAll((type, ticks) -> ticks - 1);
         map.values().removeIf(ticks -> ticks <= 0);
@@ -319,7 +375,7 @@ public final class Cyberware {
     }
 
     public boolean remove(ServerPlayer player, BodySystem system, int slot) {
-        if (slot < 0 || slot >= system.slots || get(system, slot).isEmpty()) return false;
+        if (slot < 0 || slot >= slots(system) || get(system, slot).isEmpty()) return false;
         giveBack(player, get(system, slot));
         implants.get(system)[slot] = ItemStack.EMPTY;
         operated(player, ModSounds.IMPLANT_REMOVE.get());
@@ -328,7 +384,7 @@ public final class Cyberware {
 
     /** Whether this augment can go into the implant in this slot, in this place. A taken place swaps. */
     public boolean slots(BodySystem system, int slot, int place, ItemStack stack) {
-        if (slot < 0 || slot >= system.slots || place < 0 || !(stack.getItem() instanceof AugmentItem item)) return false;
+        if (slot < 0 || slot >= slots(system) || place < 0 || !(stack.getItem() instanceof AugmentItem item)) return false;
         ItemStack implant = get(system, slot);
         if (place >= Augment.slots(implant) || !item.augment.fits(implant)) return false;
         var inside = Augment.in(implant);
@@ -354,7 +410,7 @@ public final class Cyberware {
     }
 
     public boolean slotOut(ServerPlayer player, BodySystem system, int slot, int place) {
-        if (slot < 0 || slot >= system.slots) return false;
+        if (slot < 0 || slot >= slots(system)) return false;
         List<Augment> inside = new ArrayList<>(Augment.in(get(system, slot)));
         if (place < 0 || place >= inside.size()) return false;
         Augment out = inside.remove(place);
@@ -367,6 +423,7 @@ public final class Cyberware {
         Augment.put(implant, inside);
         stopSlow(player);
         quiet.calmDown(player);
+        skills.perk.shape(player);
         humanity = Math.min(humanity, limit());
         play(player, sound, 0.9F);
         save(player);
@@ -394,8 +451,10 @@ public final class Cyberware {
         stopSlow(player);
         humanity = Math.min(humanity, limit());
         play(player, sound, 0.9F);
-        skills.learn(player, Skill.TECH, 10);
-        float hurt = skills.has(Perk.STEADY_SURGEON) ? 0 : Math.min(Stats.SURGERY_DAMAGE, player.getHealth() - 1);
+        skills.learn(player, Skill.ENGINEER, 10);
+        skills.gain(player, 20);
+        skills.perk.shape(player);
+        float hurt = Math.min(Stats.SURGERY_DAMAGE, player.getHealth() - 1);
         if (hurt > 0) player.hurtServer(player.level(), source(player, SURGERY_DAMAGE), hurt);
         save(player);
     }
@@ -417,7 +476,8 @@ public final class Cyberware {
                 scanWait = scanRest();
                 used(player, ImplantType.KIROSHI);
                 int found = player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(Stats.scanRange(tier)), mob -> mob.isAlive() && com.chromeneon.weapon.SmartAim.isEnemy(mob)).size();
-                skills.learn(player, Skill.INTELLIGENCE, Math.min(found, 4) * 3);
+                skills.learn(player, Skill.NETRUNNER, Math.min(found, 4) * 2);
+                Deck.noticed(player, found);
                 if (found > 0) com.chromeneon.mob.Jobs.did(player, com.chromeneon.mob.Job.Kind.SCAN, Math.min(found, 4));
             }
             case NIGHT_VISION -> {
@@ -466,6 +526,14 @@ public final class Cyberware {
                 hack = (hack + 1) % hacks().size();
             }
             case ROCKET -> combat.rocket(player);
+            case SLIDE -> {
+                skills.perk.slide(player);
+                return;
+            }
+            case STRIKE -> {
+                skills.perk.strike(player);
+                return;
+            }
             case HIGH_JUMP -> {
                 quiet.highJump(player);
                 return;
@@ -479,6 +547,7 @@ public final class Cyberware {
         Tier legs = tier(ImplantType.REINFORCED_TENDONS);
         if (legs == null || airJumps >= Stats.airJumps(legs) || player.fallDistance > Stats.fallLimit(legs) + 2) return;
         airJumps++;
+        skills.perk.airJumped();
         player.resetFallDistance();
         player.causeFoodExhaustion(Stats.jumpHunger(legs));
         play(player, ModSounds.TENDON_JUMP.get(), 0.7F);
@@ -491,6 +560,7 @@ public final class Cyberware {
         if (quiet.ice(player)) return false;
         if (slowLeft > 0) stopSlow(player);
         quiet.calmDown(player);
+        skills.perk.jammed(player, player.getLastHurtByMob());
         adjustHumanity(player, -6);
         changed = true;
         return true;
@@ -649,7 +719,10 @@ public final class Cyberware {
     /** What your deck can use right now: everything slotted in, as far as its tier has places and power for it. */
     public List<Hack> hacks() {
         Tier deck = tier(ImplantType.CYBERDECK);
-        return deck == null ? List.of() : Hack.in(fitted(ImplantType.CYBERDECK)).stream().limit(Hack.slots(deck)).filter(known -> known.from <= deck.number()).toList();
+        if (deck == null) return List.of();
+        List<Hack> known = new ArrayList<>(Hack.in(fitted(ImplantType.CYBERDECK)).stream().limit(Hack.slots(deck)).filter(hack -> hack.from <= deck.number()).toList());
+        if (skills.perk.ownOverclock() && !known.contains(Hack.OVERCLOCK)) known.add(Hack.OVERCLOCK); // the perk needs no place in the deck
+        return known;
     }
 
     /** The one it is set to, or null. */
@@ -699,12 +772,12 @@ public final class Cyberware {
     /** The most RAM you can have. */
     public int ramLimit() {
         Tier deck = tier(ImplantType.CYBERDECK), disk = tier(ImplantType.EX_DISK);
-        return deck == null ? 0 : Stats.deckRam(deck) + (disk == null ? 0 : Stats.diskRam(disk)) + Augment.RAM * count(Augment.SPARE_RAM) + skills.ram();
+        return deck == null ? 0 : Stats.deckRam(deck) + (disk == null ? 0 : Stats.diskRam(disk)) + Augment.RAM * count(Augment.SPARE_RAM) + skills.perk.ram();
     }
 
     private float refill() {
         Tier deck = tier(ImplantType.CYBERDECK);
-        return deck == null ? 0 : Math.min(ramLimit(), ram + Stats.deckRefill(deck) * (has(ImplantType.CYBERDECK, Augment.HOT_WIRE) ? Augment.HOT_REFILL : 1) * skills.refill() / 20);
+        return deck == null ? 0 : Math.min(ramLimit(), ram + Stats.deckRefill(deck) * (has(ImplantType.CYBERDECK, Augment.HOT_WIRE) ? Augment.HOT_REFILL : 1) * skills.perk.refill(queued) / 20);
     }
 
     static void play(ServerPlayer player, SoundEvent sound, float volume) {

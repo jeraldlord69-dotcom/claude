@@ -79,7 +79,7 @@ public class TechBenchEntity extends BlockEntity implements GeoBlockEntity {
     /** Takes the price from the player and starts the job. Returns false, taking nothing, if it can't. */
     public boolean start(Player player, StationRecipe recipe) {
         ItemStack result = recipe.result().create();
-        if (player instanceof ServerPlayer maker && com.chromeneon.cyberware.Skills.isAmmo(result) && com.chromeneon.cyberware.Cyberware.of(maker).skills.has(com.chromeneon.cyberware.Perk.SPARE_ROUNDS)) result.setCount(Math.min(result.getMaxStackSize(), result.getCount() * 3 / 2));
+        if (player instanceof ServerPlayer maker && result.getItem() instanceof com.chromeneon.item.GrenadeItem && com.chromeneon.cyberware.Skills.has(maker, com.chromeneon.cyberware.Perk.DEMOLITIONS_SURPLUS)) result.setCount(Math.min(result.getMaxStackSize(), result.getCount() + 1));
         if (total > 0 || !fits(result)) return false;
         List<ItemStack> price = List.of();
         if (!player.hasInfiniteMaterials()) {
@@ -99,9 +99,7 @@ public class TechBenchEntity extends BlockEntity implements GeoBlockEntity {
         progress = 0;
         total = recipe.ticks();
         if (player instanceof ServerPlayer maker) {
-            var skills = com.chromeneon.cyberware.Cyberware.of(maker).skills;
-            if (skills.has(com.chromeneon.cyberware.Perk.FAST_HANDS)) total = Math.max(1, Math.round(total * com.chromeneon.cyberware.Skills.BENCH));
-            if (com.chromeneon.cyberware.Skills.lucky(maker)) for (ItemStack part : paid) if (part.getCount() > 1) player.getInventory().placeItemBackInInventory(part.split(part.getCount() / 2), net.minecraft.util.Prediction.SERVER_ONLY);
+            if (com.chromeneon.cyberware.Skills.has(maker, com.chromeneon.cyberware.Perk.CHIPWARE_CONNOISSEUR) && (result.getItem() instanceof com.chromeneon.item.ImplantItem || result.getItem() instanceof com.chromeneon.item.AugmentItem)) for (ItemStack part : paid) if (part.getCount() > 3) player.getInventory().placeItemBackInInventory(part.split(part.getCount() / 4), net.minecraft.util.Prediction.SERVER_ONLY);
             com.chromeneon.cyberware.Skills.made(maker, recipe.ticks());
         }
         setWorking(true);

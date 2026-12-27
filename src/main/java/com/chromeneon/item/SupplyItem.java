@@ -44,7 +44,12 @@ public class SupplyItem extends GadgetItem {
         this.kind = kind;
     }
 
-    @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return kind.use; }
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity user) {
+        var skills = user instanceof Player player ? com.chromeneon.cyberware.Skills.of(player) : null;
+        return skills == null ? kind.use : Math.round(kind.use * skills.perk.medicineSpeed());
+    }
+    private boolean heals() { return kind == Kind.FIRST_AID || kind == Kind.SLOW_FIX; }
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return kind == Kind.SLOW_FIX ? ItemUseAnimation.BOW : ItemUseAnimation.DRINK; }
 
     private void sound(LivingEntity user, SoundEvent sound) { user.level().playSound(null, user.getX(), user.getEyeY(), user.getZ(), sound, SoundSource.PLAYERS, 0.8F, 1); }
@@ -66,9 +71,10 @@ public class SupplyItem extends GadgetItem {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
         if (!(user instanceof ServerPlayer player)) return stack;
+        var perk = Cyberware.of(player).skills.perk;
         switch (kind) {
-            case FIRST_AID -> player.heal(AID);
-            case SLOW_FIX -> player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, FIX_TIME, 1, false, false, true));
+            case FIRST_AID -> player.heal(AID * perk.medicine(stack.getCount()));
+            case SLOW_FIX -> player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Math.round(FIX_TIME * perk.medicine(stack.getCount())), 1, false, false, true));
             case HEALTH_BOOSTER -> player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, HEALTH_TIME, 1, false, false, true));
             case RAM_JOLT -> {
                 Cyberware body = Cyberware.of(player);
@@ -85,7 +91,11 @@ public class SupplyItem extends GadgetItem {
             }
         }
         if (kind != Kind.SLOW_FIX) sound(player, ModSounds.BOOST.get());
-        player.getCooldowns().addCooldown(stack, kind.rest);
+        if (heals()) {
+            perk.medicated(player);
+            perk.supplied(stack);
+        }
+        player.getCooldowns().addCooldown(stack, Math.round(kind.rest * (heals() ? perk.medicineRest(true) : 1)));
         stack.consume(1, player);
         return stack;
     }

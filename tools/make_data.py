@@ -419,6 +419,7 @@ blueprint("pistol", "weapons", 8, {"iron_ingot": 10, "copper_ingot": 6, "redston
 blueprint("shotgun", "weapons", 12, {"iron_ingot": 16, "gold_ingot": 6, "piston": 2, "redstone": 8}, CN + "shotgun")
 blueprint("smart_rifle", "weapons", 20, {"iron_ingot": 12, "gold_ingot": 8, "diamond": 4, "quartz": 8, "ender_eye": 2, "spyglass": 1}, CN + "smart_rifle")
 blueprint("katana", "weapons", 20, {"diamond": 5, "iron_ingot": 8, "blaze_rod": 2, "leather": 4, "netherite_scrap": 1}, CN + "katana")
+blueprint("throwing_knife", "weapons", 5, {"iron_ingot": 3, "leather": 1, "flint": 1}, CN + "throwing_knife")
 blueprint("smg", "weapons", 14, {"iron_ingot": 14, "copper_ingot": 8, "redstone": 10, "gold_ingot": 3, "piston": 1}, CN + "smg")
 blueprint("revolver", "weapons", 12, {"iron_ingot": 14, "gold_ingot": 4, "copper_ingot": 4, "flint": 4, "leather": 2}, CN + "revolver")
 blueprint("sniper", "weapons", 24, {"iron_ingot": 18, "gold_ingot": 6, "diamond": 5, "quartz": 8, "spyglass": 1, "netherite_scrap": 1}, CN + "sniper")
@@ -469,7 +470,7 @@ for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_
 cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
 for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding", "painducer"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle", "smg", "revolver", "sniper")]
-tag("minecraft", "item", "swords", [CN + "katana", CN + "still_blade"])
+tag("minecraft", "item", "swords", [CN + "katana", CN + "still_blade", CN + "throwing_knife"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
 tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + b for b in ("cyberpsycho", "kiln", "rook", "grist", "vesper", "kessa", "matron")])
 
@@ -544,24 +545,24 @@ holds("street", pool(1, 2, *STREET_FOOD(), chance=.6), pool(2, 4, *TRADE), pool(
 holds("clinic", pool(1, 1, one(CN + "neuroblocker", 1, 3)), pool(2, 3, *MEDICINE()), pool(3, 5, one("glass_bottle", 2, 4), one("golden_carrot", 1, 3), one("golden_apple", weight=4), *TRADE), pool(1, 1, *fits({1: 10, 2: 4}, SMALL), chance=.55), pool(1, 1, *augments(False), chance=.3))
 holds("relay", pool(3, 5, one("redstone", 6, 16, 16), one("copper_ingot", 5, 12), one("quartz", 4, 10), one("gold_ingot", 2, 5), one("diamond", 1, 2, 4)), pool(1, 1, *hacks(1, 3), chance=.8), pool(1, 1, *hacks(2, 4), chance=.25), pool(1, 1, *fits({1: 10, 2: 4}, ("cyberdeck", "self_ice", "ex_disk")), chance=.3))
 holds("hideout_garage", pool(1, 2, *THROWN(), chance=.7), pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO), pool(1, 1, *PARTS(False), chance=.2))
-holds("hideout", pool(1, 1, *THROWN()), pool(1, 1, *MEDICINE("first_aid", "slow_fix", "red_haze"), chance=.5), pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "smg", weight=4), one(CN + "revolver", weight=3), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *PARTS(False), chance=.4), lair_map(.5), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
+holds("hideout", pool(1, 1, one(CN + "datashard"), chance=.06), pool(1, 1, one(CN + "throwing_knife"), chance=.25), pool(1, 1, *THROWN()), pool(1, 1, *MEDICINE("first_aid", "slow_fix", "red_haze"), chance=.5), pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "smg", weight=4), one(CN + "revolver", weight=3), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *PARTS(False), chance=.4), lair_map(.5), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
 holds("flat", pool(1, 2, *STREET_FOOD()), pool(1, 1, *MEDICINE(), chance=.25), lair_map(.25), pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
 holds("flat_top", pool(3, 5, *TRADE, one("diamond", 1, 3, 8)), pool(1, 1, one(CN + "neuroblocker", 1, 2), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, ("kerenzikov", "blood_pump", "second_heart", *SMALL)), chance=.35), pool(1, 1, *hacks(2, 4), chance=.4), pool(1, 1, *augments(True), chance=.12))
 
 holds("club", pool(1, 2, one(CN + "volt_cola", 1, 3), one(CN + "red_haze")), pool(3, 5, *TRADE, one("honey_bottle", 1, 3), one("music_disc_pigstep", weight=1), one("music_disc_otherside", weight=1)), pool(1, 1, *augments(False), chance=.45), pool(1, 1, *fits({1: 8, 2: 6, 3: 2}, ("adreno_trigger", "optical_camo", "kerenzikov", "lynx_paws")), chance=.35))
 # Every boss has a chest behind it, with more of what it is about. What it always drops itself is in its own class
 RICH = pool(3, 5, one("diamond", 2, 5), one("emerald", 6, 14), one("gold_ingot", 6, 14), one("golden_apple", 1, 2, 7), one("netherite_scrap", 1, 1, 4), one("enchanted_golden_apple", weight=1))
-holds("lair_grist", RICH, pool(1, 1, *THROWN()), pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("gorilla_arms", "berserk", "titanium_bones", "subdermal_armor", "nano_plating", "dense_marrow"))), pool(1, 1, one(CN + "shotgun"), one(CN + "revolver"), chance=.7), pool(1, 2, *PARTS(False)), pool(2, 3, *AMMO, one("iron_ingot", 8, 18)), pool(1, 1, *augments(True), chance=.4))
-holds("lair_vesper", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("cyberdeck", "self_ice", "ex_disk", "optical_camo", "limbic_system"))), pool(2, 3, *hacks(3, 5)), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one(CN + "neuroblocker", 2, 4)))
-holds("lair_kessa", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("sandevistan", "kerenzikov", "mantis_blades", "monowire", "lynx_paws", "reflex_tuner"))), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one("experience_bottle", 8, 16)), pool(1, 1, one("echo_shard", 1, 2), one("music_disc_otherside")))
-holds("lair_matron", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("smart_link", "ballistic_coprocessor", "projectile_launcher", "mechatronic_core", "proxishield"))), pool(1, 1, one(CN + "smart_rifle"), one(CN + "sniper", weight=5), one(CN + "smg"), chance=.7), pool(1, 2, *PARTS(True)), pool(2, 3, one("redstone", 12, 28), one("quartz", 8, 18), one(CN + "smart_rounds", 16, 36)))
+holds("lair_grist", RICH, pool(1, 1, one(CN + "datashard"), chance=.6), pool(1, 1, *THROWN()), pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("gorilla_arms", "berserk", "titanium_bones", "subdermal_armor", "nano_plating", "dense_marrow"))), pool(1, 1, one(CN + "shotgun"), one(CN + "revolver"), chance=.7), pool(1, 2, *PARTS(False)), pool(2, 3, *AMMO, one("iron_ingot", 8, 18)), pool(1, 1, *augments(True), chance=.4))
+holds("lair_vesper", RICH, pool(1, 1, one(CN + "datashard"), chance=.6), pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("cyberdeck", "self_ice", "ex_disk", "optical_camo", "limbic_system"))), pool(2, 3, *hacks(3, 5)), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one(CN + "neuroblocker", 2, 4)))
+holds("lair_kessa", RICH, pool(1, 1, one(CN + "datashard"), chance=.6), pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("sandevistan", "kerenzikov", "mantis_blades", "monowire", "lynx_paws", "reflex_tuner"))), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one("experience_bottle", 8, 16)), pool(1, 1, one("echo_shard", 1, 2), one("music_disc_otherside")))
+holds("lair_matron", RICH, pool(1, 1, one(CN + "datashard"), chance=.6), pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("smart_link", "ballistic_coprocessor", "projectile_launcher", "mechatronic_core", "proxishield"))), pool(1, 1, one(CN + "smart_rifle"), one(CN + "sniper", weight=5), one(CN + "smg"), chance=.7), pool(1, 2, *PARTS(True)), pool(2, 3, one("redstone", 12, 28), one("quartz", 8, 18), one(CN + "smart_rounds", 16, 36)))
 # The tower gets better with every floor
 CORP = ("sandevistan", "berserk", "cyberdeck", "optical_camo", "kerenzikov", "second_heart", "nano_plating", "reflex_tuner", "mechatronic_core", "projectile_launcher")
 holds("tower_office", pool(3, 5, *TRADE, one("diamond", 1, 2, 8)), pool(1, 1, *hacks(1, 3), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, SMALL), chance=.4))
 holds("tower_servers", pool(2, 3, *hacks(3, 4)), pool(3, 5, one("redstone", 10, 24), one("quartz", 6, 16), one("gold_ingot", 3, 8), one("diamond", 1, 3)), pool(1, 1, *fits({3: 10, 4: 3}, ("cyberdeck", "self_ice", "ex_disk", "ballistic_coprocessor")), chance=.5))
 holds("tower_lab", pool(2, 3, one(CN + "neuroblocker", 2, 4)), pool(1, 1, *fits({3: 10, 4: 4}, CORP + SMALL)), pool(1, 2, *augments(False)), pool(1, 1, *augments(True), chance=.3))
 holds("tower_armoury", pool(3, 4, one(CN + "pistol_rounds", 16, 40), one(CN + "shotgun_shells", 8, 20), one(CN + "smart_rounds", 12, 30), one(CN + "heavy_rounds", 8, 16)), pool(1, 1, *PARTS(False)), pool(1, 1, one(CN + "sniper", weight=3), one(CN + "smg"), one(CN + "revolver"), one(CN + "shotgun"), one(CN + "smart_rifle", weight=6), one(CN + "katana", weight=6), chance=.6), pool(2, 3, one("iron_ingot", 6, 14), one("diamond", 1, 3), one("golden_apple", 1, 2)))
-holds("tower_vault", pool(1, 1, *fits({4: 10, 5: 4}, CORP)), pool(1, 1, *augments(True)), pool(1, 2, *hacks(4, 5)), pool(1, 1, one("netherite_ingot", 1, 2)), pool(4, 6, one("diamond", 4, 9), one("emerald", 8, 20), one("gold_ingot", 8, 20), one("enchanted_golden_apple", weight=2), one("netherite_scrap", 1, 3), one("ancient_debris", 1, 2)))
+holds("tower_vault", pool(1, 1, one(CN + "datashard"), chance=1), pool(1, 1, *fits({4: 10, 5: 4}, CORP)), pool(1, 1, *augments(True)), pool(1, 2, *hacks(4, 5)), pool(1, 1, one("netherite_ingot", 1, 2)), pool(4, 6, one("diamond", 4, 9), one("emerald", 8, 20), one("gold_ingot", 8, 20), one("enchanted_golden_apple", weight=2), one("netherite_scrap", 1, 3), one("ancient_debris", 1, 2)))
 
 # ---- Loot added to chests and mobs ----------------------------------------------------------------------------------
 LOOT = []
@@ -570,6 +571,7 @@ def loot(name, item, low, high, chance, tables, killed=False):
     cn(f"loot_modifiers/{name}", {"type": "chromeneon:add_item", "conditions": [where] + ([{"type": "minecraft:killed_by_player"}] if killed else []), "item": {"id": item}, "min": low, "max": high, "chance": chance}); LOOT.append(CN + name)
 ARMED = ["chests/" + c for c in ("simple_dungeon", "abandoned_mineshaft", "pillager_outpost", "stronghold_corridor", "woodland_mansion", "village/village_weaponsmith")]
 loot("chest_pistol_rounds", CN + "pistol_rounds", 6, 16, .25, ARMED); loot("chest_shotgun_shells", CN + "shotgun_shells", 3, 8, .15, ARMED)
+loot("chest_perk_shard", CN + "datashard", 1, 1, .12, ["chests/" + c for c in ("stronghold_library", "ancient_city", "end_city_treasure", "bastion_treasure", "buried_treasure", "woodland_mansion", "desert_pyramid", "jungle_temple", "trial_chambers/reward_rare")])
 dump("data/forge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": LOOT})
 
 NEW = {"newton_module": "Newton Module", "berserk": "Berserk", "second_heart": "Second Heart", "blood_pump": "Blood Pump", "heal_on_kill": "Heal-On-Kill", "detoxifier": "Detoxifier", "kerenzikov": "Kerenzikov", "adreno_trigger": "Adreno-Trigger",
@@ -589,19 +591,7 @@ def goal(name, icon, parent, title, text, item=None, frame="task", when=None, go
     cn(f"advancement/main/{name}", data); LANG[f"advancements.chromeneon.{name}.title"] = title; LANG[f"advancements.chromeneon.{name}.text"] = text
 any_of = lambda *items: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": [mc(i) for i in items]}]}}
 # ---- Skills and perks. What they do is in cyberware/Skills.java, so the numbers here have to match ----
-SKILLS = {"body": ("Body", "Fists, axes, shotguns and taking hits train it"), "reflexes": ("Reflexes", "Swords, katanas, blades and submachine guns train it"), "tech": ("Tech", "Making things at the Tech Bench, rockets and fitting implants train it"),
-    "intelligence": ("Intel", "Quickhacks, smart rounds and scanning train it"), "cool": ("Cool", "Pistols, bows, long shots and headshots train it")}
-PERKS = {
-    "thick_skin": ("Thick Skin", "You take 6% less damage"), "second_wind": ("Second Wind", "Beating an enemy gives back a heart, once every 3 seconds"), "hard_knuckles": ("Hard Knuckles", "Fists, implanted arms, axes and maces do 12% more damage"),
-    "buckshot": ("Buckshot", "Shotguns do 15% more damage"), "stubborn": ("Stubborn", "Below a third of your health you take 25% less damage"), "heavyweight": ("Heavyweight", "Three extra hearts"),
-    "light_feet": ("Light Feet", "You are 6% faster on foot"), "cat_landing": ("Cat Landing", "Falling hurts half as much"), "momentum": ("Momentum", "Beating an enemy with a blade makes you much faster for 5 seconds"),
-    "rhythm": ("Rhythm", "With submachine guns and smart rifles every sixth hit does double damage"), "sidestep": ("Sidestep", "Every eighth shot or arrow misses you, on average"), "quick_recovery": ("Quick Recovery", "All implants are ready again 20% sooner"),
-    "fast_hands": ("Fast Hands", "The Tech Bench works twice as fast for you"), "scavenger": ("Scavenger", "Every fifth enemy drops something useful on top: metal, redstone, quartz or gunpowder"), "spare_rounds": ("Spare Rounds", "Rounds you make at the Tech Bench come out half as many again"),
-    "steady_surgeon": ("Steady Surgeon", "Fitting and removing implants doesn't hurt any more"), "lucky_salvage": ("Lucky Salvage", "One time in five the Tech Bench gives half of the materials back"), "built_for_chrome": ("Built for Chrome", "Your implants strain you less: up to 12 more Humanity"),
-    "spare_memory": ("Spare Memory", "Your Cyberdeck has 2 more RAM"), "fast_bus": ("Fast Bus", "RAM comes back 20% faster"), "salvaged_code": ("Salvaged Code", "Beating someone while your quickhack works on them gives 2 RAM back"),
-    "long_look": ("Long Look", "Kiroshi Optics outline enemies 8 blocks further, and scan again 40% sooner"), "deep_roots": ("Deep Roots", "Your quickhacks last 25% longer"), "root_access": ("Root Access", "Your quickhacks are 20% stronger"),
-    "soft_steps": ("Soft Steps", "While you sneak, enemies notice you from only half as far"), "steady_breath": ("Steady Breath", "20% less recoil, and shots stray 20% less"), "headhunter": ("Headhunter", "Headshots do 12% more damage"),
-    "cold_blood": ("Cold Blood", "For 10 seconds after beating an enemy you take 4% less damage, up to five times over"), "finisher": ("Finisher", "20% more damage to enemies below 30% health"), "first_strike": ("First Strike", "40% more damage to anyone who isn't after you yet")}
+from perk_texts import LANG as PERK_WORDS   # and their words are there
 
 goal("root", "sandevistan_5", None, "Chrome & Neon", "Dig up some redstone. Every edgerunner starts small", when=any_of("redstone"))
 goal("tech_bench", "tech_bench", "root", "Open for Business", "Build a Tech Bench")
@@ -634,11 +624,15 @@ beaten("grist", "wrecker", "Scrapped", "Beat Grist in his scrapyard. Noodle bars
 beaten("vesper", "jammer", "Pulled the Plug", "Beat Vesper Null in her server crypt")
 beaten("kessa", "still_blade", "Second Fastest", "Beat Kessa Vale at her quiet shrine")
 beaten("matron", "hive_link", "Production Halted", "Beat the Matron in her nest")
-by_hand = {"trigger": "minecraft:impossible"}  # these four are given by Skills.java
+by_hand = {"trigger": "minecraft:impossible"}  # these are given by Skills.java and Perks.java
 goal("perk", "kiroshi_1", "root", "Learning by Doing", "Learn your first perk", when=by_hand, got="learned")
 goal("cred", "burner_phone", "perk", "They Know Your Name", "Reach Street Cred 5", when=by_hand, got="earned")
-goal("legend", "black_contract", "cred", "Talk of the Town", "Reach Street Cred 25", frame="challenge", when=by_hand, got="earned")
-goal("mastered", "gorilla_arms_5", "perk", "Ten Thousand Hours", "Get any skill to level 20", frame="challenge", when=by_hand, got="learned")
+goal("finisher", "still_blade", "perk", "Lights Out", "Finish an enemy", when=by_hand, got="finished")
+goal("perk_shard", "datashard", "perk", "Pocket Wisdom", "Find a Perk Shard", when=any_of(CN + "datashard"))
+goal("throwing_knife", "throwing_knife", "tech_bench", "Boomerang", "Make a Throwing Knife")
+goal("last_row", "kiroshi_5", "perk", "Top Shelf", "Learn a perk from the highest row of a tree", frame="goal", when=by_hand, got="learned")
+goal("legend", "black_contract", "last_row", "Living Legend", "Reach level 60", frame="challenge", when=by_hand, got="earned")
+goal("mastered", "gorilla_arms_5", "perk", "Ten Thousand Hours", "Get any skill to rank 60", frame="challenge", when=by_hand, got="learned")
 goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
@@ -724,7 +718,7 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "block.chromeneon.tech_bench": "Tech Bench", "block.chromeneon.ripperdoc_chair": "Ripperdoc Chair", "block.chromeneon.ripperdoc_chair.taken": "Someone is already in the chair",
     "gui.chromeneon.tech_bench.make": "Fabricate", "gui.chromeneon.tech_bench.working": "Working", "gui.chromeneon.tech_bench.full": "Output full", "gui.chromeneon.tech_bench.makes": "%s s, makes %s",
     "gui.chromeneon.tech_bench.have": "You have %s of %s", "gui.chromeneon.tech_bench.tab.implants": "Implants", "gui.chromeneon.tech_bench.tab.weapons": "Weapons", "gui.chromeneon.tech_bench.tab.gear": "Gear",
-    "item.chromeneon.datashard": "Datashard", "item.chromeneon.datashard.tooltip": "An old scanner. Kiroshi Optics do its job now", "item.chromeneon.datashard.retired": "Scanning is built into Kiroshi Optics now. Fit a pair in a Ripperdoc Chair",
+    "item.chromeneon.datashard": "Perk Shard", "item.chromeneon.datashard.tooltip": "Right click to read it: 1 perk point", "item.chromeneon.datashard.read": "You have one more perk point",
     "item.chromeneon.pistol": "Pistol", "item.chromeneon.shotgun": "Shotgun", "item.chromeneon.smart_rifle": "Smart Rifle", "item.chromeneon.katana": "Katana",
     "item.chromeneon.smg": "Submachine Gun", "item.chromeneon.revolver": "Revolver", "item.chromeneon.sniper": "Sniper Rifle", "item.chromeneon.heavy_rounds": "Heavy Rounds",
     "weapon.chromeneon.about.smg": "Hold to spray. Strong up close, and always hungry", "weapon.chromeneon.about.revolver": "Six slow, heavy shots. Aim for the head", "weapon.chromeneon.about.sniper": "Goes through one enemy and into the next. Useless without aiming",
@@ -796,12 +790,7 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "hud.chromeneon.scan.found": "Enemies found: %s", "hud.chromeneon.scan.clear": "No enemies in range", "hud.chromeneon.psychosis": "Cyberpsychosis", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
     "death.attack.chromeneon.cyberpsychosis": "%1$s lost their mind to the chrome", "death.attack.chromeneon.cyberpsychosis.player": "%1$s lost their mind to the chrome while fighting %2$s",
     "death.attack.chromeneon.surgery": "%1$s didn't survive the ripperdoc", "death.attack.chromeneon.surgery.player": "%1$s didn't survive the ripperdoc while fighting %2$s",
-    **{f"skill.chromeneon.{n}": title for n, (title, _) in SKILLS.items()}, **{f"skill.chromeneon.{n}.about": about for n, (_, about) in SKILLS.items()}, **{f"perk.chromeneon.{n}": title for n, (title, _) in PERKS.items()}, **{f"perk.chromeneon.{n}.about": about for n, (_, about) in PERKS.items()},
-    "key.chromeneon.skills": "Skills and Street Cred", "gui.chromeneon.skills.title": "Skills", "gui.chromeneon.skills.cred": "Street Cred", "gui.chromeneon.skills.point": "%s point to spend", "gui.chromeneon.skills.points": "%s points to spend", "gui.chromeneon.skills.bonus": "+%s%% power",
-    "gui.chromeneon.skills.known": "Learned", "gui.chromeneon.skills.needs": "Needs %s %s. %s", "gui.chromeneon.skills.learn": "Click it again to learn it for 1 point", "gui.chromeneon.skills.learn2": "Click it again to learn it for 2 points",
-    "gui.chromeneon.skills.poor": "Costs 1 point. Win fights and finish jobs for more Street Cred", "gui.chromeneon.skills.poor2": "Costs 2 points. Win fights and finish jobs for more Street Cred", "gui.chromeneon.skills.forget": "Start over: %s levels", "gui.chromeneon.skills.sure": "Click again to forget all",
-    "hud.chromeneon.skill": "%s is now %s", "hud.chromeneon.skill.opens": "%s is now %s. A new perk is open", "hud.chromeneon.cred": "Street Cred %s. Points to spend: %s (%s)", "commands.chromeneon.skills": "All skills are now %s, Street Cred %s",
-    "subtitles.chromeneon.skill": "Skill improves", "subtitles.chromeneon.cred": "Street Cred rises", "subtitles.chromeneon.perk": "Perk learned",
+    **PERK_WORDS, "item.chromeneon.throwing_knife": "Throwing Knife", "item.chromeneon.throwing_knife.about": "Right click throws it", "item.chromeneon.throwing_knife.numbers": "%s damage thrown. Back in your hand after %s seconds, or at once if you pick it up", "entity.chromeneon.thrown_knife": "Throwing Knife",
     **{f"item.chromeneon.{n}": v[0] for n, v in (*GRENADES.items(), *SUPPLIES.items())}, **{f"item.chromeneon.{n}.about": v[1] for n, v in (*GRENADES.items(), *SUPPLIES.items())}, "effect.chromeneon.red_haze": "Red Haze", "entity.chromeneon.grenade": "Grenade",
     "item.chromeneon.noodle_cup": "Noodle Cup", "item.chromeneon.noodle_cup.about": "Hot, salty, and gone in a minute", "item.chromeneon.street_burger": "Street Burger", "item.chromeneon.street_burger.about": "Don't ask what kind of meat", "item.chromeneon.street_skewer": "Street Skewer", "item.chromeneon.street_skewer.about": "Grilled on an engine block", "item.chromeneon.volt_cola": "Volt Cola", "item.chromeneon.volt_cola.about": "Quicker feet for 30 seconds",
     "hud.chromeneon.useless.first_aid": "You are not hurt", "hud.chromeneon.useless.ram_jolt": "You need a Cyberdeck for this", "subtitles.chromeneon.grenade.pin": "Grenade pin clicks", "subtitles.chromeneon.grenade.bounce": "Grenade bounces", "subtitles.chromeneon.grenade.flash": "Flash grenade bangs", "subtitles.chromeneon.grenade.emp": "EMP hums", "subtitles.chromeneon.grenade.fire": "Bottle breaks", "subtitles.chromeneon.grenade.smoke": "Smoke hisses", "subtitles.chromeneon.grenade.seek": "Seeker beeps",

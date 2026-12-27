@@ -46,7 +46,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
 
     /** Where a group of slots sits. The cable leaves from its inner edge. */
     private record Group(BodySystem system, boolean left, int row, int x, int y) {
-        float inner() { return left ? x + system.slots * STEP + 1.5F : x - 2.5F; }
+        float inner() { return left ? x + mine().slots(system) * STEP + 1.5F : x - 2.5F; }
     }
 
     private static boolean augments; // which of the two pages is open
@@ -80,9 +80,9 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
             for (int side = 0; side < 2; side++) {
                 BodySystem system = ROWS[row][side];
                 if (system == null) continue;
-                int x = side == 0 ? middle - gap - system.slots * STEP : middle + gap, y = first + row * pitch;
+                int x = side == 0 ? middle - gap - mine().slots(system) * STEP : middle + gap, y = first + row * pitch;
                 groups.put(system, new Group(system, side == 0, row, x, y));
-                for (int i = 0; i < system.slots; i++) addRenderableWidget(new Slot(system, i, x + i * STEP, y));
+                for (int i = 0; i < mine().slots(system); i++) addRenderableWidget(new Slot(system, i, x + i * STEP, y));
             }
         }
         int tab = labelsBeside ? 22 : 6;
@@ -175,7 +175,7 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     private int fingerprint() {
         int sum = mine().limit();
         for (BodySystem system : BodySystem.values()) {
-            for (int i = 0; i < system.slots; i++) sum = sum * 31 + ItemStack.hashItemAndComponents(mine().get(system, i));
+            for (int i = 0; i < mine().slots(system); i++) sum = sum * 31 + ItemStack.hashItemAndComponents(mine().get(system, i));
             for (int i : carried(system)) sum = sum * 31 + i * 7 + ItemStack.hashItemAndComponents(minecraft.player.getInventory().getItem(i));
         }
         var inventory = minecraft.player.getInventory();
@@ -304,16 +304,16 @@ public class ChairScreen extends AbstractContainerScreen<ChairMenu> {
     private void label(GuiGraphicsExtractor g, Group group, BodySystem focus) {
         boolean on = focus == group.system;
         ItemStack fitted = ItemStack.EMPTY;
-        for (int i = 0; i < group.system.slots && fitted.isEmpty(); i++) fitted = mine().get(group.system, i);
+        for (int i = 0; i < mine().slots(group.system) && fitted.isEmpty(); i++) fitted = mine().get(group.system, i);
         String name = group.system.title().getString(), empty = fitted.isEmpty() ? Component.translatable("gui.chromeneon.chair.empty").getString() : fitted.getHoverName().getString();
         int second = fitted.getItem() instanceof ImplantItem implant ? 0xFF000000 | implant.tier.colour : on(focus, group) ? 0xFFB8F0EC : TEAL;
         int colour = on ? 0xFFFFE6D8 : focus == null ? 0xFFF0A09A : 0xFF9A4C54;
         if (labelsBeside) {
-            int x = group.left ? group.x - 5 : group.x + group.system.slots * STEP + 4, room = group.left ? x - (width - Math.min(width, 520)) / 2 - 5 : 92;
+            int x = group.left ? group.x - 5 : group.x + mine().slots(group.system) * STEP + 4, room = group.left ? x - (width - Math.min(width, 520)) / 2 - 5 : 92;
             Neon.fitted(g, Type.TITLE, name, x, group.y + 0.5F, room, colour, group.left);
             Neon.fitted(g, Type.SMALL, empty, x, group.y + 11.5F, room, second, group.left);
         } else {
-            int room = 3 * STEP + 6, end = group.x + group.system.slots * STEP - 1;
+            int room = 3 * STEP + 6, end = group.x + mine().slots(group.system) * STEP - 1;
             Neon.fitted(g, Type.SMALL, name, group.left ? end : group.x, group.y - 9, room, colour, group.left);
         }
     }

@@ -99,7 +99,7 @@ public final class Trigger {
         if (gun != last || slot != lastSlot) { // just taken out
             last = gun;
             lastSlot = slot;
-            wait = Math.max(wait, 6);
+            wait = Math.max(wait, Gunner.draws(player));
             expected = -1;
             eager = heat = 0;
             raising = 4;
@@ -181,7 +181,7 @@ public final class Trigger {
             expected = loaded - 1;
             settle = 12;
         }
-        wait += gun.wait;
+        wait += gun.wait / Cyberware.shown.skills.perk.hands.rate();
         Build build = Build.of(player.getMainHandItem());
         own.fire(player);
         heat = Math.min(1.4F, heat + build.heat());
@@ -234,6 +234,6 @@ public final class Trigger {
 
     /** How far shots may stray right now, in degrees. The server works it out the same way. */
     static float spread(LocalPlayer player, Gun gun) {
-        return Build.of(player.getMainHandItem()).spread(aiming) * (1 + heat) * (player.isSprinting() ? 1.6F : player.isCrouching() ? 0.75F : 1);
+        return Build.of(player.getMainHandItem()).spread(aiming) * (1 + heat) * Cyberware.shown.recoil() * Cyberware.shown.skills.perk.spread() * (player.isSprinting() && !com.chromeneon.cyberware.Skills.has(player, com.chromeneon.cyberware.Perk.MULTITASKER) ? 1.6F : player.isCrouching() ? 0.75F : 1);
     }
 }

@@ -92,7 +92,7 @@ public final class Jobs {
         offered = new ArrayList<>();
         for (int i = 0; i < 4 && !able.isEmpty(); i++) {
             Job.Kind kind = i == 3 ? Job.Kind.CYBERPSYCHO : i == 2 && finished >= BIG ? Job.Kind.ROOK : able.remove(random.nextInt(able.size()));
-            Job job = make(seed * 31 + i, kind, random, Math.min(5, Math.min(3, finished / 3) + Cyberware.of(player).skills.cred() / 10));
+            Job job = make(seed * 31 + i, kind, random, Math.min(5, Math.min(3, finished / 3) + Cyberware.of(player).skills.cred() / 15));
             if (!taken.contains(job.id())) offered.add(job);
         }
         save(player);
@@ -219,6 +219,7 @@ public final class Jobs {
         for (ItemStack stack : job.pay()) give(player, stack.copy());
         finished++;
         Cyberware.of(player).skills.earn(player, 30 * job.kind().level);
+        Cyberware.of(player).skills.gain(player, 80 * job.kind().level);
         Cyberware.giveGoal(player, "fixer", "dealt");
         if (finished >= 10) Cyberware.giveGoal(player, "trusted", "trusted");
         save(player);

@@ -44,6 +44,7 @@ public final class CyberHud {
     public static final KeyMapping HACKS = new KeyMapping("key.chromeneon.quickhacks", InputConstants.KEY_N, KEYS);
     public static final KeyMapping PARTS = new KeyMapping("key.chromeneon.gun_parts", InputConstants.KEY_Y, KEYS);
     public static final KeyMapping SKILLS = new KeyMapping("key.chromeneon.skills", InputConstants.KEY_U, KEYS);
+    public static final KeyMapping STRIKE = new KeyMapping("key.chromeneon.strike", InputConstants.KEY_G, KEYS);
     public static final KeyMapping HACK_WHEEL = new KeyMapping("key.chromeneon.hack_wheel", InputConstants.KEY_LALT, KEYS);
 
     private static final int SLOT = 22;
@@ -60,6 +61,7 @@ public final class CyberHud {
         if (level == null) return;
         Cyberware fresh = new Cyberware();
         fresh.read(tag, level.registryAccess());
+        fresh.skills.perk.hands = Cyberware.shown.skills.perk.hands;
         if (fresh.limit() != Cyberware.shown.limit()) shownHumanity = fresh.humanity;
         else if (fresh.humanity < Cyberware.shown.humanity - 3) lostAt = Util.getMillis();
         Cyberware.shown = fresh;
@@ -100,9 +102,14 @@ public final class CyberHud {
         if (pressed(CAMO)) press(mc, body, Cyberware.Action.CAMO, ImplantType.OPTICAL_CAMO, body.waiting(ImplantType.OPTICAL_CAMO) > 0 && body.left(ImplantType.OPTICAL_CAMO) == 0);
         if (pressed(DODGE)) {
             boolean ready = body.tier(ImplantType.KERENZIKOV) != null && body.waiting(ImplantType.KERENZIKOV) == 0;
-            press(mc, body, Cyberware.Action.DODGE, ImplantType.KERENZIKOV, !ready);
-            if (ready) ImplantMoves.dodge(mc.player);
+            boolean dash = body.skills.perk.dashes(mc.player);
+            if (ready || dash) {
+                Network.use(Cyberware.Action.DODGE);
+                ImplantMoves.dodge(mc.player, dash);
+            } else if (body.skills.has(com.chromeneon.cyberware.Perk.DASH, 2)) PerkHud.deny();
+            else press(mc, body, Cyberware.Action.DODGE, ImplantType.KERENZIKOV, true);
         }
+        if (pressed(STRIKE)) Network.use(Cyberware.Action.STRIKE);
         if (pressed(BLADES)) press(mc, body, Cyberware.Action.BLADES, ImplantType.MANTIS_BLADES, false);
     }
 
@@ -264,7 +271,9 @@ public final class CyberHud {
         if (hack == null) return; // an empty deck
         list(g, body);
         float over = HackMarks.mine(com.chromeneon.cyberware.Hack.OVERCLOCK, 0);
-        boolean enough = body.ram >= hack.ram || over > 0;
+        var target = hack.alone() ? null : com.chromeneon.cyberware.Deck.target(mc.player, deck);
+        int ram = HackMarks.price(body, hack, target);
+        boolean enough = body.ram >= ram || over > 0;
         int most = body.ramLimit();
         float w = most * 4 - 1, x = g.guiWidth() / 2F - w / 2, y = g.guiHeight() / 2F + 24;
         float title = Neon.width(Neon.Type.SMALL, hack.title()) + 11, start = g.guiWidth() / 2F - title / 2, shade = Math.max(w, title) / 2 + 14;
@@ -272,12 +281,10 @@ public final class CyberHud {
             if (side == 0) Neon.fadeLeft(g, g.guiWidth() / 2F - shade, y - 3, shade, 18, 0xB0060910);
             else Neon.fadeRight(g, g.guiWidth() / 2F, y - 3, shade, 18, 0xB0060910);
         }
-        for (int i = 0; i < most; i++) Neon.box(g, x + i * 4, y, 3, 2, i < (int) body.ram ? i < hack.ram ? Neon.CYAN : 0xFF1F8F8A : over > 0 && i < hack.ram ? Neon.RED : 0x90101826);
+        for (int i = 0; i < most; i++) Neon.box(g, x + i * 4, y, 3, 2, i < (int) body.ram ? i < ram ? Neon.CYAN : 0xFF1F8F8A : over > 0 && i < ram ? Neon.RED : 0x90101826);
         if (over > 0) Neon.box(g, x, y - 2.5F, w * over, 1, 0xFFC86BFF); // Overclock runs out
         Neon.shape(g, HackMarks.sign(hack), start, y + 4, 9, 9, enough ? 0xFF000000 | hack.group.colour : Neon.RED);
         Neon.shadowed(g, Neon.Type.SMALL, hack.title(), start + 11, y + 5, enough ? Neon.TEXT : Neon.RED);
-        if (hack.alone()) return;
-        var target = com.chromeneon.cyberware.Deck.target(mc.player, deck);
         if (target == null) return;
         Component name = target.getDisplayName();
         float wide = Neon.width(Neon.Type.SMALL, name);

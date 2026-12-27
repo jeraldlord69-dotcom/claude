@@ -68,6 +68,7 @@ public final class ClientSetup {
         RENDERERS.register("kiln", () -> (EntityRendererProvider<com.chromeneon.mob.Kiln>) MobRenderers.OfKiln::new);
         RENDERERS.register("rook", () -> (EntityRendererProvider<com.chromeneon.mob.Rook>) MobRenderers.OfRook::new);
         RENDERERS.register("grenade", () -> (EntityRendererProvider<com.chromeneon.weapon.Grenade>) com.chromeneon.client.weapon.GrenadeRenderer::new);
+        RENDERERS.register("thrown_knife", () -> (EntityRendererProvider<com.chromeneon.weapon.ThrownKnife>) com.chromeneon.client.weapon.KnifeRenderer::new);
         RENDERERS.register("rocket", () -> (EntityRendererProvider<com.chromeneon.weapon.Rocket>) com.chromeneon.client.weapon.RocketRenderer::new);
         RENDERERS.register("grist", () -> (EntityRendererProvider<com.chromeneon.mob.Grist>) given -> new MobRenderers.OfKeeper<>(given, "grist", new com.chromeneon.client.mob.KeeperModels.Grist(), com.chromeneon.mob.Grist.SIZE, 0.8F));
         RENDERERS.register("vesper", () -> (EntityRendererProvider<com.chromeneon.mob.Vesper>) given -> new MobRenderers.OfKeeper<>(given, "vesper", new com.chromeneon.client.mob.KeeperModels.Vesper(), com.chromeneon.mob.Vesper.SIZE, 0.5F));
@@ -88,6 +89,7 @@ public final class ClientSetup {
         ScanPulse.onClientTick = ScanHud::tick;
         TimeField.onClientTick = TimeFieldRenderer::record;
         com.chromeneon.cyberware.Quiet.hiddenOnScreen = player -> com.chromeneon.client.body.Looks.hidden(player.getId());
+        com.chromeneon.cyberware.Deck.overclockedHere = () -> HackMarks.mine(com.chromeneon.cyberware.Hack.OVERCLOCK, 0) > 0;
         com.chromeneon.entity.Bike.keys = () -> Minecraft.getInstance().player == null ? net.minecraft.world.entity.player.Input.EMPTY : Minecraft.getInstance().player.input.keyPresses;
         com.chromeneon.entity.Bike.onClientStart = BikeHud::start;
         Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); else if (burst.kind() == Burst.Kind.ARMS) Looks.struck(burst); };
@@ -105,6 +107,7 @@ public final class ClientSetup {
             event.register(CyberHud.HACK_WHEEL);
             event.register(CyberHud.PARTS);
             event.register(CyberHud.SKILLS);
+            event.register(CyberHud.STRIKE);
         });
         ImplantMoves.listen();
         net.minecraftforge.client.event.InputEvent.MouseScrollingEvent.BUS.addListener((net.minecraftforge.client.event.InputEvent.MouseScrollingEvent event) -> CyberHud.wheel(event.getDeltaY()));
@@ -124,6 +127,7 @@ public final class ClientSetup {
             CyberHud.tick();
             Optics.tick();
             HackMarks.tick();
+            PerkHud.tick();
             ScreenEffects.tick();
             BikeHud.tick();
             ImplantMoves.after();
@@ -137,6 +141,7 @@ public final class ClientSetup {
             event.getLayeredDraw().add(ChromeNeon.id("gun_hud"), GunHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("bike_hud"), BikeHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);
+            event.getLayeredDraw().add(ChromeNeon.id("perk_hud"), PerkHud::draw);
             event.getLayeredDraw().addConditionTo(ForgeLayeredDraw.PRE_SLEEP_STACK, ForgeLayeredDraw.CROSSHAIR, () -> !GunHud.hasCrosshair());
             event.getLayeredDraw().add(ChromeNeon.id("scan_hud"), ScanHud::draw);
         });

@@ -27,7 +27,9 @@ public final class Network {
     private record Damage(int target, float amount, int kind) {}
     private record Deck(int what, int a, int b) {}
     private record Fit(int what, int which) {}
-    private record Learn(int perk) {}
+    private record Learn(int what, int which) {}
+    private record Able(com.chromeneon.cyberware.Perks.Hands now) {}
+    private record Rose(int level) {}
     private record Hacked(int target, int hack, int time) {}
     private record Pinged(int[] who, int time) {}
 
@@ -37,10 +39,10 @@ public final class Network {
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    /** For the Learn message, in place of a perk: forget all of them. */
-    public static final int FORGET = 999;
+    /** For the Learn message: a level of a perk, one back, a point for an attribute, everything of one tree back, and all attributes back to the start. */
+    public static final int TAKE = 0, GIVE_BACK = 1, RAISE = 2, CLEAR = 3, RESET = 4;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(10).simpleChannel()
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(11).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -109,16 +111,34 @@ public final class Network {
                 else Gunner.of(player).takeOff(player, message.which);
             }).add()
             .messageBuilder(Learn.class).direction(PacketFlow.SERVERBOUND)
-            .encoder((Learn message, FriendlyByteBuf out) -> out.writeVarInt(message.perk)).decoder(in -> new Learn(in.readVarInt()))
+            .encoder((Learn message, FriendlyByteBuf out) -> out.writeVarInt(message.what).writeVarInt(message.which)).decoder(in -> new Learn(in.readVarInt(), in.readVarInt()))
             .consumerMainThread((message, context) -> {
                 ServerPlayer player = context.getSender();
                 var perks = com.chromeneon.cyberware.Perk.values();
-                if (player == null || !player.isAlive() || player.isSpectator()) return;
-                if (message.perk == FORGET) Cyberware.of(player).skills.forget(player);
-                else if (message.perk >= 0 && message.perk < perks.length) Cyberware.of(player).skills.take(player, perks[message.perk]);
+                var traits = com.chromeneon.cyberware.Trait.values();
+                if (player == null || !player.isAlive() || player.isSpectator() || message.which < 0) return;
+                var skills = Cyberware.of(player).skills;
+                if (message.what == RESET) skills.reset(player);
+                else if (message.what <= GIVE_BACK && message.which < perks.length) {
+                    if (message.what == TAKE) skills.take(player, perks[message.which]);
+                    else skills.giveBack(player, perks[message.which]);
+                } else if (message.what > GIVE_BACK && message.which < traits.length) {
+                    if (message.what == RAISE) skills.raise(player, traits[message.which]);
+                    else skills.clear(player, traits[message.which]);
+                }
             }).add()
+            .messageBuilder(Able.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Able message, FriendlyByteBuf out) -> {
+                var now = message.now;
+                for (float f : new float[] {now.stamina(), now.reload(), now.rate(), now.draw(), now.spread(), now.recoil(), now.focus()}) out.writeFloat(f);
+                out.writeVarInt(now.stacks()).writeBoolean(now.fury()).writeInt(now.finish());
+            }).decoder(in -> new Able(new com.chromeneon.cyberware.Perks.Hands(in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readVarInt(), in.readBoolean(), in.readInt())))
+            .consumerMainThread((message, context) -> com.chromeneon.client.PerkHud.receive(message.now)).add()
+            .messageBuilder(Rose.class).direction(PacketFlow.CLIENTBOUND)
+            .encoder((Rose message, FriendlyByteBuf out) -> out.writeVarInt(message.level)).decoder(in -> new Rose(in.readVarInt()))
+            .consumerMainThread((message, context) -> com.chromeneon.client.PerkHud.rose(message.level)).add()
             .messageBuilder(Hacked.class).direction(PacketFlow.CLIENTBOUND)
-            .encoder((Hacked message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeVarInt(message.hack).writeVarInt(message.time)).decoder(in -> new Hacked(in.readVarInt(), in.readVarInt(), in.readVarInt()))
+            .encoder((Hacked message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeVarInt(message.hack).writeInt(message.time)).decoder(in -> new Hacked(in.readVarInt(), in.readVarInt(), in.readInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.receive(message.target, message.hack, message.time)).add()
             .messageBuilder(Pinged.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Pinged message, FriendlyByteBuf out) -> out.writeVarIntArray(message.who).writeVarInt(message.time)).decoder(in -> new Pinged(in.readVarIntArray(128), in.readVarInt()))
@@ -149,12 +169,17 @@ public final class Network {
     /** Fits an attachment from this place in your bag to the gun you hold, or takes this one off. */
     public static void fit(int what, int which) { CHANNEL.send(new Fit(what, which), PacketDistributor.SERVER.noArg()); }
 
-    /** Learns a perk, or forgets all of them. */
-    public static void learn(int perk) { CHANNEL.send(new Learn(perk), PacketDistributor.SERVER.noArg()); }
+    /** Spends or takes back points. */
+    public static void learn(int what, int which) { CHANNEL.send(new Learn(what, which), PacketDistributor.SERVER.noArg()); }
+
+    /** Tells a player what their hands can do right now. */
+    public static void hands(ServerPlayer player, com.chromeneon.cyberware.Perks.Hands now) { if (player.connection != null) CHANNEL.send(new Able(now), PacketDistributor.PLAYER.with(player)); }
+    /** Tells a player they reached a new level. */
+    public static void rose(ServerPlayer player, int level) { if (player.connection != null) CHANNEL.send(new Rose(level), PacketDistributor.PLAYER.with(player)); }
 
     public static void deck(int what, int a, int b) { CHANNEL.send(new Deck(what, a, b), PacketDistributor.SERVER.noArg()); }
 
-    /** Shows everyone nearby that a quickhack works on someone, or with a time of 0 that it stopped. */
+    /** Shows everyone nearby that a quickhack works on someone, or with a time of 0 that it stopped. Below 0 it is still on its way in. */
     public static void hacked(Entity target, com.chromeneon.cyberware.Hack hack, int time) { CHANNEL.send(new Hacked(target.getId(), hack.ordinal(), time), PacketDistributor.TRACKING_ENTITY_AND_SELF.with(target)); }
 
     /** Tells a player where the enemies around them are. */

@@ -30,7 +30,9 @@ public class GrenadeItem extends GadgetItem {
             Grenade.toss(thrower, kind, thrower.getEyePosition().add(look.scale(0.4)).add(side).add(0, -0.2, 0), look.scale(speed).add(walk.x * 0.6, 0.12, walk.z * 0.6));
             for (var each : com.chromeneon.registry.ModItems.GRENADES.values()) thrower.getCooldowns().addCooldown(new ItemStack(each.get()), REST);
             level.playSound(null, thrower.getX(), thrower.getEyeY(), thrower.getZ(), ModSounds.GRENADE_PIN.get(), SoundSource.PLAYERS, 0.7F, 1);
-            stack.consume(1, thrower);
+            var perk = com.chromeneon.cyberware.Cyberware.of(thrower).skills.perk;
+            perk.supplied(stack);
+            if (!perk.keepsGrenade(thrower, kind, stack.getCount())) stack.consume(1, thrower);
         }
         return InteractionResult.SUCCESS;
     }

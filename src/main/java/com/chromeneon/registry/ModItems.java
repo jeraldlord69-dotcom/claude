@@ -45,8 +45,8 @@ public final class ModItems {
 
     public static final RegistryObject<Item> DATASHARD = ITEMS.register("datashard",
             () -> new DatashardItem(properties("datashard")
-                    .stacksTo(1)
-                    .rarity(Rarity.UNCOMMON)));
+                    .stacksTo(16)
+                    .rarity(Rarity.EPIC)));
 
     public static final RegistryObject<Item> TECH_BENCH = machine("tech_bench", ModBlocks.TECH_BENCH);
     public static final RegistryObject<Item> RIPPERDOC_CHAIR = machine("ripperdoc_chair", ModBlocks.RIPPERDOC_CHAIR);
@@ -58,6 +58,7 @@ public final class ModItems {
     public static final RegistryObject<Item> KATANA = ITEMS.register("katana", () -> new KatanaItem("katana", KatanaItem.DAMAGE, KatanaItem.SPEED, KatanaItem.GUARD, properties("katana").rarity(Rarity.RARE)));
     /** Kessa Vale's own. */
     public static final RegistryObject<Item> STILL_BLADE = ITEMS.register("still_blade", () -> new KatanaItem("still_blade", 9, 2, 0.35F, properties("still_blade").rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> THROWING_KNIFE = ITEMS.register("throwing_knife", () -> new com.chromeneon.item.KnifeItem("throwing_knife", properties("throwing_knife")));
     public static final RegistryObject<Item> PISTOL_ROUNDS = item("pistol_rounds", new Item.Properties());
     public static final RegistryObject<Item> SHOTGUN_SHELLS = item("shotgun_shells", new Item.Properties());
     public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());

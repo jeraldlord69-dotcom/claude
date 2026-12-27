@@ -185,9 +185,14 @@ public class Bullet extends Projectile {
         if (far < 0.01 || speed < 0.01) return;
         now = now.scale(1 / speed);
         want = want.scale(1 / far);
-        double angle = Math.acos(Math.clamp(now.dot(want), -1, 1)), most = Math.toRadians(Gun.SMART_TURN + tickCount * 1.5);
+        double angle = Math.acos(Math.clamp(now.dot(want), -1, 1)), most = Math.toRadians((Gun.SMART_TURN + tickCount * 1.5) * turns());
         Vec3 way = angle <= most ? want : now.scale(Math.sin(angle - most)).add(want.scale(Math.sin(most))).normalize();
         fly(way.scale(speed));
+    }
+
+    private double turns() {
+        var skills = getOwner() instanceof net.minecraft.world.entity.player.Player player ? com.chromeneon.cyberware.Skills.of(player) : null;
+        return skills == null ? 1 : skills.perk.lockTurn();
     }
 
     /** Pistol rounds skip off a wall once if they hit it at a flat angle. A Ballistic Coprocessor makes that happen much more often, for shotguns too, and finds someone to bounce to. */
@@ -232,6 +237,12 @@ public class Bullet extends Projectile {
         setOwner(by);
         fly(by.getLookAngle().scale(gun().speed));
         if (own >= 0) own *= 2; // it hits harder on the way back
+        if (by instanceof ServerPlayer player) {
+            var perk = com.chromeneon.cyberware.Cyberware.of(player).skills.perk;
+            if (own >= 0) own *= perk.deflects(player);
+            LivingEntity to = perk.aimsBack() ? SmartAim.find(player, player.getYRot(), player.getXRot(), 40, 12) : null;
+            if (to != null) fly(SmartAim.middle(to).subtract(position()).normalize().scale(gun().speed));
+        }
         travelled = 0;
         needsSync = true;
     }

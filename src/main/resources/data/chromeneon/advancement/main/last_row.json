@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:kiroshi_5"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.last_row.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.last_row.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ],
+  "parent": "chromeneon:main/perk"
+}

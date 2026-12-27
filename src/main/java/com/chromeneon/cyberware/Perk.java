@@ -5,27 +5,96 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** What you can spend perk points on: six for each skill, and each one needs its skill to be at a certain level. What they do is in Skills. */
+/**
+ * Everything you can spend perk points on, laid out like the trees of Cyberpunk 2077. Each belongs to a row that opens when its attribute is high enough,
+ * and to the perks below it, which need all their levels first. What they do is in Perks, their words are in tools/make_data.py.
+ * The numbers: row, levels, which of the three columns, and where it sits around the middle of that column.
+ */
 public enum Perk {
-    THICK_SKIN(Skill.BODY, 2), SECOND_WIND(Skill.BODY, 5), HARD_KNUCKLES(Skill.BODY, 8), BUCKSHOT(Skill.BODY, 12), STUBBORN(Skill.BODY, 16), HEAVYWEIGHT(Skill.BODY, 20),
-    LIGHT_FEET(Skill.REFLEXES, 2), CAT_LANDING(Skill.REFLEXES, 5), MOMENTUM(Skill.REFLEXES, 8), RHYTHM(Skill.REFLEXES, 12), SIDESTEP(Skill.REFLEXES, 16), QUICK_RECOVERY(Skill.REFLEXES, 20),
-    FAST_HANDS(Skill.TECH, 2), SCAVENGER(Skill.TECH, 5), SPARE_ROUNDS(Skill.TECH, 8), STEADY_SURGEON(Skill.TECH, 12), LUCKY_SALVAGE(Skill.TECH, 16), BUILT_FOR_CHROME(Skill.TECH, 20),
-    SPARE_MEMORY(Skill.INTELLIGENCE, 2), FAST_BUS(Skill.INTELLIGENCE, 5), SALVAGED_CODE(Skill.INTELLIGENCE, 8), LONG_LOOK(Skill.INTELLIGENCE, 12), DEEP_ROOTS(Skill.INTELLIGENCE, 16), ROOT_ACCESS(Skill.INTELLIGENCE, 20),
-    SOFT_STEPS(Skill.COOL, 2), STEADY_BREATH(Skill.COOL, 5), HEADHUNTER(Skill.COOL, 8), COLD_BLOOD(Skill.COOL, 12), FINISHER(Skill.COOL, 16), FIRST_STRIKE(Skill.COOL, 20);
+    // ---- Body ----
+    PAINKILLER(Trait.BODY, 0, 1, 1, 0, 0), DORPH_HEAD(PAINKILLER, -1, -1), COMEBACK_KID(PAINKILLER, 1, -1), SPEED_JUNKIE(PAINKILLER, -1, 1), ARMY_OF_ONE(PAINKILLER, 1, 1),
+    FURY_ROAD(Trait.BODY, 0, 1, 2, 0, 0),
+    DIE_DIE_DIE(Trait.BODY, 1, 2, 0, 0, 0), LIKE_A_FEATHER(DIE_DIE_DIE, -1, -1), DONT_STOP_ME_NOW(DIE_DIE_DIE, 1, -1), BULLET_BALLET(DIE_DIE_DIE, -1, 1),
+    WRECKING_BALL(Trait.BODY, 1, 2, 2, 0, 0), BREAKTHROUGH(WRECKING_BALL, -1, -1), KINETIC_ABSORPTION(WRECKING_BALL, 1, -1), FLY_SWATTER(WRECKING_BALL, -1, 1), CLAPBACK(WRECKING_BALL, 1, 1),
+    SPONTANEOUS_OBLITERATION(Trait.BODY, 2, 3, 0, 0, 0, DIE_DIE_DIE), SKULLCRACKER(SPONTANEOUS_OBLITERATION, -1, -1), RUSH_OF_BLOOD(SPONTANEOUS_OBLITERATION, 1, -1), DREAD(SPONTANEOUS_OBLITERATION, -1, 1), CLOSE_QUARTERS_CARNAGE(SPONTANEOUS_OBLITERATION, 1, 1),
+    ADRENALINE_RUSH(Trait.BODY, 2, 3, 1, 0, 0, PAINKILLER), UNSTOPPABLE_FORCE(ADRENALINE_RUSH, -1, 1), JUGGERNAUT(ADRENALINE_RUSH, -1, -1), CALM_MIND(ADRENALINE_RUSH, 1, -1),
+    BLOODLUST(Trait.BODY, 2, 1, 0, 3, -1, SPONTANEOUS_OBLITERATION, JUGGERNAUT),
+    QUAKE(Trait.BODY, 2, 3, 2, 0, 0, WRECKING_BALL), EPICENTER(QUAKE, 1, -1), AFTERSHOCK(QUAKE, -1, -1), RIPPLE_EFFECT(Trait.BODY, 2, 1, 1, 3, -1, CALM_MIND, AFTERSHOCK),
+    RIP_AND_TEAR(Trait.BODY, 3, 1, 0, -1, 0, SPONTANEOUS_OBLITERATION), ONSLAUGHT(Trait.BODY, 3, 1, 0, 1, 0, SPONTANEOUS_OBLITERATION), PAIN_TO_GAIN(Trait.BODY, 3, 1, 1, 0, 0, ADRENALINE_RUSH), SAVAGE_SLING(Trait.BODY, 3, 1, 2, 0, 0, QUAKE),
 
-    public final Skill skill;
-    /** The level of its skill it needs. */
-    public final int from;
+    // ---- Reflexes ----
+    SLIPPERY(Trait.REFLEXES, 0, 1, 1, 0, 0), MULTITASKER(SLIPPERY, -1, -1), MUSCLE_MEMORY(SLIPPERY, 1, -1), POWER_SLIDE(SLIPPERY, -1, 1), PARKOUR(SLIPPERY, 1, 1),
+    STUNT_JOCK(Trait.REFLEXES, 0, 1, 0, 0, 0),
+    READY_RESTED_RELOADED(Trait.REFLEXES, 1, 2, 0, 0, 0), TUNNEL_VISION(READY_RESTED_RELOADED, -1, -1), SPICE_OF_LIFE(READY_RESTED_RELOADED, 1, -1), MIND_OVER_MATTER(READY_RESTED_RELOADED, -1, 1),
+    DASH(Trait.REFLEXES, 1, 2, 1, 0, 0, SLIPPERY), STEADY_GRIP(DASH, -1, -1), CANT_TOUCH_THIS(DASH, -1, 1), MEAN_STREAK(DASH, 1, 1), MAD_DASH(DASH, 1, -1),
+    LEAD_AND_STEEL(Trait.REFLEXES, 1, 2, 2, 0, 0, SLIPPERY), SEEING_DOUBLE(LEAD_AND_STEEL, -1, -1), BULLET_DEFLECT(LEAD_AND_STEEL, 1, 1), BULLET_TIME(Trait.REFLEXES, 1, 1, 2, 2, 0, BULLET_DEFLECT), FLASH_AND_THUNDERCLAP(Trait.REFLEXES, 1, 1, 1, 3, -1, MAD_DASH, SEEING_DOUBLE),
+    SHARPSHOOTER(Trait.REFLEXES, 2, 3, 0, 0, 0, READY_RESTED_RELOADED), SPRAY_AND_PRAY(SHARPSHOOTER, -1, -1), SHOOT_TO_CHILL(SHARPSHOOTER, -1, 1), PRACTICE_MAKES_PERFECT(SHARPSHOOTER, 1, -1), GUNDANCER(SHARPSHOOTER, 1, 1), AIR_KERENZIKOV(Trait.REFLEXES, 2, 1, 0, 2, 0, GUNDANCER),
+    AIR_DASH(Trait.REFLEXES, 2, 3, 1, 0, 0, DASH), AERODYNAMIC(AIR_DASH, -1, -1), AERIAL_ACROBAT(AIR_DASH, 1, -1),
+    BLADERUNNER(Trait.REFLEXES, 2, 3, 2, 0, 0, LEAD_AND_STEEL), FLASH_OF_STEEL(BLADERUNNER, -1, -1), OPPORTUNIST(BLADERUNNER, 1, -1), GOING_THE_DISTANCE(BLADERUNNER, -1, 1),
+    SALT_IN_THE_WOUND(Trait.REFLEXES, 3, 1, 0, -1, 0, SHARPSHOOTER), SUBMACHINE_FUN(Trait.REFLEXES, 3, 1, 0, 1, 0, SHARPSHOOTER), TAILWIND(Trait.REFLEXES, 3, 1, 1, 0, 0, AIR_DASH), SLAUGHTERHOUSE(Trait.REFLEXES, 3, 1, 2, 0, 0, BLADERUNNER),
 
-    Perk(Skill skill, int from) {
-        this.skill = skill;
-        this.from = from;
+    // ---- Technical Ability ----
+    GLUTTON_FOR_WAR(Trait.TECH, 0, 1, 0, 0, 0), FIRST_AID(GLUTTON_FOR_WAR, -1, -1), TRANSFUSION(GLUTTON_FOR_WAR, 1, -1),
+    GEARHEAD(Trait.TECH, 0, 1, 2, 0, 0),
+    HEALTH_FREAK(Trait.TECH, 1, 2, 0, 0, 0, GLUTTON_FOR_WAR), BORROWED_TIME(HEALTH_FREAK, -1, -1), COMING_IN_HOT(HEALTH_FREAK, 1, -1), FIELD_MEDIC(HEALTH_FREAK, -1, 1), DEMOLITIONS_SURPLUS(HEALTH_FREAK, 1, 1),
+    ALL_THINGS_CYBER(Trait.TECH, 1, 2, 1, 0, 0), RENAISSANCE_PUNK(ALL_THINGS_CYBER, -1, -1), CHROME_CONSTITUTION(ALL_THINGS_CYBER, -1, 1), LUCKY_DAY(ALL_THINGS_CYBER, 1, 1), DRIVER_UPDATE(ALL_THINGS_CYBER, 1, -1), CHIPWARE_CONNOISSEUR(Trait.TECH, 1, 1, 1, 2, 0, DRIVER_UPDATE),
+    PYROMANIA(Trait.TECH, 2, 3, 0, 0, 0, HEALTH_FREAK), BURN_THIS_CITY(PYROMANIA, -1, -1), HEAT_SHIELD(PYROMANIA, -1, 1), FRIENDLIER_FIRE(PYROMANIA, 1, -1), FLASH_SALE(PYROMANIA, 1, 1),
+    LICENSE_TO_CHROME(Trait.TECH, 2, 3, 1, 0, 0, ALL_THINGS_CYBER), AMBIDEXTROUS(LICENSE_TO_CHROME, -1, -1), CYBORG(LICENSE_TO_CHROME, -1, 1), BUILT_DIFFERENT(LICENSE_TO_CHROME, 1, -1), EXTENDED_WARRANTY(LICENSE_TO_CHROME, 1, 1),
+    DOOMLAUNCHER(Trait.TECH, 2, 1, 0, 3, -1, FRIENDLIER_FIRE, AMBIDEXTROUS),
+    BOLT(Trait.TECH, 2, 3, 2, 0, 0), INTERNAL_CLOCK(BOLT, -1, -1), LIGHTNING_STORM(BOLT, 1, -1), SHOCK_VALUE(BOLT, -1, 1), IN_CHARGE(BOLT, 1, 1),
+    TICKING_TIME_BOMB(Trait.TECH, 3, 1, 0, 3, 0, PYROMANIA, LICENSE_TO_CHROME), EDGERUNNER(Trait.TECH, 3, 1, 1, 0, 0, LICENSE_TO_CHROME), CHAIN_LIGHTNING(Trait.TECH, 3, 1, 2, 0, 0, BOLT),
+
+    // ---- Intelligence ----
+    EYE_IN_THE_SKY(Trait.INTELLIGENCE, 0, 1, 0, 0, 0), FORCEKILL_CYPHER(EYE_IN_THE_SKY, -1, -1), WARNING(EYE_IN_THE_SKY, 1, -1),
+    OPTIMIZATION(Trait.INTELLIGENCE, 0, 1, 1, 0, 0), PROXIMATE_PROPAGATION(OPTIMIZATION, -1, -1), ENCRYPTION(OPTIMIZATION, 1, -1), SUBORDINATION(OPTIMIZATION, 1, 1),
+    CARHACKER(Trait.INTELLIGENCE, 0, 1, 2, 0, 0),
+    HACK_QUEUE(Trait.INTELLIGENCE, 1, 2, 0, 0, 0, EYE_IN_THE_SKY), DATA_RECYCLER(HACK_QUEUE, -1, 1), FEEDBACK_LOOP(HACK_QUEUE, -1, -1), COUNTER_A_HACK(HACK_QUEUE, 1, 1), COPY_PASTE(HACK_QUEUE, 1, -1),
+    EMBEDDED_EXPLOIT(Trait.INTELLIGENCE, 1, 2, 1, 0, 0, OPTIMIZATION), SHADOWRUNNER(EMBEDDED_EXPLOIT, 1, 1), ICEPICK(EMBEDDED_EXPLOIT, -1, -1), SIPHON(Trait.INTELLIGENCE, 1, 1, 1, -2, 0, ICEPICK), SYSTEM_OVERWHELM(EMBEDDED_EXPLOIT, -1, 1), SPECULATION(EMBEDDED_EXPLOIT, 1, -1),
+    ACQUISITION_SPECIALIST(Trait.INTELLIGENCE, 1, 2, 2, 0, 0), PRECISION_SUBROUTINES(ACQUISITION_SPECIALIST, -1, -1), NO_ESCAPE(ACQUISITION_SPECIALIST, 1, -1), RECIRCULATION(Trait.INTELLIGENCE, 1, 1, 1, 3, -1, SPECULATION, PRECISION_SUBROUTINES),
+    QUEUE_ACCELERATION(Trait.INTELLIGENCE, 2, 3, 0, 0, 0, HACK_QUEUE), QUEUE_PRIORITIZATION(QUEUE_ACCELERATION, -1, -1), LIVE_WIRE(QUEUE_ACCELERATION, -1, 1), QUEUE_HACK_ROOT(QUEUE_ACCELERATION, 1, -1),
+    OVERCLOCK(Trait.INTELLIGENCE, 2, 3, 1, 0, 0, EMBEDDED_EXPLOIT), SUBLIMATION(OVERCLOCK, -1, 1), RACE_AGAINST_MIND(OVERCLOCK, 1, -1), POWER_SURGE(OVERCLOCK, 1, 1), BLOOD_DAEMON(Trait.INTELLIGENCE, 2, 1, 0, 3, -1, QUEUE_HACK_ROOT),
+    TARGET_LOCK_TRANSFER(Trait.INTELLIGENCE, 2, 3, 2, 0, 0, ACQUISITION_SPECIALIST), TERMINAL_VELOCITY(TARGET_LOCK_TRANSFER, -1, -1), TARGETING_PRISM(TARGET_LOCK_TRANSFER, 1, -1),
+    QUEUE_MASTERY(Trait.INTELLIGENCE, 3, 1, 0, 0, 0, QUEUE_ACCELERATION), SPILLOVER(Trait.INTELLIGENCE, 3, 1, 1, 0, 0, OVERCLOCK), SMART_SYNERGY(Trait.INTELLIGENCE, 3, 1, 1, 3, 0, OVERCLOCK, TARGET_LOCK_TRANSFER),
+
+    // ---- Cool ----
+    ROAD_WARRIOR(Trait.COOL, 0, 1, 0, 0, 0),
+    FELINE_FOOTWORK(Trait.COOL, 0, 1, 1, 0, 0), SMALL_TARGET(FELINE_FOOTWORK, -1, -1), BLIND_SPOT(FELINE_FOOTWORK, 1, -1), UNEXPOSED(FELINE_FOOTWORK, -1, 1),
+    KILLER_INSTINCT(Trait.COOL, 0, 1, 2, 0, 0), QUICK_GETAWAY(KILLER_INSTINCT, -1, -1), GAG_ORDER(KILLER_INSTINCT, 1, -1),
+    FOCUS(Trait.COOL, 1, 2, 0, 0, 0), RINSE_AND_RELOAD(FOCUS, -1, -1), NO_SWEAT(FOCUS, -1, 1), PULL(FOCUS, 1, 1), HEAD_TO_HEAD(FOCUS, 1, -1), DEEP_BREATH(Trait.COOL, 1, 1, 0, 2, 0, HEAD_TO_HEAD),
+    SCORPION_STING(Trait.COOL, 1, 2, 2, 0, 0), NEUROTOXIN(SCORPION_STING, -1, -1), PARASITE(SCORPION_STING, 1, -1), ACCELERATED_TOXIN_ABSORPTION(SCORPION_STING, -1, 1), CORROSION(SCORPION_STING, 1, 1),
+    DEADEYE(Trait.COOL, 2, 3, 0, 0, 0, FOCUS), HIGH_NOON(DEADEYE, -1, -1), CALIFORNIA_REAPER(DEADEYE, 1, -1), LONG_SHOT(DEADEYE, -1, 1), QUICK_DRAW(DEADEYE, 1, 1),
+    NINJUTSU(Trait.COOL, 2, 3, 1, 0, 0, FELINE_FOOTWORK), CREEPING_DEATH(NINJUTSU, -1, -1), VANISHING_ACT(Trait.COOL, 2, 1, 1, -2, 0, CREEPING_DEATH), SHINOBI_SPRINT(NINJUTSU, -1, 1), SERPENTINE(NINJUTSU, 1, 1),
+    JUGGLER(Trait.COOL, 2, 3, 2, 0, 0, SCORPION_STING), PAY_IT_FORWARD(JUGGLER, -1, -1), SLEIGHT_OF_HAND(JUGGLER, -1, 1), ACT_OF_MERCY(JUGGLER, 1, -1), POUNCE(Trait.COOL, 2, 1, 2, 2, 0, ACT_OF_MERCY),
+    NERVES_OF_TUNGSTEN_STEEL(Trait.COOL, 3, 1, 0, -1, 0, DEADEYE), RUN_N_GUN(Trait.COOL, 3, 1, 0, 1, 0, DEADEYE), STYLE_OVER_SUBSTANCE(Trait.COOL, 3, 1, 1, 3, 0, NINJUTSU, PAY_IT_FORWARD);
+
+    public final Trait trait;
+    /** Its row from 0 to 3, how many levels it has, its column from 0 to 2, and its place around the middle of that. An across of 3 is halfway to the next column. */
+    public final int row, levels, column, across, down;
+    private final Perk[] needs;
+
+    Perk(Trait trait, int row, int levels, int column, int across, int down, Perk... needs) {
+        this.trait = trait;
+        this.row = row;
+        this.levels = levels;
+        this.column = column;
+        this.across = across;
+        this.down = down;
+        this.needs = needs;
     }
 
-    /** The last one of each skill costs two points. */
-    public int price() { return from == Skill.MOST ? 2 : 1; }
+    /** One of the smaller ones around a big one. */
+    Perk(Perk of, int across, int down) { this(of.trait, of.row, 1, of.column, across, down, of); }
+
+    /** The perks that need all their levels before this one opens. */
+    public List<Perk> needs() { return List.of(needs); }
+    /** What the attribute has to be. */
+    public int from() { return Trait.ROWS[row]; }
+    /** The big ones that a branch hangs on. */
+    public boolean big() { return row == 3 || levels > 1 || across == 0 && down == 0; }
+
     public String id() { return name().toLowerCase(Locale.ROOT); }
     public Component title() { return Component.translatable("perk.chromeneon." + id()); }
-    public Component about() { return Component.translatable("perk.chromeneon." + id() + ".about"); }
-    public static List<Perk> of(Skill skill) { return Arrays.stream(values()).filter(perk -> perk.skill == skill).toList(); }
+    /** What this level of it does. */
+    public Component about(int level) { return Component.translatable("perk.chromeneon." + id() + (levels > 1 ? "." + level : ".about")); }
+    public static List<Perk> of(Trait trait) { return Arrays.stream(values()).filter(perk -> perk.trait == trait).toList(); }
 }

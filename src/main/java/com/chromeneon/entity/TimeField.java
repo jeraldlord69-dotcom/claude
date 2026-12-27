@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class TimeField extends Entity {
     private static final int FADE = 6;   // ticks to ease in and out
-    public static final int SANDEVISTAN = 0, KERENZIKOV = 1, REFLEXES = 2; // what made it
+    public static final int SANDEVISTAN = 0, KERENZIKOV = 1, REFLEXES = 2, FOCUS = 3; // what made it
     public static final int TRAIL = 26;  // ticks the afterimages take to vanish once time runs normally again
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(TimeField.class, EntityDataSerializers.INT);
@@ -107,7 +107,7 @@ public class TimeField extends Entity {
         float reach = dodge ? Stats.DODGE_REACH : Stats.slowReach(tier()), distance = Mth.sqrt((float) target.distanceToSqr(this));
         if (distance >= reach) return 1;
         float strength = Math.min(1, (tickCount + 1F) / ease) * Math.min(1, left / (float) ease) * Math.min(1, (reach - distance) / (reach * 0.2F));
-        return Mth.lerp(strength, 1, kind() == REFLEXES ? Stats.reflexSpeed(tier()) : dodge ? Stats.dodgeSpeed(tier()) : Stats.worldSpeed(tier()));
+        return Mth.lerp(strength, 1, kind() == FOCUS ? 0.75F : kind() == REFLEXES ? Stats.reflexSpeed(tier()) : dodge ? Stats.dodgeSpeed(tier()) : Stats.worldSpeed(tier()));
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(OWNER, -1).define(TIER, 0).define(KIND, 0).define(LEFT, 0); }

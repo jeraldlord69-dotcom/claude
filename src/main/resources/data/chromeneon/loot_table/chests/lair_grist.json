@@ -77,6 +77,20 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "chromeneon:datashard",
+          "weight": 10
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.6
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "chromeneon:frag_grenade",
           "weight": 10,
           "modifier": {

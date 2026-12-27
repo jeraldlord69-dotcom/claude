@@ -3,6 +3,9 @@ package com.chromeneon.client;
 import com.chromeneon.client.body.FirstPersonArms;
 import com.chromeneon.cyberware.Cyberware;
 import com.chromeneon.cyberware.ImplantType;
+import com.chromeneon.cyberware.Perk;
+import com.chromeneon.cyberware.Perks;
+import com.chromeneon.cyberware.Skills;
 import com.chromeneon.cyberware.Stats;
 import com.chromeneon.cyberware.Tier;
 import com.chromeneon.network.Network;
@@ -27,6 +30,7 @@ final class ImplantMoves {
 
     static void listen() {
         InputEvent.InteractionKeyMappingTriggered.Attack.BUS.addListener((InputEvent.InteractionKeyMappingTriggered.Attack event) -> alternate(event));
+        InputEvent.InteractionKeyMappingTriggered.Attack.BUS.addListener((InputEvent.InteractionKeyMappingTriggered.Attack event) -> lunge());
         InputEvent.InteractionKeyMappingTriggered.UseItem.BUS.addListener(ImplantMoves::leap);
         InputEvent.InteractionKeyMappingTriggered.UseItem.BUS.addListener(ImplantMoves::rocket);
     }
@@ -39,6 +43,7 @@ final class ImplantMoves {
         jumpWasDown = down;
         if (!down) Cyberware.jumpedInAir = false;
         if (player == null) return;
+        slide(player);
         boolean grounded = player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger();
         if (grounded) jumps = 0;
         Tier ankles = Cyberware.shown.tier(ImplantType.FORTIFIED_ANKLES);
@@ -55,16 +60,55 @@ final class ImplantMoves {
     }
 
     /** A quick step to where you are walking, or backwards when you stand still. */
-    static void dodge(LocalPlayer player) {
+    static void dodge(LocalPlayer player, boolean dash) {
         var keys = Minecraft.getInstance().options;
         int ahead = (keys.keyUp.isDown() ? 1 : 0) - (keys.keyDown.isDown() ? 1 : 0), side = (keys.keyRight.isDown() ? 1 : 0) - (keys.keyLeft.isDown() ? 1 : 0);
         if (ahead == 0 && side == 0) ahead = -1;
         if (player.isPassenger() || player.isFallFlying()) return;
-        Vec3 way = Vec3.directionFromRotation(0, player.getYRot()).scale(ahead).add(Vec3.directionFromRotation(0, player.getYRot() + 90).scale(side)).normalize().scale(player.onGround() ? Stats.DODGE_PUSH : Stats.DODGE_PUSH * 0.6);
+        Vec3 way = Vec3.directionFromRotation(0, player.getYRot()).scale(ahead).add(Vec3.directionFromRotation(0, player.getYRot() + 90).scale(side)).normalize().scale((dash ? reach(player, ahead, side) : 1) * (player.onGround() || dash && Skills.has(player, Perk.AIR_DASH, 3) ? Stats.DODGE_PUSH : Stats.DODGE_PUSH * 0.6));
         player.setDeltaMovement(way.x, player.onGround() ? 0.14 : Math.max(0.05, player.getDeltaMovement().y), way.z);
     }
 
+    /** How far a dash with the perks goes: a little further in the air, and twice as far towards an enemy, but never past them. */
+    private static double reach(LocalPlayer player, int ahead, int side) {
+        double far = Skills.has(player, Perk.AIR_DASH, 2) ? 1.2 : 1;
+        if (!Skills.has(player, Perk.MAD_DASH)) return far;
+        Vec3 way = Vec3.directionFromRotation(0, player.getYRot()).scale(ahead).add(Vec3.directionFromRotation(0, player.getYRot() + 90).scale(side)).normalize();
+        double least = 99;
+        for (LivingEntity mob : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(12, 3, 12))) {
+            Vec3 to = mob.position().subtract(player.position()).multiply(1, 0, 1);
+            if (mob != player && com.chromeneon.weapon.SmartAim.isEnemy(mob) && to.length() > 2 && to.normalize().dot(way) > 0.85) least = Math.min(least, to.length());
+        }
+        return least > 90 ? far : far * Math.clamp((least - 1.5) / 4, 1, 2);
+    }
+
+    private static int slid;
+    private static boolean crouchWasDown;
+    /** Sneaking while you run lets you slide. */
+    private static void slide(LocalPlayer player) {
+        boolean down = Minecraft.getInstance().options.keyShift.isDown() && Minecraft.getInstance().gui.screen() == null, pressed = down && !crouchWasDown;
+        crouchWasDown = down;
+        if (slid > 0) slid--;
+        double fast = player.getDeltaMovement().horizontalDistance();
+        if (!pressed || slid > 0 || !player.onGround() || !wasSprinting || fast < 0.1 || player.isPassenger() || !Skills.has(player, Perk.POWER_SLIDE)) return;
+        slid = Perks.SLIDE_REST;
+        Vec3 way = player.getDeltaMovement().multiply(1, 0, 1).normalize().scale(1.05);
+        player.setDeltaMovement(way.x, -0.05, way.z);
+        Network.use(Cyberware.Action.SLIDE);
+    }
+    private static boolean wasSprinting;
+
     static void after() {
+        LocalPlayer glider = Minecraft.getInstance().player;
+        if (glider != null) {
+            wasSprinting = glider.isSprinting();
+            if (!glider.onGround() && !glider.isPassenger() && !glider.isFallFlying() && !glider.getAbilities().flying && Skills.has(glider, Perk.AERIAL_ACROBAT)) { // more say over where you go in the air
+                var keys = Minecraft.getInstance().options;
+                int ahead = (keys.keyUp.isDown() ? 1 : 0) - (keys.keyDown.isDown() ? 1 : 0), side = (keys.keyRight.isDown() ? 1 : 0) - (keys.keyLeft.isDown() ? 1 : 0);
+                Vec3 now = glider.getDeltaMovement(), way = Vec3.directionFromRotation(0, glider.getYRot()).scale(ahead).add(Vec3.directionFromRotation(0, glider.getYRot() + 90).scale(side));
+                if (way.lengthSqr() > 0 && now.horizontalDistance() < 0.55) glider.setDeltaMovement(now.add(way.normalize().scale(0.022)));
+            }
+        }
         LocalPlayer jumper = Minecraft.getInstance().player;
         Tier ankles = Cyberware.shown.tier(ImplantType.FORTIFIED_ANKLES);
         if (springing && jumper != null && ankles != null && !jumper.onGround() && jumper.getDeltaMovement().y > 0.2) { // the normal jump just happened, make it a high one
@@ -113,6 +157,15 @@ final class ImplantMoves {
         if (Cyberware.shown.leapWait > 0) CyberHud.deny(ImplantType.MANTIS_BLADES);
         else Network.leap(target.getId());
         return true;
+    }
+
+    /** Flash and Thunderclap: striking at someone just out of reach takes you there. */
+    private static void lunge() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS || !Skills.has(player, Perk.FLASH_AND_THUNDERCLAP) || player.getAttackStrengthScale(0.5F) < 0.9F) return;
+        LivingEntity target = aim(player, com.chromeneon.cyberware.Combat.LUNGE);
+        if (target != null && com.chromeneon.weapon.SmartAim.isEnemy(target)) Network.leap(target.getId());
     }
 
     private static LivingEntity aim(LocalPlayer player, float range) {
