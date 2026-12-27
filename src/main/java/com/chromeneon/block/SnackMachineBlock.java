@@ -36,12 +36,12 @@ public class SnackMachineBlock extends HorizontalDirectionalBlock {
         held.consume(1, player);
         if (player instanceof net.minecraft.server.level.ServerPlayer someone) com.chromeneon.cyberware.Cyberware.giveGoal(someone, "snack", "bought");
         var random = level.getRandom();
-        ItemStack out = switch (random.nextInt(10)) {
-            case 0, 1, 2 -> new ItemStack(Items.BREAD, 3);
-            case 3, 4 -> new ItemStack(Items.COOKED_CHICKEN, 2);
-            case 5, 6 -> new ItemStack(Items.PUMPKIN_PIE, 2);
-            case 7 -> new ItemStack(Items.GOLDEN_CARROT, 2);
-            case 8 -> new ItemStack(Items.HONEY_BOTTLE);
+        ItemStack out = switch (random.nextInt(12)) {
+            case 0, 1, 2 -> new ItemStack(ModItems.NOODLE_CUP.get(), 2);
+            case 3, 4, 5 -> new ItemStack(ModItems.VOLT_COLA.get(), 2);
+            case 6, 7 -> new ItemStack(ModItems.STREET_BURGER.get(), 2);
+            case 8, 9 -> new ItemStack(ModItems.STREET_SKEWER.get(), 3);
+            case 10 -> new ItemStack(ModItems.SUPPLIES.get(com.chromeneon.item.SupplyItem.Kind.FIRST_AID).get());
             default -> new ItemStack(ModItems.NEUROBLOCKER.get());
         };
         Block.popResourceFromFace(level, pos, state.getValue(FACING), out);

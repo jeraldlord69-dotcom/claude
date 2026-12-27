@@ -67,6 +67,21 @@ public final class ModItems {
     public static final Map<Attachment, RegistryObject<Item>> ATTACHMENTS = new EnumMap<>(Attachment.class);
     static { for (Attachment part : Attachment.values()) ATTACHMENTS.put(part, ITEMS.register(part.id(), () -> new AttachmentItem(part, properties(part.id()).stacksTo(16).rarity(part.rare() ? Rarity.EPIC : part.place == Attachment.Place.CHAMBER ? Rarity.RARE : Rarity.UNCOMMON)))); }
 
+    public static final Map<com.chromeneon.weapon.Grenade.Kind, RegistryObject<Item>> GRENADES = new EnumMap<>(com.chromeneon.weapon.Grenade.Kind.class);
+    static { for (var kind : com.chromeneon.weapon.Grenade.Kind.values()) GRENADES.put(kind, ITEMS.register(kind.id(), () -> new com.chromeneon.item.GrenadeItem(kind, properties(kind.id()).stacksTo(16).rarity(kind == com.chromeneon.weapon.Grenade.Kind.SEEKER ? Rarity.RARE : Rarity.UNCOMMON)))); }
+    /** Medicine and boosters. */
+    public static final Map<com.chromeneon.item.SupplyItem.Kind, RegistryObject<Item>> SUPPLIES = new EnumMap<>(com.chromeneon.item.SupplyItem.Kind.class);
+    static { for (var kind : com.chromeneon.item.SupplyItem.Kind.values()) SUPPLIES.put(kind, ITEMS.register(kind.id(), () -> new com.chromeneon.item.SupplyItem(kind, properties(kind.id()).stacksTo(16).rarity(kind.ordinal() < 2 ? Rarity.COMMON : kind == com.chromeneon.item.SupplyItem.Kind.RED_HAZE ? Rarity.RARE : Rarity.UNCOMMON)))); }
+    /** Street food. A steak gives 8 and 0.8. */
+    public static final RegistryObject<Item> NOODLE_CUP = food("noodle_cup", 9, 0.8F, false), STREET_BURGER = food("street_burger", 10, 0.9F, false), STREET_SKEWER = food("street_skewer", 6, 0.7F, false), VOLT_COLA = food("volt_cola", 3, 0.3F, true);
+
+    private static RegistryObject<Item> food(String name, int nutrition, float saturation, boolean drink) {
+        var food = new net.minecraft.world.food.FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation);
+        if (drink) food.alwaysEdible();
+        var how = drink ? net.minecraft.world.item.component.Consumables.defaultDrink().onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 600, 0))) : net.minecraft.world.item.component.Consumables.defaultFood();
+        return ITEMS.register(name, () -> new com.chromeneon.item.GadgetItem(name, properties(name).stacksTo(drink ? 16 : 64).food(food.build(), how.build())));
+    }
+
     public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem("contract", false, properties("contract").stacksTo(1).rarity(Rarity.RARE)));
 

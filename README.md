@@ -34,6 +34,10 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![Pistol, shotgun, smart rifle and katana](docs/weapons.png)
 
+![Skills, Street Cred and perks](docs/skills.png)
+
+![Grenades, medicine, boosters and street food](docs/supplies.png)
+
 ![Submachine gun, revolver and sniper rifle, and the parts for them](docs/weapons-2.png)
 
 | Fitting parts to a gun | Through the scope |
@@ -91,6 +95,7 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_bike.py` makes the motorbike's files and sounds. How it drives is in `entity/Bike.java`
 - Tools that write item files (`make_people.py`, `make_more.py` and others) also write `items/*.json`. Run `tools/blender/icons.py` for those items afterwards, or they go back to the slow 3D icon
 - `tools/make_arsenal.py` makes the files, sounds and screen pictures of the 0.17.0 weapons and all attachments; their shapes are in `tools/blender/design_arsenal.py`. How strong a gun with its parts is: `weapon/Build.java`
+- `tools/make_skills.py` makes the sounds of skills and perks; what they do is in `cyberware/Skills.java`. `tools/make_supplies.py` makes the files and sounds of grenades, medicine and food; their shapes are in `tools/blender/design_supplies.py`
 - `tools/make_keepers.py` makes the voices and sounds of the four bosses of the small places
 - `tools/make_rook.py` makes Sable Rook's sounds and item files
 - `tools/checks/audit.py` looks for missing textures, names, sounds, recipes and loot

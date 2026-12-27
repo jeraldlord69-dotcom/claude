@@ -54,6 +54,9 @@ public final class Skills {
     private float credProgress;
     private final Set<Perk> perks = EnumSet.noneOf(Perk.class);
 
+    /** Only the tests set this: nobody learns anything, so their numbers stay the same. */
+    static boolean paused;
+
     // Only while you play
     private boolean news;
     private int windRest, bloodLeft, blood, streak;
@@ -117,7 +120,7 @@ public final class Skills {
     /** Practice with a skill. */
     public void learn(ServerPlayer player, Skill skill, float amount) {
         int i = skill.ordinal();
-        if (amount <= 0 || levels[i] >= Skill.MOST || player.isCreative() || player.isSpectator()) return;
+        if (paused || amount <= 0 || levels[i] >= Skill.MOST || player.isCreative() || player.isSpectator()) return;
         progress[i] += amount;
         news = true;
         int before = levels[i];
@@ -133,7 +136,7 @@ public final class Skills {
 
     /** People talk about what you did. */
     public void earn(ServerPlayer player, float amount) {
-        if (amount <= 0 || cred >= MOST_CRED || player.isCreative() || player.isSpectator()) return;
+        if (paused || amount <= 0 || cred >= MOST_CRED || player.isCreative() || player.isSpectator()) return;
         credProgress += amount;
         news = true;
         int before = cred;
@@ -230,7 +233,7 @@ public final class Skills {
             case SMART_RIFLE -> Skill.INTELLIGENCE;
             case PISTOL, REVOLVER, SNIPER -> Skill.COOL;
         };
-        if (with instanceof Rocket) return Skill.TECH;
+        if (with instanceof Rocket || with instanceof com.chromeneon.weapon.Grenade) return Skill.TECH;
         if (source.is(DamageTypes.LIGHTNING_BOLT)) return Skill.INTELLIGENCE; // quickhacks
         if (source.is(DamageTypeTags.IS_PROJECTILE)) return Skill.COOL;
         if (with != player || !source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MACE_SMASH)) return null;
@@ -257,6 +260,7 @@ public final class Skills {
 
     /** A hit of yours, after your implants. */
     float strengthen(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+        if (player.hasEffect(com.chromeneon.registry.ModEffects.RED_HAZE.getHolder().orElseThrow())) amount *= 1 + com.chromeneon.item.SupplyItem.HAZE_POWER;
         Skill skill = of(player, source);
         if (skill == null) return amount;
         if (!source.is(DamageTypes.LIGHTNING_BOLT)) amount *= 1 + level(skill) * Skill.EACH; // a quickhack has it already

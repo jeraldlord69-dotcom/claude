@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 30,
+  "ticks": 100,
+  "costs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "chromeneon:frag_grenade",
+    "count": 3
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 110,
+  "ticks": 160,
+  "costs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:health_booster",
+    "count": 2
+  }
+}

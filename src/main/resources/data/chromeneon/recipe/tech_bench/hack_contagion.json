@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "quickhacks",
-  "order": 2650,
+  "order": 2770,
   "ticks": 200,
   "costs": [
     {

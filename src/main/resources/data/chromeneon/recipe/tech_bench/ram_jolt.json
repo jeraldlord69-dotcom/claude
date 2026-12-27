@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 120,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 4
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:ram_jolt",
+    "count": 2
+  }
+}

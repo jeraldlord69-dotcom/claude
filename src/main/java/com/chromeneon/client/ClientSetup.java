@@ -67,6 +67,7 @@ public final class ClientSetup {
         RENDERERS.register("cyberpsycho", () -> (EntityRendererProvider<com.chromeneon.mob.Cyberpsycho>) MobRenderers.OfPsycho::new);
         RENDERERS.register("kiln", () -> (EntityRendererProvider<com.chromeneon.mob.Kiln>) MobRenderers.OfKiln::new);
         RENDERERS.register("rook", () -> (EntityRendererProvider<com.chromeneon.mob.Rook>) MobRenderers.OfRook::new);
+        RENDERERS.register("grenade", () -> (EntityRendererProvider<com.chromeneon.weapon.Grenade>) com.chromeneon.client.weapon.GrenadeRenderer::new);
         RENDERERS.register("rocket", () -> (EntityRendererProvider<com.chromeneon.weapon.Rocket>) com.chromeneon.client.weapon.RocketRenderer::new);
         RENDERERS.register("grist", () -> (EntityRendererProvider<com.chromeneon.mob.Grist>) given -> new MobRenderers.OfKeeper<>(given, "grist", new com.chromeneon.client.mob.KeeperModels.Grist(), com.chromeneon.mob.Grist.SIZE, 0.8F));
         RENDERERS.register("vesper", () -> (EntityRendererProvider<com.chromeneon.mob.Vesper>) given -> new MobRenderers.OfKeeper<>(given, "vesper", new com.chromeneon.client.mob.KeeperModels.Vesper(), com.chromeneon.mob.Vesper.SIZE, 0.5F));

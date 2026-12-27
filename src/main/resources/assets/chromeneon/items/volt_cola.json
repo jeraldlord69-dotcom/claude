@@ -1,0 +1,24 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/volt_cola"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/volt_cola",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
+  }
+ }
+}

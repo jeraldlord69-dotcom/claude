@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 90,
+  "ticks": 100,
+  "costs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    },
+    {
+      "item": "minecraft:sweet_berries",
+      "count": 6
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:first_aid",
+    "count": 2
+  }
+}

@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "augments",
-  "order": 2450,
+  "order": 2570,
   "ticks": 280,
   "costs": [
     {

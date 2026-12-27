@@ -134,7 +134,9 @@ public final class Jobs {
         List<ItemStack> pay = new ArrayList<>();
         pay.add(new ItemStack(Items.EMERALD, level * 4 + random.nextInt(4) + trust * level));
         switch (level) {
-            case 1 -> pay.add(switch (random.nextInt(6)) {
+            case 1 -> pay.add(switch (random.nextInt(8)) {
+                case 6 -> new ItemStack(ModItems.GRENADES.get(com.chromeneon.weapon.Grenade.Kind.values()[random.nextInt(5)]).get(), 4);
+                case 7 -> new ItemStack(ModItems.SUPPLIES.get(com.chromeneon.item.SupplyItem.Kind.values()[random.nextInt(5)]).get(), 2);
                 case 0 -> new ItemStack(ModItems.PISTOL_ROUNDS.get(), 32);
                 case 1 -> new ItemStack(ModItems.SHOTGUN_SHELLS.get(), 14);
                 case 2 -> new ItemStack(ModItems.NEUROBLOCKER.get(), 2);

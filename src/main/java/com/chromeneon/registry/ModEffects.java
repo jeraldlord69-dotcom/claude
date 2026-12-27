@@ -12,5 +12,8 @@ public final class ModEffects {
 
     public static final RegistryObject<MobEffect> BLEEDING = EFFECTS.register("bleeding", BleedEffect::new);
 
+    /** From Red Haze: everything you do hurts more. The bonus itself is in Skills.strengthen. */
+    public static final RegistryObject<MobEffect> RED_HAZE = EFFECTS.register("red_haze", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xFF5A2E) {});
+
     private ModEffects() {}
 }

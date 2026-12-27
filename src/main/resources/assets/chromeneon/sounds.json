@@ -840,5 +840,66 @@
     "sounds": [
       "chromeneon:skill/perk"
     ]
+  },
+  "weapon.grenade.pin": {
+    "subtitle": "subtitles.chromeneon.grenade.pin",
+    "sounds": [
+      "chromeneon:supply/pin"
+    ]
+  },
+  "weapon.grenade.flash": {
+    "subtitle": "subtitles.chromeneon.grenade.flash",
+    "sounds": [
+      "chromeneon:supply/flash"
+    ]
+  },
+  "weapon.grenade.emp": {
+    "subtitle": "subtitles.chromeneon.grenade.emp",
+    "sounds": [
+      "chromeneon:supply/emp"
+    ]
+  },
+  "weapon.grenade.fire": {
+    "subtitle": "subtitles.chromeneon.grenade.fire",
+    "sounds": [
+      "chromeneon:supply/fire"
+    ]
+  },
+  "weapon.grenade.smoke": {
+    "subtitle": "subtitles.chromeneon.grenade.smoke",
+    "sounds": [
+      "chromeneon:supply/smoke"
+    ]
+  },
+  "weapon.grenade.seek": {
+    "subtitle": "subtitles.chromeneon.grenade.seek",
+    "sounds": [
+      "chromeneon:supply/seek"
+    ]
+  },
+  "weapon.grenade.bounce": {
+    "subtitle": "subtitles.chromeneon.grenade.bounce",
+    "sounds": [
+      "chromeneon:supply/bounce_1",
+      "chromeneon:supply/bounce_2"
+    ]
+  },
+  "item.inhale": {
+    "subtitle": "subtitles.chromeneon.inhale",
+    "sounds": [
+      "chromeneon:supply/inhale"
+    ]
+  },
+  "item.inject": {
+    "subtitle": "subtitles.chromeneon.inject",
+    "sounds": [
+      "chromeneon:supply/inject"
+    ]
+  },
+  "item.boost": {
+    "subtitle": "subtitles.chromeneon.boost",
+    "sounds": [
+      "chromeneon:supply/boost"
+    ]
   }
 }

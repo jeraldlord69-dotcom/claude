@@ -62,6 +62,12 @@ public final class ModEntities {
                     .clientTrackingRange(8).updateInterval(4)
                     .build(ENTITIES.key("rocket")));
 
+    public static final RegistryObject<EntityType<com.chromeneon.weapon.Grenade>> GRENADE = ENTITIES.register("grenade",
+            () -> EntityType.Builder.<com.chromeneon.weapon.Grenade>of(com.chromeneon.weapon.Grenade::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).noSave().noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(2)
+                    .build(ENTITIES.key("grenade")));
+
     /** Two seats, a little behind the middle. Its size is that of a player, so it fits wherever you do. */
     public static final RegistryObject<EntityType<com.chromeneon.entity.Bike>> BIKE = ENTITIES.register("bike",
             () -> EntityType.Builder.<com.chromeneon.entity.Bike>of(com.chromeneon.entity.Bike::new, MobCategory.MISC)

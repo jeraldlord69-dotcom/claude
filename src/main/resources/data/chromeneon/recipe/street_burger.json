@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "M",
+    "B"
+  ],
+  "key": {
+    "B": "minecraft:bread",
+    "M": "minecraft:cooked_beef"
+  },
+  "result": {
+    "id": "chromeneon:street_burger",
+    "count": 2
+  }
+}

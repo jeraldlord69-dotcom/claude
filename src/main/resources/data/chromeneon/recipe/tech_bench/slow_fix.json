@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 100,
+  "ticks": 100,
+  "costs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    },
+    {
+      "item": "minecraft:apple",
+      "count": 3
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "chromeneon:slow_fix",
+    "count": 2
+  }
+}

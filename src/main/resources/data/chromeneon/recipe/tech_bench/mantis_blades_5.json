@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "implants",
-  "order": 340,
+  "order": 460,
   "ticks": 600,
   "costs": [
     {

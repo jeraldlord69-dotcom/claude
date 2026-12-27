@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KEM",
+    "WWW",
+    " B "
+  ],
+  "key": {
+    "K": "minecraft:dried_kelp",
+    "E": "minecraft:egg",
+    "M": "minecraft:brown_mushroom",
+    "W": "minecraft:wheat",
+    "B": "minecraft:paper"
+  },
+  "result": {
+    "id": "chromeneon:noodle_cup",
+    "count": 2
+  }
+}

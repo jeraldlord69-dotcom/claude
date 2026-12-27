@@ -2,7 +2,7 @@
   "type": "chromeneon:station",
   "station": "chromeneon:tech_bench",
   "tab": "gear",
-  "order": 40,
+  "order": 160,
   "ticks": 400,
   "costs": [
     {

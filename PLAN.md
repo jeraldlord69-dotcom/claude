@@ -272,7 +272,7 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings, and Y the parts of the gun in your hand. All can be changed under Controls.
+V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings, Y the parts of the gun in your hand, and U skills and Street Cred. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -294,6 +294,46 @@ Made on the Weapons page of the Tech Bench. For comparison, a full bow shot does
 - Bullets are real things in the world: a Sandevistan slows them, a katana can turn them, and endermen dodge them like arrows.
 - All guns do between 9 and 13 damage a second with reloading, if every round hits.
 - Numbers are in `weapon/Gun.java` and `weapon/KatanaItem.java`.
+
+## Skills and Street Cred (stage 14, 0.18.0)
+
+Press **U**. Nothing here is crafted: you get better by playing.
+
+- **Five skills**, up to level 20. Each one grows with the damage you do in its own way, and only against enemies. Every level makes that way of fighting 1% stronger. Vanilla weapons count too
+- **Street Cred**, up to 25, comes from beating enemies (a ganger 6, a cyberpsycho 90, a boss of a small place 120, Sable Rook 300) and from jobs (30 for each star). Every level is one point for a perk, and fixers pay better when people know you
+- **30 perks**, six for each skill. They open at levels 2, 5, 8, 12, 16 and 20. All of them together cost 35 points and you get 25, so you have to choose. Starting over costs 10 experience levels
+- You keep all of it when you die. Creative players don't train
+
+| Skill | Trained by | Perks, from level 2 to 20 |
+|---|---|---|
+| Body | Fists, axes, shotguns and taking hits | **Thick Skin**: you take 6% less damage; **Second Wind**: beating an enemy gives back a heart, once every 3 seconds; **Hard Knuckles**: fists, implanted arms, axes and maces do 12% more damage; **Buckshot**: shotguns do 15% more damage; **Stubborn**: below a third of your health you take 25% less damage; **Heavyweight**: three extra hearts |
+| Reflexes | Swords, katanas, blades and submachine guns | **Light Feet**: you are 6% faster on foot; **Cat Landing**: falling hurts half as much; **Momentum**: beating an enemy with a blade makes you much faster for 5 seconds; **Rhythm**: with submachine guns and smart rifles every sixth hit does double damage; **Sidestep**: every eighth shot or arrow misses you, on average; **Quick Recovery**: all implants are ready again 20% sooner |
+| Tech | Making things at the Tech Bench, rockets and fitting implants | **Fast Hands**: The Tech Bench works twice as fast for you; **Scavenger**: every fifth enemy drops something useful on top: metal, redstone, quartz or gunpowder; **Spare Rounds**: rounds you make at the Tech Bench come out half as many again; **Steady Surgeon**: fitting and removing implants doesn't hurt any more; **Lucky Salvage**: one time in five the Tech Bench gives half of the materials back; **Built for Chrome**: your implants strain you less: up to 12 more Humanity |
+| Intelligence | Quickhacks, smart rounds and scanning | **Spare Memory**: your Cyberdeck has 2 more RAM; **Fast Bus**: RAM comes back 20% faster; **Salvaged Code**: beating someone while your quickhack works on them gives 2 RAM back; **Long Look**: Kiroshi Optics outline enemies 8 blocks further, and scan again 40% sooner; **Deep Roots**: your quickhacks last 25% longer; **Root Access**: your quickhacks are 20% stronger |
+| Cool | Pistols, bows, long shots and headshots | **Soft Steps**: while you sneak, enemies notice you from only half as far; **Steady Breath**: 20% less recoil, and shots stray 20% less; **Headhunter**: headshots do 12% more damage; **Cold Blood**: for 10 seconds after beating an enemy you take 4% less damage, up to five times over; **Finisher**: 20% more damage to enemies below 30% health; **First Strike**: 40% more damage to anyone who isn't after you yet |
+
+Everything is in `cyberware/Skills.java`. For testing with cheats: `/cyberware skills 20 25`.
+
+## Grenades, medicine and street food (stage 15, 0.18.0)
+
+Grenades and medicine are made on the Gear page of the Tech Bench. Right click throws a grenade, and while you sneak it only rolls a few blocks. They bounce, never break blocks and never hurt whoever threw them.
+
+| Thing | Price | Makes | What it does |
+|---|---|---|---|
+| Frag Grenade | 4 iron ingot, 4 gunpowder, 2 flint | 3 | Up to 16 damage within 4 blocks |
+| Flash Grenade | 3 iron ingot, 2 gunpowder, 4 glowstone dust | 3 | Stuns and blinds everyone within 8 blocks for 4 seconds |
+| EMP Grenade | 6 copper ingot, 2 gunpowder, 8 redstone, 1 amethyst shard | 3 | Shuts down drones and people with implants for a moment, and burns their circuits |
+| Fire Grenade | 3 glass bottle, 6 coal, 2 gunpowder, 1 blaze powder | 3 | Breaks where it lands and burns there for 6 seconds |
+| Smoke Grenade | 2 iron ingot, 4 coal, 3 paper, 3 sugar | 3 | Nobody can see you in the cloud from more than 3 blocks away. Lasts 10 seconds |
+| Seeker Grenade | 4 iron ingot, 4 gunpowder, 6 redstone, 1 ender pearl | 2 | Flies to the closest enemy by itself. Up to 14 damage |
+| First Aid Inhaler | 2 glass bottle, 6 sweet berries, 1 glistering melon slice, 4 iron nugget | 2 | 4 hearts at once |
+| Slow Fix | 2 glass bottle, 3 apple, 1 golden carrot, 1 slime ball | 2 | Heals you bit by bit for 10 seconds |
+| Health Booster | 3 glass bottle, 1 golden apple, 1 honey bottle | 2 | 4 extra hearts for 3 minutes, or until they are gone |
+| RAM Jolt | 3 glass bottle, 8 redstone, 4 lapis lazuli, 1 amethyst shard | 2 | Fills the RAM of your Cyberdeck |
+| Sprint Booster | 3 glass bottle, 10 sugar, 4 feather, 4 cocoa beans | 2 | Faster feet and hands for 3 minutes |
+| Red Haze | 3 glass bottle, 2 blaze powder, 4 nether wart, 1 fermented spider eye | 2 | 25% more damage for 30 seconds. Costs 15 Humanity |
+
+**Street food** comes from the crafting table, from snack machines and from chests: Noodle Cup (wheat, dried kelp, egg, brown mushroom, paper), Street Burger (bread and cooked beef), Street Skewer (cooked chicken, carrot, stick) and Volt Cola (sugar, sweet berries, iron nuggets, glowstone dust), which also makes you quicker for half a minute.
 
 ## Attachments (stage 12, 0.17.0)
 
@@ -455,6 +495,14 @@ Press K, or open Mods, Chrome & Neon, Config. Three pages:
 - [x] 11. A motorbike for two, much better frame rates, and no more cities (0.16.0)
 - [x] 12. Submachine gun, revolver, sniper rifle, and 15 attachments for every gun (0.17.0). Also fixed: at some distances a round could fly right through someone
 - [x] 13. Four small places in the world, each with its own boss, its own trophy and a chest (0.17.0)
+- [x] 14. Street Cred, five skills and 30 perks (0.18.0)
+- [x] 15. Six grenades, medicine, boosters and street food (0.18.0)
+- [ ] 16. Armour and clothes: street, netrunner and corporate
+- [ ] 17. More weapons: assault rifle, light machine gun, a charged rifle that shoots through walls, hammer, baton, throwing knives
+- [ ] 18. More enemies: netrunners, heavies, snipers, turrets, a walker
+- [ ] 19. A home of your own: stash, bed, wardrobe, terminal
+- [ ] 20. Cars
+- [ ] 21. The Deep Net: a dimension inside the network, with a final boss
 
 Each stage is built, checked, saved here (code and finished jar), and tested in game before the next one starts.
 Numbers here are starting points and will change after play testing.

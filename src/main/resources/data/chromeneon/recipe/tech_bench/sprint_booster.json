@@ -1,0 +1,29 @@
+{
+  "type": "chromeneon:station",
+  "station": "chromeneon:tech_bench",
+  "tab": "gear",
+  "order": 130,
+  "ticks": 120,
+  "costs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 10
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:cocoa_beans",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "chromeneon:sprint_booster",
+    "count": 2
+  }
+}

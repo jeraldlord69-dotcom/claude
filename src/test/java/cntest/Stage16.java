@@ -31,7 +31,9 @@ class Stage16 {
     float hurtFrom(float health, float amount) { p.setHealth(health); p.damageCooldownTime = 0; p.hurtServer(level, level.damageSources().mobAttack(z), amount); float lost = health - p.getHealth(); p.setHealth(p.getMaxHealth()); return lost; }
     static boolean near(float a, float b) { return Math.abs(a - b) < 0.03 * Math.max(1, Math.abs(b)); }
 
+    static void pause(boolean on) { try { var f = Skills.class.getDeclaredField("paused"); f.setAccessible(true); f.setBoolean(null, on); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); } }
     Stage16(Stage15 done) {
+        pause(false);
         w = done.w; p = done.p; level = done.level; base = done.base; w.free = false;
         then(3, () -> { w.clean(); w.at(0, 0); p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); p.removeAllEffects(); p.getInventory().clearContent(); set(0, 0); for (BodySystem sys : BodySystem.values()) for (int i = 0; i < sys.slots; i++) body().remove(p, sys, i); p.getInventory().clearContent(); body().refresh(p); s().forget(p); set(0, 0); check("starts with nothing", s().cred() == 0 && s().points() == 0 && s().level(Skill.BODY) == 0);
             for (Perk k : Perk.values()) check(k + " is closed at the start", !s().can(k)); check("thirty perks, six each", Perk.values().length == 30 && Arrays.stream(Skill.values()).allMatch(k -> Perk.of(k).size() == 6));

@@ -458,6 +458,9 @@ public final class Deck {
         return false;
     }
 
+    /** Knocks someone out for a moment, like a flash grenade does. Bosses shake it off much sooner. */
+    public static void stun(ServerPlayer by, LivingEntity on, int ticks) { start(by, on, Hack.SONIC_SHOCK, 1).left = tough(on) ? Math.round(ticks * Hack.TOUGH_TIME) : ticks; }
+
     /** Whether its weapon doesn't work. */
     public static boolean glitched(LivingEntity mob) { return !RUNNING.isEmpty() && on(mob, Hack.WEAPON_GLITCH); }
     /** Whether its implants don't work. */

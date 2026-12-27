@@ -470,6 +470,10 @@ public final class Quiet {
     }
 
     /** Anyone an attack around you may hit: not you, your friends, your pets or an armour stand. */
+    public static boolean boss(Entity who) { return who.typeHolder().is(BOSSES); }
+    /** Whether there is metal in this one. */
+    public static boolean chromed(LivingEntity who) { return who.typeHolder().is(CHROMED); }
+
     public static boolean mayHurt(ServerPlayer player, LivingEntity near) {
         if (near == player || !near.isAlive() || player.isAlliedTo(near) || near instanceof ArmorStand) return false;
         return !(near instanceof OwnableEntity pet) || pet.getOwnerReference() == null || !player.getUUID().equals(pet.getOwnerReference().getUUID());
@@ -533,10 +537,11 @@ public final class Quiet {
             if (quiet != null && quiet.hidden() && !(event.getLookingEntity() != null && event.getLookingEntity().typeHolder().is(BOSSES))) event.modifyVisibility(0);
             Tier paws = quiet == null ? null : quiet.body.tier(ImplantType.LYNX_PAWS);
             if (paws != null) event.modifyVisibility(Stats.lynxSeen(paws));
+            if (event.getLookingEntity() != null && com.chromeneon.weapon.Grenade.hides(event.getEntity(), event.getLookingEntity())) event.modifyVisibility(0);
             if (quiet != null) event.modifyVisibility(quiet.body.skills.seen((ServerPlayer) event.getEntity()));
         });
         LivingChangeTargetEvent.BUS.addListener((LivingChangeTargetEvent event) -> {
-            if (event.getNewTarget() != null && Deck.ignores(event.getEntity(), event.getNewTarget())) return true;
+            if (event.getNewTarget() != null && (Deck.ignores(event.getEntity(), event.getNewTarget()) || com.chromeneon.weapon.Grenade.hides(event.getNewTarget(), event.getEntity()))) return true;
             Quiet quiet = of(event.getNewTarget());
             return quiet != null && quiet.hidden() && !event.getEntity().typeHolder().is(BOSSES);
         });

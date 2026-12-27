@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "V",
+    "S"
+  ],
+  "key": {
+    "C": "minecraft:cooked_chicken",
+    "V": "minecraft:carrot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "chromeneon:street_skewer",
+    "count": 2
+  }
+}
