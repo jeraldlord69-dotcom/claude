@@ -165,6 +165,10 @@ public final class Quiet {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() == null || source.getEntity() == player || player.damageCooldownTime > 0) return false;
         Tier plating = body.tier(ImplantType.NANO_PLATING), fiber = body.tier(ImplantType.NEOFIBER);
         boolean flying = source.is(DamageTypeTags.IS_PROJECTILE);
+        if (body.skills.avoids(player, source)) {
+            Cyberware.play(player, ModSounds.PLATING.get(), 0.5F);
+            return true;
+        }
         if (plating != null && flying && body.waiting(ImplantType.NANO_PLATING) == 0) body.rest(ImplantType.NANO_PLATING, plating);
         else if (fiber == null || !flying && !source.isDirect() || player.getRandom().nextFloat() >= Stats.fiberChance(fiber)) return false;
         Cyberware.play(player, ModSounds.PLATING.get(), 0.7F);
@@ -484,9 +488,9 @@ public final class Quiet {
         });
         LivingHurtEvent.BUS.addListener((LivingHurtEvent event) -> {
             Quiet hurt = of(event.getEntity());
-            if (hurt != null && !aching && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setAmount(hurt.soften((ServerPlayer) event.getEntity(), event.getSource(), event.getAmount()));
+            if (hurt != null && !aching && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setAmount(hurt.body.skills.soften((ServerPlayer) event.getEntity(), event.getSource(), hurt.soften((ServerPlayer) event.getEntity(), event.getSource(), event.getAmount())));
             Quiet hitter = event.getSource().getEntity() == event.getEntity() ? null : of(event.getSource().getEntity());
-            if (hitter != null) event.setAmount(hitter.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getAmount()));
+            if (hitter != null) event.setAmount(hitter.body.skills.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getSource(), hitter.strengthen((ServerPlayer) event.getSource().getEntity(), event.getEntity(), event.getAmount())));
         });
         net.minecraftforge.event.entity.living.LivingExperienceDropEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) -> {
             Quiet killer = of(event.getAttackingPlayer());
@@ -500,8 +504,10 @@ public final class Quiet {
             Entity by = event.getSource().getEntity();
             DamageCounter.count(event);
             if (!(by instanceof LivingEntity) || by == victim) return;
+            if (by instanceof ServerPlayer player) of(player).body.skills.practise(player, victim, event.getSource(), event.getAmount());
             if (victim instanceof ServerPlayer player) {
                 Quiet quiet = of(player);
+                quiet.body.skills.suffered(player, event.getAmount());
                 quiet.fighting(player);
                 quiet.reflexes(player, event.getAmount());
                 if (!shocking) quiet.shock(player);
@@ -516,7 +522,10 @@ public final class Quiet {
         LivingDeathEvent.BUS.addListener((LivingDeathEvent event) -> {
             LivingEntity victim = event.getEntity();
             if (victim instanceof ServerPlayer player && of(player).revive(player, event.getSource())) return true;
-            if (event.getSource().getEntity() instanceof ServerPlayer player && player != victim) of(player).killed(player, victim);
+            if (event.getSource().getEntity() instanceof ServerPlayer player && player != victim) {
+                of(player).killed(player, victim);
+                of(player).body.skills.killed(player, victim, event.getSource());
+            }
             return false;
         });
         LivingEvent.LivingVisibilityEvent.BUS.addListener((LivingEvent.LivingVisibilityEvent event) -> {
@@ -524,6 +533,7 @@ public final class Quiet {
             if (quiet != null && quiet.hidden() && !(event.getLookingEntity() != null && event.getLookingEntity().typeHolder().is(BOSSES))) event.modifyVisibility(0);
             Tier paws = quiet == null ? null : quiet.body.tier(ImplantType.LYNX_PAWS);
             if (paws != null) event.modifyVisibility(Stats.lynxSeen(paws));
+            if (quiet != null) event.modifyVisibility(quiet.body.skills.seen((ServerPlayer) event.getEntity()));
         });
         LivingChangeTargetEvent.BUS.addListener((LivingChangeTargetEvent event) -> {
             if (event.getNewTarget() != null && Deck.ignores(event.getEntity(), event.getNewTarget())) return true;

@@ -822,5 +822,23 @@
     "sounds": [
       "chromeneon:mob/keeper_shielded"
     ]
+  },
+  "skill.up": {
+    "subtitle": "subtitles.chromeneon.skill",
+    "sounds": [
+      "chromeneon:skill/up"
+    ]
+  },
+  "skill.cred": {
+    "subtitle": "subtitles.chromeneon.cred",
+    "sounds": [
+      "chromeneon:skill/cred"
+    ]
+  },
+  "skill.perk": {
+    "subtitle": "subtitles.chromeneon.perk",
+    "sounds": [
+      "chromeneon:skill/perk"
+    ]
   }
 }

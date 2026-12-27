@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:black_contract"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.legend.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.legend.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "chromeneon:main/cred"
+}

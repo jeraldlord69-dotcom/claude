@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:burner_phone"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.cred.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.cred.text"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "chromeneon:main/perk"
+}

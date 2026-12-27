@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:gorilla_arms_5"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.mastered.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.mastered.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ],
+  "parent": "chromeneon:main/perk"
+}

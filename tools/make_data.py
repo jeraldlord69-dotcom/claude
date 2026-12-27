@@ -571,6 +571,21 @@ def goal(name, icon, parent, title, text, item=None, frame="task", when=None, go
     else: data["display"].update(background="minecraft:gui/advancements/backgrounds/stone", announce_to_chat=False)
     cn(f"advancement/main/{name}", data); LANG[f"advancements.chromeneon.{name}.title"] = title; LANG[f"advancements.chromeneon.{name}.text"] = text
 any_of = lambda *items: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": [mc(i) for i in items]}]}}
+# ---- Skills and perks. What they do is in cyberware/Skills.java, so the numbers here have to match ----
+SKILLS = {"body": ("Body", "Fists, axes, shotguns and taking hits train it"), "reflexes": ("Reflexes", "Swords, katanas, blades and submachine guns train it"), "tech": ("Tech", "Making things at the Tech Bench, rockets and fitting implants train it"),
+    "intelligence": ("Intel", "Quickhacks, smart rounds and scanning train it"), "cool": ("Cool", "Pistols, bows, long shots and headshots train it")}
+PERKS = {
+    "thick_skin": ("Thick Skin", "You take 6% less damage"), "second_wind": ("Second Wind", "Beating an enemy gives back a heart, once every 3 seconds"), "hard_knuckles": ("Hard Knuckles", "Fists, implanted arms, axes and maces do 12% more damage"),
+    "buckshot": ("Buckshot", "Shotguns do 15% more damage"), "stubborn": ("Stubborn", "Below a third of your health you take 25% less damage"), "heavyweight": ("Heavyweight", "Three extra hearts"),
+    "light_feet": ("Light Feet", "You are 6% faster on foot"), "cat_landing": ("Cat Landing", "Falling hurts half as much"), "momentum": ("Momentum", "Beating an enemy with a blade makes you much faster for 5 seconds"),
+    "rhythm": ("Rhythm", "With submachine guns and smart rifles every sixth hit does double damage"), "sidestep": ("Sidestep", "Every eighth shot or arrow misses you, on average"), "quick_recovery": ("Quick Recovery", "All implants are ready again 20% sooner"),
+    "fast_hands": ("Fast Hands", "The Tech Bench works twice as fast for you"), "scavenger": ("Scavenger", "Every fifth enemy drops something useful on top: metal, redstone, quartz or gunpowder"), "spare_rounds": ("Spare Rounds", "Rounds you make at the Tech Bench come out half as many again"),
+    "steady_surgeon": ("Steady Surgeon", "Fitting and removing implants doesn't hurt any more"), "lucky_salvage": ("Lucky Salvage", "One time in five the Tech Bench gives half of the materials back"), "built_for_chrome": ("Built for Chrome", "Your implants strain you less: up to 12 more Humanity"),
+    "spare_memory": ("Spare Memory", "Your Cyberdeck has 2 more RAM"), "fast_bus": ("Fast Bus", "RAM comes back 20% faster"), "salvaged_code": ("Salvaged Code", "Beating someone while your quickhack works on them gives 2 RAM back"),
+    "long_look": ("Long Look", "Kiroshi Optics outline enemies 8 blocks further, and scan again 40% sooner"), "deep_roots": ("Deep Roots", "Your quickhacks last 25% longer"), "root_access": ("Root Access", "Your quickhacks are 20% stronger"),
+    "soft_steps": ("Soft Steps", "While you sneak, enemies notice you from only half as far"), "steady_breath": ("Steady Breath", "20% less recoil, and shots stray 20% less"), "headhunter": ("Headhunter", "Headshots do 12% more damage"),
+    "cold_blood": ("Cold Blood", "For 10 seconds after beating an enemy you take 4% less damage, up to five times over"), "finisher": ("Finisher", "20% more damage to enemies below 30% health"), "first_strike": ("First Strike", "40% more damage to anyone who isn't after you yet")}
+
 goal("root", "sandevistan_5", None, "Chrome & Neon", "Dig up some redstone. Every edgerunner starts small", when=any_of("redstone"))
 goal("tech_bench", "tech_bench", "root", "Open for Business", "Build a Tech Bench")
 goal("kiroshi", "kiroshi_1", "tech_bench", "Second Sight", "Make a pair of Kiroshi Optics", when=any_of(*[CN + f"kiroshi_{t}" for t in range(1, 6)]))
@@ -600,6 +615,11 @@ beaten("grist", "wrecker", "Scrapped", "Beat Grist in his scrapyard. Noodle bars
 beaten("vesper", "jammer", "Pulled the Plug", "Beat Vesper Null in her server crypt")
 beaten("kessa", "still_blade", "Second Fastest", "Beat Kessa Vale at her quiet shrine")
 beaten("matron", "hive_link", "Production Halted", "Beat the Matron in her nest")
+by_hand = {"trigger": "minecraft:impossible"}  # these four are given by Skills.java
+goal("perk", "kiroshi_1", "root", "Learning by Doing", "Learn your first perk", when=by_hand, got="learned")
+goal("cred", "burner_phone", "perk", "They Know Your Name", "Reach Street Cred 5", when=by_hand, got="earned")
+goal("legend", "black_contract", "cred", "Talk of the Town", "Reach Street Cred 25", frame="challenge", when=by_hand, got="earned")
+goal("mastered", "gorilla_arms_5", "perk", "Ten Thousand Hours", "Get any skill to level 20", frame="challenge", when=by_hand, got="learned")
 goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
@@ -757,6 +777,12 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "hud.chromeneon.scan.found": "Enemies found: %s", "hud.chromeneon.scan.clear": "No enemies in range", "hud.chromeneon.psychosis": "Cyberpsychosis", "hud.chromeneon.psychosis.help": "Use a Neuroblocker",
     "death.attack.chromeneon.cyberpsychosis": "%1$s lost their mind to the chrome", "death.attack.chromeneon.cyberpsychosis.player": "%1$s lost their mind to the chrome while fighting %2$s",
     "death.attack.chromeneon.surgery": "%1$s didn't survive the ripperdoc", "death.attack.chromeneon.surgery.player": "%1$s didn't survive the ripperdoc while fighting %2$s",
+    **{f"skill.chromeneon.{n}": title for n, (title, _) in SKILLS.items()}, **{f"skill.chromeneon.{n}.about": about for n, (_, about) in SKILLS.items()}, **{f"perk.chromeneon.{n}": title for n, (title, _) in PERKS.items()}, **{f"perk.chromeneon.{n}.about": about for n, (_, about) in PERKS.items()},
+    "key.chromeneon.skills": "Skills and Street Cred", "gui.chromeneon.skills.title": "Skills", "gui.chromeneon.skills.cred": "Street Cred", "gui.chromeneon.skills.point": "%s point to spend", "gui.chromeneon.skills.points": "%s points to spend", "gui.chromeneon.skills.bonus": "+%s%% power",
+    "gui.chromeneon.skills.known": "Learned", "gui.chromeneon.skills.needs": "Needs %s %s. %s", "gui.chromeneon.skills.learn": "Click it again to learn it for 1 point", "gui.chromeneon.skills.learn2": "Click it again to learn it for 2 points",
+    "gui.chromeneon.skills.poor": "Costs 1 point. Win fights and finish jobs for more Street Cred", "gui.chromeneon.skills.poor2": "Costs 2 points. Win fights and finish jobs for more Street Cred", "gui.chromeneon.skills.forget": "Start over: %s levels", "gui.chromeneon.skills.sure": "Click again to forget all",
+    "hud.chromeneon.skill": "%s is now %s", "hud.chromeneon.skill.opens": "%s is now %s. A new perk is open", "hud.chromeneon.cred": "Street Cred %s. Points to spend: %s (%s)", "commands.chromeneon.skills": "All skills are now %s, Street Cred %s",
+    "subtitles.chromeneon.skill": "Skill improves", "subtitles.chromeneon.cred": "Street Cred rises", "subtitles.chromeneon.perk": "Perk learned",
     "commands.chromeneon.humanity": "Humanity is now %s (your limit is %s)", "commands.chromeneon.refresh": "All implants are ready and your Humanity is full", "entity.chromeneon.time_field": "Slowed Time",
     "gui.chromeneon.chair.remove": "Remove", "gui.chromeneon.chair.none": "You are not carrying an implant for this", "gui.chromeneon.chair.make": "Make one at a Tech Bench", "gui.chromeneon.chair.soon": "No implants for this yet",
     "gui.chromeneon.chair.too_much": "Your mind can't take that much", "gui.chromeneon.chair.humanity": "Humanity",

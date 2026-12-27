@@ -109,7 +109,8 @@ public final class Deck {
             }
         }
         if (target != player) halo(level, target, hack);
-        run(player, body, target, hack, Stats.deckPower(deck));
+        body.skills.learn(player, Skill.INTELLIGENCE, hack.ram * 3);
+        run(player, body, target, hack, Stats.deckPower(deck) * body.skills.hackPower());
         return true;
     }
 
@@ -216,6 +217,7 @@ public final class Deck {
     private static Running start(ServerPlayer by, LivingEntity on, Hack hack, float power) {
         int time = hack == Hack.REBOOT_OPTICS ? Math.round(hack.time * power) : hack.time;
         if ((tough(on) || on instanceof Player && on != by) && hack.group != Hack.Group.COMBAT && hack != Hack.MELTDOWN && hack != Hack.BLACKWALL_GATEWAY && hack != Hack.SOFT_TARGET) time = Math.round(time * Hack.TOUGH_TIME);
+        time = Math.round(time * Cyberware.of(by).skills.hackTime());
         RUNNING.removeIf(r -> r.on == on && r.hack == hack);
         Running next = new Running(by, on, hack, power, time);
         RUNNING.add(next);
@@ -227,6 +229,9 @@ public final class Deck {
         }
         return next;
     }
+
+    /** Whether a quickhack of this player works on someone right now. */
+    static boolean hacked(ServerPlayer by, LivingEntity on) { return RUNNING.stream().anyMatch(r -> r.on == on && r.by == by); }
 
     private static void send(ServerPlayer by, LivingEntity on, Hack hack, float power, Vec3 place) {
         Running next = start(by, on, hack, power);

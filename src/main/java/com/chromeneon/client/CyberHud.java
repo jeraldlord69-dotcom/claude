@@ -43,6 +43,7 @@ public final class CyberHud {
 
     public static final KeyMapping HACKS = new KeyMapping("key.chromeneon.quickhacks", InputConstants.KEY_N, KEYS);
     public static final KeyMapping PARTS = new KeyMapping("key.chromeneon.gun_parts", InputConstants.KEY_Y, KEYS);
+    public static final KeyMapping SKILLS = new KeyMapping("key.chromeneon.skills", InputConstants.KEY_U, KEYS);
     public static final KeyMapping HACK_WHEEL = new KeyMapping("key.chromeneon.hack_wheel", InputConstants.KEY_LALT, KEYS);
 
     private static final int SLOT = 22;
@@ -88,6 +89,7 @@ public final class CyberHud {
             if (com.chromeneon.weapon.Gun.of(mc.player.getMainHandItem()) == null) mc.player.sendOverlayMessage(Neon.styled(Neon.Type.TITLE, Component.translatable("hud.chromeneon.no_gun")));
             else mc.gui.setScreen(new com.chromeneon.client.screen.GunScreen());
         }
+        if (pressed(SKILLS)) mc.gui.setScreen(new com.chromeneon.client.screen.SkillScreen());
         if (pressed(SETTINGS)) mc.gui.setScreen(new SettingsScreen(null));
         if (pressed(SCAN)) press(mc, body, Cyberware.Action.SCAN, ImplantType.KIROSHI, body.scanWait > 0);
         if (pressed(NIGHT)) press(mc, body, Cyberware.Action.NIGHT_VISION, ImplantType.KIROSHI, !body.nightVision && body.nightCharge < 1);

@@ -27,6 +27,7 @@ public final class Network {
     private record Damage(int target, float amount, int kind) {}
     private record Deck(int what, int a, int b) {}
     private record Fit(int what, int which) {}
+    private record Learn(int perk) {}
     private record Hacked(int target, int hack, int time) {}
     private record Pinged(int[] who, int time) {}
 
@@ -36,7 +37,10 @@ public final class Network {
     /** For the Hands message: things you do with a gun besides shooting. */
     public static final int RELOAD = 0, AIM = 1, LOWER = 2;
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(9).simpleChannel()
+    /** For the Learn message, in place of a perk: forget all of them. */
+    public static final int FORGET = 999;
+
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(ChromeNeon.id("main")).networkProtocolVersion(10).simpleChannel()
             .messageBuilder(Use.class).direction(PacketFlow.SERVERBOUND)
             .encoder((Use message, FriendlyByteBuf out) -> out.writeVarInt(message.action)).decoder(in -> new Use(in.readVarInt()))
             .consumerMainThread((message, context) -> {
@@ -104,6 +108,15 @@ public final class Network {
                 if (message.what == SLOT_IN) Gunner.of(player).fit(player, message.which);
                 else Gunner.of(player).takeOff(player, message.which);
             }).add()
+            .messageBuilder(Learn.class).direction(PacketFlow.SERVERBOUND)
+            .encoder((Learn message, FriendlyByteBuf out) -> out.writeVarInt(message.perk)).decoder(in -> new Learn(in.readVarInt()))
+            .consumerMainThread((message, context) -> {
+                ServerPlayer player = context.getSender();
+                var perks = com.chromeneon.cyberware.Perk.values();
+                if (player == null || !player.isAlive() || player.isSpectator()) return;
+                if (message.perk == FORGET) Cyberware.of(player).skills.forget(player);
+                else if (message.perk >= 0 && message.perk < perks.length) Cyberware.of(player).skills.take(player, perks[message.perk]);
+            }).add()
             .messageBuilder(Hacked.class).direction(PacketFlow.CLIENTBOUND)
             .encoder((Hacked message, FriendlyByteBuf out) -> out.writeVarInt(message.target).writeVarInt(message.hack).writeVarInt(message.time)).decoder(in -> new Hacked(in.readVarInt(), in.readVarInt(), in.readVarInt()))
             .consumerMainThread((message, context) -> com.chromeneon.client.HackMarks.receive(message.target, message.hack, message.time)).add()
@@ -135,6 +148,9 @@ public final class Network {
 
     /** Fits an attachment from this place in your bag to the gun you hold, or takes this one off. */
     public static void fit(int what, int which) { CHANNEL.send(new Fit(what, which), PacketDistributor.SERVER.noArg()); }
+
+    /** Learns a perk, or forgets all of them. */
+    public static void learn(int perk) { CHANNEL.send(new Learn(perk), PacketDistributor.SERVER.noArg()); }
 
     public static void deck(int what, int a, int b) { CHANNEL.send(new Deck(what, a, b), PacketDistributor.SERVER.noArg()); }
 
