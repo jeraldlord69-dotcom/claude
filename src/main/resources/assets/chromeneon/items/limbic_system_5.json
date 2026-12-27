@@ -1,9 +1,24 @@
 {
  "model": {
-  "type": "minecraft:special",
-  "base": "chromeneon:item/limbic_system",
-  "model": {
-   "type": "geckolib:geckolib"
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/limbic_system_5"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/limbic_system",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
   }
  }
 }

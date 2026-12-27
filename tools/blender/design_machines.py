@@ -50,7 +50,7 @@ def tech_bench():
     return m
 
 
-def cushion(m, bone, a, b, puff=.22, rows=0, axis="z", bow=0):
+def cushion(m, bone, a, b, puff=.22, rows=0, axis="z", bow=0, mat="leather"):
     """Upholstery: a soft pillow with rounded edges, full in the middle."""
     import bmesh
     a, b = Vector(a), Vector(b); mid, half = (a + b) / 2, (b - a) / 2; n = 3; k = min(half) * .75
@@ -59,7 +59,7 @@ def cushion(m, bone, a, b, puff=.22, rows=0, axis="z", bow=0):
     for v in bm.verts:
         q = v.co.copy(); core = Vector([max(-(half[i] - k), min(half[i] - k, q[i] * half[i])) for i in range(3)]); d = Vector([q[i] * half[i] - core[i] for i in range(3)]); d = d.normalized() * k if d.length > 1e-6 else d; p = core + d; u = [p[i] / half[i] for i in range(3) if i != thin]; p[thin] *= 1 + puff * max(0, 1 - u[0] ** 4) * max(0, 1 - u[1] ** 4)
         v.co = mid + p
-    m.add(bone, bm, "leather", sharp=80)
+    m.add(bone, bm, mat, sharp=80)
 @designs.model
 def ripperdoc_chair():
     m = Model("ripperdoc_chair", "block", 2048); m.fine = .8

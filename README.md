@@ -38,12 +38,6 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 |---|---|---|
 | ![A shot](docs/pistol.png) | ![Rounds steering to a target](docs/smart-rifle.png) | ![A cut](docs/katana.png) |
 
-![Downtown at night](docs/downtown.png)
-
-![Its streets](docs/downtown-street.png)
-
-![Inside the corporate tower: the lab, and the vault](docs/tower.png)
-
 ![Neon signs: 12 pictures in 6 colours](docs/neon-signs.png)
 
 ![The people of the city](docs/people.png)
@@ -53,6 +47,8 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 | ![No two are the same](docs/cyberpsycho.png) | ![The job board](docs/fixer.png) |
 
 ![Sable Rook, the last boss](docs/sable-rook.png)
+
+![The motorbike in its six colours](docs/motorbike.png)
 
 **Contains flashing effects.** Press K in the game to turn them down.
 
@@ -67,7 +63,7 @@ Coming from 0.10.0 or older? The ores and materials the mod used to add turn int
 **Models come from Blender** since 0.9.0. In `tools/blender`:
 - `design_*.py` holds the shapes, built with the tools in `kit.py`. `bones.json` says which parts move
 - `bake.py OUT 192 2 gpu` works out the light, shadow and glow for each one (needs Blender or its `bpy` package)
-- Then, in this order: `paint.py OUT` colours all tiers and writes the shapes, `far.py` makes the light versions, `pack.py` makes the textures small
+- Then, in this order: `paint.py OUT` colours all tiers and writes the shapes, `far.py` makes the two lighter versions, `icons.py` draws the pictures for the inventory, `pack.py` makes the textures small
 - The game reads them with `client/mesh/Mesh.java`. GeckoLib still moves the parts
 
 The older `make_*.py` tools below still make sounds, icons, animations and data, but they also write their old box models. After running `make_implants.py`, `make_arms.py`, `make_cyber.py`, `make_weapons.py`, `make_machines.py` or `make_assets.py`, bring back the Blender textures and the files in `geckolib/models` with git. `checks/preview.py` only shows those old box models; use `look` in `paint.py` for the new ones.
@@ -84,6 +80,8 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_quickhacks.py` makes the quickhacks' files and sounds, `tools/hack_icons.py` holds their little pictures, and `tools/blender/quickhacks.py` puts those on the chips (run it after `paint.py`)
 - `tools/make_more.py` and `tools/make_extra.py` make the item files and sounds of the implants from 0.11.0 and 0.12.0, and of the augments
 - `tools/make_city.py` draws the city blocks and signs, `tools/make_buildings.py` builds the buildings block by block, and `tools/city.py` lists their names. Where they appear and what their chests hold is in `make_data.py`, and `world/CityStructure.java` checks the ground
+- `tools/make_bike.py` makes the motorbike's files and sounds. How it drives is in `entity/Bike.java`
+- Tools that write item files (`make_people.py`, `make_more.py` and others) also write `items/*.json`. Run `tools/blender/icons.py` for those items afterwards, or they go back to the slow 3D icon
 - `tools/make_rook.py` makes Sable Rook's sounds and item files
 - `tools/checks/audit.py` looks for missing textures, names, sounds, recipes and loot
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client

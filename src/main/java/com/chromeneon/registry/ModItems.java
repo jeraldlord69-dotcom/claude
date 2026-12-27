@@ -63,6 +63,9 @@ public final class ModItems {
 
     public static final RegistryObject<Item> BLACK_CONTRACT = ITEMS.register("black_contract", () -> new ContractItem("black_contract", true, properties("black_contract").stacksTo(1).rarity(Rarity.EPIC)));
 
+    /** The motorbike in each colour, in the order of ModBlocks.NEON. */
+    public static final List<RegistryObject<Item>> BIKES = java.util.stream.IntStream.range(0, ModBlocks.NEON.length).mapToObj(i -> ITEMS.register(ModBlocks.NEON[i] + "_bike", () -> (Item) new com.chromeneon.item.BikeItem(i, properties(ModBlocks.NEON[i] + "_bike").stacksTo(1).rarity(Rarity.RARE)))).toList();
+
     /** Every implant in every tier: IMPLANTS.get(type).get(tier.ordinal()). */
     public static final Map<ImplantType, List<RegistryObject<Item>>> IMPLANTS = new EnumMap<>(ImplantType.class);
 

@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:cyan_bike"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.bike.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.bike.text"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chromeneon:cyan_bike",
+              "chromeneon:magenta_bike",
+              "chromeneon:yellow_bike",
+              "chromeneon:orange_bike",
+              "chromeneon:green_bike",
+              "chromeneon:violet_bike"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "parent": "chromeneon:main/tech_bench"
+}

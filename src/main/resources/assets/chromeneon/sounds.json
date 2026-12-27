@@ -648,5 +648,34 @@
     "sounds": [
       "chromeneon:mob/rook_death"
     ]
+  },
+  "entity.bike.hum": {
+    "sounds": [
+      "chromeneon:bike/hum"
+    ]
+  },
+  "entity.bike.start": {
+    "subtitle": "subtitles.chromeneon.bike.start",
+    "sounds": [
+      "chromeneon:bike/start"
+    ]
+  },
+  "entity.bike.boost": {
+    "subtitle": "subtitles.chromeneon.bike.boost",
+    "sounds": [
+      "chromeneon:bike/boost"
+    ]
+  },
+  "entity.bike.charge": {
+    "subtitle": "subtitles.chromeneon.bike.charge",
+    "sounds": [
+      "chromeneon:bike/charge"
+    ]
+  },
+  "entity.bike.hit": {
+    "subtitle": "subtitles.chromeneon.bike.hit",
+    "sounds": [
+      "chromeneon:bike/hit"
+    ]
   }
 }

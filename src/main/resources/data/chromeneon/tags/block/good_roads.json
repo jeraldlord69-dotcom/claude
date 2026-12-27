@@ -1,0 +1,25 @@
+{
+  "values": [
+    "chromeneon:wet_asphalt",
+    "chromeneon:wet_asphalt_slab",
+    "chromeneon:wet_asphalt_stairs",
+    "chromeneon:road_line",
+    "chromeneon:concrete_panel",
+    "chromeneon:concrete_panel_slab",
+    "chromeneon:concrete_panel_stairs",
+    "chromeneon:dark_panel",
+    "chromeneon:dark_panel_slab",
+    "minecraft:dirt_path",
+    "minecraft:smooth_stone",
+    "minecraft:smooth_stone_slab",
+    "minecraft:stone_bricks",
+    "minecraft:polished_andesite",
+    "minecraft:polished_deepslate",
+    "minecraft:smooth_quartz",
+    "minecraft:bricks",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate",
+    "#minecraft:planks",
+    "#minecraft:wooden_slabs"
+  ]
+}

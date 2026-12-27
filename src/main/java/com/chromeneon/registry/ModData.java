@@ -27,5 +27,9 @@ public final class ModData {
     public static final RegistryObject<DataComponentType<List<Hack>>> HACKS = TYPES.register("hacks",
             () -> DataComponentType.<List<Hack>>builder().persistent(Hack.CODEC.listOf()).networkSynchronized(Hack.STREAM.apply(ByteBufCodecs.list())).build());
 
+    /** How full the battery of a bike is, from 0 to 1000. */
+    public static final RegistryObject<DataComponentType<Integer>> CHARGE = TYPES.register("charge",
+            () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     private ModData() {}
 }

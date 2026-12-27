@@ -1,9 +1,24 @@
 {
  "model": {
-  "type": "minecraft:special",
-  "base": "chromeneon:item/newton_module",
-  "model": {
-   "type": "geckolib:geckolib"
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/newton_module_4"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/newton_module",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
   }
  }
 }

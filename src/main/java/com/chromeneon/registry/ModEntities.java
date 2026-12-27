@@ -62,6 +62,13 @@ public final class ModEntities {
                     .clientTrackingRange(8).updateInterval(4)
                     .build(ENTITIES.key("rocket")));
 
+    /** Two seats, a little behind the middle. Its size is that of a player, so it fits wherever you do. */
+    public static final RegistryObject<EntityType<com.chromeneon.entity.Bike>> BIKE = ENTITIES.register("bike",
+            () -> EntityType.Builder.<com.chromeneon.entity.Bike>of(com.chromeneon.entity.Bike::new, MobCategory.MISC)
+                    .sized(0.95F, 1.2F).eyeHeight(1).noLootTable().passengerAttachments(new net.minecraft.world.phys.Vec3(0, 0.98, -0.22), new net.minecraft.world.phys.Vec3(0, 1.08, -0.80))
+                    .clientTrackingRange(10).updateInterval(2)
+                    .build(ENTITIES.key("bike")));
+
     // The people of the city. How strong they are is in their own classes
     public static final RegistryObject<EntityType<Ganger>> GANGER = ENTITIES.register("ganger",
             () -> EntityType.Builder.<Ganger>of(Ganger::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build(ENTITIES.key("ganger")));

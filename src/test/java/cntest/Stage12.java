@@ -31,7 +31,7 @@ class Stage12 {
         w = done.w; p = done.p; level = done.level; base = done.base; sky = base.atY(180);
         then(2, () -> { w.clean(); w.at(0, 0); blocks(); }); then(2, this::uses); then(2, this::digging); then(4, this::dug);
         for (int i = 0; i < PLACES.length; i++) { int n = i; then(2, () -> place(n)); then(3, () -> placed(n)); }
-        then(2, this::chests); then(2, this::settle); then(200, this::settled); for (int i = 0; i < 6; i++) { String name = PLACES[i]; then(2, () -> found(name)); } then(2, () -> found("downtown")); then(2, this::downtown); then(2, this::often); then(2, this::hard); then(8, this::harder);
+        then(2, this::chests); then(2, this::settle); then(200, this::settled); for (int i = 0; i < 6; i++) { String name = PLACES[i]; then(2, () -> found(name)); } then(2, () -> check("no new cities", level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(ResourceKey.create(Registries.STRUCTURE_SET, ChromeNeon.id("downtown"))).isEmpty())); then(2, this::often); then(2, this::hard); then(8, this::harder);
         then(4, () -> { w.clean(); finished = true; });
     }
     void then(int wait, Runnable what) { steps.put(at += wait, what); }
@@ -83,7 +83,7 @@ class Stage12 {
     }
     void often() {
         var state = level.getChunkSource().getGeneratorState(); var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET); var all = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        for (String name : new String[] {"city", "downtown"}) { var set = sets.getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, ChromeNeon.id(name))).value(); var placed = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement(); int grid = placed.spacing(), tried = 0, made = 0; int reach = name.equals("city") ? 6 : 5; long start = System.nanoTime();
+        for (String name : new String[] {"city"}) { var set = sets.getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, ChromeNeon.id(name))).value(); var placed = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement(); int grid = placed.spacing(), tried = 0, made = 0; int reach = name.equals("city") ? 6 : 5; long start = System.nanoTime();
             for (int gx = -reach; gx <= reach; gx++) for (int gz = -reach; gz <= reach; gz++) { var chunk = placed.getPotentialStructureChunk(state.getLevelSeed(), gx * grid, gz * grid); tried++; boolean any = false; for (var entry : set.structures()) { var begun = entry.structure().value().generate(entry.structure(), level.dimension(), level.registryAccess(), level.getChunkSource().getGenerator(), level.getChunkSource().getGenerator().getBiomeSource(), level.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build()), level.getChunkSource().randomState(), level.getServer().getStructureTemplateManager(), level.getSeed(), chunk, level, entry.structure().value().biomes()::contains); if (begun != null && !begun.getPieces().isEmpty()) { any = true; break; } } if (any) made++; }
             double apart = made == 0 ? 0 : 16 * grid * Math.sqrt(tried / (double) made); check(name + ": " + made + " of " + tried + " places are flat enough, so one every " + Math.round(apart) + " blocks or so. " + (System.nanoTime() - start) / 1000000 / tried + " ms for each", made > 2 && apart < (name.equals("city") ? 900 : 2200)); }
     }

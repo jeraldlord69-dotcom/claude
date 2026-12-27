@@ -18,6 +18,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> BENCH_WORK = sound("block.tech_bench.work");
     public static final RegistryObject<SoundEvent> BENCH_DONE = sound("block.tech_bench.done");
     public static final RegistryObject<SoundEvent> CHAIR_SIT = sound("block.ripperdoc_chair.sit");
+    public static final RegistryObject<SoundEvent> BIKE_HUM = sound("entity.bike.hum"), BIKE_START = sound("entity.bike.start"), BIKE_BOOST = sound("entity.bike.boost"), BIKE_CHARGE = sound("entity.bike.charge"), BIKE_HIT = sound("entity.bike.hit");
     public static final RegistryObject<SoundEvent> UI_CLICK = sound("ui.click");
 
     public static final RegistryObject<SoundEvent> SANDEVISTAN_START = sound("implant.sandevistan.start");

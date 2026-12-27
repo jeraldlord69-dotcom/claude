@@ -343,12 +343,6 @@ He leaves netherite, a nether star, diamonds, a strong quickhack, and about one 
 
 Neon buildings stand on fairly flat land, about one every 600 blocks: a **noodle bar** (safe, with a fixer), a **street corner** (safe), a **clinic** with a Ripperdoc Chair (2 guards and a drone), a **drone relay** (3 drones, chest on top), a **gang hideout** (5 gangers) and **flats** with a ladder to the roof (3 gangers and a drone). Guards belong to the place: they stay near it, and don't come back once they are gone.
 
-### Downtown (stage 9, 0.15.0)
-
-Rare, on flat ground: plains, savanna, desert, forests, taiga, badlands and meadows. A crossroad, streets with whatever buildings the world picks, and always one **corporate tower**. Noodle bars and gang hideouts sometimes hold a **City Map** to the nearest one.
-
-The tower has nine floors and one ladder. **Corporate Guards** (44 health, better armour, quicker and more accurate than gangers) hold every floor, and a cyberpsycho waits on the last. The chests get better on the way up: office, servers, lab, armoury, and the **vault** with an implant of tier 4 or 5, an augment with a price, strong quickhacks and netherite.
-
 ### City blocks
 
 32 blocks, all made from vanilla materials, and all shown in the creative inventory:
@@ -365,6 +359,33 @@ The tower has nine floors and one ladder. **Corporate Guards** (44 health, bette
 | Neon Signs in 6 colours, 12 pictures | the same, and iron nuggets. Right click for the next picture, sneak for the one before |
 
 Asphalt and panels also come as slabs and stairs, panels as walls too, and a stonecutter cuts them.
+
+## Motorbike (stage 11, 0.16.0)
+
+Made on the Gear page of the Tech Bench: 24 iron, 16 copper, 16 redstone, 4 leather, 3 diamonds and a dye for its colour (cyan, magenta, yellow, orange, lime or purple).
+
+- Put it on the ground like a boat, right click to get on, steer with the walking keys. Sneak to get off, hit it a few times to pick it up again
+- About 43 km/h on normal ground, 58 on asphalt, concrete and paved roads, 30 on sand, snow and mud. Hold jump to go 40% faster, which costs three times the power
+- One charge lasts 3000 blocks. Right click with redstone for 10%, or with a block of redstone for 90%. Empty, it only crawls
+- A second player can sit behind you. Dyes repaint it
+- It climbs one block, slides on ice, and hurts what it hits at speed
+
+Numbers are in `entity/Bike.java`.
+
+## Speed (0.16.0)
+
+What the mod adds to the time for one picture, measured on a slow computer without a graphics card:
+
+| Scene | Before | Now |
+|---|---|---|
+| Implant display | 9.3 ms | about 1 ms |
+| A hotbar full of the mod's items | 18.6 ms | about 3 ms |
+| A gun in your hand | 6.7 ms | 0.4 to 3.7 ms |
+| Six Ripperdoc Chairs | 54.6 ms | 4.2 ms |
+| Six motorbikes | 57.6 ms | 5.8 ms |
+| Buildings with machines | 17.7 ms | 4.4 ms |
+
+How: items in the inventory are drawn as pictures, models have a middle and a far version, and sides that look away from you are left out.
 
 ## Settings (stage 8, 0.15.0)
 
@@ -391,8 +412,11 @@ Press K, or open Mods, Chrome & Neon, Config. Three pages:
 - [x] Sable Rook, the last boss (0.15.0)
 - [x] 7. Neon signs, city blocks, and buildings that generate with guards and loot (0.15.0)
 - [x] 8. The display can move and change size, settings for each world, and balance (0.15.0). Also fixed: gangers always dropped their rare things. An augment, a quickhack or an emerald is now as rare as it was meant to be
-- [x] 9. Downtown: a city the game puts together, with the corporate tower (0.15.0)
+- [x] 9. Downtown: a city the game puts together, with the corporate tower (0.15.0). Taken out of the world again in 0.16.0
 - [x] 10. Final check of everything together (0.15.0): every stage's checks in one run, two players, Vulkan, an old world, and an audit for missing textures, names, sounds, recipes and loot
+- [x] 11. A motorbike for two, much better frame rates, and no more cities (0.16.0)
+- [ ] 12. Submachine gun, revolver, sniper rifle, and attachments for every gun
+- [ ] 13. Small places in the world, each with its own boss and loot
 
 Each stage is built, checked, saved here (code and finished jar), and tested in game before the next one starts.
 Numbers here are starting points and will change after play testing.

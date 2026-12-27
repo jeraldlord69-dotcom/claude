@@ -49,6 +49,8 @@ for full, (_, wall) in city.FAMILIES.items():
         shaped(f"{full}_{kind}", pattern, {"#": CN + full}, count, CN + full, B_)
         cn(f"recipe/{full}_{kind}_cut", {"type": "minecraft:stonecutting", "ingredient": CN + full, "result": {"id": f"{CN}{full}_{kind}", **({"count": 2} if kind == "slab" else {})}})
 
+for colour, (_, _, dye) in city.NEON.items(): blueprint(f"{colour}_bike", "gear", 20, {"iron_ingot": 24, "copper_ingot": 16, "redstone": 16, "leather": 4, "diamond": 3, dye: 1}, f"{CN}{colour}_bike")
+
 # Each tier is an upgrade: it uses up the tier below it
 def tiers(name, prices, seconds):
     for t, price in enumerate(prices): blueprint(f"{name}_{t + 1}", "implants", seconds[t], {**({CN + f"{name}_{t}": 1} if t else {}), **price}, CN + f"{name}_{t + 1}")
@@ -423,6 +425,8 @@ def tag(space, kind, name, values): dump(f"data/{space}/tags/{kind}/{name}.json"
 tag("minecraft", "block", "mineable/pickaxe", [CN + b for b in ("tech_bench", "ripperdoc_chair")] + [CN + n for n in city.NAMES if "neon" not in n])
 for kind in ("slab", "stairs", "wall"):
     for of in ("block", "item"): tag("minecraft", of, kind if kind == "stairs" else kind + "s", [CN + n for n in city.NAMES if n.endswith("_" + kind)])
+tag("chromeneon", "block", "good_roads", [CN + n for n in ("wet_asphalt", "wet_asphalt_slab", "wet_asphalt_stairs", "road_line", "concrete_panel", "concrete_panel_slab", "concrete_panel_stairs", "dark_panel", "dark_panel_slab")] + [MC + b for b in ("dirt_path", "smooth_stone", "smooth_stone_slab", "stone_bricks", "polished_andesite", "polished_deepslate", "smooth_quartz", "bricks", "cobblestone", "cobbled_deepslate")] + ["#minecraft:planks", "#minecraft:wooden_slabs"])   # a bike goes faster on these
+tag("chromeneon", "block", "bad_roads", ["#minecraft:sand", "#minecraft:snow", "#minecraft:leaves"] + [MC + b for b in ("gravel", "mud", "soul_sand", "soul_soil", "farmland", "clay")])   # and slower on these
 tag("minecraft", "damage_type", "bypasses_armor", [CN + k for k in ("cyberpsychosis", "surgery", "bleeding", "painducer")])
 tag("minecraft", "damage_type", "bypasses_effects", [CN + "painducer"])   # armour and potions already had their say about the hit itself
 for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_type/{kind}", {"exhaustion": 0.0, "message_id": f"chromeneon.{kind}", "scaling": "never"})
@@ -466,15 +470,14 @@ for n in PLACES:
     cn(f"worldgen/template_pool/{n}", {"elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": CN + n, "processors": {"processors": []}, "projection": "rigid"}}], "fallback": "minecraft:empty"})
     cn(f"worldgen/structure/{n}", {"type": "chromeneon:city", "reach": 7, "steepest": 7, "biomes": "#chromeneon:has_buildings", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + n, "size": 1, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
 cn("worldgen/structure_set/city", {"placement": {"type": "minecraft:random_spread", "spacing": 18, "separation": 7, "salt": 207720771, "exclusion_zone": {"chunk_count": 5, "other_set": "minecraft:villages"}}, "structures": [{"structure": CN + n, "weight": w} for n, w in PLACES.items()]})
-# Downtown: a crossroad, streets with buildings along them, and always one tower. First what may follow a piece, and how often
+# Downtown was a whole city, in 0.15.0 only
 PIECES = {"crossroad": {"crossroad": 1}, "street": {"street_1": 1, "street_2": 1}, "avenue": {"avenue": 1}, "end": {"end_1": 1, "end_2": 1}, "tower": {"tower": 1},
           "lot": {"flats": 5, "club": 3, "market": 3, "warehouse": 3, "hideout": 3, "noodle_bar": 3, "clinic": 2, "parking": 2, "relay": 2}}
 for n, pieces in PIECES.items(): cn(f"worldgen/template_pool/downtown/{n}", {"elements": [{"weight": w, "element": {"element_type": "minecraft:single_pool_element", "location": CN + p, "processors": {"processors": []}, "projection": "rigid"}} for p, w in pieces.items()], "fallback": "minecraft:empty"})
 tag("chromeneon", "worldgen/biome", "has_downtown", [MC + b for b in ("plains", "sunflower_plains", "snowy_plains", "desert", "savanna", "badlands", "meadow", "forest", "birch_forest", "flower_forest", "taiga", "snowy_taiga")])
 cn("worldgen/structure/downtown", {"type": "chromeneon:city", "reach": 30, "steepest": 16, "biomes": "#chromeneon:has_downtown", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + "downtown/crossroad", "size": 5, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 112, "use_expansion_hack": False})
-cn("worldgen/structure_set/downtown", {"placement": {"type": "minecraft:random_spread", "spacing": 23, "separation": 11, "salt": 1188207743, "exclusion_zone": {"chunk_count": 8, "other_set": "minecraft:villages"}}, "structures": [{"structure": CN + "downtown", "weight": 1}]})
-tag("chromeneon", "worldgen/structure", "city", [CN + n for n in PLACES] + [CN + "downtown"]); tag("chromeneon", "worldgen/structure", "on_city_maps", [CN + "downtown"])
-def city_map(chance): return {"rolls": 1, **only([{"type": "minecraft:random_chance", "chance": chance}]), "entries": [{"type": "minecraft:item", "name": "minecraft:filled_map", "modifier": [{"type": "minecraft:exploration_map", "destination": "#chromeneon:on_city_maps", "decoration": "minecraft:red_x", "zoom": 2, "search_radius": 40, "skip_existing_chunks": False}, {"type": "minecraft:set_name", "name": {"translate": "item.chromeneon.city_map", "italic": False}, "target": "item_name"}, {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]}]}
+# It isn't in any structure set, so the world makes no new ones. The pieces are still here for worlds that have one already
+tag("chromeneon", "worldgen/structure", "city", [CN + n for n in PLACES])
 def one(item, low=1, high=1, weight=10): return {"type": "minecraft:item", "name": mc(item), "weight": weight, **({"modifier": {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}} if high > 1 else {})}
 def pool(low, high, *entries, chance=None): return {"rolls": low if low == high else {"type": "minecraft:uniform", "min": low, "max": high}, "entries": list(entries), **only([{"type": "minecraft:random_chance", "chance": chance}] if chance else [])}
 def holds(name, *pools): cn(f"loot_table/chests/{name}", {"type": "minecraft:chest", "pools": list(pools)})
@@ -483,12 +486,12 @@ hacks = lambda low, high: [one(f"{CN}hack_{n}") for n, t in HACK_FROM.items() if
 augments = lambda pricey: [one(CN + n) for n, a in AUGMENTS.items() if bool(a[4]) == pricey]
 AMMO = [one(CN + "pistol_rounds", 8, 20), one(CN + "shotgun_shells", 4, 10, 7), one(CN + "smart_rounds", 6, 14, 4)]; TRADE = [one("emerald", 2, 5), one("gold_ingot", 1, 4), one("iron_ingot", 2, 6, 14), one("copper_ingot", 4, 10, 14), one("redstone", 4, 12, 14), one("quartz", 3, 8), one("amethyst_shard", 2, 5, 7)]
 SMALL = ("kiroshi", "reinforced_tendons", "titanium_bones", "biomonitor", "subdermal_armor", "smart_link", "lynx_paws", "detoxifier")
-holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2), city_map(.6))
+holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2))
 holds("street", pool(2, 4, *TRADE), pool(1, 1, *AMMO, chance=.5), pool(1, 1, one(CN + "cyan_neon_sign"), one(CN + "magenta_neon_sign"), one(CN + "yellow_neon_sign"), chance=.4))
 holds("clinic", pool(1, 1, one(CN + "neuroblocker", 1, 3)), pool(3, 5, one("glass_bottle", 2, 4), one("golden_carrot", 1, 3), one("golden_apple", weight=4), *TRADE), pool(1, 1, *fits({1: 10, 2: 4}, SMALL), chance=.55), pool(1, 1, *augments(False), chance=.3))
 holds("relay", pool(3, 5, one("redstone", 6, 16, 16), one("copper_ingot", 5, 12), one("quartz", 4, 10), one("gold_ingot", 2, 5), one("diamond", 1, 2, 4)), pool(1, 1, *hacks(1, 3), chance=.8), pool(1, 1, *hacks(2, 4), chance=.25), pool(1, 1, *fits({1: 10, 2: 4}, ("cyberdeck", "self_ice", "ex_disk")), chance=.3))
 holds("hideout_garage", pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO))
-holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35), city_map(.5))
+holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
 holds("flat", pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
 holds("flat_top", pool(3, 5, *TRADE, one("diamond", 1, 3, 8)), pool(1, 1, one(CN + "neuroblocker", 1, 2), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, ("kerenzikov", "blood_pump", "second_heart", *SMALL)), chance=.35), pool(1, 1, *hacks(2, 4), chance=.4), pool(1, 1, *augments(True), chance=.12))
 
@@ -565,10 +568,9 @@ goal("kiln", "kiln_heart", "cyberpsycho", "Put Out the Fire", "Bring down Magnus
 goal("rook", "black_contract", "trusted", "Checkmate", "Bring down Sable Rook", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Rook.java
 goal("cyberpsycho", "contract", "fixer", "Flatlined", "Bring down a cyberpsycho", frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by Cyberpsycho.java
 
+goal("bike", "cyan_bike", "tech_bench", "Own the Road", "Make a motorbike, in any colour you like", frame="goal", when=any_of(*[f"{CN}{c}_bike" for c in city.NEON]))
 goal("city", "cyan_neon_sign", "tech_bench", "The Lights Are On", "Find a neon building out in the world", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": "#chromeneon:city"}}}}}, got="found")
 goal("hideout", "magenta_neon_sign", "city", "Unwelcome Guest", "Walk into a gang hideout", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": CN + "hideout"}}}}}, got="found")
-goal("downtown", "warm_window", "city", "Downtown", "Find the big city. Noodle bars and hideouts sometimes have a map to it", when={"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"structures": CN + "downtown"}}}}}, got="found")
-goal("vault", "violet_neon_sign", "downtown", "Top Floor", "Open the vault at the top of the tower", frame="challenge", when={"trigger": "minecraft:player_generates_container_loot", "conditions": {"loot_tables": CN + "chests/tower_vault"}}, got="opened")
 goal("snack", "snack_machine", "city", "Dinner Is Served", "Buy something from a Snack Machine", when={"trigger": "minecraft:impossible"}, got="bought")  # given by SnackMachineBlock.java
 
 SYSTEMS = {"cortex": ("Cortex", "Focus and memory"), "eyes": ("Eyes", "Sight and scanning"), "heart": ("Heart", "Blood and healing"), "immune": ("Immune System", "Fighting off poison"),
@@ -700,7 +702,9 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "subtitles.chromeneon.neuroblocker": "Neuroblocker hisses", "subtitles.chromeneon.psychosis": "A mind breaks", "subtitles.chromeneon.glitch": "Static crackles",
     "gui.chromeneon.chair.title": "Cyberware", "gui.chromeneon.chair.empty": "Empty", "gui.chromeneon.chair.hint": "Drag to turn", **{k: v for name, (title, about) in SYSTEMS.items() for k, v in ((f"cyberware.chromeneon.{name}", title), (f"cyberware.chromeneon.{name}.about", about))},
     **{f"block.chromeneon.{n}": t for n, t in city.NAMES.items()}, "block.chromeneon.snack_machine.price": "One emerald, please. Hold it and right click",
-    "entity.chromeneon.chair_seat": "Ripperdoc Chair", "entity.chromeneon.ganger.corporate": "Corporate Guard", "item.chromeneon.city_map": "City Map",
+    **{f"item.chromeneon.{c}_bike": f"{c.capitalize()} Motorbike" for c in city.NEON}, "item.chromeneon.bike.about": "Place it on the ground and ride. Hit it to pick it up again", "entity.chromeneon.bike": "Motorbike", "entity.chromeneon.bike.charge": "Battery: %s%%", "entity.chromeneon.bike.low": "Battery low. Feed it redstone", "entity.chromeneon.bike.empty": "Battery empty. Feed it redstone", "hud.chromeneon.bike.speed": "km/h",
+    "subtitles.chromeneon.bike.start": "Motorbike starts", "subtitles.chromeneon.bike.boost": "Motorbike boosts", "subtitles.chromeneon.bike.charge": "Battery charges", "subtitles.chromeneon.bike.hit": "Motorbike crashes",
+    "entity.chromeneon.chair_seat": "Ripperdoc Chair", "entity.chromeneon.ganger.corporate": "Corporate Guard",
     "subtitles.chromeneon.bench.work": "Tech Bench welds", "subtitles.chromeneon.bench.done": "Tech Bench finishes", "subtitles.chromeneon.chair.sit": "Ripperdoc Chair lowers"})
 json.dump(text, open(path, "w"), indent=2)
 path = f"{ROOT}/assets/chromeneon/sounds.json"; s = json.load(open(path)); one = lambda f, sub=None: {**({"subtitle": f"subtitles.chromeneon.{sub}"} if sub else {}), "sounds": [CN + f]}

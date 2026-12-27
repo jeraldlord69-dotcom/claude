@@ -1,9 +1,24 @@
 {
  "model": {
-  "type": "minecraft:special",
-  "base": "chromeneon:item/quickhack_covert",
-  "model": {
-   "type": "geckolib:geckolib"
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/hack_memory_tap"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/quickhack_covert",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
   }
  }
 }

@@ -1,9 +1,24 @@
 {
  "model": {
-  "type": "minecraft:special",
-  "base": "chromeneon:item/hot_wire",
-  "model": {
-   "type": "geckolib:geckolib"
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/hot_wire"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/hot_wire",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
   }
  }
 }

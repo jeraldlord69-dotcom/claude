@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void chromeneon$raiseBlades(AvatarRenderState state, CallbackInfo info) {
+        if (state.isPassenger && com.chromeneon.client.body.Riding.pose((PlayerModel) (Object) this, state)) return;
         Looks.pose((PlayerModel) (Object) this, state);
         Carried.pose((PlayerModel) (Object) this, state);
     }

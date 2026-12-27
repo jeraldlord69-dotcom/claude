@@ -58,6 +58,7 @@ public final class ClientSetup {
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         RENDERERS.register("scan_pulse", () -> (EntityRendererProvider<ScanPulse>) ScanPulseRenderer::new);
         RENDERERS.register("time_field", () -> (EntityRendererProvider<TimeField>) TimeFieldRenderer::new);
+        RENDERERS.register("bike", () -> (EntityRendererProvider<com.chromeneon.entity.Bike>) BikeRenderer::new);
         RENDERERS.register("burst", () -> (EntityRendererProvider<Burst>) BurstRenderer::new);
         RENDERERS.register("bullet", () -> (EntityRendererProvider<Bullet>) BulletRenderer::new);
         RENDERERS.register("chair_seat", () -> (EntityRendererProvider<ChairSeat>) NoopRenderer::new);
@@ -82,6 +83,8 @@ public final class ClientSetup {
         ScanPulse.onClientTick = ScanHud::tick;
         TimeField.onClientTick = TimeFieldRenderer::record;
         com.chromeneon.cyberware.Quiet.hiddenOnScreen = player -> com.chromeneon.client.body.Looks.hidden(player.getId());
+        com.chromeneon.entity.Bike.keys = () -> Minecraft.getInstance().player == null ? net.minecraft.world.entity.player.Input.EMPTY : Minecraft.getInstance().player.input.keyPresses;
+        com.chromeneon.entity.Bike.onClientStart = BikeHud::start;
         Burst.onClientStart = burst -> { if (burst.kind() == Burst.Kind.LEAP) Looks.leapt(burst); else if (burst.kind() == Burst.Kind.ARMS) Looks.struck(burst); };
         RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(CyberHud.SCAN);
@@ -115,6 +118,7 @@ public final class ClientSetup {
             Optics.tick();
             HackMarks.tick();
             ScreenEffects.tick();
+            BikeHud.tick();
             ImplantMoves.after();
             Looks.tick();
             Holding.tickAll();
@@ -124,6 +128,7 @@ public final class ClientSetup {
             event.getLayeredDraw().add(ChromeNeon.id("hack_marks"), HackMarks::draw);
             event.getLayeredDraw().add(ChromeNeon.id("damage_hud"), DamageHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("gun_hud"), GunHud::draw);
+            event.getLayeredDraw().add(ChromeNeon.id("bike_hud"), BikeHud::draw);
             event.getLayeredDraw().add(ChromeNeon.id("cyber_hud"), CyberHud::draw);
             event.getLayeredDraw().addConditionTo(ForgeLayeredDraw.PRE_SLEEP_STACK, ForgeLayeredDraw.CROSSHAIR, () -> !GunHud.hasCrosshair());
             event.getLayeredDraw().add(ChromeNeon.id("scan_hud"), ScanHud::draw);

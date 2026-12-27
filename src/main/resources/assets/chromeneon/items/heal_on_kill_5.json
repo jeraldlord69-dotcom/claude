@@ -1,9 +1,24 @@
 {
  "model": {
-  "type": "minecraft:special",
-  "base": "chromeneon:item/heal_on_kill",
-  "model": {
-   "type": "geckolib:geckolib"
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "chromeneon:item/icon/heal_on_kill_5"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:special",
+   "base": "chromeneon:item/heal_on_kill",
+   "model": {
+    "type": "geckolib:geckolib"
+   }
   }
  }
 }

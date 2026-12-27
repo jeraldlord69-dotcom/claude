@@ -1,11 +1,12 @@
-"""Makes the light version of every model, for small icons and for things far away. Run it after paint.py:  python3 far.py [names]"""
+"""Makes the lighter versions of every model: _mid for a few blocks away, _far for further. Also sorts out which faces really glow. Run it after paint.py:  python3 far.py [names]"""
 import glob, json, os, struct, sys
 import bpy, numpy as np
 from PIL import Image
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = f"{HERE}/../../src/main/resources/assets/chromeneon/mesh"
-SHARE = {"block/ripperdoc_chair": .22, "block/tech_bench": .25, "item/detoxifier": .34, "item/sandevistan": .3}
+SHARE = {"item/detoxifier": .34, "item/sandevistan": .2}
+FAR, MID, SMALL = 320, 800, 1900   # how many faces each may have, and below how many a model needs no middle version
 
 def read(path):
     d = open(path, "rb").read(); at = 4; out = []
@@ -64,18 +65,47 @@ def light(p, u, share, angle, picture):
     bpy.data.objects.remove(o); bpy.data.meshes.remove(m); bpy.data.meshes.remove(r)
     return np.array(P).reshape(-1, 4, 3), np.array(N).reshape(-1, 4, 3), np.array(U).reshape(-1, 4, 2)
 
+def write(path, parts):
+    with open(path, "wb") as w:
+        w.write(struct.pack(">I", len(parts)))
+        for bone, g, P, N, U in parts: w.write(struct.pack(">H", len(bone)) + bone + struct.pack(">II", len(P), g) + np.asarray(P).astype(">f4").tobytes() + np.round(np.asarray(N) * 127).astype("i1").tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype(">u2").tobytes())
+
+def pictures(name):
+    """Every texture a model can wear, without the glow masks."""
+    kind, own = name.split("/"); at = f"{ROOT}/../textures/" + (f"mesh/{kind}" if kind in ("item", "block") else kind)
+    if own.startswith("quickhack_"):
+        from quickhacks_groups import GROUPS
+        return [f"{at}/hack_{h}.png" for h, g in GROUPS.items() if g == own[10:]]
+    return [f for f in [f"{at}/{own}.png"] + [f"{at}/{own}_{i}.png" for i in range(10)] if os.path.exists(f)]
+
+def sort(path):
+    """Only faces that clearly glow are drawn a second time for it. A faint shine is in the picture itself already."""
+    name = path[len(ROOT) + 1:-5]; masks = [m for m in (f[:-4] + "_glowmask.png" for f in pictures(name)) if os.path.exists(m)]
+    if not masks: return
+    level = np.max([(lambda a: a[..., :3].max(2) * a[..., 3] / 255)(np.asarray(Image.open(m).convert("RGBA")).astype(float)) for m in masks], 0); h, w = level.shape; out = []
+    for bone, g, p, n, u in read(path):
+        x = np.clip((u[..., 0] * w).astype(int), 0, w - 1); y = np.clip((u[..., 1] * h).astype(int), 0, h - 1); on = np.zeros(len(p), bool)
+        for q in range(g): on[q] = level[y[q].min():y[q].max() + 1, x[q].min():x[q].max() + 1].max() > 84
+        order = np.argsort(~on, kind="stable"); out.append((bone, int(on.sum()), p[order], n[order], u[order]))
+    write(path, out)
+
 def make(path):
-    name = path[len(ROOT) + 1:-5]; parts = read(path); total = sum(len(x[2]) for x in parts); share = SHARE.get(name, min(1, max(.2, 320 / max(1, total)))); before = after = 0
-    picture = np.asarray(Image.open(sorted(x for x in glob.glob(f"{ROOT}/../textures/mesh/{name}*.png") if not x.endswith("mask.png"))[0]).convert("RGB")).max(2)
-    with open(path[:-5] + "_far.mesh", "wb") as w:
+    sort(path); total = sum(len(x[2]) for x in read(path)); reduce(path, "_far", FAR)
+    if total > SMALL: reduce(path, "_mid", MID)
+    elif os.path.exists(path[:-5] + "_mid.mesh"): os.remove(path[:-5] + "_mid.mesh")
+
+def reduce(path, end, goal):
+    name = path[len(ROOT) + 1:-5]; parts = read(path); total = sum(len(x[2]) for x in parts); share = SHARE.get(name) if end == "_far" and name in SHARE else min(1, max(.05, goal / max(1, total))); before = after = 0
+    picture = np.asarray(Image.open(pictures(name)[0]).convert("RGB")).max(2)
+    with open(path[:-5] + end + ".mesh", "wb") as w:
         w.write(struct.pack(">I", len(parts)))
         for bone, g, p, n, u in parts:
             done = [(p[s], n[s], u[s]) if len(p[s]) < 8 or share >= 1 else light(p[s], u[s], min(1, share * k), .7, picture) for s, k in ((slice(0, g), 1.6), (slice(g, None), 1))]
             P, N, U = (np.concatenate([d[i] for d in done]) for i in range(3)); before += len(p); after += len(P)
             w.write(struct.pack(">H", len(bone)) + bone + struct.pack(">II", len(P), len(done[0][0])) + P.astype(">f4").tobytes() + np.round(N * 127).astype("i1").tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype(">u2").tobytes())
-    print(name, before, "->", after)
+    print(name + end, before, "->", after)
 
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for f in sorted(glob.glob(f"{ROOT}/*/*.mesh")):
-        if not f.endswith("_far.mesh") and (len(sys.argv) < 2 or os.path.basename(f)[:-5] in sys.argv[1:]): make(f)
+        if not f.endswith(("_far.mesh", "_mid.mesh")) and (len(sys.argv) < 2 or os.path.basename(f)[:-5] in sys.argv[1:]): make(f)

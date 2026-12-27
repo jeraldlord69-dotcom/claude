@@ -37,4 +37,10 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer<Avatar, A
         state.arrowCount = state.stingerCount = 0;
         state.parrotOnLeftShoulder = state.parrotOnRightShoulder = null;
     }
+
+    /** Riders lean over together with their bike. */
+    @Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("HEAD"))
+    private void chromeneon$lean(AvatarRenderState state, com.mojang.blaze3d.vertex.PoseStack pose, float bodyRot, float scale, CallbackInfo info) {
+        if (state.isPassenger) com.chromeneon.client.body.Riding.lean(state, pose);
+    }
 }
