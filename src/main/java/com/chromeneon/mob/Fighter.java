@@ -32,7 +32,9 @@ public abstract class Fighter extends Monster {
         // The cyberpsycho
         CUT_ONE(18, 9), CUT_TWO(18, 8), STAB(26, 13), SPRAY(44, 14), LEAP(40, 14), CHARGE(24, 18), DASH(13, 6), PULSE(44, 32), BREAK(46, 30),
         // Sable Rook
-        CUTS(46, 10), THRUST(30, 15), AIM(54, 38), FAN(30, 14), CASTLE(34, 20), LANES(74, 56), CALL(40, 24);
+        CUTS(46, 10), THRUST(30, 15), AIM(54, 38), FAN(30, 14), CASTLE(34, 20), LANES(74, 56), CALL(40, 24),
+        // The keepers of the small places: Grist, Vesper, Kessa and the Matron
+        QUAKE(48, 26), MAGNET(44, 10), SURGE(60, 40), BLINK(20, 10), JOLT(40, 26), IAI(40, 26), STANCE(46, 4), BARRAGE(70, 20), BOMBS(52, 14), SWEEP(84, 28);
 
         public final int length, hit;
 
@@ -127,6 +129,7 @@ public abstract class Fighter extends Monster {
     protected boolean strike(ServerLevel level, LivingEntity target, float damage, double push) {
         var source = damageSources().mobAttack(this);
         damage *= com.chromeneon.config.WorldConfig.enemies().dealt;
+        if (hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS)) damage *= com.chromeneon.weapon.Build.JAMMED; // their moves don't use the game's own number
         if (!target.hurtServer(level, source, damage)) return false;
         Vec3 way = position().subtract(target.position());
         if (push > 0) target.knockback(push, way.x, way.z, source, damage);

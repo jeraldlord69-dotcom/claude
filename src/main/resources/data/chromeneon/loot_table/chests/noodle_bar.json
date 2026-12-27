@@ -124,6 +124,48 @@
         "type": "minecraft:random_chance",
         "chance": 0.2
       }
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:filled_map",
+          "modifier": [
+            {
+              "type": "minecraft:exploration_map",
+              "destination": "#chromeneon:lairs",
+              "decoration": "minecraft:red_x",
+              "zoom": 2,
+              "search_radius": 40,
+              "skip_existing_chunks": false
+            },
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.chromeneon.lair_map",
+                "italic": false
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:filtered",
+              "item_filter": {
+                "predicates": {
+                  "minecraft:map_id": {}
+                }
+              },
+              "on_fail": {
+                "type": "minecraft:discard"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

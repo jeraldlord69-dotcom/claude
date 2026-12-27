@@ -204,6 +204,46 @@ def rook():
     m.part("lance", "fore_r", -6, 11, -1).box("lance", "lance", -7, 10, -22, 2, 2, 30).box("lance", "rail", -7, 9, -20, 2, 1, 14).box("lance", "point", -6, 10, -28, 1, 2, 6)
     return m
 
+def grist():
+    """A broad man under a scrapyard: plates bolted to his shoulders, a magnet for a left hand, and a hammer made of an engine block."""
+    m = human(Model())
+    m.part("jaw", "head", 0, -7, -4).box("jaw", "visor", -4, -8, -5, 8, 7, 1, .25)
+    m.part("blade", "fore_r", -6, 11, -.5).box("blade", "haft", -7, 10, -15, 2, 2, 20).box("blade", "hammer", -10, 6, -23, 8, 10, 8)
+    m.part("magnet", "fore_l", 6, 10, 0).box("magnet", "magnet", 3, 8, -3, 6, 5, 6).box("magnet", "pole", 3, 13, -3, 2, 3, 6).box("magnet", "pole", 7, 13, -3, 2, 3, 6)
+    m.part("plate", "body", 0, 4, -2).box("plate", "scrap", -5, 1, -4, 10, 8, 2).part("pack", "body", 0, 4, 2).box("pack", "pack", -5, 0, 2, 10, 10, 4).box("pack", "pipe", -4, -7, 3, 2, 7, 2)
+    for s, end in ((-1, "_r"), (1, "_l")):
+        m.part("pad" + end, "arm" + end, 6 * s, 1, 0).box("pad" + end, "scrap", -10 if s < 0 else 4, -3, -4, 6, 5, 8).part("boot" + end, "shin" + end, 1.9 * s, 18, 0).box("boot" + end, "boot", -5 if s < 0 else 0, 18, -3, 5, 6, 6)
+    return m
+def vesper():
+    """Hangs in the air with her feet pointing down. A ring of light behind her head, and cables where her hair used to be."""
+    m = human(Model())
+    m.part("halo", "head", 0, -5, 5).box("halo", "halo", -8, -13, 5, 16, 16, 1).part("collar", "body", 0, 0, 0).box("collar", "collar", -5, -2, -3, 10, 3, 6, .1)
+    for i, x in enumerate((-3, -1, 1, 3)): m.part(f"cable_{i}", "head", x, -3, 4).box(f"cable_{i}", "cable", x - 1, -4, 4, 1, 9, 1).part(f"end_{i}", f"cable_{i}", x, 5, 4.5).box(f"end_{i}", "cable", x - 1, 5, 4, 1, 10, 1)
+    for s, end in ((-1, "_r"), (1, "_l")):
+        m.part("tail" + end, "hips", 2 * s, 11, 2).box("tail" + end, "robe", -4 if s < 0 else 0, 11, 1, 4, 14, 1, .15).part("side" + end, "hips", 4 * s, 11, 0).box("side" + end, "robe", -5 if s < 0 else 4, 11, -2, 1, 13, 4, .1)
+        m.part("cuff" + end, "fore" + end, 6 * s, 9, 0).box("cuff" + end, "cuff", -9 if s < 0 else 3, 7, -3, 6, 4, 6)
+    return m
+def kessa():
+    """A wide hat, a long coat, and one sword."""
+    m = human(Model())
+    m.part("hat", "head", 0, -7, 0).box("hat", "straw", -8, -8, -8, 16, 1, 16).box("hat", "straw", -5, -10, -5, 10, 2, 10).box("hat", "straw", -2, -12, -2, 4, 2, 4)
+    m.part("ponytail", "head", 0, -4, 4).box("ponytail", "locks", -1, -5, 4, 2, 11, 2)
+    m.part("blade", "fore_r", -6, 11, -.5).box("blade", "grip", -7, 10, -3, 1, 1, 7).part("tip", "blade", -6, 11, -3).box("tip", "steel", -7, 10, -23, 1, 2, 20)
+    m.part("sheath", "hips", 4, 11, 0).box("sheath", "sheath", 4, 10, -4, 1, 2, 20)
+    for s, end in ((-1, "_r"), (1, "_l")):
+        m.part("tail" + end, "hips", 2 * s, 11, 2).box("tail" + end, "tail", -4 if s < 0 else 0, 11, 1, 4, 11, 1, .2).part("side" + end, "hips", 4 * s, 11, 0).box("side" + end, "tail", -5 if s < 0 else 4, 11, -2, 1, 10, 4, .15)
+        m.part("wide" + end, "fore" + end, 6 * s, 6, 0).box("wide" + end, "wide", -9 if s < 0 else 3, 5, -3, 6, 5, 6)
+    return m
+def matron():
+    """A machine as large as a van: a body with one eye, four arms with a rotor each, two guns, and a back full of drones that aren't finished yet."""
+    m = Model()
+    m.part("hull", None, 0, 8, 0).box("hull", "hull", -8, 3, -9, 16, 9, 18).part("eye", "hull", 0, 7, -9).box("eye", "eye", -3, 5, -12, 6, 5, 3).part("brow", "hull", 0, 3, -9).box("brow", "brow", -6, 2, -11, 12, 2, 4)
+    m.part("back", "hull", 0, 3, 3).box("back", "cells", -6, -2, 0, 12, 5, 9).part("belly", "hull", 0, 12, 0).box("belly", "belly", -4, 12, -5, 8, 3, 10)
+    for i, (x, z) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        m.part(f"arm_{i}", "hull", 8 * x, 5, 6 * z).box(f"arm_{i}", "beam", 8 if x > 0 else -14, 4, 6 * z - 1, 6, 2, 2).part(f"rotor_{i}", f"arm_{i}", 14 * x, 4, 6 * z).box(f"rotor_{i}", "rotor", 14 * x - 5, 3, 6 * z - 5, 10, 1, 10)
+    for s, end in ((-1, "_r"), (1, "_l")): m.part("gun" + end, "hull", 7 * s, 11, -6).box("gun" + end, "gun", 7 * s - 1, 10, -14, 2, 2, 10)
+    return m
+
 # ---- Clothes --------------------------------------------------------------------------------------------------------
 def jacket(cloth, shirt, light, style=0, sleeves=10):
     """An open jacket over a shirt, with thin lines of light."""
@@ -392,6 +432,62 @@ def the_rook():
     top = lambda side, x, y, z, layer: (IVORY if layer == "arm" and y in (10, 11) else lit(INK, 1.25 if y == 4 and layer == "arm" else 1) if layer == "arm" else cloth(side, x, y, z))
     return Person((70, 72, 84), (18, 18, 24), "back", COLD, top, (30, 31, 40), (20, 20, 27), COLD, face=lambda side, px, py, z: (30, 31, 40), coat=coat, things=things, gloves=(40, 42, 54))
 
+def the_grist():
+    A, RUST, STEEL_, SOOT = (255, 176, 60), (158, 84, 48), (104, 106, 114), (44, 42, 46)
+    def rusty(side, x, y, z): r = rnd(x, y, z, 31); return lit(RUST, .8 + .5 * rnd(x, y, 3)) if r < .42 else lit(STEEL_, .75 if r > .9 else 1.05 if (x + y) % 5 == 0 else .95)
+    hazard = lambda a, b: (226, 178, 48) if (a + b) % 4 < 2 else SOOT
+    things = {"visor": lambda s, x, y, z: (A, True) if s == "front" and y == -5 and x not in (-4, 3) else SOOT if s == "front" and y in (-6, -4) else rusty(s, x, y, z), "haft": lambda s, x, y, z: (70, 60, 54) if z % 3 else SOOT,
+              "hammer": lambda s, x, y, z: hazard(y, z) if s in ("left", "right") and z in (-23, -22, -17, -16) else (A, True) if s in ("left", "right") and y in (9, 12) and -20 <= z <= -19 else (150, 152, 160) if s in ("top", "bottom") and (x + z) % 5 else rusty(s, x, y, z),
+              "magnet": lambda s, x, y, z: (A, True) if y == 10 and s != "bottom" and (x + z) % 3 == 0 else (176, 48, 44), "pole": lambda s, x, y, z: (206, 210, 220) if y > 13 else (176, 48, 44), "scrap": lambda s, x, y, z: hazard(x, y) if s == "front" and y in (7, 8) else (60, 60, 66) if (x + 20) % 5 == 0 and y % 4 == 0 else rusty(s, x, y, z),
+              "pack": lambda s, x, y, z: (A, True) if s == "back" and y in (3, 6) and x % 2 else SOOT if s == "back" and 2 <= y <= 7 and -4 <= x <= 3 else rusty(s, x, y, z), "pipe": lambda s, x, y, z: (A, True) if s == "top" else lit(SOOT, 1.4 if y % 3 else 1), "boot": lambda s, x, y, z: lit(SOOT, 1.3 if y > 21 else 1) if y != 19 else rusty(s, x, y, z)}
+    return Person(P3, (60, 52, 48), "bald", A, vest((92, 74, 56), P3, A), (66, 62, 60), SOOT, A, beard=(76, 62, 54), things=things, gloves=(58, 52, 50))
+def the_vesper():
+    V, INK, PALE = (206, 120, 255), (30, 26, 42), (214, 206, 226)
+    robe = lambda side, x, y, z: (V, True) if y in (22, 23) and (x + z) % 3 == 0 else lit((58, 48, 82), 1.2 if (x * 2 + z) % 5 == 0 else .9 if rnd(x, y, z, 7) < .2 else 1)
+    def halo(side, x, y, z):   # a broken ring: everything else is air
+        if side not in ("front", "back"): return None
+        r = math.hypot(x + .5, y + 5.5); a = math.degrees(math.atan2(y + 5.5, x + .5)) % 360
+        if 6.2 < r < 7.6 and a % 90 > 14: return (V, True)
+        return (120, 116, 140) if 5.2 < r <= 6.2 and int(a / 12) % 3 == 0 else None
+    def face(side, px, py, z):
+        if side == "front": return (V, True) if py == 4 and px in (1, 2, 5, 6) or (px, py) in ((3, 1), (4, 1), (2, 6), (5, 6)) else INK if py in (3, 5) and 0 < px < 7 or py == 4 else lit(PALE, .94)
+        if side in ("left", "right") and py in (3, 4, 5): return INK
+    things = {"halo": halo, "collar": lambda s, x, y, z: (V, True) if y == -1 and s != "bottom" and (x + z) % 2 else INK, "cable": lambda s, x, y, z: (V, True) if y % 5 == 4 else lit((52, 50, 66), 1.3 if y % 2 else 1), "robe": robe, "cuff": lambda s, x, y, z: (V, True) if y == 9 and s != "bottom" else lit((74, 62, 102), 1)}
+    top = lambda side, x, y, z, layer: None if layer == "arm" and y >= 10 else (V, True) if layer == "body" and side == "front" and x in (-1, 0) and y % 3 == 1 else (V, True) if layer == "body" and side == "back" and x in (-1, 0) and y % 2 else robe(side, x, y if y < 20 else 0, z)
+    return Person(PALE, INK, "bald", V, top, (44, 38, 62), INK, V, face=face, things=things, gloves=(150, 142, 172))
+def the_kessa():
+    R, WHITE, INK, STRAW = (255, 84, 92), (222, 218, 210), (34, 33, 42), (188, 160, 108)
+    cloth = lambda side, x, y, z: lit(WHITE, 1 if (x * 2 + z + y // 3) % 6 else .88)
+    coat = lambda side, x, y, z: (160, 34, 44) if y in (8, 9) else None if side == "front" and -1 <= x < 1 and y < 8 else lit(INK, 1.6) if side == "front" and x in (-2, 1) and y < 8 else (R, True) if side == "back" and (abs(x + .5) + abs(y - 4)) in (2.5, 1.5) and y != 4 else cloth(side, x, y, z)
+    straw = lambda side, x, y, z: (196, 192, 186) if y == -8 and (x in (-8, 7) or z in (-8, 7)) and side != 'bottom' else lit((52, 49, 58), 1 + .22 * ((int(max(abs(x + .5), abs(z + .5)))) % 2) - (.35 if side == 'bottom' else 0))
+    def face(side, px, py, z):
+        if side == "front" and (px, py) in ((5, 2), (5, 3), (5, 5), (5, 6)): return lit(P2, .72)   # an old scar over one eye
+        if side == "front" and py == 4 and px in (5, 6): return (R, True)
+        if side == "front" and py == 0: return INK
+    things = {"straw": straw, "steel": lambda s, x, y, z: (R, True) if s == "bottom" and z % 2 == 0 else lit((206, 212, 226), 1.05 if y == 10 else .8), "sheath": lambda s, x, y, z: (160, 34, 44) if z in (2, 3, 8) else lit(INK, 1.3 if s == "top" else 1), "tail": lambda s, x, y, z: lit(INK, 1.6) if y > 19 else cloth(s, x, y, z), "wide": lambda s, x, y, z: lit(INK, 1.6) if y == 9 else cloth(s, x, y, z)}
+    top = lambda side, x, y, z, layer: None if layer == "arm" and y >= 10 else (cloth(side, x, y, z) if layer == "arm" else lit(INK, 1.3 if (x + y) % 5 else 1))
+    return Person(P2, (30, 28, 36), "back", (90, 60, 50), top, (46, 44, 56), INK, R, face=face, coat=coat, things=things, lips=(150, 70, 72))
+def the_matron(tag, side, x, y, z):
+    B, SHELL, IRON = (96, 214, 255), (206, 210, 218), (66, 72, 88); shell = lambda c=SHELL: lit(c, .82 if (x + 40) % 8 == 0 or (z + 40) % 9 == 0 else .72 if rnd(x, y, z, 12) < .06 else 1)
+    if tag == "hull":
+        if side == "bottom": return lit(IRON, .9)
+        if y == 9 and side != "top": return (B, True) if (x + z) % 7 not in (0, 1) else IRON
+        if y > 9 and side != "top": return shell(IRON)
+        if side in ("left", "right") and y in (5, 6) and -4 <= z <= 1: return (226, 178, 48) if (z + y) % 3 else IRON
+        return shell()
+    if tag == "eye": return ((255, 255, 255) if x in (-1, 0) and y in (7,) else B, True) if side == "front" and -3 < x < 2 and 5 < y < 9 else (24, 28, 38)
+    if tag == "brow": return shell()
+    if tag == "cells": return (B, True) if side in ("top", "back") and (x + 6) % 4 in (1, 2) and (z if side == "top" else y + 2) % 4 in (1, 2) else lit(IRON, 1.1 if (x + 6) % 4 == 0 else .9)
+    if tag == "belly": return (B, True) if side == "bottom" and -2 <= x <= 1 and -3 <= z <= 2 else lit(IRON, .85)
+    if tag == "beam": return lit(IRON, 1.2 if x % 3 else .8)
+    if tag == "rotor":
+        if side not in ("top", "bottom"): return lit(SHELL, .8)
+        cx, cz = (9 if x > 0 else -19) + 4.5, (1 if z > 0 else -11) + 4.5; dx, dz = x - cx, z - cz; r = math.hypot(dx, dz)
+        if r > 5.4 or r < 5.4 and r >= 4.4: return (B, True) if (x + z) % 5 == 0 and r <= 5.4 else shell() if r <= 5.6 else None
+        return lit(IRON, 1.3) if r < 1.6 else lit(IRON, .9) if abs(dx) < 1 or abs(dz) < 1 else None
+    if tag == "gun": return (B, True) if side == "front" or side in ("left", "right") and z in (-10, -8) and y == 10 else metal(x, y, z, (92, 98, 116))
+    raise KeyError(tag)
+
 def write(kind, model, people):
     parts = [{"name": p["name"], **({"parent": p["parent"]} if p["parent"] else {}), "pivot": [p["pivot"][0], -p["pivot"][1], p["pivot"][2]], **({"boxes": p["boxes"]} if p["boxes"] else {})} for p in model.parts.values()]
     if kind: json.dump(parts, open(f"{OUT}/mesh/mob/{kind}.json", "w"))
@@ -402,4 +498,5 @@ if __name__ == "__main__":
     crew = gangers() | guards()
     write("ganger_blade", ganger(False), {f"ganger_blade_{k}": p for k, p in crew.items()}); write("ganger_gun", ganger(True), {f"ganger_gun_{k}": p for k, p in crew.items()})
     write("cyberpsycho", psycho(), {f"cyberpsycho_{i}": p for i, p in enumerate(psychos())}); write("fixer", fixer(), {f"fixer_{i}": p for i, p in enumerate(fixers())}); write("kiln", kiln(), {"kiln": the_kiln()}); write("rook", rook(), {"rook": the_rook()})
+    write("grist", grist(), {"grist": the_grist()}); write("vesper", vesper(), {"vesper": the_vesper()}); write("kessa", kessa(), {"kessa": the_kessa()}); write("matron", matron(), {"matron": the_matron})
     print("people made")

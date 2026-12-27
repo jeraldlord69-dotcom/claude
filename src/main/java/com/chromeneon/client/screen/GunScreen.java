@@ -26,7 +26,7 @@ import org.joml.Vector3f;
 
 /** The gun in your hand from the side, with everything that can be fitted to it below. Click a part you carry to fit it, click it again to take it off. */
 public class GunScreen extends Screen {
-    private static final int WIDE = 332, TALL = 212, CHIP = 20, STEP = 20, COLUMN = 63, LIST_Y = 126, NOTE_Y = 164, VIEW_X = 112, VIEW_Y = 66, STATS_X = 230;
+    private static final int WIDE = 332, TALL = 220, CHIP = 20, STEP = 20, COLUMN = 63, LIST_Y = 126, NOTE_Y = 173, VIEW_X = 112, VIEW_Y = 66, STATS_X = 230;
     private int left, top;
     private Attachment shown = Attachment.RED_DOT, pointed, refused;
     private long refusedAt;
@@ -219,7 +219,7 @@ public class GunScreen extends Screen {
         Neon.text(g, Type.SMALL, part.about(), x + 43, y + 12.5F, Neon.TEXT);
         Neon.text(g, Type.SMALL, part.price(), x + 43, y + 21, 0xFFFFB07A);
         boolean on = build().has(part), fits = part.fits(build().gun());
-        Component line = Component.translatable("gui.chromeneon.gun." + (on ? "on" : !fits ? "wrong" : count(part) > 0 ? "fit" : "make"));
+        Component line = Component.translatable("gui.chromeneon.gun." + (on ? "on" : !fits ? "wrong" : count(part) > 0 ? "fit" : part.rare() ? "rare" : "make"));
         Neon.text(g, Type.SMALL, line, x + 43, y + 31, on ? Neon.CYAN : !fits ? Neon.RED : count(part) > 0 ? Neon.YELLOW : Neon.DIM);
     }
 
@@ -228,7 +228,7 @@ public class GunScreen extends Screen {
         private final Attachment part;
 
         Chip(Attachment part, int place) {
-            super(left + 11 + part.place.ordinal() * COLUMN + place * STEP, top + LIST_Y, CHIP - 1, CHIP - 1, part.title());
+            super(left + 11 + part.place.ordinal() * COLUMN + place % 3 * STEP, top + LIST_Y + place / 3 * STEP, CHIP - 1, CHIP - 1, part.title());
             this.part = part;
         }
 

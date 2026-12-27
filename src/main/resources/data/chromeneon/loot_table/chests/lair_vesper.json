@@ -1,0 +1,332 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 14
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 14
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:self_ice_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ex_disk_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:limbic_system_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:self_ice_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ex_disk_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:limbic_system_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cyberdeck_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:self_ice_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:ex_disk_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:optical_camo_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:limbic_system_5",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_contagion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_deadfall",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_leech",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_synapse_burnout",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_chain_lightning",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_detonate_grenade",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cyberware_malfunction",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_shutdown",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_memory_tap",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_request_backup",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_white_flag",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_system_collapse",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_meltdown",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_cyberpsychosis",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_take_control",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_blackout",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hack_blackwall_gateway",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:endless_loop",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_edge",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_frame",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cracked_firmware",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:redline",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hot_wire",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:big_warhead",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_debt",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:heavy_plate",
+          "weight": 10
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:neuroblocker",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

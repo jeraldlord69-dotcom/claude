@@ -192,7 +192,7 @@ public class Cyberpsycho extends Fighter {
             return;
         }
         alone = level.getNearestPlayer(this, 96) == null ? alone + 1 : 0;
-        if (alone > PATIENCE) {
+        if (alone > PATIENCE && !hasHome()) {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(0.5), getZ(), 30, 0.4, 0.9, 0.4, 0.02);
             discard();
         }

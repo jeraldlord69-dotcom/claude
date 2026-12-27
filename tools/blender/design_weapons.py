@@ -119,29 +119,32 @@ def smart_rifle():
 HILT, GUARD, TIP = -2.4, 5.2, 27.5
 def bend(y): u = max(0, (y - GUARD) / (TIP - GUARD)); return 1.9 * u ** 2
 @designs.model
-def katana():
-    m = Model("katana", size=1024)
+def katana(): return sword("katana", "crimson", "wrap", "gun", "lit:pale")
+@designs.model
+def still_blade(): return sword("still_blade", "bone", "leather", "brass", "lit:red")
+def sword(name, under, cord, fittings, lamp):
+    m = Model(name, size=1024)
     # Grip: an oval, wrapped in crossing cord
     oval = lambda y, a, b, n=16: [(8 + a * math.cos(math.tau * i / n), y, 8 + b * math.sin(math.tau * i / n)) for i in range(n)]; rows = [(HILT + .4, .50, .88), (HILT + 1.6, .56, .96), (1.4, .53, .90), (GUARD - 1.6, .56, .95), (GUARD - .3, .60, 1.0)]
-    m.loft("hilt", [oval(*r) for r in rows], "crimson", sharp=70); size = lambda y: next((a0 + (a1 - a0) * (y - y0) / (y1 - y0), b0 + (b1 - b0) * (y - y0) / (y1 - y0)) for (y0, a0, b0), (y1, a1, b1) in zip(rows, rows[1:]) if y <= y1 + 1e-6)
+    m.loft("hilt", [oval(*r) for r in rows], under, sharp=70); size = lambda y: next((a0 + (a1 - a0) * (y - y0) / (y1 - y0), b0 + (b1 - b0) * (y - y0) / (y1 - y0)) for (y0, a0, b0), (y1, a1, b1) in zip(rows, rows[1:]) if y <= y1 + 1e-6)
     for s in (0, math.pi):
         for d in (-1, 1):
             pts = [(8 + (a + .035 + .02 * d * math.sin(2 * t)) * math.cos(t), y, 8 + (b + .035 + .02 * d * math.sin(2 * t)) * math.sin(t)) for i in range(61) for y in [HILT + .7 + (GUARD - 1.35 - HILT) * i / 60] for a, b in [size(y)] for t in [s + d * math.pi * 5 * i / 60]]
-            m.loft("hilt", [[(8 + (p[0] - 8) * k, p[1] + h, 8 + (p[2] - 8) * k) for k, h in ((.94, -.30), (1.04, -.26), (1.07, 0), (1.04, .26), (.94, .30))] for p in pts], "wrap", sharp=70)
-    m.lathe("hilt", (8, HILT - .15, 8), (8, HILT + .8, 8), [(0, 0), (.62, 0), (.78, .1), (.78, .85), (.6, .95), (0, .95)], "gun", 16); parts = m.parts[-1]["bm"]
+            m.loft("hilt", [[(8 + (p[0] - 8) * k, p[1] + h, 8 + (p[2] - 8) * k) for k, h in ((.94, -.30), (1.04, -.26), (1.07, 0), (1.04, .26), (.94, .30))] for p in pts], cord, sharp=70)
+    m.lathe("hilt", (8, HILT - .15, 8), (8, HILT + .8, 8), [(0, 0), (.62, 0), (.78, .1), (.78, .85), (.6, .95), (0, .95)], fittings, 16); parts = m.parts[-1]["bm"]
     for v in parts.verts: v.co.z = 8 + (v.co.z - 8) * 1.32; v.co.x = 8 + (v.co.x - 8) * .86
-    m.lathe("hilt", (8, GUARD - .95, 8), (8, GUARD - .05, 8), [(0, 0), (.72, 0), (.8, .1), (.8, .9), (0, .9)], "gun", 16)
+    m.lathe("hilt", (8, GUARD - .95, 8), (8, GUARD - .05, 8), [(0, 0), (.72, 0), (.8, .1), (.8, .9), (0, .9)], fittings, 16)
     for v in m.parts[-1]["bm"].verts: v.co.z = 8 + (v.co.z - 8) * 1.32; v.co.x = 8 + (v.co.x - 8) * .84
     # Guard: an open steel ring with a hair of light in its rim
-    g = m.lathe("hilt", (8, GUARD - .12, 8), (8, GUARD + .28, 8), [(0, 0), (1.86, 0), (1.96, .1), (1.96, .15), (1.90, .17), (1.90, .23), (1.96, .25), (1.96, .30), (1.86, .40), (0, .40)], "gun", 28); m.cut(g, *[m.lathe("hilt", (8, GUARD - 1, 8), (8, GUARD + 1, 8), [(1.02, 0), (1.62, 0), (1.62, 2), (1.02, 2)], "dark", 8, True, 52, a) for a in (19, 109, 199, 289)])
-    m.torus("hilt", (8, GUARD + .08, 8), "y", 1.90, .045, "lit:pale", 28, 5); m.prism("blade", [(7.1, GUARD + .26), (7.1, GUARD + 1.25), (7.35, GUARD + 1.45), (8.6, GUARD + 1.45), (8.8, GUARD + 1.25), (8.8, GUARD + .26)], "zy", 7.62, 8.38, "brass", .08)
+    g = m.lathe("hilt", (8, GUARD - .12, 8), (8, GUARD + .28, 8), [(0, 0), (1.86, 0), (1.96, .1), (1.96, .15), (1.90, .17), (1.90, .23), (1.96, .25), (1.96, .30), (1.86, .40), (0, .40)], fittings, 28); m.cut(g, *[m.lathe("hilt", (8, GUARD - 1, 8), (8, GUARD + 1, 8), [(1.02, 0), (1.62, 0), (1.62, 2), (1.02, 2)], "dark", 8, True, 52, a) for a in (19, 109, 199, 289)])
+    m.torus("hilt", (8, GUARD + .08, 8), "y", 1.90, .045, lamp, 28, 5); m.prism("blade", [(7.1, GUARD + .26), (7.1, GUARD + 1.25), (7.35, GUARD + 1.45), (8.6, GUARD + 1.45), (8.8, GUARD + 1.25), (8.8, GUARD + .26)], "zy", 7.62, 8.38, "brass", .08)
     # Blade: thick back, ground sides, a groove, and a point swept back
     n = 26; lo = GUARD + 1.2; rows = []; line = []
     for i in range(n + 1):
         u = i / n; y = lo + (TIP - lo) * u; late = max(0, u - .88) / .12; w = 1.42 - .34 * u; t = .155 * (1 - .35 * u); back = 8 + bend(y) + w / 2; front = back - w * (1 - late ** 1.7 * .97); lean = 3.8 * bend(y) / max(.1, y - GUARD) if y > GUARD else 0; mid = back - (back - front) * .30; tt = t * (1 - .75 * late ** 2)
         rows.append([(8, y, front), (8 + tt * .92, y, front + (mid - front) * .62), (8 + tt, y, mid), (8 + tt * .7, y, back - .02), (8, y, back + .05 * (1 - late)), (8 - tt * .7, y, back - .02), (8 - tt, y, mid), (8 - tt * .92, y, front + (mid - front) * .62)]); line.append((y, back - (back - front) * .20, tt))
     m.loft("blade", rows, "blade", sharp=24); keep = [q for i, q in enumerate(line) if i < n - 4]
-    for s in (-1, 1): m.loft("blade", [[(8 + s * (t * .80), y, z - .035), (8 + s * (t * .92 + .02), y, z - .03), (8 + s * (t * .92 + .02), y, z + .03), (8 + s * (t * .80), y, z + .035)] for y, z, t in keep], "lit:pale", sharp=80)
+    for s in (-1, 1): m.loft("blade", [[(8 + s * (t * .80), y, z - .035), (8 + s * (t * .92 + .02), y, z - .03), (8 + s * (t * .92 + .02), y, z + .03), (8 + s * (t * .80), y, z + .035)] for y, z, t in keep], lamp, sharp=80)
     return m
 
 

@@ -426,6 +426,8 @@ ATTACHMENTS = {
     "hot_chamber": ("Hot Chamber", 14, {"blaze_powder": 6, "magma_cream": 2, "iron_ingot": 4, "diamond": 1}, "Every hit sets fire for 4 seconds", "15% less damage"),
     "cold_chamber": ("Cold Chamber", 14, {"packed_ice": 4, "amethyst_shard": 4, "iron_ingot": 4, "diamond": 1}, "Every hit slows down for 2.5 seconds", "15% less damage"),
     "live_wire": ("Live Wire", 14, {"lightning_rod": 1, "copper_ingot": 8, "redstone": 8, "diamond": 2}, "A spark jumps to one more enemy within 5 blocks", "15% less damage")}
+# These can't be made. Each one belongs to the boss of a small place
+RARE = {"wrecker": ("Wrecker", "30% more damage, and every hit throws them back", "60% more recoil"), "jammer": ("Jammer", "Whoever you hit does 40% less damage for 4 seconds", "No downside"), "hive_link": ("Hive Link", "Rounds of any gun steer towards the enemy you point near", "20% less damage")}
 for name, (_, seconds, price, _, _) in ATTACHMENTS.items(): blueprint(name, "weapons", seconds, price, CN + name)
 
 # ---- What blocks drop ----------------------------------------------------------------------------------------------
@@ -453,11 +455,11 @@ for kind in ("cyberpsychosis", "surgery", "bleeding", "painducer"): cn(f"damage_
 cn("damage_type/bullet", {"exhaustion": 0.1, "message_id": "chromeneon.bullet", "scaling": "when_caused_by_living_non_player"})
 for kind in ("is_projectile", "bypasses_cooldown", "no_knockback"): tag("minecraft", "damage_type", kind, [CN + k for k in (["cyberpsychosis", "surgery", "bleeding", "painducer"] if kind == "no_knockback" else []) + ["bullet"]])   # Bullet.java pushes things back itself
 GUNS = [CN + g for g in ("pistol", "shotgun", "smart_rifle", "smg", "revolver", "sniper")]
-tag("minecraft", "item", "swords", [CN + "katana"])
+tag("minecraft", "item", "swords", [CN + "katana", CN + "still_blade"])
 for kind in ("durability", "vanishing"): tag("minecraft", "item", f"enchantable/{kind}", GUNS)
-tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + "cyberpsycho", CN + "kiln", CN + "rook"])
+tag("chromeneon", "entity_type", "resists_slowed_time", [MC + b for b in ("ender_dragon", "wither", "warden", "elder_guardian")] + [CN + b for b in ("cyberpsycho", "kiln", "rook", "grist", "vesper", "kessa", "matron")])
 
-tag("chromeneon", "entity_type", "has_chrome", [CN + b for b in ("ganger", "security_drone", "cyberpsycho", "kiln", "rook")] + [MC + "iron_golem"])   # a Mechatronic Core hits these harder
+tag("chromeneon", "entity_type", "has_chrome", [CN + b for b in ("ganger", "security_drone", "cyberpsycho", "kiln", "rook", "grist", "vesper", "kessa", "matron")] + [MC + "iron_golem"])   # a Mechatronic Core hits these harder
 
 # ---- The people of the city: where they appear, and what they carry -------------------------------------------------
 # For comparison: a zombie or a skeleton has a weight of 90 to 100. Ganger.java adds that they need the open sky, and skips the first day
@@ -482,6 +484,9 @@ carries("kiln", drop("netherite_ingot", 1, 1, looting=False), drop("netherite_sc
 # His second pair of arms is in Rook.java
 carries("rook", drop("netherite_ingot", 2, 3, looting=False), drop("nether_star", 1, 1, looting=False), drop("echo_shard", 4, 7), drop("diamond", 10, 16), drop("emerald", 28, 44), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + "hack_" + n} for n, t in HACK_FROM.items() if t >= 4 and n != "blackwall_gateway"]})
 
+# The bosses of the small places. Each one also leaves something of its own behind: see mob/Keeper.java
+for who in ("grist", "vesper", "kessa", "matron"): carries(who, drop("netherite_scrap", 1, 2, looting=False), drop("diamond", 3, 6), drop("emerald", 10, 18), drop("gold_ingot", 4, 9), {"rolls": 1, "entries": [{"type": "minecraft:item", "name": CN + n} for n, a in AUGMENTS.items() if a[4]]})
+
 # ---- The buildings: where they stand, and what is in their chests. How they are built is in make_buildings.py ----------
 # spacing: one place to look in every 18 x 18 chunks, and never closer than 7 chunks. A village has 34 and 8.
 # reach and steepest: how far around it the ground has to be dry, with at most this many blocks of difference. See CityStructure.java
@@ -491,6 +496,15 @@ for n in PLACES:
     cn(f"worldgen/template_pool/{n}", {"elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": CN + n, "processors": {"processors": []}, "projection": "rigid"}}], "fallback": "minecraft:empty"})
     cn(f"worldgen/structure/{n}", {"type": "chromeneon:city", "reach": 7, "steepest": 7, "biomes": "#chromeneon:has_buildings", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + n, "size": 1, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
 cn("worldgen/structure_set/city", {"placement": {"type": "minecraft:random_spread", "spacing": 18, "separation": 7, "salt": 207720771, "exclusion_zone": {"chunk_count": 5, "other_set": "minecraft:villages"}}, "structures": [{"structure": CN + n, "weight": w} for n, w in PLACES.items()]})
+# The places with a boss. They are further apart, and never right beside one of the others
+LAIRS = {"scrapyard": ("Scrapyard", "grist"), "crypt": ("Server Crypt", "vesper"), "shrine": ("Quiet Shrine", "kessa"), "nest": ("Drone Nest", "matron")}
+for n in LAIRS:
+    cn(f"worldgen/template_pool/{n}", {"elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": CN + n, "processors": {"processors": []}, "projection": "rigid"}}], "fallback": "minecraft:empty"})
+    cn(f"worldgen/structure/{n}", {"type": "chromeneon:city", "reach": 11, "steepest": 9, "biomes": "#chromeneon:has_buildings", "step": "surface_structures", "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": CN + n, "size": 1, "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+cn("worldgen/structure_set/lairs", {"placement": {"type": "minecraft:random_spread", "spacing": 20, "separation": 8, "salt": 118340277, "exclusion_zone": {"chunk_count": 4, "other_set": CN + "city"}}, "structures": [{"structure": CN + n, "weight": 1} for n in LAIRS]})
+tag("chromeneon", "worldgen/structure", "lairs", [CN + n for n in LAIRS])
+MAP = [{"type": "minecraft:exploration_map", "destination": "#chromeneon:lairs", "decoration": "minecraft:red_x", "zoom": 2, "search_radius": 40, "skip_existing_chunks": False}, {"type": "minecraft:set_name", "name": {"translate": "item.chromeneon.lair_map", "italic": False}, "target": "item_name"}, {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]
+def lair_map(chance): return {"rolls": 1, **only([{"type": "minecraft:random_chance", "chance": chance}]), "entries": [{"type": "minecraft:item", "name": "minecraft:filled_map", "modifier": MAP}]}
 # Downtown was a whole city, in 0.15.0 only
 PIECES = {"crossroad": {"crossroad": 1}, "street": {"street_1": 1, "street_2": 1}, "avenue": {"avenue": 1}, "end": {"end_1": 1, "end_2": 1}, "tower": {"tower": 1},
           "lot": {"flats": 5, "club": 3, "market": 3, "warehouse": 3, "hideout": 3, "noodle_bar": 3, "clinic": 2, "parking": 2, "relay": 2}}
@@ -508,16 +522,22 @@ augments = lambda pricey: [one(CN + n) for n, a in AUGMENTS.items() if bool(a[4]
 PARTS = lambda chambers: [one(CN + n) for n in ATTACHMENTS if n in ("hot_chamber", "cold_chamber", "live_wire") or not chambers]
 AMMO = [one(CN + "pistol_rounds", 8, 20), one(CN + "heavy_rounds", 4, 9, 5), one(CN + "shotgun_shells", 4, 10, 7), one(CN + "smart_rounds", 6, 14, 4)]; TRADE = [one("emerald", 2, 5), one("gold_ingot", 1, 4), one("iron_ingot", 2, 6, 14), one("copper_ingot", 4, 10, 14), one("redstone", 4, 12, 14), one("quartz", 3, 8), one("amethyst_shard", 2, 5, 7)]
 SMALL = ("kiroshi", "reinforced_tendons", "titanium_bones", "biomonitor", "subdermal_armor", "smart_link", "lynx_paws", "detoxifier")
-holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2))
+holds("noodle_bar", pool(3, 5, one("bread", 1, 3), one("cooked_chicken", 1, 3), one("baked_potato", 2, 5), one("dried_kelp", 3, 8), one("cooked_cod", 1, 3), one("golden_carrot", 1, 2, 4), one("mushroom_stew", weight=6)), pool(1, 1, one("emerald", 1, 3)), pool(1, 1, one(CN + "neuroblocker"), chance=.2), lair_map(.6))
 holds("street", pool(2, 4, *TRADE), pool(1, 1, *AMMO, chance=.5), pool(1, 1, one(CN + "cyan_neon_sign"), one(CN + "magenta_neon_sign"), one(CN + "yellow_neon_sign"), chance=.4))
 holds("clinic", pool(1, 1, one(CN + "neuroblocker", 1, 3)), pool(3, 5, one("glass_bottle", 2, 4), one("golden_carrot", 1, 3), one("golden_apple", weight=4), *TRADE), pool(1, 1, *fits({1: 10, 2: 4}, SMALL), chance=.55), pool(1, 1, *augments(False), chance=.3))
 holds("relay", pool(3, 5, one("redstone", 6, 16, 16), one("copper_ingot", 5, 12), one("quartz", 4, 10), one("gold_ingot", 2, 5), one("diamond", 1, 2, 4)), pool(1, 1, *hacks(1, 3), chance=.8), pool(1, 1, *hacks(2, 4), chance=.25), pool(1, 1, *fits({1: 10, 2: 4}, ("cyberdeck", "self_ice", "ex_disk")), chance=.3))
 holds("hideout_garage", pool(3, 5, *TRADE, one("gunpowder", 3, 8, 14)), pool(1, 2, *AMMO), pool(1, 1, *PARTS(False), chance=.2))
-holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "smg", weight=4), one(CN + "revolver", weight=3), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *PARTS(False), chance=.4), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
-holds("flat", pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
+holds("hideout", pool(2, 2, *AMMO), pool(3, 5, *TRADE, one("diamond", 1, 3, 6)), pool(1, 1, one(CN + "pistol", weight=6), one(CN + "shotgun", weight=4), one(CN + "smg", weight=4), one(CN + "revolver", weight=3), one(CN + "katana", weight=2), chance=.35), pool(1, 1, *PARTS(False), chance=.4), lair_map(.5), pool(1, 1, *fits({1: 10, 2: 6, 3: 1}, ("gorilla_arms", "mantis_blades", "monowire", "berserk", *SMALL)), chance=.4), pool(1, 1, *augments(False), chance=.35))
+holds("flat", lair_map(.25), pool(2, 4, *TRADE), pool(1, 2, one("bread", 1, 3), one("book", 1, 2), one("leather", 1, 3)), pool(1, 1, *hacks(1, 2), chance=.35))
 holds("flat_top", pool(3, 5, *TRADE, one("diamond", 1, 3, 8)), pool(1, 1, one(CN + "neuroblocker", 1, 2), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, ("kerenzikov", "blood_pump", "second_heart", *SMALL)), chance=.35), pool(1, 1, *hacks(2, 4), chance=.4), pool(1, 1, *augments(True), chance=.12))
 
 holds("club", pool(3, 5, *TRADE, one("honey_bottle", 1, 3), one("music_disc_pigstep", weight=1), one("music_disc_otherside", weight=1)), pool(1, 1, *augments(False), chance=.45), pool(1, 1, *fits({1: 8, 2: 6, 3: 2}, ("adreno_trigger", "optical_camo", "kerenzikov", "lynx_paws")), chance=.35))
+# Every boss has a chest behind it, with more of what it is about. What it always drops itself is in its own class
+RICH = pool(3, 5, one("diamond", 2, 5), one("emerald", 6, 14), one("gold_ingot", 6, 14), one("golden_apple", 1, 2, 7), one("netherite_scrap", 1, 1, 4), one("enchanted_golden_apple", weight=1))
+holds("lair_grist", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("gorilla_arms", "berserk", "titanium_bones", "subdermal_armor", "nano_plating", "dense_marrow"))), pool(1, 1, one(CN + "shotgun"), one(CN + "revolver"), chance=.7), pool(1, 2, *PARTS(False)), pool(2, 3, *AMMO, one("iron_ingot", 8, 18)), pool(1, 1, *augments(True), chance=.4))
+holds("lair_vesper", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("cyberdeck", "self_ice", "ex_disk", "optical_camo", "limbic_system"))), pool(2, 3, *hacks(3, 5)), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one(CN + "neuroblocker", 2, 4)))
+holds("lair_kessa", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("sandevistan", "kerenzikov", "mantis_blades", "monowire", "lynx_paws", "reflex_tuner"))), pool(1, 1, *augments(True), chance=.5), pool(1, 1, one("experience_bottle", 8, 16)), pool(1, 1, one("echo_shard", 1, 2), one("music_disc_otherside")))
+holds("lair_matron", RICH, pool(1, 1, *fits({3: 10, 4: 5, 5: 1}, ("smart_link", "ballistic_coprocessor", "projectile_launcher", "mechatronic_core", "proxishield"))), pool(1, 1, one(CN + "smart_rifle"), one(CN + "sniper", weight=5), one(CN + "smg"), chance=.7), pool(1, 2, *PARTS(True)), pool(2, 3, one("redstone", 12, 28), one("quartz", 8, 18), one(CN + "smart_rounds", 16, 36)))
 # The tower gets better with every floor
 CORP = ("sandevistan", "berserk", "cyberdeck", "optical_camo", "kerenzikov", "second_heart", "nano_plating", "reflex_tuner", "mechatronic_core", "projectile_launcher")
 holds("tower_office", pool(3, 5, *TRADE, one("diamond", 1, 2, 8)), pool(1, 1, *hacks(1, 3), chance=.6), pool(1, 1, *fits({2: 10, 3: 3}, SMALL), chance=.4))
@@ -575,6 +595,11 @@ goal("smg", "smg", "pistol", "Quantity Over Quality", "Make a Submachine Gun")
 goal("revolver", "revolver", "pistol", "Six Good Reasons", "Make a Revolver")
 goal("sniper", "sniper", "smart_rifle", "From Another Postcode", "Make a Sniper Rifle", frame="goal")
 goal("gun_part", "red_dot", "pistol", "Bolted On", "Get something you can fit to a gun", when=any_of(*[CN + n for n in ATTACHMENTS]))
+beaten = lambda name, icon, title, text: goal(name, icon, "gun_part", title, text, frame="challenge", when={"trigger": "minecraft:impossible"}, got="beaten")  # given by mob/Keeper.java
+beaten("grist", "wrecker", "Scrapped", "Beat Grist in his scrapyard. Noodle bars and hideouts sometimes have a map to a place like that")
+beaten("vesper", "jammer", "Pulled the Plug", "Beat Vesper Null in her server crypt")
+beaten("kessa", "still_blade", "Second Fastest", "Beat Kessa Vale at her quiet shrine")
+beaten("matron", "hive_link", "Production Halted", "Beat the Matron in her nest")
 goal("katana", "katana", "tech_bench", "Cutting Edge", "Make a Katana")
 goal("deflect", "katana", "katana", "Return to Sender", "Send an arrow or a bullet back with a Katana", when={"trigger": "minecraft:impossible"}, got="deflected")  # given by KatanaItem.java
 fitted("cyberdeck", "sandevistan", "Read the Manual", "Get a Cyberdeck fitted in a Ripperdoc Chair")
@@ -666,6 +691,10 @@ path = f"{ROOT}/assets/chromeneon/lang/en_us.json"; text = json.load(open(path))
     "weapon.chromeneon.about.smg": "Hold to spray. Strong up close, and always hungry", "weapon.chromeneon.about.revolver": "Six slow, heavy shots. Aim for the head", "weapon.chromeneon.about.sniper": "Goes through one enemy and into the next. Useless without aiming",
     "weapon.chromeneon.fit": "%s: fit sights, silencers and more", "key.chromeneon.gun_parts": "Fit parts to a gun", "hud.chromeneon.no_gun": "Hold a gun first",
     "attachment.chromeneon.kind": "Gun part, %s", "attachment.chromeneon.how": "Hold a gun and press %s to fit it", **{k: v for n, (title, _, _, about, price) in ATTACHMENTS.items() for k, v in ((f"item.chromeneon.{n}", title), (f"attachment.chromeneon.{n}", about), (f"attachment.chromeneon.{n}.price", price))},
+    **{k: v for n, (title, about, price) in RARE.items() for k, v in ((f"item.chromeneon.{n}", title), (f"attachment.chromeneon.{n}", about), (f"attachment.chromeneon.{n}.price", price))}, "attachment.chromeneon.rare": "Only a boss leaves one behind", "gui.chromeneon.gun.rare": "Only a boss leaves one behind",
+    "item.chromeneon.still_blade": "The Still Blade", "weapon.chromeneon.about.still_blade": "Kessa Vale's sword. Hold %s to guard: arrows and bullets fly back where you look", "item.chromeneon.lair_map": "Marked Map", "hud.chromeneon.shielded": "Her drones shield her. Shoot them first",
+    **{k: v for n, title in (("grist", "Grist"), ("vesper", "Vesper Null"), ("kessa", "Kessa Vale"), ("matron", "The Matron")) for k, v in ((f"entity.chromeneon.{n}", title), (f"item.chromeneon.{n}_spawn_egg", f"{title} Spawn Egg"), (f"subtitles.chromeneon.{n}", f"{title} is close"), (f"subtitles.chromeneon.{n}.death", f"{title} falls"))},
+    **{f"subtitles.chromeneon.keeper.{k}": v for k, v in (("quake", "A hammer hits the ground"), ("magnet", "A magnet hums"), ("marked", "The ground lights up"), ("blast", "The ground goes off"), ("jolt", "Current cracks"), ("iai", "A sword is about to be drawn"), ("stance", "Someone stands perfectly still"), ("sweep", "A beam burns"), ("shielded", "A shield holds"))},
     "gui.chromeneon.gun.title": "Gun parts", **{f"gui.chromeneon.gun.place.{k}": v for k, v in (("sight", "Sight"), ("muzzle", "Muzzle"), ("magazine", "Magazine"), ("below", "Below"), ("chamber", "Chamber"))}, "gui.chromeneon.gun.none": "Nothing fits",
     **{f"gui.chromeneon.gun.{k}": v for k, v in (("damage", "Damage"), ("rounds", "Rounds"), ("range", "Range"), ("reload", "Reload"), ("recoil", "Recoil"), ("hip", "Spread, hip"), ("aimed", "Spread, aimed"), ("on", "Fitted. Click to take it off"), ("fit", "Click to fit it"), ("wrong", "Doesn't fit this gun"), ("make", "You have none. Make it at a Tech Bench, Weapons"))},
     "subtitles.chromeneon.silenced": "Silenced gun fires", "subtitles.chromeneon.fit": "Part clicks into place",

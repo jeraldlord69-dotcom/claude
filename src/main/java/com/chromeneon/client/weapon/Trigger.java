@@ -221,7 +221,8 @@ public final class Trigger {
         if (climb < 0.01F) climb = 0;
         if (up > 0.001F) player.setXRot(Math.clamp(player.getXRot() - up, -90, 90));
         LivingEntity before = target;
-        target = Gun.of(player.getMainHandItem()) == Gun.SMART_RIFLE ? SmartAim.find(player, player.getYRot(), player.getXRot(), aiming, Cyberware.shown.tier(ImplantType.SMART_LINK)) : null;
+        Build now = Build.of(player.getMainHandItem());
+        target = now != null && now.steers() ? SmartAim.find(player, player.getYRot(), player.getXRot(), aiming, now.gun() == Gun.SMART_RIFLE ? Cyberware.shown.tier(ImplantType.SMART_LINK) : null) : null;
         if (target != null && target != before) GunHud.locked();
     }
 

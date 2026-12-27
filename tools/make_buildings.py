@@ -1,6 +1,6 @@
 """The buildings of the city, block by block. Writes the files the game places them from. Run: python3 tools/make_buildings.py
 x goes to the right, y up, z away from the street: the front looks north (z = 0). y = 0 is the ground itself."""
-import gzip, os, random, struct
+import gzip, math, os, random, struct
 from city import NAMES, PICTURES
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src/main/resources/data/chromeneon/structure")
 VERSION = 5141   # the data version of Minecraft 26.4.1
@@ -23,6 +23,8 @@ def parse(s):
     """'pipe[axis=x]' becomes its full name and its states."""
     name, _, rest = s.partition("["); return (name if ":" in name else ("chromeneon:" if name in NAMES or name in ("tech_bench", "ripperdoc_chair") else "minecraft:") + name), dict(p.split("=") for p in rest[:-1].split(",")) if rest else {}
 
+SOLID = set("""coal_block gravel dirt grass_block podzol moss_block mossy_cobblestone polished_andesite polished_blackstone smooth_stone blast_furnace waxed_exposed_copper waxed_exposed_cut_copper
+    waxed_oxidized_cut_copper waxed_weathered_copper dark_oak_planks spruce_planks stripped_dark_oak_log stripped_mangrove_log cherry_log jigsaw""".split())   # more full blocks that bars and walls hold on to
 class Building:
     def __init__(self, name, *size): self.name, self.size, self.blocks, self.data, self.people = name, size, {}, {}, []
     def set(self, x, y, z, block, **data):
@@ -63,7 +65,7 @@ class Building:
         props = dict(props); hits = {}
         for side, (dx, dy, dz) in SIDES.items():
             other = self.blocks.get((at[0] + dx, at[1] + dy, at[2] + dz), ("minecraft:air", {}))[0].split(":")[1]
-            hits[side] = other == "iron_bars" or other.endswith("_wall") or other in ("dark_panel", "concrete_panel", "shutter", "vent", "warm_window", "cold_window", "wet_asphalt", "steel_grate", "redstone_lamp", "redstone_block", "iron_block", "gold_block", "bookshelf", "barrel", "note_block", "jukebox", "smooth_quartz", "sea_lantern") or other.endswith("_concrete") or other.endswith("_wool")
+            hits[side] = other == "iron_bars" or other.endswith("_wall") or other in SOLID or other in ("dark_panel", "concrete_panel", "shutter", "vent", "warm_window", "cold_window", "wet_asphalt", "steel_grate", "redstone_lamp", "redstone_block", "iron_block", "gold_block", "bookshelf", "barrel", "note_block", "jukebox", "smooth_quartz", "sea_lantern") or other.endswith("_concrete") or other.endswith("_wool")
             props[side] = str(hits[side]).lower() if thin else "low" if hits[side] else "none"
         if wall: props["up"] = str(not (hits["north"] and hits["south"] and not hits["east"] and not hits["west"] or hits["east"] and hits["west"] and not hits["north"] and not hits["south"]) or at[1] + 1 < self.size[1] and self.blocks.get((at[0], at[1] + 1, at[2]), ("minecraft:air",))[0] != "minecraft:air").lower()
         return props
@@ -312,7 +314,134 @@ def tower():
         for x, z in spots: b.person("ganger", x, Y(f), z, **G)
     b.person("security_drone", 9, Y(6) + 2, 6); b.person("security_drone", 4, Y(7) + 2, 10); b.person("cyberpsycho", 9, Y(8), 9); b.joint(9, 0, "north", "tower"); return b
 
+# ---- Places with a boss ----------------------------------------------------------------------------------------------
+def spread(b, rng, x0, z0, x1, z1, y, names):
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1): b.set(x, y, z, rng.choice(names))
+SCRAP = ["waxed_exposed_copper", "waxed_weathered_copper", "waxed_oxidized_cut_copper", "waxed_exposed_cut_copper", "iron_block", "dark_panel", "vent", "shutter", "steel_grate", "coal_block", "concrete_panel"]
+def heap(b, rng, x, z, r, high):
+    """A pile of what is left of other things."""
+    for dx in range(-r, r + 1):
+        for dz in range(-r, r + 1):
+            tall = round(high * (1 - math.hypot(dx, dz) / (r + .8)) + rng.uniform(-.6, .5))
+            if tall > 0 and 0 <= x + dx < b.size[0] and 0 <= z + dz < b.size[2]: b.fill(x + dx, 1, z + dz, x + dx, tall, z + dz, lambda *a: rng.choice(SCRAP))
+
+def scrapyard():
+    """Grist's yard: a round of flat ground between heaps of scrap, under a crane."""
+    rng = random.Random(41); b = Building("scrapyard", 25, 17, 25); b.air(0, 1, 0, 24, 14, 24); spread(b, rng, 0, 0, 24, 24, 0, ["concrete_panel"] * 4 + ["gravel", "wet_asphalt", "polished_andesite", "steel_grate"])
+    for x in range(4, 21):
+        for z in range(4, 21):
+            r = math.hypot(x - 12, z - 12)
+            if 6.4 < r < 7.4: b.set(x, 0, z, "yellow_concrete" if (int(math.degrees(math.atan2(z - 12, x - 12)) + 360) // 15) % 2 else "black_concrete")
+    # The fence: panels, bars and shutters, whatever there was
+    for i in range(25):
+        for x, z in ((i, 0), (i, 24), (0, i), (24, i)):
+            if z == 0 and 10 <= x <= 14: continue
+            kind = "dark_panel" if i % 6 == 0 else ("shutter", "waxed_weathered_copper", "iron_bars")[(i // 6 + (x == 0) + (z == 0) * 2) % 3]
+            b.fill(x, 1, z, x, 3 if i % 6 else 4, z, kind)
+    for x in (10, 14): b.fill(x, 1, 0, x, 5, 0, "dark_panel"); b.set(x, 6, 0, "redstone_lamp[lit=true]")
+    b.fill(9, 6, 0, 15, 6, 0, "dark_panel"); b.fill(10, 7, 0, 14, 8, 0, "dark_panel"); b.fill(11, 1, 0, 13, 5, 0, "air"); b.fill(11, 1, 1, 13, 4, 1, "air")
+    b.line("orange", 9, 5, 1, 15, 5, 1, "south"); b.sign("orange", "skull", 11, 7, 1, "south"); b.sign("orange", "skull", 13, 7, 1, "south")
+    for x, p in ((3, "arrow"), (21, "bolt")): b.fill(x - 1, 1, 0, x + 1, 3, 0, "dark_panel"); b.sign("yellow", p, x, 2, 1, "south")
+    for x, z, r, h in ((3, 6, 3, 5), (4, 19, 4, 7), (20, 20, 4, 6), (21, 9, 3, 6), (12, 22, 3, 4), (21, 3, 2, 3)): heap(b, rng, x, z, r, h)
+    # The crane: a tower in the corner and an arm with a magnet over the middle
+    b.fill(19, 1, 15, 20, 14, 16, "steel_grate"); b.fill(19, 1, 15, 19, 14, 15, "pipe[axis=y]"); b.fill(20, 1, 16, 20, 14, 16, "pipe[axis=y]"); b.fill(18, 12, 14, 21, 12, 17, "dark_panel"); b.fill(18, 13, 14, 21, 14, 17, "warm_window[lit=true]"); b.fill(18, 15, 14, 21, 15, 17, "dark_panel_slab[type=bottom]")
+    for k in range(9): b.set(18 - k if 18 - k >= 11 else 11, 12, 14 - k // 3, "dark_panel"); b.set(18 - k if 18 - k >= 11 else 11, 11, 14 - k // 3, "yellow_neon_tube[facing=down,across=false]")
+    b.fill(11, 8, 12, 11, 11, 12, "iron_chain[axis=y]"); b.fill(10, 7, 11, 12, 7, 13, "iron_block"); b.fill(10, 6, 11, 12, 6, 13, "redstone_block"); b.fill(11, 6, 12, 11, 6, 12, "iron_block")
+    # Where he works: a furnace, an anvil and his chest
+    b.fill(9, 1, 21, 15, 1, 23, "steel_grate"); b.set(9, 2, 23, "blast_furnace[facing=north,lit=true]"); b.set(10, 2, 23, "blast_furnace[facing=north,lit=true]"); b.set(15, 2, 23, "anvil[facing=north]"); b.set(14, 2, 23, "barrel[facing=up]"); b.fill(9, 3, 23, 10, 6, 23, "pipe[axis=y]"); b.fill(11, 2, 23, 13, 4, 23, "dark_panel"); b.sign("orange", "bolt", 11, 4, 22); b.sign("orange", "bolt", 13, 4, 22); b.sign("yellow", "skull", 12, 4, 22)
+    b.air(11, 3, 21, 13, 4, 22); b.fill(11, 2, 21, 13, 2, 22, lambda x, y, z: "air" if (x, z) != (12, 22) else "chest[facing=north]"); b.chest(12, 2, 22, "lair_grist"); [b.stairs("concrete_panel", x, 1, 20, "south") for x in (11, 12, 13)]
+    for x, z in ((7, 3), (17, 4)): b.set(x, 1, z, "campfire[lit=true]", id="minecraft:campfire")
+    lamp(b, 8, 1, "orange", "south"); lamp(b, 16, 1, "orange", "south"); b.person("grist", 12, 1, 13); b.joint(12, 0, "north", "lair"); return b
+
+def crypt():
+    """Vesper's servers: a bunker with no windows. The racks inside are good to hide behind."""
+    b = Building("crypt", 23, 14, 25); b.pavement(0, 0, 22, 24); b.air(0, 1, 0, 22, 12, 24); b.fill(1, 0, 4, 21, 0, 24, "polished_blackstone"); b.walls(1, 1, 4, 21, 7, 24, "dark_panel"); b.fill(1, 8, 4, 21, 8, 24, "dark_panel")
+    for x in (1, 6, 11, 16, 21):
+        for z in (4, 24): b.fill(x, 1, z, x, 9, z, "concrete_panel")
+    for z in (9, 14, 19):
+        for x in (1, 21): b.fill(x, 1, z, x, 9, z, "concrete_panel")
+    for x in range(2, 21):
+        for z in range(5, 24):
+            if (x - 11) % 6 == 0 or (z - 14) % 6 == 0: b.set(x, 0, z, "steel_grate")
+    # The front: one heavy door with an eye over it
+    b.fill(8, 1, 3, 14, 6, 4, "concrete_panel"); b.air(10, 1, 3, 12, 3, 4); b.fill(9, 7, 4, 13, 9, 4, "dark_panel"); b.sign("violet", "eye", 11, 5, 2); b.sign("violet", "chip", 9, 5, 2); b.sign("violet", "chip", 13, 5, 2); b.line("violet", 9, 1, 2, 9, 3, 2, "north"); b.line("violet", 13, 1, 2, 13, 3, 2, "north"); b.line("violet", 9, 4, 2, 13, 4, 2, "north")
+    # Racks: two rows of three, lights on every side
+    for x in (5, 16):
+        for z in (8, 13, 18):
+            b.fill(x, 1, z, x + 1, 4, z + 1, "vent"); b.fill(x, 5, z, x + 1, 7, z + 1, "pipe[axis=y]"); c = "violet" if (x + z) % 2 else "cyan"
+            b.line(c, x - 1, 1, z, x - 1, 4, z, "west"); b.line(c, x + 2, 1, z + 1, x + 2, 4, z + 1, "east"); b.line(c, x, 1, z - 1, x, 4, z - 1, "north"); b.line(c, x + 1, 1, z + 2, x + 1, 4, z + 2, "south")
+    for z in (7, 11, 16, 20): b.line("violet", 8, 7, z, 14, 7, z, "down")
+    for z in (9, 14, 19): b.set(1, 4, z, "concrete_panel"); b.sign("cyan", "chip", 2, 4, z, "east"); b.sign("cyan", "chip", 20, 4, z, "west")
+    # Her seat at the back, with everything running into it
+    b.fill(8, 1, 21, 14, 1, 23, "polished_blackstone"); [b.stairs("polished_blackstone", x, 1, 20, "south") for x in range(9, 14)]; b.set(11, 2, 22, "ripperdoc_chair[facing=north,part=foot,occupied=false]", id="chromeneon:ripperdoc_chair"); b.set(11, 2, 23, "ripperdoc_chair[facing=north,part=head,occupied=false]")
+    for x in (9, 13): b.fill(x, 2, 23, x, 6, 23, "vent"); b.line("violet", x, 2, 22, x, 6, 22, "north")
+    b.sign("violet", "eye", 11, 6, 23); b.chest(8, 2, 22, "lair_vesper"); b.set(14, 2, 22, "tech_bench[facing=north]", id="chromeneon:tech_bench"); b.fill(10, 7, 22, 12, 7, 23, "iron_chain[axis=y]")
+    b.walls(1, 9, 4, 21, 9, 24, "dark_panel_wall"); b.fill(4, 9, 8, 6, 10, 10, "vent"); b.fill(16, 9, 16, 18, 10, 18, "vent"); b.fill(11, 9, 18, 11, 13, 18, "antenna"); b.fill(5, 9, 20, 5, 11, 20, "antenna"); b.line("violet", 2, 8, 3, 7, 8, 3, "north"); b.line("violet", 15, 8, 3, 20, 8, 3, "north")
+    lamp(b, 6, 1, "violet", "south"); lamp(b, 16, 1, "violet", "south"); b.person("vesper", 11, 1, 16); b.person("security_drone", 7, 4, 15); b.person("security_drone", 15, 4, 15); b.joint(11, 0, "north", "lair"); return b
+
+def shrine():
+    """Kessa's shrine: a floor of dark wood in a quiet garden, behind a tall gate."""
+    rng = random.Random(7); b = Building("shrine", 25, 15, 27); b.air(0, 1, 0, 24, 14, 26); spread(b, rng, 0, 0, 24, 26, 0, ["moss_block"] * 3 + ["grass_block", "gravel", "podzol"])
+    for z in range(0, 7): b.fill(11, 0, z, 13, 0, z, "polished_andesite" if z % 2 else "smooth_stone")
+    # A low wall, open at the front
+    for i in range(25):
+        if not 9 <= i <= 15: b.set(i, 1, 2, "polished_blackstone_wall")
+        b.set(i, 1, 26, "polished_blackstone_wall")
+    for z in range(2, 27):
+        for x in (0, 24): b.set(x, 1, z, "polished_blackstone_wall")
+    # The gate: two posts, two beams, and a thin line of light
+    for x in (9, 15): b.fill(x, 1, 3, x, 7, 3, "stripped_mangrove_log[axis=y]"); b.set(x, 1, 3, "polished_blackstone")
+    b.fill(8, 6, 3, 16, 6, 3, "stripped_mangrove_log[axis=x]"); b.fill(7, 8, 3, 17, 8, 3, "stripped_mangrove_log[axis=x]"); b.fill(6, 9, 3, 18, 9, 3, "blackstone_slab[type=bottom]"); b.set(12, 7, 3, "stripped_mangrove_log[axis=y]"); b.line("magenta", 10, 5, 3, 14, 5, 3, "down"); b.sign("magenta", "moon", 12, 6, 2)
+    # The floor she fights on: one step up, with a rim you can see
+    b.fill(4, 0, 7, 20, 0, 21, "polished_blackstone"); b.fill(5, 1, 8, 19, 1, 20, "dark_oak_planks"); b.walls(4, 1, 7, 20, 1, 21, "polished_blackstone_slab[type=bottom]"); b.walls(5, 1, 8, 19, 1, 20, "stripped_dark_oak_log[axis=x]"); b.fill(8, 1, 11, 16, 1, 17, lambda x, y, z: "spruce_planks" if (x + z) % 2 else "dark_oak_planks")
+    for x, z in ((5, 8), (19, 8), (5, 20), (19, 20)): b.fill(x, 1, z, x, 4, z, "stripped_dark_oak_log[axis=y]"); b.set(x, 5, z, "lantern"); 
+    # Behind it a small hall with a roof
+    b.fill(8, 1, 22, 16, 1, 25, "polished_blackstone"); b.fill(8, 2, 25, 16, 5, 25, "dark_oak_planks"); [b.fill(x, 2, z, x, 5, z, "stripped_mangrove_log[axis=y]") for x in (8, 16) for z in (22, 25)]; b.fill(7, 6, 21, 17, 6, 26, "dark_oak_slab[type=bottom]"); b.fill(8, 6, 22, 16, 6, 25, "dark_oak_planks"); b.fill(9, 7, 23, 15, 7, 24, "dark_oak_slab[type=bottom]")
+    b.line("magenta", 9, 5, 22, 15, 5, 22, "down"); b.sign("magenta", "moon", 12, 4, 24); b.chest(12, 2, 24, "lair_kessa"); b.set(10, 2, 24, "red_candle[candles=4,lit=true]"); b.set(14, 2, 24, "red_candle[candles=3,lit=true]"); b.set(9, 2, 24, "potted_bamboo"); b.set(15, 2, 24, "potted_bamboo"); b.set(11, 2, 24, "decorated_pot", id="minecraft:decorated_pot"); b.set(13, 2, 24, "decorated_pot", id="minecraft:decorated_pot")
+    # Two trees in flower, stones, and lamps along the way in
+    for x, z, h in ((2, 11, 5), (22, 17, 6), (21, 5, 4)):
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                for dy in range(-1, 2):
+                    if math.hypot(dx, dz) + abs(dy) * .9 < 2.5 and 0 <= x + dx < 25 and 0 <= z + dz < 27 and rng.random() < .92: b.set(x + dx, h + 1 + dy, z + dz, "cherry_leaves[persistent=true]")
+        b.set(x, 0, z, "dirt"); b.fill(x, 1, z, x, h, z, "cherry_log[axis=y]")
+    for x, z in ((3, 6), (22, 22), (2, 22), (21, 12)): b.set(x, 1, z, "mossy_cobblestone"); b.set(min(23, x + 1), 1, z, "mossy_cobblestone_slab[type=bottom]")
+    for x in (10, 14):
+        for z in (0, 5): b.set(x, 1, z, "polished_blackstone_wall"); b.set(x, 2, z, "lantern")
+    for x in range(1, 24):
+        for z in range(3, 26):
+            if (x, 1, z) in b.blocks and b.blocks[x, 1, z][0] == "minecraft:air" and b.blocks[x, 0, z][0] in ("minecraft:moss_block", "minecraft:grass_block") and rng.random() < .16: b.set(x, 1, z, rng.choice(["moss_carpet", "azalea", "pink_petals[facing=north,flower_amount=3]", "pink_petals[facing=east,flower_amount=4]", "fern"]))
+    b.person("kessa", 12, 2, 15); b.joint(12, 0, "north", "lair", becomes="wet_asphalt"); return b
+
+def nest():
+    """The Matron's nest: a landing pad inside a cage of beams, with her unfinished children hanging in it."""
+    rng = random.Random(19); b = Building("nest", 27, 16, 27); b.air(0, 1, 0, 26, 15, 26); b.fill(0, 0, 0, 26, 0, 26, "concrete_panel"); c = 13
+    for x in range(27):
+        for z in range(27):
+            r = math.hypot(x - c, z - c)
+            if r < 11.3: b.set(x, 0, z, "steel_grate" if 9.4 < r else "polished_andesite" if r > 3.2 and (x + z) % 7 else "dark_panel")
+            if 5.4 < r < 6.4: b.set(x, 0, z, "light_blue_concrete" if (int(math.degrees(math.atan2(z - c, x - c)) + 360) // 18) % 2 else "dark_panel")
+            if r > 12.6 and rng.random() < .3: b.set(x, 0, z, "gravel")
+    # Eight ribs that bend inwards, with light along them
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5); last = None
+        for y in range(1, 14):
+            r = 11.6 - max(0, y - 6) ** 1.75 * .18; x, z = round(c + r * math.cos(a)), round(c + r * math.sin(a)); b.set(x, y, z, "dark_panel" if y % 4 else "concrete_panel")
+            if last and last != (x, z): b.set(last[0], y, last[1], "dark_panel")
+            last = (x, z)
+        x, z = round(c + 11.6 * math.cos(a)), round(c + 11.6 * math.sin(a)); face = ("west" if x > c else "east"); dx = -1 if x > c else 1
+        for y in range(1, 6): b.tube("cyan", x + dx, y, z, face)
+    # What she is building: shells in frames, each on its chain
+    for x, z, y in ((7, 9, 8), (19, 9, 9), (8, 18, 9), (18, 18, 8)): b.set(x, y, z, "vent"); b.set(x, y - 1, z, "cyan_neon_tube[facing=down,across=true]"); b.fill(x, y + 1, z, x, y + 3, z, "iron_chain[axis=y]"); b.set(x - 1, y, z, "steel_grate"); b.set(x + 1, y, z, "steel_grate"); b.set(x, y + 4, z, "dark_panel")
+    # Things to stand behind
+    for x, z in ((6, 12), (20, 14), (12, 20), (14, 6)): b.fill(x, 1, z, x, 2, z, "concrete_panel"); b.set(x, 3, z, "concrete_panel_slab[type=bottom]"); b.fill(x + (z in (20, 6)), 1, z + (z in (12, 14)), x + (z in (20, 6)), 2, z + (z in (12, 14)), "concrete_panel")
+    # Her workshop at the back
+    b.fill(9, 1, 23, 17, 1, 25, "steel_grate"); b.fill(9, 2, 25, 17, 5, 25, "dark_panel"); [b.sign("cyan", p, x, 4, 24) for x, p in ((10, "chip"), (13, "eye"), (16, "chip"))]; b.line("cyan", 9, 5, 24, 17, 5, 24, "north"); b.chest(13, 2, 24, "lair_matron"); b.set(11, 2, 24, "tech_bench[facing=north]", id="chromeneon:tech_bench"); b.set(15, 2, 24, "smithing_table"); b.set(9, 2, 24, "vent"); b.set(17, 2, 24, "vent"); [b.stairs("concrete_panel", x, 1, 22, "south") for x in (12, 13, 14)]
+    b.fill(13, 6, 25, 13, 12, 25, "antenna"); lamp(b, 9, 0, "cyan", "south"); lamp(b, 17, 0, "cyan", "south"); b.fill(12, 0, 0, 14, 0, 2, "road_line[axis=z]"); b.person("matron", 13, 1, 13); b.joint(13, 0, "north", "lair"); return b
+
+LAIRS = [scrapyard, crypt, shrine, nest]
 DOWNTOWN = [crossroad, lambda: street("street_1", "chromeneon:downtown/end"), lambda: street("street_2", "chromeneon:downtown/end"), lambda: street("avenue", "chromeneon:downtown/tower", "tower"), lambda: street("end_1", "", end=True), lambda: street("end_2", "", end=True), club, market, parking, warehouse, tower]
-ALL = [noodle_bar, clinic, relay, hideout, flats, corner] + DOWNTOWN
+ALL = [noodle_bar, clinic, relay, hideout, flats, corner] + DOWNTOWN + LAIRS
 if __name__ == "__main__":
     for make in ALL: make().write()

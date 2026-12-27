@@ -159,7 +159,7 @@ public final class Gunner {
         heat = Math.min(1.4F, heat + build.heat());
         Cyberware body = Cyberware.of(player);
         if (!build.silent()) body.quiet.reveal(player);
-        LivingEntity target = gun == Gun.SMART_RIFLE ? SmartAim.find(player, yaw, pitch, aiming, body.tier(ImplantType.SMART_LINK)) : null;
+        LivingEntity target = build.steers() ? SmartAim.find(player, yaw, pitch, aiming, gun == Gun.SMART_RIFLE ? body.tier(ImplantType.SMART_LINK) : null) : null;
         Tier chip = body.tier(gun == Gun.SMART_RIFLE ? ImplantType.SMART_LINK : ImplantType.BALLISTIC_COPROCESSOR);
         var random = player.getRandom();
         Tier shock = charged ? body.tier(ImplantType.MICROGENERATOR) : null;

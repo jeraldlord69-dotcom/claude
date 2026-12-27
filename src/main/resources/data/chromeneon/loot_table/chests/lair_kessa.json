@@ -1,0 +1,271 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 14
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 14
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reflex_tuner_3",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reflex_tuner_4",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:sandevistan_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:kerenzikov_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:mantis_blades_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:monowire_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:lynx_paws_5",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:reflex_tuner_5",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:endless_loop",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:overclock",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_edge",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:light_frame",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:cracked_firmware",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:redline",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:hot_wire",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:big_warhead",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:blood_debt",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chromeneon:heavy_plate",
+          "weight": 10
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:echo_shard",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_otherside",
+          "weight": 10
+        }
+      ]
+    }
+  ]
+}

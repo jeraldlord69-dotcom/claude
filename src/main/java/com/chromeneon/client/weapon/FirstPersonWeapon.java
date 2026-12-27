@@ -59,7 +59,7 @@ public final class FirstPersonWeapon {
         pose.scale(side, 1, 1); // left-handed players see everything mirrored
         Drawing d = new Drawing(player, pose, event.getNodeCollector(), event.getPackedLight(), side, player.tickCount + event.getPartialTick(), event.getEquipProgress());
         if (gun != null) gun(d, gun, state, shown);
-        else katana(d, state, same);
+        else katana(d, state, same, "item/" + ((KatanaItem) shown.getItem()).id);
         pose.popPose();
         return true;
     }
@@ -214,7 +214,7 @@ public final class FirstPersonWeapon {
     private static Matrix4f frame(Hold hold) { return new Matrix4f().translation(hold.at()).rotate(hold.turn()); }
     private static Vector3f onBlade(Matrix4f frame, Vector3f spot) { return frame.transformPosition(new Vector3f(spot).sub(KATANA_HAND).mul(KATANA / 16)); }
 
-    private static void katana(Drawing d, Holding h, boolean same) {
+    private static void katana(Drawing d, Holding h, boolean same, String model) {
         float cut = h.cut(), out = same ? Moves.part(h.out(), 2, 2 + Moves.DRAW) : 1, struck = h.struck(), jolt = struck < 8 ? (float) Math.exp(-struck * 0.7F) : 0;
         Hold hold = Moves.draw(hold(h, cut, d.time), Moves.cutting(cut) ? 1 : out);
         Vector3f at = new Vector3f(hold.at()).add(0.02F * jolt, 0.03F * jolt, 0.10F * jolt).sub(0, d.away * (same ? 0.1F : 0.7F), 0);
@@ -225,7 +225,7 @@ public final class FirstPersonWeapon {
         pose.scale(KATANA, KATANA, KATANA);
         pose.translate((8 - KATANA_HAND.x) / 16, (8 - KATANA_HAND.y) / 16, (8 - KATANA_HAND.z) / 16);
         pose.scale(-1, -1, 1);
-        BodyMesh.get("item/katana").draw(pose, d.out, d.light, OverlayTexture.NO_OVERLAY, "item/katana", (part, p) -> {});
+        BodyMesh.get(model).draw(pose, d.out, d.light, OverlayTexture.NO_OVERLAY, model, (part, p) -> {});
         pose.popPose();
         arm(d, true, onBlade(frame, new Vector3f(8, 3.3F, 8)), new Vector3f(0.62F, -0.78F, 0.02F), d.light);
         arm(d, false, onBlade(frame, new Vector3f(8, -0.6F, 8)), new Vector3f(-0.30F, -0.90F, -0.02F), d.light);

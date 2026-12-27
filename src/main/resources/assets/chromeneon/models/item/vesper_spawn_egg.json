@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "chromeneon:item/vesper_spawn_egg"
+ }
+}

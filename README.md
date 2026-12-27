@@ -34,6 +34,12 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 
 ![Pistol, shotgun, smart rifle and katana](docs/weapons.png)
 
+![Submachine gun, revolver and sniper rifle, and the parts for them](docs/weapons-2.png)
+
+| Fitting parts to a gun | Through the scope |
+|---|---|
+| ![The parts screen](docs/gun-parts.png) | ![The scope](docs/scope.png) |
+
 | Pistol | Smart rifle | Katana |
 |---|---|---|
 | ![A shot](docs/pistol.png) | ![Rounds steering to a target](docs/smart-rifle.png) | ![A cut](docs/katana.png) |
@@ -47,6 +53,8 @@ A survival mod for **Minecraft Java 26.4.1** on **Forge 68.0.2**: neon streets, 
 | ![No two are the same](docs/cyberpsycho.png) | ![The job board](docs/fixer.png) |
 
 ![Sable Rook, the last boss](docs/sable-rook.png)
+
+![The four small places and their bosses](docs/lairs.png)
 
 ![The motorbike in its six colours](docs/motorbike.png)
 
@@ -82,6 +90,8 @@ The older `make_*.py` tools below still make sounds, icons, animations and data,
 - `tools/make_city.py` draws the city blocks and signs, `tools/make_buildings.py` builds the buildings block by block, and `tools/city.py` lists their names. Where they appear and what their chests hold is in `make_data.py`, and `world/CityStructure.java` checks the ground
 - `tools/make_bike.py` makes the motorbike's files and sounds. How it drives is in `entity/Bike.java`
 - Tools that write item files (`make_people.py`, `make_more.py` and others) also write `items/*.json`. Run `tools/blender/icons.py` for those items afterwards, or they go back to the slow 3D icon
+- `tools/make_arsenal.py` makes the files, sounds and screen pictures of the 0.17.0 weapons and all attachments; their shapes are in `tools/blender/design_arsenal.py`. How strong a gun with its parts is: `weapon/Build.java`
+- `tools/make_keepers.py` makes the voices and sounds of the four bosses of the small places
 - `tools/make_rook.py` makes Sable Rook's sounds and item files
 - `tools/checks/audit.py` looks for missing textures, names, sounds, recipes and loot
 - `src/test` is a test-only mod that checks each stage on a real Forge server, and takes screenshots in the real game client

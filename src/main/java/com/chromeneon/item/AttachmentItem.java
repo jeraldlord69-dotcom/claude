@@ -38,6 +38,7 @@ public class AttachmentItem extends Item implements GeoItem {
         lines.accept(Component.translatable("attachment.chromeneon.kind", part.place.title()).withStyle(ChatFormatting.GRAY));
         lines.accept(part.about().copy().withColor(0x7FD8D2));
         lines.accept(part.price().copy().withColor(0xFFB07A));
+        if (part.rare()) lines.accept(Component.translatable("attachment.chromeneon.rare").withColor(0xFFD65A));
         lines.accept(Component.translatable("attachment.chromeneon.how", Component.keybind("key.chromeneon.gun_parts")).withColor(0x7886A2));
     }
 

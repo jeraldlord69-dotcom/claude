@@ -33,7 +33,7 @@ def items():
 
 def eggs():
     """Spawn eggs as small armoured capsules, each with its owner's light."""
-    for name, base, light in (("ganger", (70, 66, 74), (255, 84, 44)), ("kiln", (206, 198, 178), (255, 142, 40)), ("security_drone", (112, 120, 140), (120, 226, 255)), ("cyberpsycho", (34, 36, 46), (255, 38, 62)), ("fixer", (44, 42, 52), (255, 186, 92)), ("rook", (30, 31, 40), (206, 226, 255))):
+    for name, base, light in (("ganger", (70, 66, 74), (255, 84, 44)), ("kiln", (206, 198, 178), (255, 142, 40)), ("security_drone", (112, 120, 140), (120, 226, 255)), ("cyberpsycho", (34, 36, 46), (255, 38, 62)), ("fixer", (44, 42, 52), (255, 186, 92)), ("rook", (30, 31, 40), (206, 226, 255)), ("grist", (142, 82, 52), (255, 176, 60)), ("vesper", (62, 50, 88), (206, 120, 255)), ("kessa", (214, 210, 204), (255, 84, 92)), ("matron", (188, 194, 206), (96, 214, 255))):
         im = Image.new("RGBA", (16, 16)); rows = {1: 2, 2: 3, 3: 4, 4: 4, 5: 5, 6: 5, 7: 6, 8: 6, 9: 6, 10: 6, 11: 6, 12: 5, 13: 4, 14: 3}
         for y, w in rows.items():
             for x in range(8 - w, 8 + w):
@@ -42,6 +42,10 @@ def eggs():
                 elif name == "security_drone": lit = 2 <= math.hypot(x - 7.5, y - 7.5) < 3 or math.hypot(x - 7.5, y - 7.5) < 1
                 elif name == "cyberpsycho": lit = (x, y) in ((4, 6), (5, 7), (6, 7), (9, 5), (11, 6), (9, 8), (11, 9)); c = tuple(min(255, v + 120) for v in c) if x < 7 and 4 <= y <= 10 and not edge else c
                 elif name == "kiln": lit = y in (7, 9, 11) and 5 <= x <= 10; c = c if y > 4 else (60, 56, 58)
+                elif name == "grist": lit = y in (6, 7) and 5 <= x <= 10; c = c if y < 9 or (x + y) % 4 > 1 else (92, 90, 94)
+                elif name == "vesper": lit = 3.4 <= math.hypot(x - 7.5, y - 7.5) < 4.4 and (x + y) % 5 != 0
+                elif name == "kessa": lit = y == 9 and not edge; c = (46, 44, 52) if y < 6 else c
+                elif name == "matron": lit = 6 <= x <= 9 and 6 <= y <= 8 or y == 11 and x % 2 == 0
                 elif name == "rook": lit = x in (6, 9) and 5 <= y <= 8; c = (232, 234, 240) if 4 <= y <= 9 and 5 <= x <= 10 else c
                 else: lit = (y in (6, 7) and x in (4, 5, 6, 9, 10, 11)) or (y == 6 and x in (7, 8))
                 if not lit and y == 11 and not edge: c = tuple(int(v * .6) for v in c)

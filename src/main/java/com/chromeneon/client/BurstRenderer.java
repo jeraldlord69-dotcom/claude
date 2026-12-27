@@ -86,6 +86,7 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 case BEAM -> beam(s, pen);
                 case LANE -> lane(s, pen);
                 case CASTLE -> castle(s, pen);
+                case MARK -> mark(s, pen);
                 case ARMS -> {
                     cut(s, pen, 0, 0.8F, 1);
                     cut(s, pen, 0.1F, -0.8F, 1);
@@ -250,6 +251,25 @@ public class BurstRenderer extends EntityRenderer<Burst, BurstRenderer.State> {
                 float up = 0.6F + 3.4F * after;
                 pen.quad(a.x + side.x * i, 0, a.z + side.z * i, 0xC4DAFF, 0.8F * strong, b.x + side.x * i, 0, b.z + side.z * i, 0xC4DAFF, 0.8F * strong, b.x + side.x * i, up, b.z + side.z * i, 0xC4DAFF, 0, a.x + side.x * i, up, a.z + side.z * i, 0xC4DAFF, 0);
             }
+        }
+    }
+
+    /** A circle on the ground. It fills from its edge, and when it is full, light stands up out of it. */
+    private static void mark(State s, Pen pen) {
+        float wait = com.chromeneon.mob.Keeper.WARNING, full = Math.clamp(s.age / wait, 0, 1), after = Math.max(0, s.age - wait) / 10, r = s.length;
+        if (after >= 1) return;
+        float strong = s.strength * (after > 0 ? 1 - after : Math.min(1, s.age / 5));
+        int colour = after > 0 ? 0xFFFFFF : Pen.mix(0xFFB24A, 0xFF3C50, full);
+        ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, 0.10F, colour, 0.95F * strong);
+        ring(pen, new Vector3f(), FLAT_X, FLAT_Z, r, Math.max(0.12F, r * full), colour, 0.36F * strong);
+        if (after == 0) {
+            dashes(pen, r * (1.35F - 0.35F * full), 0.01F, s.age * 0.05F, 10, 0.06F, colour, 0.7F * strong);
+            return;
+        }
+        float up = 0.6F + 3.2F * after;
+        for (int i = 0; i < 20; i++) {
+            float a = Mth.TWO_PI * i / 20, b = Mth.TWO_PI * (i + 1) / 20;
+            pen.quad(Mth.cos(a) * r, 0, Mth.sin(a) * r, 0xFFD8A0, 0.8F * strong, Mth.cos(b) * r, 0, Mth.sin(b) * r, 0xFFD8A0, 0.8F * strong, Mth.cos(b) * r, up, Mth.sin(b) * r, 0xFF5A50, 0, Mth.cos(a) * r, up, Mth.sin(a) * r, 0xFF5A50, 0);
         }
     }
 

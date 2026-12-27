@@ -258,7 +258,7 @@ public final class Jobs {
         ItemStack held = player.getMainHandItem();
         boolean close = source.is(DamageTypes.PLAYER_ATTACK);
         if (source.is(com.chromeneon.weapon.Bullet.DAMAGE)) did(player, Job.Kind.GUNS, 1);
-        if (close && held.is(ModItems.KATANA.get())) did(player, Job.Kind.KATANA, 1);
+        if (close && held.getItem() instanceof com.chromeneon.weapon.KatanaItem) did(player, Job.Kind.KATANA, 1);
         if (close && held.isEmpty()) did(player, Job.Kind.ARMS, 1);
         if (source.getDirectEntity() instanceof Rocket) did(player, Job.Kind.ROCKETS, 1);
         if (body.slowLeft > 0) did(player, Job.Kind.SLOWED, 1);

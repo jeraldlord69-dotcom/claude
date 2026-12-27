@@ -18,7 +18,9 @@ public enum Attachment implements StringRepresentable {
     SILENCER(Place.MUZZLE, 0x63DCD2), MUZZLE_BRAKE(Place.MUZZLE, 0xFF8A5A), LONG_BARREL(Place.MUZZLE, 0xF2C84E),
     BIG_MAGAZINE(Place.MAGAZINE, 0xFFC878), QUICK_MAGAZINE(Place.MAGAZINE, 0xFF7A5A),
     LASER_POINTER(Place.BELOW, 0xFF5A66), FOREGRIP(Place.BELOW, 0xF2C84E),
-    HOT_CHAMBER(Place.CHAMBER, 0xFFA046), COLD_CHAMBER(Place.CHAMBER, 0xA8D8FF), LIVE_WIRE(Place.CHAMBER, 0x3CF0F0);
+    HOT_CHAMBER(Place.CHAMBER, 0xFFA046), COLD_CHAMBER(Place.CHAMBER, 0xA8D8FF), LIVE_WIRE(Place.CHAMBER, 0x3CF0F0),
+    // Nobody can make these. Each one belongs to a boss
+    WRECKER(Place.CHAMBER, 0xFFB03C), JAMMER(Place.CHAMBER, 0xCE78FF), HIVE_LINK(Place.CHAMBER, 0x60D6FF);
 
     public enum Place {
         SIGHT, MUZZLE, MAGAZINE, BELOW, CHAMBER;
@@ -45,11 +47,14 @@ public enum Attachment implements StringRepresentable {
             case SILENCER -> gun != Gun.SHOTGUN && gun != Gun.REVOLVER;
             case BIG_MAGAZINE -> gun != Gun.REVOLVER;
             case QUICK_MAGAZINE -> gun != Gun.SHOTGUN;
+            case HIVE_LINK -> gun != Gun.SMART_RIFLE;
             case FOREGRIP -> gun == Gun.SMG || gun == Gun.SMART_RIFLE || gun == Gun.SNIPER;
             default -> true;
         };
     }
 
+    /** Only a boss leaves it behind. */
+    public boolean rare() { return this == WRECKER || this == JAMMER || this == HIVE_LINK; }
     public String id() { return name().toLowerCase(Locale.ROOT); }
     @Override public String getSerializedName() { return id(); }
     public Component title() { return Component.translatable("item.chromeneon." + id()); }

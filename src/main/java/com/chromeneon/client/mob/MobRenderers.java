@@ -336,6 +336,59 @@ public final class MobRenderers {
         @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(com.chromeneon.mob.Rook.SIZE, com.chromeneon.mob.Rook.SIZE, com.chromeneon.mob.Rook.SIZE); }
     }
 
+    /** The bosses of the small places. */
+    public static class OfKeeper<T extends com.chromeneon.mob.Keeper> extends Base<T> {
+        private final String name;
+        private final float size;
+
+        public OfKeeper(EntityRendererProvider.Context context, String name, MeshModel model, float size, float shadow) {
+            super(context, model, shadow);
+            this.name = name;
+            this.size = size;
+            if (name.equals("kessa")) addLayer(new Trail(this, "tip", 3.8F, new Vector3f(0, 0, -2), new Vector3f(0, 0, -11), new Vector3f(0, 0, -20)) {
+                @Override float from(MobLook s) { return s.move == Move.IAI ? Move.IAI.hit - 1 : super.from(s); }
+                @Override int colour(MobLook s) { return 0xFF6A70; }
+            });
+            if (name.equals("grist")) addLayer(new Trail(this, "blade", 3.6F, new Vector3f(0, -2, -10), new Vector3f(0, -2, -15), new Vector3f(0, -2, -20)) {
+                @Override float from(MobLook s) { return s.move == Move.QUAKE ? Move.QUAKE.hit - 5 : super.from(s); }
+                @Override int colour(MobLook s) { return 0xFFB45A; }
+            });
+            if (name.equals("matron")) for (String side : new String[] {"_r", "_l"}) addLayer(new Muzzle(this, "gun" + side, Move.BARRAGE, 14, 3, Gun.SMART_RIFLE, 0.4F, new Vector3f(0, 0, -8.4F)));
+        }
+
+        @Override String skin(MobLook s) { return name; }
+
+        @Override
+        public void extractRenderState(T mob, MobLook s, float partial) {
+            super.extractRenderState(mob, s, partial);
+            s.phase = mob.phase();
+            s.open = mob.open();
+            s.raging = mob.raging();
+            s.tip = s.aim = null;
+            if (!(mob instanceof com.chromeneon.mob.Matron matron) || s.move != Move.SWEEP || s.sinceMove < Move.SWEEP.hit - 14 || s.sinceMove > Move.SWEEP.hit + com.chromeneon.mob.Matron.SWEEPS) return;
+            float yaw = mob.getYRot(partial) + com.chromeneon.mob.Matron.turned(s.sinceMove);
+            s.tip = matron.eye().subtract(mob.position());
+            s.aim = s.tip.add(net.minecraft.world.phys.Vec3.directionFromRotation(0, yaw).scale(matron.beam(yaw)));
+        }
+
+        /** The Matron's beam: a thin line first, and then the real thing. */
+        @Override
+        public void submit(MobLook s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+            super.submit(s, pose, out, camera);
+            if (s.aim == null) return;
+            boolean on = s.sinceMove >= Move.SWEEP.hit;
+            float strong = s.calm ? 0.55F : 1, wide = on ? 0.10F + (s.calm ? 0 : 0.02F * net.minecraft.util.Mth.sin(s.ageInTicks * 2.2F)) : 0.014F;
+            Vector3f a = s.tip.toVector3f(), b = s.aim.toVector3f();
+            out.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+                var pen = new com.chromeneon.client.Pen(p, buffer);
+                com.chromeneon.client.BurstRenderer.bolt(pen, a, b, wide, on ? 0xFFFFFF : 0x60D6FF, strong * (on ? 0.95F : 0.6F));
+                if (on) for (int i = 1; i <= 3; i++) com.chromeneon.client.BurstRenderer.bolt(pen, a, b, wide * (1 + i * 0.9F), 0x4CC8FF, strong * 0.30F / i);
+            });
+        }
+
+        @Override protected void scale(MobLook s, PoseStack pose) { pose.scale(size, size, size); }
+    }
+
     public static class OfFixer extends Base<Fixer> {
         public OfFixer(EntityRendererProvider.Context context) { super(context, new OtherModels.FixerModel(), 0.45F); }
 

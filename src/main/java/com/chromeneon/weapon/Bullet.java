@@ -24,11 +24,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -45,6 +45,8 @@ public class Bullet extends Projectile {
     /** The tier of the implant in the shooter's hands that helps this round, or 0. */
     private static final EntityDataAccessor<Integer> CHIP = SynchedEntityData.defineId(Bullet.class, EntityDataSerializers.INT);
     private static final int LIFE = 60;
+    /** How close a round has to pass to count as a hit. */
+    private static final double MARGIN = 0.22;
 
     private float own = -1; // what a round of someone who isn't a player does, or -1
     private float strength = 1, reach = 1;
@@ -140,7 +142,7 @@ public class Bullet extends Projectile {
         }
         if (entityData.get(TARGET) >= 0) steer();
         if (isInWater()) setDeltaMovement(getDeltaMovement().scale(0.7));
-        HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        HitResult hit = ahead();
         Vec3 from = position(), to = hit.getType() == HitResult.Type.MISS ? from.add(getDeltaMovement()) : hit.getLocation();
         if (hit instanceof EntityHitResult struck) to = struck.getEntity().getBoundingBox().inflate(0.1).clip(from, from.add(getDeltaMovement())).orElse(to);
         travelled += to.distanceTo(from);
@@ -153,6 +155,25 @@ public class Bullet extends Projectile {
         }
         if (ForgeEventFactory.onProjectileImpact(this, hit)) return;
         hitTargetOrDeflectSelf(hit);
+    }
+
+    /**
+     * The first thing in the way during this tick. The game's own test gets wider while a round is young, and then a round can already be inside
+     * someone without ever having come in, and flies on through them.
+     */
+    private HitResult ahead() {
+        Vec3 from = position(), to = from.add(getDeltaMovement());
+        HitResult hit = level().clipIncludingBorder(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (hit.getType() != HitResult.Type.MISS) to = hit.getLocation();
+        double least = Double.MAX_VALUE;
+        for (Entity near : level().getEntities(this, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity)) {
+            AABB box = near.getBoundingBox().inflate(MARGIN);
+            Vec3 at = box.contains(from) ? from : box.clip(from, to).orElse(null);
+            if (at == null || at.distanceToSqr(from) >= least) continue;
+            least = at.distanceToSqr(from);
+            hit = new EntityHitResult(near, at);
+        }
+        return hit;
     }
 
     /** Turns towards the target a little every tick. If the target is gone, it flies on straight. */
@@ -268,6 +289,17 @@ public class Bullet extends Projectile {
                 next.hurtServer(server, source, gun().damage * gun().pellets * strength * Build.JUMP_PART);
                 Vec3 from = SmartAim.middle(mob), way = SmartAim.middle(next).subtract(from);
                 for (int i = 0; i <= 8; i++) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x + way.x * i / 8, from.y + way.y * i / 8, from.z + way.z * i / 8, 1, 0.05, 0.05, 0.05, 0.02);
+            }
+            case WRECKER -> {
+                Vec3 way = getDeltaMovement();
+                if (shocked != null && shocked.length > 1 && shocked[1]) return; // one shove for all pellets of a shell
+                if (shocked != null && shocked.length > 1) shocked[1] = true;
+                mob.knockback(1.1, -way.x, -way.z, source, gun().damage);
+                server.sendParticles(ParticleTypes.POOF, getX(), getY(), getZ(), 5, 0.1, 0.1, 0.1, 0.06);
+            }
+            case JAMMER -> {
+                mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, Build.JAM_TIME, 0, false, false), getOwner());
+                server.sendParticles(ParticleTypes.WITCH, getX(), getY(), getZ(), 4, 0.15, 0.15, 0.15, 0.02);
             }
             default -> {}
         }

@@ -24,7 +24,9 @@ public class Burst extends Entity {
         /** For Sable Rook: his shot, a line on the ground that goes off, and two changing places. */
         LINE(12), BEAM(14), LANE(66), CASTLE(18),
         /** The second pair of arms of a player strikes. */
-        ARMS(9);
+        ARMS(9),
+        /** A circle on the ground that fills up, and then goes off. Its size is how wide it is. */
+        MARK(44);
 
         public final int life; // in ticks
 

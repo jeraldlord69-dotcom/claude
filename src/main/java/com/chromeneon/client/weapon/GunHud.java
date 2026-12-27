@@ -72,7 +72,7 @@ public final class GunHud {
         long now = Util.getMillis();
         float step = Math.min(200, now - drawnAt) / 1000F;
         drawnAt = now;
-        if (gun == Gun.SMART_RIFLE) target(g, mc, delta.getGameTimeDeltaPartialTick(false), step, now);
+        if (held.build != null && held.build.steers()) target(g, mc, delta.getGameTimeDeltaPartialTick(false), step, now);
         else shownTarget = null;
         if (mc.options.getCameraType().isFirstPerson() && held.build != null && held.build.scoped() && held.aim() > 0.8F) scope(g, held, now);
         else if (mc.options.getCameraType().isFirstPerson()) crosshair(g, mc, player, gun, held, step, now);

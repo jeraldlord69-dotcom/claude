@@ -719,5 +719,108 @@
     "sounds": [
       "chromeneon:weapon/fit"
     ]
+  },
+  "mob.grist.idle": {
+    "subtitle": "subtitles.chromeneon.grist",
+    "sounds": [
+      "chromeneon:mob/grist_idle"
+    ]
+  },
+  "mob.grist.death": {
+    "subtitle": "subtitles.chromeneon.grist.death",
+    "sounds": [
+      "chromeneon:mob/grist_death"
+    ]
+  },
+  "mob.vesper.idle": {
+    "subtitle": "subtitles.chromeneon.vesper",
+    "sounds": [
+      "chromeneon:mob/vesper_idle_1",
+      "chromeneon:mob/vesper_idle_2"
+    ]
+  },
+  "mob.vesper.death": {
+    "subtitle": "subtitles.chromeneon.vesper.death",
+    "sounds": [
+      "chromeneon:mob/vesper_death"
+    ]
+  },
+  "mob.kessa.idle": {
+    "subtitle": "subtitles.chromeneon.kessa",
+    "sounds": [
+      "chromeneon:mob/kessa_idle"
+    ]
+  },
+  "mob.kessa.death": {
+    "subtitle": "subtitles.chromeneon.kessa.death",
+    "sounds": [
+      "chromeneon:mob/kessa_death"
+    ]
+  },
+  "mob.matron.idle": {
+    "subtitle": "subtitles.chromeneon.matron",
+    "sounds": [
+      "chromeneon:mob/matron_idle"
+    ]
+  },
+  "mob.matron.death": {
+    "subtitle": "subtitles.chromeneon.matron.death",
+    "sounds": [
+      "chromeneon:mob/matron_death"
+    ]
+  },
+  "mob.keeper.quake": {
+    "subtitle": "subtitles.chromeneon.keeper.quake",
+    "sounds": [
+      "chromeneon:mob/keeper_quake"
+    ]
+  },
+  "mob.keeper.magnet": {
+    "subtitle": "subtitles.chromeneon.keeper.magnet",
+    "sounds": [
+      "chromeneon:mob/keeper_magnet"
+    ]
+  },
+  "mob.keeper.marked": {
+    "subtitle": "subtitles.chromeneon.keeper.marked",
+    "sounds": [
+      "chromeneon:mob/keeper_marked"
+    ]
+  },
+  "mob.keeper.blast": {
+    "subtitle": "subtitles.chromeneon.keeper.blast",
+    "sounds": [
+      "chromeneon:mob/keeper_blast"
+    ]
+  },
+  "mob.keeper.jolt": {
+    "subtitle": "subtitles.chromeneon.keeper.jolt",
+    "sounds": [
+      "chromeneon:mob/keeper_jolt"
+    ]
+  },
+  "mob.keeper.iai": {
+    "subtitle": "subtitles.chromeneon.keeper.iai",
+    "sounds": [
+      "chromeneon:mob/keeper_iai"
+    ]
+  },
+  "mob.keeper.stance": {
+    "subtitle": "subtitles.chromeneon.keeper.stance",
+    "sounds": [
+      "chromeneon:mob/keeper_stance"
+    ]
+  },
+  "mob.keeper.sweep": {
+    "subtitle": "subtitles.chromeneon.keeper.sweep",
+    "sounds": [
+      "chromeneon:mob/keeper_sweep"
+    ]
+  },
+  "mob.keeper.shielded": {
+    "subtitle": "subtitles.chromeneon.keeper.shielded",
+    "sounds": [
+      "chromeneon:mob/keeper_shielded"
+    ]
   }
 }

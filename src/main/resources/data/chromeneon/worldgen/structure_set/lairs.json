@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 8,
+    "salt": 118340277,
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "chromeneon:city"
+    }
+  },
+  "structures": [
+    {
+      "structure": "chromeneon:scrapyard",
+      "weight": 1
+    },
+    {
+      "structure": "chromeneon:crypt",
+      "weight": 1
+    },
+    {
+      "structure": "chromeneon:shrine",
+      "weight": 1
+    },
+    {
+      "structure": "chromeneon:nest",
+      "weight": 1
+    }
+  ]
+}

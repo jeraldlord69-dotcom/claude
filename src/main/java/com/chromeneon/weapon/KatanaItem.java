@@ -41,12 +41,18 @@ public class KatanaItem extends Item implements GeoItem {
     private static final double FRONT = 0.25; // about 75 degrees to each side
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public KatanaItem(Properties properties) {
-        super(properties.sword(STEEL, DAMAGE - 1 - 3, SPEED - 4)
+    /** Which model it has, and the part of a blow that still gets through a guard. */
+    public final String id;
+    private final float guard;
+
+    public KatanaItem(String id, float damage, float speed, float guard, Properties properties) {
+        super(properties.sword(STEEL, damage - 1 - 3, speed - 4)
                 .component(DataComponents.USE_EFFECTS, new UseEffects(false, false, 0.55F))
                 .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(0.05F, 0.5F,
-                        List.of(new BlocksAttacks.DamageReduction(75, Optional.empty(), 0, GUARD)), new BlocksAttacks.ItemDamageFunction(2, 1, 0.5F),
+                        List.of(new BlocksAttacks.DamageReduction(75, Optional.empty(), 0, 1 - guard)), new BlocksAttacks.ItemDamageFunction(2, 1, 0.5F),
                         Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)), ModSounds.KATANA_BLOCK.getHolder().map(h -> h), Optional.empty())));
+        this.id = id;
+        this.guard = guard;
     }
 
     public static boolean guarding(LivingEntity user) { return user.isUsingItem() && user.getUseItem().getItem() instanceof KatanaItem; }
@@ -95,11 +101,11 @@ public class KatanaItem extends Item implements GeoItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.translatable("weapon.chromeneon.about.katana", Component.keybind("key.use")).withColor(0xE8F4FF));
-        lines.accept(Component.translatable("weapon.chromeneon.guard", Math.round(GUARD * 100)).withColor(0x7FD8D2));
+        lines.accept(Component.translatable("weapon.chromeneon.about." + id, Component.keybind("key.use")).withColor(0xE8F4FF));
+        lines.accept(Component.translatable("weapon.chromeneon.guard", Math.round((1 - guard) * 100)).withColor(0x7FD8D2));
     }
 
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
-    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider("katana", "katana")); }
+    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) { consumer.accept(new ImplantItemRenderer.Provider(id, id)); }
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
 }

@@ -41,14 +41,14 @@ class Stage14 {
     static boolean near(float a, double b, double by) { return Math.abs(a - b) <= by; }
 
     void items() {
-        var recipes = level.getServer().getRecipeManager(); List<String> all = new ArrayList<>(List.of("smg", "revolver", "sniper", "heavy_rounds")); for (var a : Attachment.values()) all.add(a.id());
+        var recipes = level.getServer().getRecipeManager(); List<String> all = new ArrayList<>(List.of("smg", "revolver", "sniper", "heavy_rounds")); for (var a : Attachment.values()) if (!a.rare()) all.add(a.id());
         for (String n : all) check("blueprint for " + n, recipes.byKey(ResourceKey.create(Registries.RECIPE, com.chromeneon.ChromeNeon.id("tech_bench/" + n))).isPresent() && BuiltInRegistries.ITEM.containsKey(com.chromeneon.ChromeNeon.id(n)));
         check("heavy rounds can be made anywhere", recipes.byKey(ResourceKey.create(Registries.RECIPE, com.chromeneon.ChromeNeon.id("heavy_rounds"))).isPresent());
         check("which gun takes which rounds", Gun.SMG.ammo() == ModItems.PISTOL_ROUNDS.get() && Gun.REVOLVER.ammo() == ModItems.HEAVY_ROUNDS.get() && Gun.SNIPER.ammo() == ModItems.HEAVY_ROUNDS.get());
         for (Gun g : Gun.values()) { double steady = g.damage * g.pellets * g.magazine / ((g.magazine * g.wait + (g == Gun.SHOTGUN ? 60 : g.reload)) / 20.0); check(g + " does " + Math.round(steady * 10) / 10.0 + " a second with reloading, between 5 and 14", steady > 5 && steady < 14); }
     }
     void parts() {
-        int fits = 0; for (Gun g : Gun.values()) for (var a : Attachment.values()) if (a.fits(g)) { fits++; Build b = new Build(g, List.of(a)); check(a + " changes something on " + g, a == Attachment.SILENCER || a.place == Attachment.Place.CHAMBER ? b.damage() < 1 : a == Attachment.LONG_BARREL ? b.damage() > 1 : a == Attachment.FOREGRIP ? b.recoil() < 1 : a.place == Attachment.Place.MAGAZINE ? b.magazine() > g.magazine || b.reload() < g.reload : b.spread(true) < g.aimedSpread || b.spread(false) < g.spread); }
+        int fits = 0; for (Gun g : Gun.values()) for (var a : Attachment.values()) if (a.fits(g)) { fits++; Build b = new Build(g, List.of(a)); check(a + " changes something on " + g, a == Attachment.WRECKER ? b.damage() > 1 : a == Attachment.JAMMER ? b.chamber() == a : a == Attachment.SILENCER || a.place == Attachment.Place.CHAMBER ? b.damage() < 1 : a == Attachment.LONG_BARREL ? b.damage() > 1 : a == Attachment.FOREGRIP ? b.recoil() < 1 : a.place == Attachment.Place.MAGAZINE ? b.magazine() > g.magazine || b.reload() < g.reload : b.spread(true) < g.aimedSpread || b.spread(false) < g.spread); }
         check("something fits every gun (" + fits + " ways)", fits > 40); check("a revolver takes no big magazine", !Attachment.BIG_MAGAZINE.fits(Gun.REVOLVER)); check("the smart rifle has its own sight", !Attachment.RED_DOT.fits(Gun.SMART_RIFLE));
     }
 

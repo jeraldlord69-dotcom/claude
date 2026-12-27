@@ -80,6 +80,15 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.chromeneon.mob.Kiln>of(com.chromeneon.mob.Kiln::new, MobCategory.MONSTER).sized(1F, 2.7F).eyeHeight(2.3F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("kiln")));
     public static final RegistryObject<EntityType<com.chromeneon.mob.Rook>> ROOK = ENTITIES.register("rook",
             () -> EntityType.Builder.<com.chromeneon.mob.Rook>of(com.chromeneon.mob.Rook::new, MobCategory.MONSTER).sized(0.8F, 2.5F).eyeHeight(2.2F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("rook")));
+    // The bosses of the small places
+    public static final RegistryObject<EntityType<com.chromeneon.mob.Grist>> GRIST = ENTITIES.register("grist",
+            () -> EntityType.Builder.<com.chromeneon.mob.Grist>of(com.chromeneon.mob.Grist::new, MobCategory.MONSTER).sized(1.1F, 2.8F).eyeHeight(2.4F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("grist")));
+    public static final RegistryObject<EntityType<com.chromeneon.mob.Vesper>> VESPER = ENTITIES.register("vesper",
+            () -> EntityType.Builder.<com.chromeneon.mob.Vesper>of(com.chromeneon.mob.Vesper::new, MobCategory.MONSTER).sized(0.7F, 2.1F).eyeHeight(1.8F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("vesper")));
+    public static final RegistryObject<EntityType<com.chromeneon.mob.Kessa>> KESSA = ENTITIES.register("kessa",
+            () -> EntityType.Builder.<com.chromeneon.mob.Kessa>of(com.chromeneon.mob.Kessa::new, MobCategory.MONSTER).sized(0.7F, 2.0F).eyeHeight(1.75F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("kessa")));
+    public static final RegistryObject<EntityType<com.chromeneon.mob.Matron>> MATRON = ENTITIES.register("matron",
+            () -> EntityType.Builder.<com.chromeneon.mob.Matron>of(com.chromeneon.mob.Matron::new, MobCategory.MONSTER).sized(1.9F, 2.0F).eyeHeight(1.2F).fireImmune().clientTrackingRange(10).updateInterval(2).build(ENTITIES.key("matron")));
     public static final RegistryObject<EntityType<Fixer>> FIXER = ENTITIES.register("fixer",
             () -> EntityType.Builder.<Fixer>of(Fixer::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).build(ENTITIES.key("fixer")));
 
@@ -97,6 +106,10 @@ public final class ModEntities {
             event.put(CYBERPSYCHO.get(), Cyberpsycho.attributes().build());
             event.put(KILN.get(), com.chromeneon.mob.Kiln.attributes().build());
             event.put(ROOK.get(), com.chromeneon.mob.Rook.attributes().build());
+            event.put(GRIST.get(), com.chromeneon.mob.Grist.attributes().build());
+            event.put(VESPER.get(), com.chromeneon.mob.Vesper.attributes().build());
+            event.put(KESSA.get(), com.chromeneon.mob.Kessa.attributes().build());
+            event.put(MATRON.get(), com.chromeneon.mob.Matron.attributes().build());
             event.put(FIXER.get(), Fixer.attributes().build());
         });
         SpawnPlacementRegisterEvent.BUS.addListener((SpawnPlacementRegisterEvent event) -> {

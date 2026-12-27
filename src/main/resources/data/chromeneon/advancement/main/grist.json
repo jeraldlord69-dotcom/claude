@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "chromeneon:wrecker"
+    },
+    "title": {
+      "translate": "advancements.chromeneon.grist.title"
+    },
+    "description": {
+      "translate": "advancements.chromeneon.grist.text"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "parent": "chromeneon:main/gun_part"
+}

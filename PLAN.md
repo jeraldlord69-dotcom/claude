@@ -272,7 +272,7 @@ Starts at 100. Each implant lowers your limit while it is fitted, and the Sandev
 
 ## Keys
 
-V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings. All can be changed under Controls.
+V scans, J is night vision (N before 0.13.0), Z is the Sandevistan, Berserk or Cyberdeck, N opens the quickhacks, Left Alt and the mouse wheel choose one, B the Mantis Blades, H the Blood Pump, C the Kerenzikov dodge, X Optical Camo, R reloads a gun, K opens the effect settings, and Y the parts of the gun in your hand. All can be changed under Controls.
 For testing, with cheats on: `/cyberware humanity 15` and `/cyberware refresh`.
 
 ## Weapons
@@ -284,12 +284,37 @@ Made on the Weapons page of the Tech Bench. For comparison, a full bow shot does
 | Pistol | 10 iron, 6 copper, 4 redstone, 2 flint | 5, headshots 7.5 | 12, reload 1.5 s | 3.3 shots a second. Rounds skip off walls once at flat angles |
 | Shotgun | 16 iron, 6 gold, 2 pistons, 8 redstone | 7 pellets of 2.5 | 5, one shell at a time | Falls off past 8 blocks, pushes back up close |
 | Smart rifle | 12 iron, 8 gold, 4 diamonds, 8 quartz, 2 eyes of ender, 1 spyglass | 3 per round | 24, reload 2.3 s | 5 shots a second. Rounds steer to the enemy in the brackets, up to 40 blocks away. Animals, villagers and players are only chosen when you point right at them, your own pets never |
+| Submachine gun | 14 iron, 8 copper, 10 redstone, 3 gold, 1 piston | 2.2 | 30, reload 2 s | 10 shots a second, falls off early, always hungry for pistol rounds |
+| Revolver | 14 iron, 4 gold, 4 copper, 4 flint, 2 leather | 11, headshots 17.6 | 6, reload 2.3 s | Slow and heavy, kicks hard. Heavy rounds |
+| Sniper rifle | 18 iron, 6 gold, 5 diamonds, 8 quartz, 1 spyglass, 1 netherite scrap | 20, headshots 40 | 4, reload 2.9 s | One shot every second and a half, goes through one enemy to the next. Useless from the hip. Heavy rounds |
 | Katana | 5 diamonds, 8 iron, 2 blaze rods, 4 leather, 1 netherite scrap | 7, 1.8 times a second | none | Takes sword enchantments. Guarding halves damage from the front and sends arrows and bullets back where you look |
 
 - **Rounds** can be crafted anywhere: 8 pistol rounds from gunpowder and copper, 4 shells from gunpowder, paper and an iron nugget, 12 smart rounds from gunpowder, copper, quartz and redstone. The Tech Bench makes them for a little less. Some turn up in dungeon, mine and outpost chests.
 - **Controls:** left click shoots (hold it for the rifle), right click aims or guards, R reloads. Doors, chests and villagers still work with a gun in your hand.
 - Bullets are real things in the world: a Sandevistan slows them, a katana can turn them, and endermen dodge them like arrows.
+- All guns do between 9 and 13 damage a second with reloading, if every round hits.
 - Numbers are in `weapon/Gun.java` and `weapon/KatanaItem.java`.
+
+## Attachments (stage 12, 0.17.0)
+
+Hold a gun and press **Y**. Every gun has up to five places, with one part in each. Fitting and taking off is free, and the screen shows what changes before you choose. A part stays on the gun, everyone can see it, and it does what it says: the scope is a real scope, the pointer has a real beam.
+
+| Part | Place | Price | What it does | Downside |
+|---|---|---|---|---|
+| Red Dot Sight | Sight | 4 iron ingot, 2 glass pane, 4 redstone | Shots stray 40% less while you aim | No downside |
+| Long Scope | Sight | 4 iron ingot, 4 copper ingot, 1 spyglass, 2 amethyst shard | Zooms in 3 times, and rounds stay strong 20% further | You see little of what is around you |
+| Silencer | Muzzle | 6 iron ingot, 2 leather, 2 copper ingot | Quiet. Keeps you hidden, and 40% more to someone who isn't after you | 10% less damage |
+| Muzzle Brake | Muzzle | 6 iron ingot, 4 flint, 1 gold ingot | 40% less recoil, and shots stray 20% less | No downside |
+| Long Barrel | Muzzle | 8 iron ingot, 2 gold ingot, 2 quartz | 10% more damage, and rounds stay strong 40% further | Shots from the hip stray 25% more |
+| Big Magazine | Magazine | 6 iron ingot, 4 copper ingot, 1 piston | Holds half as many rounds again | Reloading takes 20% longer |
+| Quick Magazine | Magazine | 4 iron ingot, 2 slime ball, 4 redstone | Reloading takes 35% less time | No downside |
+| Laser Pointer | Below | 3 iron ingot, 6 redstone, 2 amethyst shard | Shots from the hip stray 45% less | No downside |
+| Foregrip | Below | 3 iron ingot, 3 leather, 2 stick | 25% less recoil, and your aim holds longer when you keep shooting | No downside |
+| Hot Chamber | Chamber | 6 blaze powder, 2 magma cream, 4 iron ingot, 1 diamond | Every hit sets fire for 4 seconds | 15% less damage |
+| Cold Chamber | Chamber | 4 packed ice, 4 amethyst shard, 4 iron ingot, 1 diamond | Every hit slows down for 2.5 seconds | 15% less damage |
+| Live Wire | Chamber | 1 lightning rod, 8 copper ingot, 8 redstone, 2 diamond | A spark jumps to one more enemy within 5 blocks | 15% less damage |
+
+Three more chambers can't be made. Each belongs to a boss of a small place: see below. Drones and gangers sometimes drop one of the simpler parts. Numbers are in `weapon/Build.java`.
 
 ## People
 
@@ -342,6 +367,19 @@ He leaves netherite, a nether star, diamonds, a strong quickhack, and about one 
 ### Buildings (stage 7, 0.15.0)
 
 Neon buildings stand on fairly flat land, about one every 600 blocks: a **noodle bar** (safe, with a fixer), a **street corner** (safe), a **clinic** with a Ripperdoc Chair (2 guards and a drone), a **drone relay** (3 drones, chest on top), a **gang hideout** (5 gangers) and **flats** with a ladder to the roof (3 gangers and a drone). Guards belong to the place: they stay near it, and don't come back once they are gone.
+
+### Small places with a boss (stage 13, 0.17.0)
+
+About one every 600 blocks on fairly flat land. A **Marked Map** from the chest of a noodle bar, a hideout or a flat shows the way to the closest one, and `/locate structure #chromeneon:lairs` does too. The boss belongs there: it follows you for about 26 blocks, and if you run it goes back and heals. Every extra player gives it a quarter more health. It never comes back once it has fallen.
+
+| Place | Boss | How to fight | Always leaves behind |
+|---|---|---|---|
+| **Scrapyard**: a ring of crushed machines under a crane | **Grist**, 340 health, a digger's arms on a man | His fists send a wave over the ground: jump. A magnet pulls you in. After the wave he is out of breath and takes 35% more | **Wrecker**: 30% more damage and a hard shove, 60% more recoil |
+| **Crypt**: servers in the dark | **Vesper**, 230 health, a netrunner | Her drones shield her, so shoot them first. Circles light up under your feet: get out. When you come close she blinks away | **Jammer**: whoever you hit does 40% less damage for 4 seconds |
+| **Shrine**: a quiet garden with neon lanterns | **Kessa**, 270 health, a duelist with a Sandevistan | A thin line shows where her draw will go: step aside. When she holds her blade still, don't touch her | **The Still Blade**: a katana with 9 damage, 2 cuts a second, and a guard that stops 65% |
+| **Nest**: a half open drone workshop | **The Matron**, 330 health, half machine | A beam turns through the room: jump over it. Bombs land in circles, and she keeps building drones | **Hive Link**: rounds of any gun steer |
+
+Each also drops diamonds, emeralds, gold and netherite scrap, and has a chest with an implant of tier 3 to 5 and gun parts. The bosses are in `mob/Keeper.java` and the four files that use it.
 
 ### City blocks
 
@@ -415,8 +453,8 @@ Press K, or open Mods, Chrome & Neon, Config. Three pages:
 - [x] 9. Downtown: a city the game puts together, with the corporate tower (0.15.0). Taken out of the world again in 0.16.0
 - [x] 10. Final check of everything together (0.15.0): every stage's checks in one run, two players, Vulkan, an old world, and an audit for missing textures, names, sounds, recipes and loot
 - [x] 11. A motorbike for two, much better frame rates, and no more cities (0.16.0)
-- [ ] 12. Submachine gun, revolver, sniper rifle, and attachments for every gun
-- [ ] 13. Small places in the world, each with its own boss and loot
+- [x] 12. Submachine gun, revolver, sniper rifle, and 15 attachments for every gun (0.17.0). Also fixed: at some distances a round could fly right through someone
+- [x] 13. Four small places in the world, each with its own boss, its own trophy and a chest (0.17.0)
 
 Each stage is built, checked, saved here (code and finished jar), and tested in game before the next one starts.
 Numbers here are starting points and will change after play testing.

@@ -197,3 +197,19 @@ def live_wire():
     def spark(m, l):
         pts = [(8 + .85 * math.cos(i * 1.3), 5.3 + i * .38, 8 + .85 * math.sin(i * 1.3)) for i in range(15)]; m.cable("root", pts, .16, l, 6, 3); m.cyl("root", (8, 5.2, 8), (8, 10.8, 8), .34, "steel", n=12)
     return chamber("live_wire", "lit:cyan", spark)
+
+
+# ---- What the bosses of the small places leave behind -------------------------------------------------------------------
+@designs.model
+def wrecker():
+    return chamber("wrecker", "lit:hot", lambda m, l: (m.cyl("root", (8, 5.2, 8), (8, 6.6, 8), .95, "steel", n=6), m.cyl("root", (8, 9.4, 8), (8, 10.8, 8), .95, "steel", n=6), m.ball("root", (8, 8, 8), .82, l, 14, 10), [m.torus("root", (8, 6.9 + i * .72, 8), "y", 1.08, .13, "matred", 18, 5) for i in range(4)]))
+@designs.model
+def jammer():
+    return chamber("jammer", "lit:magenta", lambda m, l: [m.box("root", (8 - r, 5.35 + i * .8, 8 - r), (8 + r, 5.75 + i * .8, 8 + r), l if i % 2 == 0 else "dark", .06, turn=((8, 8, 8), (0, i * 24, 0))) for i in range(7) for r in [.92 - .12 * (i % 3)]])
+@designs.model
+def hive_link():
+    def cells(m, l):
+        for y in (5.9, 7.3, 8.7, 10.1):
+            for a in (0, 120, 240): t = math.radians(a + y * 40); m.cyl("root", (8 + .55 * math.cos(t), y - .52, 8 + .55 * math.sin(t)), (8 + .55 * math.cos(t), y + .52, 8 + .55 * math.sin(t)), .46, l, n=6, bev=.05)
+        m.cyl("root", (8, 5.2, 8), (8, 10.8, 8), .16, "steel", n=8)
+    return chamber("hive_link", "lit:cyan", cells)

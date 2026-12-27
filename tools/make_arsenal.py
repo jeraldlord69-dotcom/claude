@@ -9,7 +9,7 @@ from make_weapons import T, after, low, room, clicks, shot, facing, flashes, amm
 from make_people import IO, dump, item
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender")); import paint
 GUNS = {"smg": ([0, .8, 2.4], .72), "revolver": ([0, 2.0, -1.9], .6), "sniper": ([0, .65, .55], .72)}
-PARTS = {"red_dot": (1.5, (0, -1.6)), "long_scope": (1.0, (0, -1.8)), "silencer": (1.25, (-3.6, 0)), "muzzle_brake": (1.9, (-1.6, 0)), "long_barrel": (1.15, (-3.5, 0)), "big_magazine": (.98, (0, .6)), "quick_magazine": (1.05, (0, .4)), "laser_pointer": (1.5, (0, .8)), "foregrip": (1.35, (0, 3)), "hot_chamber": (1.15, (0, 0)), "cold_chamber": (1.15, (0, 0)), "live_wire": (1.15, (0, 0))}
+PARTS = {"red_dot": (1.5, (0, -1.6)), "long_scope": (1.0, (0, -1.8)), "silencer": (1.25, (-3.6, 0)), "muzzle_brake": (1.9, (-1.6, 0)), "long_barrel": (1.15, (-3.5, 0)), "big_magazine": (.98, (0, .6)), "quick_magazine": (1.05, (0, .4)), "laser_pointer": (1.5, (0, .8)), "foregrip": (1.35, (0, 3)), "hot_chamber": (1.15, (0, 0)), "cold_chamber": (1.15, (0, 0)), "live_wire": (1.15, (0, 0)), "wrecker": (1, (0, 0)), "jammer": (1, (0, 0)), "hive_link": (1, (0, 0))}
 
 def box(name, turn, size=15.4, skip=()):
     """How large a model is on a slot, turned like this, so it can fill it. Same corners as paint.look."""
@@ -24,12 +24,17 @@ def box(name, turn, size=15.4, skip=()):
 
 def items():
     still = {"root": {"rotation": {"0.0": key([0, 0, 0]), "2.4": key([0, 9, 0], IO), "4.8": key([0, 0, 0], IO)}}}
-    for name, (size, move) in PARTS.items(): turn = [14, 235, 0] if not name.endswith(("chamber", "wire")) else [14, 215, -14]; k, m = box(name, turn, 14.6); item(name, still, turn, 4.8, round(float(k), 3), tuple(round(float(v), 2) for v in m))
+    for name, (size, move) in PARTS.items(): turn = [14, 235, 0] if not name.endswith(("chamber", "wire", "wrecker", "jammer", "link")) else [14, 215, -14]; k, m = box(name, turn, 14.6); item(name, still, turn, 4.8, round(float(k), 3), tuple(round(float(v), 2) for v in m))
     for name, (at, size) in GUNS.items():
         bones = {"shell": {"scale": [.001, .001, .001]}} if name == "revolver" else {}; turn = facing(90, 0, {"revolver": 28, "smg": 36, "sniper": 40}[name]); k, m = box(name, turn, skip=("shell",)); item(name, bones, turn, 1, round(float(k), 3), tuple(round(float(v), 2) for v in m))
         path = f"{ROOT}/models/item/{name}.json"; model = json.load(open(path)); hold = {"rotation": [0, 0, 0], "translation": at, "scale": [size] * 3}
         for side in ("right", "left"): model["display"][f"thirdperson_{side}hand"] = model["display"][f"firstperson_{side}hand"] = hold
         model["display"]["fixed"] = model["display"]["gui"]; model["display"]["ground"] = {"translation": [0, 2, 0], "scale": [.5] * 3}; json.dump(model, open(path, "w"), indent=1)
+
+def still_blade():
+    """The same sword as the katana, with another look."""
+    for folder, end in (("geckolib/models/item", ".geo.json"), ("geckolib/animations/item", ".animation.json"), ("models/item", ".json")): open(f"{ROOT}/{folder}/still_blade{end}", "w").write(open(f"{ROOT}/{folder}/katana{end}").read().replace("geometry.katana", "geometry.still_blade"))
+    dump("items/still_blade.json", {"model": {"type": "minecraft:special", "base": "chromeneon:item/still_blade", "model": {"type": "geckolib:geckolib"}}})
 
 def clear(name, n, zoom, turn, size):
     """A model with nothing behind it."""
@@ -58,5 +63,5 @@ def sounds():
 
 if __name__ == "__main__":
     what = sys.argv[1:] or ["items", "views", "scope", "sounds", "flashes", "ammo"]
-    for w in what: {"items": items, "views": side_views, "scope": scope, "sounds": sounds, "flashes": flashes, "ammo": ammunition}[w]()
+    for w in what: {"items": lambda: (items(), still_blade()), "views": side_views, "scope": scope, "sounds": sounds, "flashes": flashes, "ammo": ammunition}[w]()
     print("arsenal made")

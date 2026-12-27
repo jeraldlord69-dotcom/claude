@@ -55,7 +55,9 @@ public final class ModItems {
             () -> new NeuroblockerItem(properties("neuroblocker").stacksTo(16)));
 
     public static final RegistryObject<Item> PISTOL = gun(Gun.PISTOL), SHOTGUN = gun(Gun.SHOTGUN), SMART_RIFLE = gun(Gun.SMART_RIFLE), SMG = gun(Gun.SMG), REVOLVER = gun(Gun.REVOLVER), SNIPER = gun(Gun.SNIPER);
-    public static final RegistryObject<Item> KATANA = ITEMS.register("katana", () -> new KatanaItem(properties("katana").rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> KATANA = ITEMS.register("katana", () -> new KatanaItem("katana", KatanaItem.DAMAGE, KatanaItem.SPEED, KatanaItem.GUARD, properties("katana").rarity(Rarity.RARE)));
+    /** Kessa Vale's own. */
+    public static final RegistryObject<Item> STILL_BLADE = ITEMS.register("still_blade", () -> new KatanaItem("still_blade", 9, 2, 0.35F, properties("still_blade").rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> PISTOL_ROUNDS = item("pistol_rounds", new Item.Properties());
     public static final RegistryObject<Item> SHOTGUN_SHELLS = item("shotgun_shells", new Item.Properties());
     public static final RegistryObject<Item> SMART_ROUNDS = item("smart_rounds", new Item.Properties());
@@ -63,7 +65,7 @@ public final class ModItems {
 
     /** What can be fitted to guns. */
     public static final Map<Attachment, RegistryObject<Item>> ATTACHMENTS = new EnumMap<>(Attachment.class);
-    static { for (Attachment part : Attachment.values()) ATTACHMENTS.put(part, ITEMS.register(part.id(), () -> new AttachmentItem(part, properties(part.id()).stacksTo(16).rarity(part.place == Attachment.Place.CHAMBER ? Rarity.RARE : Rarity.UNCOMMON)))); }
+    static { for (Attachment part : Attachment.values()) ATTACHMENTS.put(part, ITEMS.register(part.id(), () -> new AttachmentItem(part, properties(part.id()).stacksTo(16).rarity(part.rare() ? Rarity.EPIC : part.place == Attachment.Place.CHAMBER ? Rarity.RARE : Rarity.UNCOMMON)))); }
 
     public static final RegistryObject<Item> BURNER_PHONE = ITEMS.register("burner_phone", () -> new PhoneItem(properties("burner_phone").stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> CONTRACT = ITEMS.register("contract", () -> new ContractItem("contract", false, properties("contract").stacksTo(1).rarity(Rarity.RARE)));
@@ -105,6 +107,10 @@ public final class ModItems {
         egg("cyberpsycho", ModEntities.CYBERPSYCHO);
         egg("kiln", ModEntities.KILN);
         egg("rook", ModEntities.ROOK);
+        egg("grist", ModEntities.GRIST);
+        egg("vesper", ModEntities.VESPER);
+        egg("kessa", ModEntities.KESSA);
+        egg("matron", ModEntities.MATRON);
         egg("fixer", ModEntities.FIXER);
     }
 
